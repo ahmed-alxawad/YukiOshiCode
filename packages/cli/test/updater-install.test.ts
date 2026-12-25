@@ -41,8 +41,8 @@ function fixture(
     const executable = executableOverride
       ? yield* executableOverride(root, path.join(root, "home"))
       : formula
-        ? path.join(root, "Cellar", formula, "2.0.20", "bin", "opencode")
-        : path.join(modules, ...name.split("/"), "bin", "opencode")
+        ? path.join(root, "Cellar", formula, "2.0.20", "bin", "yukioshi")
+        : path.join(modules, ...name.split("/"), "bin", "yukioshi")
     yield* fs.makeDirectory(path.dirname(executable), { recursive: true })
     yield* fs.writeFileString(executable, "binary")
     if (!formula && !executableOverride)
@@ -207,7 +207,7 @@ const installed = (directory: string[], npm = false) =>
           yield* fs.makeDirectory(path.join(root, "bin"), { recursive: true })
           yield* fs.writeFileString(path.join(root, "bin", "npm"), "npm")
         }
-        return path.join(pkg, "bin", "opencode")
+        return path.join(pkg, "bin", "yukioshi")
       }),
   )
 const npmGlobal = ["lib", "node_modules", "@yukioshi", "cli"]
@@ -670,7 +670,7 @@ unix("curl method detection resolves symlinked home directories", () =>
         Effect.gen(function* () {
           const fs = yield* FileSystem.FileSystem
           const realHome = path.join(root, "real-home")
-          const bin = path.join(realHome, ".opencode", "bin", "opencode")
+          const bin = path.join(realHome, ".opencode", "bin", "yukioshi")
           yield* fs.makeDirectory(path.dirname(bin), { recursive: true })
           yield* fs.symlink(realHome, home)
           return bin

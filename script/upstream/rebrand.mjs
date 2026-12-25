@@ -64,6 +64,10 @@ function lower(pre, post, line, ext) {
   // The program name between two terminal colour codes of a template.
   if (/\$\{bold\}$/.test(pre) && next === "$") return "yukioshi"
 
+  // Tool namespaces stay as upstream has them; per-user log files follow the program name.
+  if (/namespace: "$/.test(pre) && next === ".") return null
+  if (/^-local\.log/.test(post)) return "yukioshi"
+
   // Identifiers and compound names.
   if ((IDENT.test(prev) && prev !== "$") || IDENT.test(next)) return null
 
@@ -109,7 +113,7 @@ function lower(pre, post, line, ext) {
   // User agents and branch names: opencode/<version>, opencode/<worktree>. Anything else after a
   // slash is a provider/model id or a path.
   if (next === "/" || next === "\\") {
-    if (/^\\?\/(?:\$|\\\$|\d|local\b|\.\*|"|'|`|\/|\[|\()/.test(post)) return "yukioshi"
+    if (/^\\?\/(?:\$|\\\$|\d|local\b|(?:beta|dev|latest|test)\/|\.\*|"|'|`|\/|\[|\()/.test(post)) return "yukioshi"
     if (/\bbranch\b/.test(pre) || /bin\/$/.test(pre)) return "yukioshi"
     return null
   }
@@ -135,6 +139,7 @@ function lower(pre, post, line, ext) {
     if (/(?:\bcommonDir|"\.cache"), "$/.test(pre)) return "yukioshi"
     if (/\bAPP = "$/.test(pre)) return "yukioshi"
     if (/(?:\.text\.includes|rows\[\d\]\.indexOf)\(["']$/.test(pre)) return "yukioshi"
+    if (/"(?:bin|cache|config|data|state|\.config|share)", "$/.test(pre)) return "yukioshi"
     if (/"(?:name|title)": "$/.test(pre)) return "yukioshi"
     if (prev === "`" && (prose || comment)) return "yukioshi"
     return null

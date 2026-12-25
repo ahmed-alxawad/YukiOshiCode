@@ -93,7 +93,7 @@ export const Plugin = {
             "Create independent sessions in existing directories only when explicitly requested by the user. Use the built-in subagent tool for ordinary delegation; subagents return results through their normal final response, not session prompting tools.",
           input: CreateInput,
           output: Schema.Struct({ sessionID: Session.ID, directory: AbsolutePath }),
-          options: { namespace: "yukioshi.session", codemode: { pinned: true } },
+          options: { namespace: "opencode.session", codemode: { pinned: true } },
           execute: (input, context) =>
             Effect.gen(function* () {
               const from = yield* caller(context.sessionID)
@@ -133,7 +133,7 @@ export const Plugin = {
             "Send a user-requested instruction to another independent session, immediately or queued. Use only when the user asks for cross-session communication or it is necessary within an explicitly requested cross-session workflow.",
           input: PromptInput,
           output: Schema.Struct({ delivered: Schema.Boolean }),
-          options: { namespace: "yukioshi.session", codemode: true },
+          options: { namespace: "opencode.session", codemode: true },
           execute: (input, context) =>
             Effect.gen(function* () {
               const from = yield* caller(context.sessionID)

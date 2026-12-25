@@ -20,7 +20,7 @@ if (!process.env.YUKIOSHI_TEST_HOME) {
   process.env.XDG_DATA_HOME = path.join(home, ".local", "share")
   process.env.XDG_CACHE_HOME = path.join(home, ".cache")
   process.env.XDG_STATE_HOME = path.join(home, ".local", "state")
-  process.env.YUKIOSHI_CONFIG_DIR = path.join(home, ".config", "opencode")
+  process.env.YUKIOSHI_CONFIG_DIR = path.join(home, ".config", "yukioshi")
   for (const name of Object.keys(process.env).filter(leaksCredentials)) delete process.env[name]
   delete process.env.YUKIOSHI_CONFIG
   delete process.env.YUKIOSHI_CONFIG_CONTENT

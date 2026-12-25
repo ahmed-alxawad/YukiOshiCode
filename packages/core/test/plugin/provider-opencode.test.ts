@@ -372,7 +372,7 @@ describe("OpencodePlugin", () => {
                 ...(scenario.orgID === "org-missing" ? [] : ["/api/v2/instructions", "/api/v2/skills"]),
               ])
               // The refresh and every Console fetch say which YukiOshi is asking.
-              expect(agents).toEqual(requests.map(() => "opencode/beta/1.2.3/test"))
+              expect(agents).toEqual(requests.map(() => "yukioshi/beta/1.2.3/test"))
             }).pipe(Effect.provideService(App.Service, App.make({ name: "test", version: "1.2.3", channel: "beta" }))),
           ({ server }) => Effect.promise(() => server.stop(true)),
         ),

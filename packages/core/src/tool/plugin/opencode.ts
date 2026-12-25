@@ -129,7 +129,7 @@ export const Plugin = {
             "Rename a session, or omit sessionID to rename the current session. Use a short, specific title that summarizes the work being done.",
           input: RenameInput,
           output: RenameOutput,
-          options: { namespace: "yukioshi.session", codemode: true },
+          options: { namespace: "opencode.session", codemode: true },
           execute: (input, context) => {
             const sessionID = input.sessionID ?? context.sessionID
             const title = input.title.trim()
@@ -152,7 +152,7 @@ export const Plugin = {
               "Move a session to another directory, or omit sessionID to move the current session. The current session moves at the next safe boundary; do not run destination-dependent tools in the same execute call.",
             input: MoveInput,
             output: MoveOutput,
-            options: { namespace: "yukioshi.session", codemode: { pinned: true } },
+            options: { namespace: "opencode.session", codemode: { pinned: true } },
             execute: (input, context) =>
               Effect.gen(function* () {
                 const sessionID = input.sessionID ?? context.sessionID
