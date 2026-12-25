@@ -6,10 +6,12 @@ on:
     paths:
       - crates/windows-sandbox/**
       - .github/workflows/windows-sandbox.yml
+      - .github/scripts/windows-sandbox-*.ps1
   pull_request:
     paths:
       - crates/windows-sandbox/**
       - .github/workflows/windows-sandbox.yml
+      - .github/scripts/windows-sandbox-*.ps1
 
 permissions:
   contents: read
@@ -33,4 +35,13 @@ jobs:
 
       # One at a time: the tests wait for late processes and share the machine's task scheduler.
       - name: Test on real Windows
-        run: cargo test --locked -- --test-threads=1
+        run: cargo test --locked --no-fail-fast -- --test-threads=1
+
+      # Hosted runners are administrators; the sandbox must work for an account that is not.
+      - name: Test as a user without administrator rights
+        if: ${{ !cancelled() }}
+        run: ../../.github/scripts/windows-sandbox-standard-user.ps1
+
+      - name: Probe drives without file permissions
+        if: ${{ !cancelled() }}
+        run: ../../.github/scripts/windows-sandbox-fat-probe.ps1
