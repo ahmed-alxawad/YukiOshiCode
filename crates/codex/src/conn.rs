@@ -55,14 +55,19 @@ impl Conn {
         let id = self.next_id.fetch_add(1, Ordering::Relaxed) + 1;
         let (answer, received) = oneshot::channel();
         lock(&self.pending).insert(id, answer);
-        if let Err(error) = self.send(json!({"id": id, "method": method, "params": params})).await {
-            lock(&self.pending).remove(&id);
-            return Err(error);
-        }
-        match tokio::time::timeout(timeout, received).await {
+        // The write waits for room in the outbox, so it is inside the limit as well.
+        let waited = tokio::time::timeout(timeout, async {
+            self.send(json!({"id": id, "method": method, "params": params})).await?;
+            received
+                .await
+                .map_err(|_| AgentError::Exited(format!("codex app-server ended during {method}")))
+        })
+        .await;
+        match waited {
             Ok(Ok(response)) => response_result(method, response),
-            Ok(Err(_)) => {
-                Err(AgentError::Exited(format!("codex app-server ended during {method}")))
+            Ok(Err(error)) => {
+                lock(&self.pending).remove(&id);
+                Err(error)
             }
             Err(_) => {
                 lock(&self.pending).remove(&id);
@@ -137,4 +142,78 @@ async fn write_lines(
 /// The state behind a mutex is never left half-changed by a panic, so a poisoned lock is still usable.
 pub fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{
+        io,
+        pin::Pin,
+        task::{Context, Poll},
+    };
+
+    use async_trait::async_trait;
+    use yukioshi_agent_protocol::ExitInfo;
+
+    use super::*;
+
+    /// A child that never reads its stdin, so the pipe to it stays full.
+    struct StuckStdin;
+
+    impl tokio::io::AsyncWrite for StuckStdin {
+        fn poll_write(
+            self: Pin<&mut Self>,
+            _: &mut Context<'_>,
+            _: &[u8],
+        ) -> Poll<io::Result<usize>> {
+            Poll::Pending
+        }
+
+        fn poll_flush(self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<io::Result<()>> {
+            Poll::Pending
+        }
+
+        fn poll_shutdown(self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<io::Result<()>> {
+            Poll::Pending
+        }
+    }
+
+    struct NoChild;
+
+    #[async_trait]
+    impl ChildControl for NoChild {
+        fn pid(&self) -> Option<u32> {
+            None
+        }
+
+        fn stderr_tail(&self) -> String {
+            String::new()
+        }
+
+        async fn wait(&self) -> ExitInfo {
+            ExitInfo::default()
+        }
+
+        async fn stop(&self, _grace: Duration) -> ExitInfo {
+            ExitInfo::default()
+        }
+    }
+
+    #[tokio::test]
+    async fn a_call_times_out_when_the_server_stops_reading_its_input() {
+        let conn = Conn::new(1, Arc::new(NoChild), Box::new(StuckStdin));
+        // The writer takes one line and then waits for the pipe; the outbox holds the rest.
+        conn.notify("ping", json!({})).await.ok();
+        tokio::task::yield_now().await;
+        for _ in 0..OUTBOX_CAPACITY {
+            conn.notify("ping", json!({})).await.ok();
+        }
+        let result = tokio::time::timeout(
+            Duration::from_secs(5),
+            conn.call("ping", json!({}), Duration::from_millis(50)),
+        )
+        .await
+        .expect("the call must not wait without a limit");
+        assert!(matches!(result, Err(AgentError::Timeout(_))), "{result:?}");
+    }
 }

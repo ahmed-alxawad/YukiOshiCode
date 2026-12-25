@@ -14,7 +14,7 @@ use std::{
 use serde_json::{Value, json};
 use tokio::{
     io::{AsyncRead, BufReader},
-    sync::Mutex as AsyncMutex,
+    sync::{Mutex as AsyncMutex, watch},
 };
 use yukioshi_agent_protocol::{
     AdapterEvent, AgentError, Effect, EventBody, ExitInfo, JobState, Level, ProcessSpec, Request,
@@ -48,6 +48,8 @@ pub struct Hub {
     rpc_timeout: Duration,
     /// One process start or restart at a time.
     start: AsyncMutex<()>,
+    /// Set for good by `shutdown`. A start in progress stops waiting when it becomes true.
+    ending: watch::Sender<bool>,
     state: Mutex<HubState>,
 }
 
@@ -84,6 +86,7 @@ impl Hub {
             program,
             rpc_timeout,
             start: AsyncMutex::new(()),
+            ending: watch::channel(false).0,
             state: Mutex::new(HubState::default()),
         })
     }
@@ -94,10 +97,16 @@ impl Hub {
 
     /// The running process, starting it in `cwd` when there is none.
     pub async fn connection(self: &Arc<Self>, cwd: &Path) -> Result<Arc<Conn>, AgentError> {
+        if *self.ending.borrow() {
+            return Err(AgentError::Exited("the codex backend was shut down".into()));
+        }
         if let Some(conn) = self.running() {
             return Ok(conn);
         }
         let _start = self.start.lock().await;
+        if *self.ending.borrow() {
+            return Err(AgentError::Exited("the codex backend was shut down".into()));
+        }
         if let Some(conn) = self.running() {
             return Ok(conn);
         }
@@ -147,7 +156,15 @@ impl Hub {
         let io = self.spawner.spawn(spec).await?;
         let conn = Conn::new(generation, io.control.clone(), io.stdin);
         tokio::spawn(read_loop(self.clone(), conn.clone(), io.stdout));
-        if let Err(error) = self.handshake(&conn).await {
+        // Shutdown must not wait for a start that is stuck in its handshake.
+        let mut ending = self.ending.subscribe();
+        let handshake = tokio::select! {
+            result = self.handshake(&conn) => result,
+            _ = ending.wait_for(|ended| *ended) => {
+                Err(AgentError::Exited("the codex backend was shut down while starting".into()))
+            }
+        };
+        if let Err(error) = handshake {
             let _ = conn.control.stop(SHUTDOWN_GRACE).await;
             return Err(error);
         }
@@ -548,6 +565,7 @@ impl Hub {
 
     /// Ends the process for good. Its sessions get an exit and nothing is restarted.
     pub async fn shutdown(&self) {
+        self.ending.send_replace(true);
         let _start = self.start.lock().await;
         let (conn, routes) = {
             let mut st = lock(&self.state);
@@ -681,5 +699,141 @@ fn id_key(id: &Value) -> String {
     match id {
         Value::String(text) => text.clone(),
         other => other.to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+    use async_trait::async_trait;
+    use tokio::{
+        io::{AsyncBufReadExt, BufReader, duplex},
+        sync::{Notify, watch},
+    };
+    use yukioshi_agent_protocol::{ChildControl, ChildIo};
+
+    use super::*;
+
+    struct HangingSpawner {
+        spawns: Arc<AtomicUsize>,
+        stopped: Arc<AtomicBool>,
+        spawned: Arc<Notify>,
+        init_seen: Arc<Notify>,
+    }
+
+    #[async_trait]
+    impl Spawner for HangingSpawner {
+        async fn spawn(&self, _spec: ProcessSpec) -> Result<ChildIo, AgentError> {
+            self.spawns.fetch_add(1, Ordering::SeqCst);
+            self.spawned.notify_one();
+            let (client_in, child_in) = duplex(1 << 16);
+            let (child_out, client_out) = duplex(1 << 16);
+            let (exit_tx, exit_rx) = watch::channel(None);
+            let kill = Arc::new(Notify::new());
+            let kill_wait = kill.clone();
+            let init_seen = self.init_seen.clone();
+            tokio::spawn(async move {
+                let mut reader = BufReader::new(child_in);
+                let mut line = String::new();
+                tokio::select! {
+                    _ = reader.read_line(&mut line) => {
+                        init_seen.notify_one();
+                        kill_wait.notified().await;
+                    }
+                    _ = kill_wait.notified() => {}
+                }
+                drop(child_out);
+                let _ = exit_tx.send(Some(ExitInfo { code: Some(0), signal: None }));
+            });
+            Ok(ChildIo {
+                stdin: Box::new(client_in),
+                stdout: Box::new(client_out),
+                control: Arc::new(HangingChild {
+                    stopped: self.stopped.clone(),
+                    kill,
+                    exit: exit_rx,
+                }),
+            })
+        }
+    }
+
+    struct HangingChild {
+        stopped: Arc<AtomicBool>,
+        kill: Arc<Notify>,
+        exit: watch::Receiver<Option<ExitInfo>>,
+    }
+
+    #[async_trait]
+    impl ChildControl for HangingChild {
+        fn pid(&self) -> Option<u32> {
+            None
+        }
+
+        fn stderr_tail(&self) -> String {
+            String::new()
+        }
+
+        async fn wait(&self) -> ExitInfo {
+            let mut exit = self.exit.clone();
+            match exit.wait_for(Option::is_some).await {
+                Ok(info) => info.clone().unwrap_or_default(),
+                Err(_) => ExitInfo::default(),
+            }
+        }
+
+        async fn stop(&self, _grace: Duration) -> ExitInfo {
+            self.stopped.store(true, Ordering::SeqCst);
+            self.kill.notify_one();
+            self.wait().await
+        }
+    }
+
+    #[tokio::test]
+    async fn shutdown_interrupts_a_starting_server_and_stops_its_process() {
+        let spawns = Arc::new(AtomicUsize::new(0));
+        let stopped = Arc::new(AtomicBool::new(false));
+        let spawned = Arc::new(Notify::new());
+        let init_seen = Arc::new(Notify::new());
+        let spawner = Arc::new(HangingSpawner {
+            spawns: spawns.clone(),
+            stopped: stopped.clone(),
+            spawned: spawned.clone(),
+            init_seen: init_seen.clone(),
+        });
+        let hub = Hub::new(spawner, PathBuf::from("/fake/codex"), Duration::from_secs(10));
+        let cwd = PathBuf::from("/work/session");
+
+        let hub_for_conn = hub.clone();
+        let cwd_for_conn = cwd.clone();
+        let conn_task = tokio::spawn(async move { hub_for_conn.connection(&cwd_for_conn).await });
+
+        tokio::time::timeout(Duration::from_secs(2), spawned.notified())
+            .await
+            .expect("spawner.spawn should be called");
+        tokio::time::timeout(Duration::from_secs(2), init_seen.notified())
+            .await
+            .expect("initialize request should be sent");
+
+        tokio::time::timeout(Duration::from_millis(500), hub.shutdown())
+            .await
+            .expect("shutdown should interrupt an in-flight start within 500ms");
+
+        let conn_result = tokio::time::timeout(Duration::from_millis(500), conn_task)
+            .await
+            .expect("connection task should finish promptly after shutdown")
+            .expect("connection task should not panic");
+        assert!(conn_result.is_err(), "connection() must fail when interrupted by shutdown");
+        assert!(stopped.load(Ordering::SeqCst), "ChildControl::stop must be called");
+
+        let after = tokio::time::timeout(Duration::from_millis(500), hub.connection(&cwd))
+            .await
+            .expect("connection() after shutdown should fail immediately");
+        assert!(after.is_err(), "connection() after shutdown must fail");
+        assert_eq!(
+            spawns.load(Ordering::SeqCst),
+            1,
+            "shutdown must prevent spawning another child"
+        );
     }
 }
