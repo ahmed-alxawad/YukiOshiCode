@@ -1,0 +1,6 @@
+{"dir": "in", "msg": {"id": 1, "method": "initialize", "params": {"clientInfo": {"name": "yukioshi_recorder", "title": null, "version": "0.1.0"}}}}
+{"dir": "out", "msg": {"id": 1, "result": {"platformFamily": "unix", "platformOs": "linux"}}}
+{"dir": "in", "msg": {"method": "initialized", "params": {}}}
+{"dir": "in", "msg": {"id": 14, "method": "account/rateLimits/read"}}
+{"dir": "out", "msg": {"id": 14, "result": {"ordinaryUsageAllowed": true, "rateLimits": {"limitId": "codex", "limitName": null, "normalModelSlug": null, "primary": {"usedPercent": 1, "windowDurationMins": 43200, "resetsAt": 1800548344}, "secondary": null, "rateLimitReachedType": null}, "rateLimitsByLimitId": {"codex": {"limitId": "codex", "limitName": null, "normalModelSlug": null, "primary": {"usedPercent": 1, "windowDurationMins": 43200, "resetsAt": 1800548344}, "secondary": null, "rateLimitReachedType": null}}}}}
+{"dir": "exit", "code": 0}
