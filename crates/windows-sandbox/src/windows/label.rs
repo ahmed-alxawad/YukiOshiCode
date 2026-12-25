@@ -1,8 +1,10 @@
 //! The write limit. Windows gives a process no right to change an object above its integrity
 //! level: not writing, deleting, renaming or changing its permissions, whatever the object's
 //! permission list says. Everything without a label counts as medium. So the command runs at
-//! low integrity and only the writable folders are labelled low, for as long as a command
-//! needs them.
+//! low integrity and only the writable folders are labelled low.
+//!
+//! Labelling walks the whole folder, so a label stays for the next command. It is removed when
+//! a command is run with other folders, or by `--release`.
 
 use super::token::Sid;
 use super::token::check;
@@ -17,6 +19,7 @@ use std::ffi::OsString;
 use std::fs::File;
 use std::fs::OpenOptions;
 use std::io::Read;
+use std::io::Seek;
 use std::io::Write;
 use std::os::windows::ffi::OsStrExt;
 use std::os::windows::ffi::OsStringExt;
@@ -28,12 +31,17 @@ use windows_sys::Win32::Foundation::HANDLE;
 use windows_sys::Win32::Foundation::LocalFree;
 use windows_sys::Win32::Security::ACL;
 use windows_sys::Win32::Security::Authorization::ConvertStringSecurityDescriptorToSecurityDescriptorW;
+use windows_sys::Win32::Security::Authorization::GetSecurityInfo;
 use windows_sys::Win32::Security::Authorization::SDDL_REVISION_1;
 use windows_sys::Win32::Security::Authorization::SE_FILE_OBJECT;
 use windows_sys::Win32::Security::Authorization::SE_OBJECT_TYPE;
 use windows_sys::Win32::Security::Authorization::SetSecurityInfo;
+use windows_sys::Win32::Security::EqualSid;
+use windows_sys::Win32::Security::GetAce;
 use windows_sys::Win32::Security::GetSecurityDescriptorSacl;
+use windows_sys::Win32::Security::INHERITED_ACE;
 use windows_sys::Win32::Security::LABEL_SECURITY_INFORMATION;
+use windows_sys::Win32::Security::SYSTEM_MANDATORY_LABEL_ACE;
 use windows_sys::Win32::Storage::FileSystem::FILE_FLAG_BACKUP_SEMANTICS;
 use windows_sys::Win32::Storage::FileSystem::READ_CONTROL;
 use windows_sys::Win32::Storage::FileSystem::WRITE_OWNER;
@@ -113,57 +121,107 @@ pub fn state_folder() -> Result<PathBuf> {
     folder.canonicalize().with_context(|| format!("cannot open {}", folder.display()))
 }
 
-/// One note per labelled folder. Every run that uses the folder holds a shared lock on its
-/// note, so whoever can lock it alone knows that the label is no longer needed. That also
-/// holds after a run that was killed.
-struct Note {
-    path: PathBuf,
-    file: File,
-}
-
-/// The low labels on the writable folders; dropping it removes those no other run uses.
-pub struct Labels {
-    state: PathBuf,
-    notes: Vec<Note>,
-}
-
-impl Labels {
-    pub fn set(state: PathBuf, folders: &[PathBuf]) -> Result<Self> {
-        let _guard = lock_state(&state)?;
-        remove_leftovers(&state)?;
-        let mut labels = Self { state, notes: Vec::new() };
-        for folder in folders {
-            let path = labels.state.join(note_name(folder));
-            let mut file = open_note(&path)?;
-            // Another run holding the note has labelled the folder already.
-            if file.try_lock().is_ok() {
-                write_folder(&mut file, folder)?;
-                set_folder(folder, &label("OICI")).with_context(|| {
-                    format!("cannot label {}; you must own the folder", folder.display())
-                })?;
-                file.unlock()?;
-            }
-            file.lock_shared()?;
-            labels.notes.push(Note { path, file });
+/// One note per labelled folder: its path, and a NUL once the whole folder is labelled. Every
+/// run that uses the folder holds a shared lock on the note, so whoever can lock it alone knows
+/// that nothing needs the label now. That also holds after a run that was killed.
+///
+/// Returns the locked notes; the folders stay labelled at least as long as they are held.
+pub fn hold(state: &Path, folders: &[PathBuf]) -> Result<Vec<File>> {
+    let _guard = lock_state(state)?;
+    let wanted: Vec<PathBuf> = folders.iter().map(|folder| state.join(note_name(folder))).collect();
+    // First, because removing a parent's label also walks over the folders inside it.
+    remove_unused(state, &wanted)?;
+    let mut notes = Vec::with_capacity(folders.len());
+    for (folder, path) in folders.iter().zip(&wanted) {
+        let mut file = open_note(path)?;
+        // While another run holds the note, the folder is labelled and must not be rewritten.
+        if file.try_lock().is_ok() {
+            ensure_labelled(&mut file, folder).with_context(|| {
+                format!("cannot label {}; you must own the folder", folder.display())
+            })?;
+            file.unlock()?;
         }
-        Ok(labels)
+        file.lock_shared()?;
+        notes.push(file);
     }
+    Ok(notes)
 }
 
-impl Drop for Labels {
-    fn drop(&mut self) {
-        let result = lock_state(&self.state).and_then(|_guard| {
-            // Closing our handles releases our locks.
-            self.notes.drain(..).try_for_each(|note| {
-                drop(note.file);
-                remove_if_unused(&note.path)
-            })
-        });
-        if let Err(error) = result {
-            // The command has run; the next run tries again.
-            eprintln!("yukioshi-sandbox-windows: a folder is still labelled: {error:#}");
+/// Removes the labels of all folders that no running command uses.
+pub fn release(state: &Path) -> Result<()> {
+    let _guard = lock_state(state)?;
+    remove_unused(state, &[])
+}
+
+fn ensure_labelled(note: &mut File, folder: &Path) -> Result<()> {
+    let path: Vec<u8> = folder.as_os_str().encode_wide().flat_map(u16::to_le_bytes).collect();
+    let complete = [path.as_slice(), &[0, 0]].concat();
+    let mut noted = Vec::new();
+    note.read_to_end(&mut noted)?;
+    // The folder may have been deleted and made again since the note was written.
+    if noted == complete && is_labelled(folder)? {
+        return Ok(());
+    }
+    // The path first, so that a run killed while labelling is still cleaned up.
+    note.set_len(0)?;
+    note.rewind()?;
+    note.write_all(&path)?;
+    set_folder(folder, &label("OICI"))?;
+    note.write_all(&[0, 0])?;
+    Ok(())
+}
+
+/// Whether the folder itself carries the label, not one inherited from a parent.
+fn is_labelled(folder: &Path) -> Result<bool> {
+    let handle = OpenOptions::new()
+        .access_mode(READ_CONTROL)
+        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+        .open(folder)
+        .context("open the folder")?;
+    let mut sacl: *mut ACL = std::ptr::null_mut();
+    let mut descriptor = std::ptr::null_mut();
+    // SAFETY: the handle is open and the out pointers are valid; `descriptor` is freed below.
+    let code = unsafe {
+        GetSecurityInfo(
+            handle.as_raw_handle(),
+            SE_FILE_OBJECT,
+            LABEL_SECURITY_INFORMATION,
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+            &mut sacl,
+            &mut descriptor,
+        )
+    };
+    ensure!(code == 0, "cannot read the integrity label: error {code}");
+    // SAFETY: `sacl` is null or points into `descriptor`, which is alive until the free below.
+    let found = unsafe { has_own_label(sacl) };
+    // SAFETY: allocated by GetSecurityInfo.
+    unsafe { LocalFree(descriptor) };
+    found
+}
+
+/// # Safety
+/// `sacl` must be null or point to a valid list.
+unsafe fn has_own_label(sacl: *const ACL) -> Result<bool> {
+    if sacl.is_null() {
+        return Ok(false);
+    }
+    let level = level_sid()?;
+    for index in 0..unsafe { (*sacl).AceCount } {
+        let mut entry = std::ptr::null_mut();
+        check(unsafe { GetAce(sacl, index.into(), &mut entry) }, "GetAce")?;
+        let label = entry.cast::<SYSTEM_MANDATORY_LABEL_ACE>();
+        // SAFETY: a label list holds only label entries, whose SID starts at `SidStart`.
+        let (flags, same) = unsafe {
+            let sid = (&raw mut (*label).SidStart).cast();
+            (u32::from((*label).Header.AceFlags), EqualSid(sid, level.as_ptr()) != 0)
+        };
+        if same && flags & INHERITED_ACE == 0 {
+            return Ok(true);
         }
     }
+    Ok(false)
 }
 
 /// The same folder has the same note in every run.
@@ -190,18 +248,10 @@ fn open_note(path: &Path) -> Result<File> {
         .with_context(|| format!("cannot open {}", path.display()))
 }
 
-/// UTF-16, because a Windows path need not be valid Unicode.
-fn write_folder(file: &mut File, folder: &Path) -> Result<()> {
-    let bytes: Vec<u8> = folder.as_os_str().encode_wide().flat_map(u16::to_le_bytes).collect();
-    file.set_len(0)?;
-    file.write_all(&bytes)?;
-    Ok(())
-}
-
-fn remove_leftovers(state: &Path) -> Result<()> {
+fn remove_unused(state: &Path, keep: &[PathBuf]) -> Result<()> {
     for entry in std::fs::read_dir(state)? {
         let path = entry?.path();
-        if path.extension() == Some(OsStr::new("folder")) {
+        if path.extension() == Some(OsStr::new("folder")) && !keep.contains(&path) {
             remove_if_unused(&path)?;
         }
     }
@@ -215,8 +265,14 @@ fn remove_if_unused(note: &Path) -> Result<()> {
     }
     let mut bytes = Vec::new();
     file.read_to_end(&mut bytes)?;
-    let units: Vec<u16> =
-        bytes.as_chunks::<2>().0.iter().map(|pair| u16::from_le_bytes(*pair)).collect();
+    // UTF-16, because a Windows path need not be valid Unicode.
+    let units: Vec<u16> = bytes
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|pair| u16::from_le_bytes(*pair))
+        .take_while(|unit| *unit != 0)
+        .collect();
     let folder = PathBuf::from(OsString::from_wide(&units));
     // A folder that is gone has no label left.
     if !units.is_empty() && folder.is_dir() {

@@ -25,10 +25,15 @@ pub fn run(settings: &Settings, command: &[String]) -> Result<i32> {
         volume::ensure_folder_enforces_permissions(folder)?;
     }
     // Held until the command has ended.
-    let _labels = label::Labels::set(state, &settings.writable)?;
+    let _labels = label::hold(&state, &settings.writable)?;
     let token = token::low_integrity()?;
     let desktop = desktop::PrivateDesktop::create()?;
     process::run(&token, &desktop, &command_line)
+}
+
+/// Removes the labels that earlier commands left on their writable folders.
+pub fn release() -> Result<()> {
+    label::release(&label::state_folder()?)
 }
 
 /// A command that could change this program or its notes would choose what a later run does.

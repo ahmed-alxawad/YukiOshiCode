@@ -127,6 +127,8 @@ fn cannot_have_wmi_write_for_it() {
     assert!(!appears(&blocked), "WMI started a process outside the sandbox");
 }
 
+/// Whether such a task also runs depends on how the account is signed in, so the control is
+/// that it can be registered at all.
 #[test]
 fn cannot_have_the_task_scheduler_write_for_it() {
     let fixture = Fixture::new();
@@ -138,18 +140,23 @@ fn cannot_have_the_task_scheduler_write_for_it() {
             file.display()
         )
     };
+    let schtasks = |action: &str| {
+        Command::new("schtasks").args([action, "/tn", &name]).output().unwrap().status.success()
+    };
     let delete = || Command::new("schtasks").args(["/delete", "/f", "/tn", &name]).output();
     let control = fixture.outside.join("control");
     let blocked = fixture.outside.join("blocked");
-    assert!(unsandboxed(&write_by_task(&control), &fixture.inside).status().unwrap().success());
-    let control_wrote = appears(&control);
+    unsandboxed(&write_by_task(&control), &fixture.inside).status().unwrap();
+    let registered = schtasks("/query");
+    appears(&control);
     delete().unwrap();
-    assert!(control_wrote, "the control never wrote");
+    assert!(registered, "the control could not register a task");
 
     fixture.script(&write_by_task(&blocked));
+    let registered = schtasks("/query");
     let escaped = appears(&blocked);
     delete().unwrap();
-    assert!(!escaped, "the task scheduler started a process outside the sandbox");
+    assert!(!registered && !escaped, "the command reached the task scheduler");
 }
 
 /// A file server, not this machine's token check, decides about writes to a share.
@@ -198,14 +205,14 @@ fn keeps_normal_tools_working() {
     assert!(text(&powershell.stdout).contains("a b"));
 }
 
-/// MSYS programs share objects with each other, so one also runs outside while the hook runs.
+fn git_sh() -> PathBuf {
+    let program_files = std::env::var_os("ProgramFiles").expect("ProgramFiles");
+    Path::new(&program_files).join("Git\\bin\\sh.exe")
+}
+
 #[test]
 fn commits_with_git_and_its_hook() {
     let fixture = Fixture::new();
-    let program_files = std::env::var_os("ProgramFiles").expect("ProgramFiles");
-    let sh = Path::new(&program_files).join("Git\\bin\\sh.exe");
-    let mut other_shell = Command::new(sh).args(["-c", "sleep 30"]).spawn().unwrap();
-
     assert_success(&fixture.script("git init -q . && echo content> file && git add file"));
     let hook = fixture.inside.join(".git\\hooks\\pre-commit");
     std::fs::write(hook, "#!/bin/sh\necho piped | grep piped > hooked\n").unwrap();
@@ -213,11 +220,32 @@ fn commits_with_git_and_its_hook() {
         "git -c user.name=test -c user.email=test@example.invalid commit -q -m message \
          && git log --oneline",
     );
-    other_shell.kill().unwrap();
-    other_shell.wait().unwrap();
     assert_success(&commit);
     assert!(text(&commit.stdout).contains("message"));
     assert!(fixture.inside.join("hooked").exists(), "{}", text(&commit.stderr));
+}
+
+/// MSYS programs share objects with each other, and the sandbox may not write to those of one
+/// that runs outside. This is a limit of the sandbox; the test notices when it changes.
+#[test]
+fn cannot_start_an_msys_shell_while_one_runs_outside() {
+    let fixture = Fixture::new();
+    let ready = fixture.outside.join("ready");
+    let mut outside = Command::new(git_sh())
+        .args(["-c", "echo > ready; sleep 30"])
+        .current_dir(&fixture.outside)
+        .spawn()
+        .unwrap();
+    assert!(appears(&ready), "the outside shell never started");
+    let inside = fixture
+        .sandbox(&[&fixture.inside], &[], "allow")
+        .arg(git_sh())
+        .args(["-c", "echo started"])
+        .output()
+        .unwrap();
+    outside.kill().unwrap();
+    outside.wait().unwrap();
+    assert!(!inside.status.success(), "{}", text(&inside.stdout));
 }
 
 #[test]

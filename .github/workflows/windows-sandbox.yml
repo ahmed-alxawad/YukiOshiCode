@@ -45,12 +45,3 @@ jobs:
       - name: Test with FAT and exFAT volumes attached
         if: ${{ !cancelled() }}
         run: ../../.github/scripts/windows-sandbox-fat.ps1
-
-      # Temporary: would a level below Low also close the folders Windows labels Low?
-      - name: Experiment with a lower level
-        if: ${{ !cancelled() }}
-        continue-on-error: true
-        run: |
-          $file = 'src/windows/label.rs'
-          (Get-Content $file -Raw).Replace('S-1-16-4096', 'S-1-16-2048') | Set-Content $file
-          cargo test --locked --no-fail-fast -- --test-threads=1
