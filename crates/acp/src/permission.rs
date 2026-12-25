@@ -13,6 +13,9 @@ use crate::{files, wire::clip};
 
 const TARGET_LIMIT: usize = 512;
 const TITLE_LIMIT: usize = 200;
+const LISTED_LIMIT: usize = 20;
+const NO_ONE_TIME_ALLOW: &str = "The agent offers no one-time allow for this request, so it was \
+refused. An allow the agent keeps would outlast this job, so it is never chosen.";
 
 /// One choice the agent offered with a permission request.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -45,6 +48,7 @@ pub fn ask_from_permission(id: String, params: &Value, cwd: &Path) -> Ask {
     let title = text_or(tool_call.get("title"), "Permission requested", TITLE_LIMIT);
     let named = named_targets(tool_call, action, cwd);
     let target = request_target(&named);
+    let detail = listed_names(&named, target.as_ref());
     let choices: Vec<Choice> = params
         .get("options")
         .and_then(Value::as_array)
@@ -74,7 +78,7 @@ pub fn ask_from_permission(id: String, params: &Value, cwd: &Path) -> Ask {
             id,
             kind: RequestKind::Permission,
             title,
-            detail: None,
+            detail,
             action: Some(action),
             target,
             options,
@@ -103,6 +107,33 @@ pub fn permission_outcome(choices: &[Choice], answer: &Answer) -> Option<Value> 
     Some(json!({ "outcome": { "outcome": "selected", "optionId": option_id } }))
 }
 
+/// The reply that settles a request the adapter answers itself, with the answer the user sees.
+#[derive(Debug, Clone)]
+pub struct Settled {
+    pub outcome: Value,
+    pub answer: Answer,
+    pub notice: Option<&'static str>,
+}
+
+/// Settles a request without the user, from the policy's verdict. An allow needs the agent's
+/// one-time option, so a request without one is refused. Returns `None` when the user must answer.
+pub fn settle(choices: &[Choice], verdict: Verdict) -> Option<Settled> {
+    let has_one_time_allow = choices.iter().any(|choice| choice.kind == "allow_once");
+    let (decision, notice) = match verdict {
+        Verdict::Ask if has_one_time_allow => return None,
+        Verdict::Allow if has_one_time_allow => (Decision::Allow, None),
+        Verdict::Deny => (Decision::Deny, None),
+        Verdict::Ask | Verdict::Allow => (Decision::Deny, Some(NO_ONE_TIME_ALLOW)),
+    };
+    let answer = Answer { decision, scope: Scope::Once, option: None, text: None };
+    let outcome = permission_outcome(choices, &answer).unwrap_or_else(cancelled);
+    Some(Settled { outcome, answer, notice })
+}
+
+fn cancelled() -> Value {
+    json!({ "outcome": { "outcome": "cancelled" } })
+}
+
 /// The reply the agent expects for an answer to a question.
 pub fn elicitation_result(answer: &Answer) -> Value {
     match answer.decision {
@@ -115,27 +146,17 @@ pub fn elicitation_result(answer: &Answer) -> Value {
     }
 }
 
-/// The option id that carries the answer, or `None` when the agent offered no such option.
+/// The option id that carries the answer, or `None` when the agent offered no such option. An allow
+/// is always the one-time option: the engine keeps session approvals, not the agent.
 fn choose(choices: &[Choice], answer: &Answer) -> Option<String> {
-    let wanted: &[&str] = match (answer.decision, answer.scope) {
-        (Decision::Allow, Scope::Session) => &["allow_always", "allow_once"],
-        (Decision::Allow, Scope::Once) => &["allow_once", "allow_always"],
-        (Decision::Deny, _) => &["reject_once", "reject_always"],
-        (Decision::Reply, _) => return None,
+    let wanted: &[&str] = match answer.decision {
+        Decision::Allow => &["allow_once"],
+        Decision::Deny => &["reject_once", "reject_always"],
+        Decision::Reply => return None,
     };
     wanted.iter().find_map(|kind| {
         choices.iter().find(|choice| choice.kind == *kind).map(|choice| choice.option_id.clone())
     })
-}
-
-/// The answer the policy gives on its own, for a rule that decides.
-pub fn automatic_answer(verdict: Verdict) -> Option<Answer> {
-    let decision = match verdict {
-        Verdict::Allow => Decision::Allow,
-        Verdict::Deny => Decision::Deny,
-        Verdict::Ask => return None,
-    };
-    Some(Answer { decision, scope: Scope::Once, option: None, text: None })
 }
 
 /// Decides one action on what it names against the policy. Editing or reading outside the working
@@ -148,9 +169,9 @@ pub fn verdict(
     named: &[String],
     cwd: &Path,
 ) -> Verdict {
+    let named: Vec<String> = named.iter().filter(|name| !name.trim().is_empty()).cloned().collect();
     let is_path = matches!(action, Action::Edit | Action::Read);
-    let outside = is_path
-        && named.iter().any(|path| !path.is_empty() && !files::inside(cwd, Path::new(path)));
+    let outside = is_path && named.iter().any(|path| !files::inside(cwd, Path::new(path)));
     if outside {
         return Verdict::Deny;
     }
@@ -159,7 +180,7 @@ pub fn verdict(
     match decide_permission(policy, project, action, &targets) {
         Some(Effect::Deny) => Verdict::Deny,
         Some(_) => Verdict::Allow,
-        None if reads_inside_by_default(policy, action, named) => Verdict::Allow,
+        None if reads_inside_by_default(policy, action, &named) => Verdict::Allow,
         None => Verdict::Ask,
     }
 }
@@ -185,6 +206,11 @@ fn action_for_kind(kind: &str) -> Action {
 /// Every path or command a request names. A file change lists its paths in `locations` unless the
 /// raw input names one. A tool has no target of its own, so its title stands in for its name.
 fn named_targets(tool_call: &Value, action: Action, cwd: &Path) -> Vec<String> {
+    let names = named_in(tool_call, action, cwd);
+    names.into_iter().filter(|name| !name.trim().is_empty()).collect()
+}
+
+fn named_in(tool_call: &Value, action: Action, cwd: &Path) -> Vec<String> {
     let input = tool_call.get("rawInput");
     let from_input =
         |keys: &[&str]| keys.iter().find_map(|key| input?.get(*key)?.as_str().map(str::to_string));
@@ -223,13 +249,29 @@ fn same_place(cwd: &Path, first: &str, second: &str) -> bool {
     absolute_in(&cwd.to_string_lossy(), first) == absolute_in(&cwd.to_string_lossy(), second)
 }
 
-/// The target the user and the engine see. A target too long to show whole is left out, because a
-/// clipped text could hide a chained command from the rules.
-fn request_target(named: &[String]) -> Option<String> {
+/// The target the user and the engine see. It is given only when it names the whole request: one
+/// name, not blank, and short enough to show whole, since a clipped text could hide a chained
+/// command from the rules.
+pub fn request_target(named: &[String]) -> Option<String> {
     match named {
-        [only] if only.len() <= TARGET_LIMIT => Some(only.clone()),
+        [only] if !only.trim().is_empty() && only.len() <= TARGET_LIMIT => Some(only.clone()),
         _ => None,
     }
+}
+
+/// Every name a request without a target touches, for the user to see. A target that names the
+/// request already shows it, so there is nothing to list then.
+fn listed_names(named: &[String], target: Option<&String>) -> Option<String> {
+    if target.is_some() || named.is_empty() {
+        return None;
+    }
+    let shown = named.iter().take(LISTED_LIMIT).cloned().collect::<Vec<_>>();
+    let left = named.len() - shown.len();
+    let mut text = shown.join("\n");
+    if left > 0 {
+        text.push_str(&format!("\n... and {left} more not listed"));
+    }
+    Some(text)
 }
 
 fn text_or(value: Option<&Value>, fallback: &str, limit: usize) -> String {
@@ -404,6 +446,95 @@ mod tests {
         let ask = ask_from_permission("p".into(), &params, Path::new("/"));
         assert_eq!(ask.request.action, Some(Action::Command));
         assert_eq!(ask.request.target.as_deref(), Some("cargo test"));
+    }
+
+    #[test]
+    fn a_name_that_is_blank_is_not_named_nor_targeted() {
+        let params = json!({
+            "toolCall": { "title": "", "kind": "execute", "rawInput": { "command": "" } },
+            "options": []
+        });
+        let ask = ask_from_permission("p".into(), &params, Path::new("/"));
+        assert!(ask.named.is_empty());
+        assert_eq!(ask.request.target, None);
+    }
+
+    #[test]
+    fn a_blank_name_is_never_allowed_by_a_wildcard() {
+        let p = policy(Access::Project, false, vec![rule(Action::Command, "*", Effect::Allow)]);
+        let root = root_at(Path::new("/"));
+        assert_eq!(verdict(&p, &root, Action::Command, &named(""), Path::new("/")), Verdict::Ask);
+    }
+
+    #[test]
+    fn a_file_change_of_several_files_lists_them_in_the_detail() {
+        let params = json!({
+            "toolCall": { "title": "write", "kind": "edit",
+                "locations": [{ "path": "/w/a.txt" }, { "path": "/w/b.txt" }] },
+            "options": []
+        });
+        let ask = ask_from_permission("p".into(), &params, Path::new("/w"));
+        assert_eq!(ask.request.target, None);
+        let detail = ask.request.detail.unwrap_or_default();
+        assert!(detail.contains("/w/a.txt") && detail.contains("/w/b.txt"), "{detail}");
+    }
+
+    #[test]
+    fn a_file_change_of_many_files_says_how_many_are_left_out() {
+        let locations: Vec<Value> =
+            (0..25).map(|i| json!({ "path": format!("/w/f{i}.txt") })).collect();
+        let params = json!({
+            "toolCall": { "title": "write", "kind": "edit", "locations": locations },
+            "options": []
+        });
+        let ask = ask_from_permission("p".into(), &params, Path::new("/w"));
+        let detail = ask.request.detail.unwrap_or_default();
+        assert!(detail.contains("/w/f0.txt") && detail.contains("5 more"), "{detail}");
+    }
+
+    #[test]
+    fn an_allow_is_only_ever_the_one_time_option() {
+        let choices = vec![
+            Choice { option_id: "always".into(), kind: "allow_always".into() },
+            Choice { option_id: "once".into(), kind: "allow_once".into() },
+        ];
+        let session =
+            Answer { decision: Decision::Allow, scope: Scope::Session, option: None, text: None };
+        assert_eq!(
+            permission_outcome(&choices, &session),
+            Some(json!({ "outcome": { "outcome": "selected", "optionId": "once" } }))
+        );
+        let only_always = &choices[..1];
+        assert_eq!(permission_outcome(only_always, &session), None);
+        assert_eq!(
+            permission_outcome(only_always, &Answer { scope: Scope::Once, ..session }),
+            None
+        );
+    }
+
+    #[test]
+    fn a_request_without_a_one_time_allow_is_refused_with_a_notice() {
+        let choices = vec![
+            Choice { option_id: "always".into(), kind: "allow_always".into() },
+            Choice { option_id: "reject".into(), kind: "reject_once".into() },
+        ];
+        let settled = settle(&choices, Verdict::Allow).expect("settled");
+        assert_eq!(settled.answer.decision, Decision::Deny);
+        assert_eq!(
+            settled.outcome,
+            json!({ "outcome": { "outcome": "selected", "optionId": "reject" } })
+        );
+        assert!(settled.notice.is_some());
+        assert!(settle(&choices, Verdict::Ask).is_some());
+    }
+
+    #[test]
+    fn a_request_with_a_one_time_allow_is_left_to_the_user_or_allowed() {
+        let choices = vec![Choice { option_id: "once".into(), kind: "allow_once".into() }];
+        assert!(settle(&choices, Verdict::Ask).is_none());
+        let settled = settle(&choices, Verdict::Allow).expect("settled");
+        assert_eq!(settled.answer.decision, Decision::Allow);
+        assert_eq!(settled.notice, None);
     }
 
     #[test]

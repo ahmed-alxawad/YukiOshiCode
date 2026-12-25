@@ -438,16 +438,12 @@ impl Shared {
         let ask = permission::ask_from_permission(key.clone(), params, &cwd);
         let action = ask.request.action.unwrap_or(Action::Tool);
         let verdict = permission::verdict(&policy, &project, action, &ask.named, &cwd);
-        let automatic = permission::automatic_answer(verdict).and_then(|answer| {
-            permission::permission_outcome(&ask.choices, &answer).map(|outcome| (answer, outcome))
-        });
-        if let Some((answer, outcome)) = automatic {
-            send_all(
-                &sink,
-                vec![request_event(ask.request.clone()), closed_event(&key, Some(answer))],
-            )
-            .await;
-            return self.reply(rpc_id, Ok(outcome)).await;
+        if let Some(settled) = permission::settle(&ask.choices, verdict) {
+            let mut events = vec![request_event(ask.request.clone())];
+            events.extend(settled.notice.map(notice_event));
+            events.push(closed_event(&key, Some(settled.answer)));
+            send_all(&sink, events).await;
+            return self.reply(rpc_id, Ok(settled.outcome)).await;
         }
         let entry = Waiting::Permission {
             session: session.to_string(),
@@ -525,7 +521,7 @@ impl Shared {
                     title: "Read a file".into(),
                     detail: None,
                     action: Some(Action::Read),
-                    target: Some(read.path.clone()),
+                    target: permission::request_target(named),
                     options: Vec::new(),
                 };
                 send_all(&view.sink, vec![request_event(request)]).await;
@@ -662,6 +658,10 @@ fn request_event(request: Request) -> AdapterEvent {
 
 fn closed_event(key: &str, answer: Option<Answer>) -> AdapterEvent {
     AdapterEvent::from(EventBody::RequestClosed { id: key.to_string(), answer })
+}
+
+fn notice_event(text: &str) -> AdapterEvent {
+    AdapterEvent::from(EventBody::Notice { level: Level::Warning, text: text.to_string() })
 }
 
 fn notice(level: Level, text: &str) -> AdapterEvent {
