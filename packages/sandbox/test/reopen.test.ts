@@ -68,3 +68,48 @@ describe("reopened folders", () => {
     )
   })
 })
+
+// Binding a reopened folder again must not lift the pins on the git folders beneath it.
+describe("reopened folders and git", () => {
+  for (const [name, open] of [
+    ["the repository itself", "open/repo"],
+    ["a folder above the repository", "open"],
+  ] as const) {
+    test.skipIf(process.platform === "win32")(`${name}: .git cannot be replaced`, async () => {
+      const base = path.join(root, `git-${open.replace("/", "-")}`)
+      const repo = path.join(base, "open", "repo")
+      mkdirSync(repo, { recursive: true })
+      expect(spawnSync("git", ["init", "-q", repo]).status).toBe(0)
+      const folder = path.join(base, open === "open" ? "open" : "open/repo")
+      const withGit: Profile = {
+        ...profile,
+        filesystem: {
+          allowWrite: [subtree(folder)],
+          denyWrite: [],
+          reopen: [subtree(folder)],
+          denyNames: [],
+          git: { roots: [repo], home: base },
+        },
+      }
+      await Effect.runPromise(
+        run(
+          withGit,
+          Effect.gen(function* () {
+            const launch = yield* prepare({
+              command: "echo ran > ran && mv .git moved && mkdir .git && echo x > .git/config",
+              args: [],
+              cwd: repo,
+              shell: "/bin/sh",
+              environment: {},
+            })
+            const result = spawnSync(launch.command, [...launch.args], { cwd: repo, encoding: "utf8" })
+            // The command ran, and it was the rename that the sandbox refused.
+            expect(result.stderr).toContain("busy")
+          }).pipe(Effect.scoped),
+        ),
+      )
+      expect(existsSync(path.join(repo, "moved"))).toBe(false)
+      expect(existsSync(path.join(repo, ".git", "HEAD"))).toBe(true)
+    })
+  }
+})
