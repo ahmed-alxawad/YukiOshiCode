@@ -1,5 +1,5 @@
 import { Effect } from "effect"
-import type { AgentsClient, Answer, JobInfo, PlanRequest, Policy } from "@yukioshi/agents"
+import type { AgentsClient, Answer, JobInfo, JobSpec, PlanRequest, Policy } from "@yukioshi/agents"
 import * as Actions from "./actions"
 import { inProject, startSpec } from "./job"
 import type { Request } from "./request"
@@ -25,7 +25,7 @@ export function run(context: RunContext, request: Request): Effect.Effect<unknow
         return yield* promise(Actions.list(context.client))
       case "start": {
         const policy = yield* context.policyFor()
-        const spec = startSpec(request, { cwd: context.directory, policy, settings: context.settings })
+        const spec = yield* chooseAgent(context, startSpec(request, { cwd: context.directory, policy, settings: context.settings }))
         const info = yield* promise(Actions.start(context.client, spec))
         context.started?.(info.id, info.last_seq)
         return info
@@ -92,11 +92,33 @@ function answerOf(request: Extract<Request, { action: "answer" }>): Answer {
 }
 
 function planRequest(request: Extract<Request, { action: "plan" }>, settings: AgentsSettings): Partial<PlanRequest> {
-  const reserve = settings.reservePercent
   return {
     agent: request.agent,
     model: request.model ?? null,
     prompt: request.prompt ?? null,
-    reserve: { claude: reserve, codex: reserve, antigravity: reserve, opencode: reserve },
+    reserve: reserveOf(settings),
   }
+}
+
+function reserveOf(settings: AgentsSettings): NonNullable<PlanRequest["reserve"]> {
+  const reserve = settings.reservePercent
+  return { claude: reserve, codex: reserve, antigravity: reserve, opencode: reserve }
+}
+
+/**
+ * A job with agent auto takes the agent of a plan made with the reserve of the settings. The backend
+ * would plan without it, so the reserve has to be asked for here.
+ */
+function chooseAgent(context: RunContext, spec: JobSpec): Effect.Effect<JobSpec, Error> {
+  if (spec.agent !== "auto") return Effect.succeed(spec)
+  return promise(
+    Actions.plan(context.client, { model: spec.model, prompt: spec.prompt, reserve: reserveOf(context.settings) }),
+  ).pipe(
+    Effect.map((plan) => ({
+      ...spec,
+      agent: plan.agent,
+      model: spec.model ?? plan.model,
+      effort: spec.effort ?? plan.effort,
+    })),
+  )
 }
