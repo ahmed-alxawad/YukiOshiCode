@@ -765,7 +765,7 @@ Off by default (`local`). In your global config only (a project config cannot se
 - **ssh**: `ssh -o BatchMode=yes -o StrictHostKeyChecking=yes [-i key] user@host -- cd '<project folder>' 2>/dev/null || <warning>; sh -c '<quoted command>'`. The command runs in the same path on the remote host when it exists there; otherwise it runs in the remote home folder and prints a warning. No password prompts, the host must already be in `known_hosts`, the command is quoted so it stays one remote command. Abort and timeout kill the local ssh client.
 - Permissions are decided before anything runs, exactly as for local commands.
 - The read, edit and write tools stay local. With docker the shell sees the same files because the project is mounted. With ssh it does NOT: the remote machine sees different files than your edits unless you sync them yourself.
-- The OS sandbox is not combined with these backends (the container or remote host is the sandbox). `sandbox.enabled` together with `ssh` is refused with an error; with docker it is not applied.
+- The OS sandbox is not combined with these backends (the container or remote host is the sandbox). `sandbox.enabled: true` together with `ssh` is refused with an error; the default does not apply to either backend.
 
 ## Learning nudges
 
@@ -821,14 +821,15 @@ To protect your system, YukiOshi installs only non-executable parts of a Claude 
 
 ## OS sandbox
 
-Off by default. With `"sandbox": { "enabled": true }`, shell commands run inside
-bubblewrap (Linux) or `sandbox-exec` (macOS) with writes limited to the project
-and `writablePaths`, and the file-edit tools are held to the same boundary.
-There is no Windows backend: on Windows, `sandbox.enabled: true` makes shell
-commands fail closed with an explanation, and with it off they run without an OS
-sandbox, protected by permission rules and review mode only. Run
-`yukioshi debug sandbox` to see what applies on your machine. The per-platform
-table is in [Permissions and safety](permissions-and-safety.md#platform-support).
+On by default on Linux (bubblewrap) and macOS (`sandbox-exec`) wherever it can
+be started. Shell commands the model starts can write to the project, the
+temporary folder and package download caches, commit with git, and cannot read
+private keys or sign-in data. A command that needs more asks you first
+(permission `unsandboxed`). `"sandbox": { "enabled": false }` turns it off;
+`true` refuses commands when it cannot run. There is no Windows backend:
+commands there run under permission rules and review mode. Run
+`yukioshi debug sandbox` to see what applies on your machine. Details are in
+[Permissions and safety](permissions-and-safety.md#os-sandbox).
 
 ## Also included
 

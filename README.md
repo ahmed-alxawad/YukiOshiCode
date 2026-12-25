@@ -17,8 +17,8 @@
 
 YukiOshi Code (`yukioshi`) is a coding agent that runs in your terminal. It
 reads and edits your code, runs commands, and works through multi-step tasks
-with the model provider you choose. Permission modes, an optional OS sandbox,
-repository trust, and hard safety blocks keep it inside the limits you set.
+with the model provider you choose. Permission modes, an OS sandbox on Linux and
+macOS, repository trust, and hard safety blocks keep it inside the limits you set.
 
 YukiOshi Code is proprietary, closed-source software. See
 [License](#license).
@@ -94,9 +94,9 @@ yukioshi run -c "now add a test for it"   # continue the last session
   [Features](docs/features.md#browser-automation)
 - **Safe in unfamiliar repositories.** A repository's hooks, plugins, local MCP
   servers, and custom LSP and formatter commands run only after you trust it,
-  and trust lapses when that configuration changes. An optional OS sandbox
-  confines shell commands and file edits to the project on Linux and macOS;
-  there is no sandbox backend on Windows
+  and trust lapses when that configuration changes. On Linux and macOS, an OS
+  sandbox is on by default: shell commands write only to the project and caches
+  and cannot read private keys; there is no sandbox backend on Windows
   ([platform support](docs/permissions-and-safety.md#platform-support)).
 - **Credentials stay in your OS keychain**, not in plain files.
 - **Evidence, not claims.** Optional post-turn verification runs your project's

@@ -146,59 +146,88 @@ personal skill.
 
 ## OS sandbox
 
-Off by default. When enabled, every shell command runs inside the operating
-system's sandbox: bubblewrap on Linux (install the `bubblewrap` package) and
-`sandbox-exec` on macOS.
+On Linux and macOS, shell commands the model starts run inside the operating
+system's sandbox by default: bubblewrap on Linux (the `bubblewrap` package) and
+`sandbox-exec` on macOS. YukiOshi finds out by starting it once in your project.
+
+| `sandbox.enabled` | Where the sandbox starts | Where it cannot start |
+| --- | --- | --- |
+| not set (default) | commands run inside it | commands run under the permission rules only, with one notice per session that names the fix |
+| `true` | commands run inside it | commands are refused |
+| `false` | commands run without it | commands run without it |
+
+A project you have not trusted can only make this stricter. With a docker or
+ssh shell backend the default does not apply.
 
 ```json
-{ "sandbox": { "enabled": true, "network": "deny", "writablePaths": ["~/.cache/my-tool"] } }
+{ "sandbox": { "network": "deny", "writablePaths": ["~/.cache/my-tool"] } }
 ```
 
-- Only the project, YukiOshi's own folders, and `writablePaths` are writable.
-  Entries may start with `~`; relative entries are resolved from the project
-  root.
-- `.git` folders stay read-only.
-- `"network": "deny"` cuts network access for sandboxed commands; the default
-  is `"allow"`.
-- YukiOshi's file-editing tools (`edit`, `write`, and `apply_patch`) are held
-  to the same boundary.
-- YukiOshi's own configuration, state (project trust, audit log, schedules),
-  installed binaries and credentials stay read-only, even though they are
-  YukiOshi's folders, so a command cannot turn the sandbox off or pre-approve
-  itself. List one in `writablePaths` to opt it back in.
+Inside the sandbox:
+
+- **Writable:** the project, YukiOshi's own folders and temporary folder
+  (`$TMPDIR` points there; the rest of `/tmp` is read-only), `writablePaths`,
+  and the download caches of package managers (such as `~/.npm/_cacache`,
+  `~/.bun/install/cache`, `~/.cargo/registry`, `~/go/pkg/mod`), never folders
+  programs are started from.
+- **Git:** `.git` is writable, including the shared folder of a linked
+  worktree, so committing, stashing and branching work. Config files, hooks and
+  the files that lead git to another config or hooks folder are read-only, also
+  for submodules and worktrees, and `.git` cannot be renamed or replaced.
+  Commands that write the config (`git remote add`, `git push -u`,
+  `git checkout --track`, `git branch -d`) need to run outside the sandbox.
+- **Hidden, for reading and writing:** `~/.ssh`, `~/.aws`, `~/.gnupg`, browser
+  profiles, YukiOshi's credential files and database, and the `agents` folder
+  in its data folder.
+- **Read-only although they are YukiOshi's:** configuration, state (project
+  trust, audit log, schedules) and installed binaries, so a command cannot turn
+  the sandbox off or approve itself.
+- **Network:** allowed by default; `"network": "deny"` cuts it.
+
+With `sandbox.enabled: true`, the file tools (`edit`, `write`, `apply_patch`)
+are held to the same write boundary.
+
+### Running one command outside the sandbox
+
+Some commands need more, `git push` over SSH for example. The model can ask to
+run one command outside the sandbox and has to give a reason. This is the
+permission `unsandboxed`. It always asks you, also in `auto` and `auto-all`
+mode and when a `*` rule allows everything, and it is refused when no one can
+answer (`yukioshi run`, scheduled runs, triggers). Only a rule for exactly this
+permission in your own global config allows it without asking:
+
+```json
+{ "permission": { "unsandboxed": { "git push*": "allow" } } }
+```
+
+A deny rule and plan mode still refuse it. Commands you type yourself in shell
+mode (`!`) are not sandboxed.
 
 ### Platform support
 
 | | Linux | macOS | Windows |
 | --- | --- | --- | --- |
-| Backend | bubblewrap (`bubblewrap` package) | `sandbox-exec` | none |
-| Shell commands: writes limited to the project and allowed folders | yes | yes | no |
-| Shell commands: `"network": "deny"` | yes | yes | no |
-| Shell commands: reads limited | no | no | no |
-| File-edit tools (`edit`, `write`, `apply_patch`) held to the write boundary | yes, checked by YukiOshi | yes, checked by YukiOshi | yes, checked by YukiOshi |
-| `sandbox.enabled: true` and the backend is missing | shell commands are refused | shell commands are refused | shell commands are refused |
-| `sandbox.enabled: false` (default) | shell commands run unconfined | shell commands run unconfined | shell commands run unconfined |
+| Backend | bubblewrap | `sandbox-exec` | none |
+| On by default | yes, where it starts | yes, where it starts | no |
+| Writes limited, private keys hidden | yes | yes | no |
+| `"network": "deny"` | yes | yes | no |
 
-On Windows there is no OS sandbox, so with `sandbox.enabled: true` every shell
-command is refused with a message saying so. To use YukiOshi there, leave the
-sandbox off and rely on permission rules and review mode. The same refusal
-applies to any other system without a backend. `yukioshi debug sandbox` (or
-`--format json`) shows what applies on the machine you are on, and
-`yukioshi debug info` includes one line about it.
+`yukioshi debug sandbox` (or `--format json`) and `yukioshi doctor` show what
+applies on your machine and how to fix it. Ubuntu 24.04 and later block the
+user namespaces bubblewrap needs until
+`sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`. On Windows,
+run YukiOshi Code inside WSL to have a sandbox.
 
 What the sandbox does not do:
 
-- It restricts writing, not reading. Commands can read any file your user can,
-  including `~/.ssh`, and they receive YukiOshi's environment variables,
-  including API keys. With the default `"network": "allow"` they can send what
-  they read anywhere.
-- Only the shell command is sandboxed. Hooks, local MCP servers, language
-  servers, formatters, and webhooks run outside it.
-- On Linux, host unix sockets for D-Bus, Docker, SSH agents, and tmux are
-  hidden, but other sockets you keep in your home directory are not. On
-  `"network": "allow"` the command shares the host's network, including
-  abstract sockets.
-- `/tmp` is the host's and read-only except `/tmp/yukioshi`.
+- Other files your user can read stay readable, and commands receive
+  YukiOshi's environment variables, including API keys. With the network
+  allowed they can send what they read anywhere.
+- Only shell commands are sandboxed. Hooks, local MCP servers, language
+  servers, formatters, webhooks and delegated agent programs run outside it.
+- On Linux, the D-Bus, Docker, SSH agent and tmux sockets are hidden, but other
+  sockets are not, and with the network allowed a command shares the host's
+  network, including abstract sockets.
 - There is no memory or process limit; a command ends at its timeout (two
   minutes by default).
 

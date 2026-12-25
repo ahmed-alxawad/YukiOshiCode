@@ -66,6 +66,9 @@ jobs:
             test/server/httpapi-v2-pty.test.ts \
             test/tool/shell.test.ts \
             ../sandbox/test/platform-case.test.ts \
+            test/tool/sandbox-default.test.ts \
+            test/permission/sandbox-escape.test.ts \
+            ../sandbox/test/blocks.test.ts \
             ../core/test/global.test.ts \
             ../core/test/ripgrep-fallback.test.ts
 
