@@ -8,7 +8,9 @@ use tokio::{
     task::JoinHandle,
     time::{Instant, timeout, timeout_at},
 };
-use yukioshi_agent_protocol::{Adapter, AdapterEvent, AgentError, Answer, SendMode, SessionSpec};
+use yukioshi_agent_protocol::{
+    Adapter, AdapterEvent, AgentError, Answer, Scope, SendMode, Session, SessionSpec,
+};
 
 const OPEN_TIMEOUT: Duration = Duration::from_secs(120);
 const CALL_TIMEOUT: Duration = Duration::from_secs(60);
@@ -120,7 +122,7 @@ where
                 }
             }
             Command::Answer(id, answer) => {
-                if let Err(error) = call(session.answer(&id, answer), CALL_TIMEOUT).await {
+                if let Err(error) = respond(&*session, &id, answer).await {
                     report(Report::Failed(error)).await;
                 }
             }
@@ -138,6 +140,16 @@ where
         Ok(Err(error)) => tracing::warn!(%error, "closing a session failed"),
         Err(_) => tracing::warn!("closing a session took too long"),
     }
+}
+
+/// An agent that cannot approve for a whole session is answered once; the job table remembers.
+async fn respond(session: &dyn Session, id: &str, answer: Answer) -> Result<(), AgentError> {
+    let first = call(session.answer(id, answer.clone()), CALL_TIMEOUT).await;
+    if matches!(first, Err(AgentError::Unsupported(_))) && answer.scope == Scope::Session {
+        let once = Answer { scope: Scope::Once, ..answer };
+        return call(session.answer(id, once), CALL_TIMEOUT).await;
+    }
+    first
 }
 
 async fn call(

@@ -376,8 +376,7 @@ async fn a_stopped_and_resumed_job_waits_until_the_old_session_is_gone() {
     h.call("job.stop", json!({"job": job.id})).await.unwrap();
     h.call("job.resume", json!({"job": job.id})).await.unwrap();
     // The hung call is given up after its time limit; only then the session closes.
-    tokio::time::pause();
-    let new = h.agent_after(std::time::Duration::from_secs(30)).await;
+    let new = h.agent_after(std::time::Duration::from_secs(20)).await;
     assert!(old.was_closed(), "two processes on one session");
     assert_eq!(new.spec.resume.as_deref(), Some("native-1"));
 }
@@ -421,4 +420,23 @@ async fn a_line_is_not_cut_by_time_or_by_events_on_the_side() {
         h.stored(&job.id).into_iter().filter(|event| event["type"] == "text").collect();
     assert_eq!(deltas.len(), 1);
     assert_eq!(deltas[0]["delta"], "Bearer abc\n");
+}
+
+#[tokio::test]
+async fn an_agent_without_session_approvals_is_answered_once_and_the_job_remembers() {
+    let mut h = Harness::new().await;
+    h.adapter.once_only.store(true, std::sync::atomic::Ordering::SeqCst);
+    let spec = h.spec("build");
+    let (job, mut agent) = h.working(spec).await;
+    agent.ask("1", "make all").await;
+    h.until(&job.id, JobState::Waiting).await;
+    let answer = json!({"decision": "allow", "scope": "session"});
+    let answer = json!({"job": job.id, "request": "1", "answer": answer});
+    h.call("job.answer", answer).await.unwrap();
+    assert!(matches!(agent.said().await, Said::Answer(_, Decision::Allow)));
+    agent.ask("2", "make all").await;
+    assert!(matches!(agent.said().await, Said::Answer(id, Decision::Allow) if id == "2"));
+    // Exactly that, nothing near it.
+    agent.ask("3", "make all -B").await;
+    h.until(&job.id, JobState::Waiting).await;
 }

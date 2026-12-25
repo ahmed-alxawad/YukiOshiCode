@@ -146,6 +146,8 @@ pub struct FakeAdapter {
     pub fail_open: Mutex<Vec<AgentError>>,
     /// What `usage` reports; without it the usage is unknown.
     pub usage: Mutex<Option<UsageReport>>,
+    /// Makes new sessions refuse approvals for the whole session.
+    pub once_only: AtomicBool,
     /// Holds the next `open` back until the sender is used or dropped.
     pub slow_open: Mutex<Option<oneshot::Receiver<()>>>,
     native: AtomicU64,
@@ -155,6 +157,7 @@ struct FakeSession {
     id: String,
     said: mpsc::UnboundedSender<Said>,
     hangs: Arc<AtomicBool>,
+    once_only: bool,
     /// Kept so that the channel stays open while the session does.
     _events: mpsc::Sender<AdapterEvent>,
 }
@@ -194,7 +197,8 @@ impl Adapter for FakeAdapter {
         let hangs = Arc::new(AtomicBool::new(false));
         let agent = Agent { spec, hangs: hangs.clone(), events: events.clone(), said: heard };
         self.opened.send(agent).ok();
-        Ok(Box::new(FakeSession { id, said, hangs, _events: events }))
+        let once_only = self.once_only.load(Ordering::SeqCst);
+        Ok(Box::new(FakeSession { id, said, hangs, once_only, _events: events }))
     }
 
     async fn usage(&self) -> Result<UsageReport, AgentError> {
@@ -216,6 +220,9 @@ impl Session for FakeSession {
     }
 
     async fn answer(&self, request_id: &str, answer: Answer) -> Result<(), AgentError> {
+        if self.once_only && answer.scope == Scope::Session {
+            return Err(AgentError::Unsupported("session approvals"));
+        }
         self.said.send(Said::Answer(request_id.into(), answer.decision)).ok();
         Ok(())
     }
@@ -275,6 +282,7 @@ impl Harness {
             opened,
             fail_open: Mutex::default(),
             usage: Mutex::default(),
+            once_only: AtomicBool::new(false),
             slow_open: Mutex::default(),
             native: AtomicU64::new(1),
         });
@@ -344,7 +352,7 @@ impl Harness {
         soon(self.agents.recv()).await.expect("no session was opened")
     }
 
-    /// Waits on the paused clock of the runtime.
+    /// For what takes longer than usual.
     pub async fn agent_after(&mut self, patience: Duration) -> Agent {
         timeout(patience, self.agents.recv()).await.expect("no session").expect("no adapter")
     }

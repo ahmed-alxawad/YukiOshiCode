@@ -9,6 +9,7 @@ use std::{
         atomic::{AtomicUsize, Ordering},
     },
     thread,
+    time::Duration,
 };
 
 use async_trait::async_trait;
@@ -26,6 +27,9 @@ use yukioshi_agent_terminal::{
 const MAX_ATTACHED: usize = 32;
 /// Pieces of output waiting for a client.
 const QUEUED_OUTPUT: usize = 64;
+/// How long a resumed program is watched for giving up.
+const RESUME_LOOKS: u32 = 10;
+const RESUME_LOOK: Duration = Duration::from_millis(100);
 
 /// One lock per terminal: a program that reads nothing blocks only its own input.
 type Typists = Arc<Mutex<HashMap<String, Arc<Mutex<AttachInput>>>>>;
@@ -42,6 +46,8 @@ pub struct Terminals {
 struct Open {
     agent: AgentKind,
     cwd: PathBuf,
+    /// A session to continue. The engine fills it in for `terminal.open` with a job.
+    resume: Option<String>,
     cols: u16,
     rows: u16,
 }
@@ -127,9 +133,41 @@ fn program_name(agent: AgentKind) -> &'static str {
     }
 }
 
+/// How an agent's interface is told to continue a session. Only Claude's way was tried with the
+/// real program.
+fn resume_args(agent: AgentKind, session: &str) -> Result<Vec<String>, RpcError> {
+    let args: &[&str] = match agent {
+        AgentKind::Claude => &["--resume"],
+        AgentKind::Codex => &["resume"],
+        AgentKind::Antigravity | AgentKind::Opencode => {
+            let message = "a job of this agent cannot be opened in a terminal yet";
+            return Err(RpcError::new(RpcError::WRONG_STATE, message));
+        }
+    };
+    // It comes from the agent and must not read as an option.
+    if session.starts_with('-') {
+        return Err(invalid("that is no session id"));
+    }
+    Ok(args.iter().copied().chain([session]).map(str::to_owned).collect())
+}
+
+/// The exit of a program that gives up right after its start, if it does.
+async fn early_exit(holder: &Holder, id: &str) -> Option<terminal::Exit> {
+    for _ in 0..RESUME_LOOKS {
+        tokio::time::sleep(RESUME_LOOK).await;
+        let (holder, id) = (holder.clone(), id.to_owned());
+        let found = blocking(move || terminal::list(&holder)).await.ok()?;
+        if let Some(exit) = found.into_iter().find(|info| info.id == id).and_then(|info| info.exit)
+        {
+            return Some(exit);
+        }
+    }
+    None
+}
+
 /// The agent gets the same environment as one that the supervisor starts: without the provider
 /// keys, and with the mark that keeps it from starting jobs.
-fn spec(program: PathBuf, open: &Open) -> OpenSpec {
+fn spec(program: PathBuf, args: Vec<String>, open: &Open) -> OpenSpec {
     let own: BTreeMap<String, String> = std::env::vars_os()
         .filter_map(|(name, value)| Some((name.into_string().ok()?, value.into_string().ok()?)))
         .collect();
@@ -138,7 +176,7 @@ fn spec(program: PathBuf, open: &Open) -> OpenSpec {
     let env_set = clean.into_iter().filter(|(name, value)| own.get(name) != Some(value)).collect();
     OpenSpec {
         program,
-        args: Vec::new(),
+        args,
         cwd: open.cwd.clone(),
         env_set,
         env_remove,
@@ -171,8 +209,27 @@ impl Terminals {
         let name = program_name(open.agent);
         let program = find_program(name)
             .map_err(|error| RpcError::new(RpcError::WRONG_STATE, error.to_string()))?;
-        let spec = spec(program, &open);
-        let info = blocking(move || terminal::open(&holder, &spec)).await?;
+        let args = match &open.resume {
+            Some(session) => resume_args(open.agent, session)?,
+            None => Vec::new(),
+        };
+        let spec = spec(program, args, &open);
+        let started_in = holder.clone();
+        let info = blocking(move || terminal::open(&started_in, &spec)).await?;
+        if open.resume.is_some()
+            && let Some(exit) = early_exit(&holder, &info.id).await
+            && exit.code != Some(0)
+        {
+            let id = info.id.clone();
+            blocking(move || terminal::close(&holder, &id)).await?;
+            let message = format!(
+                "{name} could not continue the session (exit {:?}); update {name}, or start it \
+                 yourself in {}",
+                exit.code,
+                open.cwd.display()
+            );
+            return Err(RpcError::new(RpcError::WRONG_STATE, message));
+        }
         serde_json::to_value(info)
             .map_err(|error| RpcError::new(RpcError::INTERNAL, error.to_string()))
     }

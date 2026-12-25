@@ -19,6 +19,7 @@ use crate::{
 
 pub const MAX_RUNNING: usize = 8;
 const MAX_UNFINISHED: usize = 1000;
+const MAX_APPROVED: usize = 1000;
 /// Tool output and messages beyond this are cut before they are stored.
 const MAX_EVENT_TEXT: usize = 1024 * 1024;
 const INBOX: usize = 1024;
@@ -37,6 +38,8 @@ pub enum Call {
     Interrupt(JobId, Answered<JobInfo>),
     Stop(JobId, Answered<JobInfo>),
     Resume(JobId, Answered<JobInfo>),
+    /// Lets go of a job's session, so that a terminal can take it.
+    HandOver(JobId, Answered<HandOver>),
     Get(Vec<JobId>, Answered<Vec<JobInfo>>),
     List(bool, oneshot::Sender<Vec<JobInfo>>),
     /// The highest event number, and the last one of each job.
@@ -92,6 +95,12 @@ fn quota(report: &UsageReport, model: Option<&str>, now: Millis) -> Quota {
         Some(reset) if reset > now => Quota::UsedUpUntil(reset),
         _ => Quota::Unknown,
     }
+}
+
+pub struct HandOver {
+    pub info: JobInfo,
+    /// Finishes when the backend's own process of the session is gone.
+    pub closing: Option<JoinHandle<()>>,
 }
 
 /// A handle to the task.
@@ -194,6 +203,8 @@ struct Job {
     fruitless: u32,
     /// Limits in a row for which no reset time could be found.
     blind: u32,
+    /// What the user approved for the rest of the job. Not kept over a restart: then it asks again.
+    approved: Vec<(Action, String)>,
 }
 
 impl Job {
@@ -207,6 +218,7 @@ impl Job {
             restarts: VecDeque::new(),
             fruitless: 0,
             blind: 0,
+            approved: Vec::new(),
         }
     }
 
@@ -424,6 +436,7 @@ impl Actor {
                 let done = self.resume(&job).await;
                 drop(reply.send(done.and_then(|()| self.info(&job))));
             }
+            Call::HandOver(job, reply) => drop(reply.send(self.hand_over(&job).await)),
             Call::Get(jobs, reply) => {
                 drop(reply.send(jobs.iter().map(|job| self.info(job)).collect()));
             }
@@ -1076,7 +1089,14 @@ impl Actor {
 
     async fn request(&mut self, id: &str, parent_tool: Option<String>, request: Request) {
         let Some(job) = self.jobs.get_mut(id) else { return };
-        let decided = policy::decide(&job.record.spec.policy, &request);
+        let mut decided = policy::decide(&job.record.spec.policy, &request);
+        let approved = job.approved.iter().any(|(action, target)| {
+            Some(*action) == request.action && Some(target) == request.target.as_ref()
+        });
+        // A rule that denies stays stronger.
+        if approved && decided != Some(Effect::Deny) {
+            decided = Some(Effect::Allow);
+        }
         job.record.info.requests.retain(|open| open.id != request.id);
         let request_id = request.id.clone();
         if !matches!(decided, Some(Effect::Allow | Effect::Deny)) {
@@ -1118,8 +1138,10 @@ impl Actor {
     async fn answer(&mut self, id: &str, request: &str, answer: Answer) -> Result<(), RpcError> {
         let job = self.jobs.get_mut(id).ok_or_else(|| not_found(id))?;
         let open = &job.record.info.requests;
-        let kind = open.iter().find(|open| open.id == request).map(|open| open.kind);
-        let Some(kind) = kind else {
+        let found = open.iter().find(|open| open.id == request);
+        let Some((kind, what)) =
+            found.map(|open| (open.kind, open.action.zip(open.target.clone())))
+        else {
             let message = format!("job {id} has no open request {request}");
             return Err(RpcError::new(RpcError::NOT_FOUND, message));
         };
@@ -1132,6 +1154,12 @@ impl Actor {
             return Err(RpcError::new(RpcError::INVALID_PARAMS, message));
         }
         job.command(Command::Answer(request.to_owned(), answer.clone()))?;
+        if answer.decision == Decision::Allow
+            && answer.scope == Scope::Session
+            && job.approved.len() < MAX_APPROVED
+        {
+            job.approved.extend(what);
+        }
         let closed = EventBody::RequestClosed { id: request.to_owned(), answer: Some(answer) };
         self.emit(id, closed).await;
         self.request_gone(id, request).await;
@@ -1277,6 +1305,25 @@ impl Actor {
             JobState::Queued | JobState::Starting | JobState::Working | JobState::Waiting => {}
         }
         Ok(())
+    }
+
+    async fn hand_over(&mut self, id: &str) -> Result<HandOver, RpcError> {
+        let job = self.jobs.get(id).ok_or_else(|| not_found(id))?;
+        let state = job.state();
+        if state != JobState::Idle && !state.is_final() {
+            return Err(wrong_state("the job is running; wait for its turn to end or stop it"));
+        }
+        if job.record.info.native_session_id.is_none() {
+            return Err(wrong_state("the agent kept no session to open"));
+        }
+        if state == JobState::Idle {
+            // Not `finish`: the terminal works in the job's worktree.
+            self.drop_session(id).await;
+            self.set_state(id, JobState::Done).await;
+        }
+        let info = self.info(id)?;
+        let closing = self.jobs.get_mut(id).and_then(|job| job.closing.take());
+        Ok(HandOver { info, closing })
     }
 
     async fn interrupt(&mut self, id: &str) -> Result<(), RpcError> {

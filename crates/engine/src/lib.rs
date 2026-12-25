@@ -235,6 +235,32 @@ impl Engine {
         self.table.ask(|reply| Call::Start(Box::new((spec, agent)), reply)).await?
     }
 
+    /// `terminal.open` with a job opens that job's session: the engine says where and what.
+    async fn open_job_terminal(&self, mut params: Value) -> Result<Value, RpcError> {
+        let Some(fields) = params.as_object_mut() else { return Ok(params) };
+        if fields.contains_key("resume") {
+            let message = "give the job, not a session";
+            return Err(RpcError::new(RpcError::INVALID_PARAMS, message));
+        }
+        let Some(job) = fields.remove("job") else { return Ok(params) };
+        let job: String = params::read(job)?;
+        let taken = self.table.ask(|reply| Call::HandOver(job, reply)).await??;
+        if let Some(closing) = taken.closing {
+            let _ = closing.await;
+        }
+        let info = taken.info;
+        let folder = match (&info.worktree, &self.parts.git) {
+            (Some(tree), Some(git)) => worktree::prepare(git, &info.cwd, tree)
+                .await
+                .map_err(|reason| RpcError::new(RpcError::WRONG_STATE, reason))?,
+            _ => info.cwd,
+        };
+        fields.insert("agent".into(), params::value(info.agent)?);
+        fields.insert("cwd".into(), params::value(folder)?);
+        fields.insert("resume".into(), params::value(info.native_session_id)?);
+        Ok(params)
+    }
+
     async fn jobs(&self, ids: Vec<JobId>) -> Result<Vec<JobInfo>, RpcError> {
         self.table.ask(|reply| Call::Get(ids, reply)).await?
     }
@@ -324,6 +350,10 @@ impl Handler for Engine {
             return Err(RpcError::new(RpcError::NOT_ALLOWED, message));
         }
         if method.starts_with("terminal.") {
+            let params = match method {
+                "terminal.open" => self.open_job_terminal(params).await?,
+                _ => params,
+            };
             return match &self.parts.terminals {
                 Some(terminals) => terminals.call(peer, method, params).await,
                 None => Err(params::unknown(method)),

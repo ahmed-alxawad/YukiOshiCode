@@ -175,6 +175,8 @@ fn a_terminal_is_held_by_the_program_itself_and_outlives_it() {
 /// A `claude` that speaks just enough of its protocol, in shell builtins only.
 const FAKE_CLAUDE: &str = r##"#!/bin/sh
 echo "$*" >> "$HOME/started"
+# Opened in a terminal for a session: the interface, not the protocol.
+case "$1" in --resume) case "$2" in s-1) echo resumed $2; read -r x ;; *) exit 3 ;; esac ;; esac
 say() { echo "$1"; }
 init() { say '{"type":"system","subtype":"init","session_id":"s-1","model":"fake"}'; }
 finish() {
@@ -225,6 +227,12 @@ fn a_job_runs_over_the_socket_and_is_resumed_after_the_backend_is_killed() {
     assert_eq!(waited["result"][0]["state"], "idle", "{waited}");
     let result = client.call("job.result", json!({"job": job}));
     assert_eq!(result["result"]["text"], "all done", "{result}");
+
+    let open = json!({"job": job, "cols": 80, "rows": 24});
+    let opened = client.call("terminal.open", open);
+    let id = opened["result"]["id"].as_str().unwrap_or_else(|| panic!("{opened}")).to_owned();
+    assert_eq!(client.call("job.get", json!({"job": job}))["result"]["state"], "done");
+    client.call("terminal.close", json!({"terminal": id}));
 
     let job = client.call("job.start", spec("hang"));
     let job = job["result"]["id"].as_str().unwrap().to_owned();
