@@ -44,6 +44,7 @@ import { useConnected } from "./component/use-connected"
 import { DialogMcp } from "./component/dialog-mcp"
 import { DialogStatus } from "./component/dialog-status"
 import { DialogUsage } from "./component/dialog-usage"
+import { DialogContext } from "./component/dialog-context"
 import { DialogDebug } from "./component/dialog-debug"
 import { DialogThemeList } from "./component/dialog-theme-list"
 import { DialogHelp } from "./ui/dialog-help"
@@ -783,6 +784,15 @@ function App(props: { onSnapshot?: () => Promise<string[]>; pluginHost: TuiPlugi
         slashAliases: ["cost"],
         run: () => {
           dialog.replace(() => <DialogUsage />)
+        },
+        category: "System",
+      },
+      {
+        name: "yukioshi.context",
+        title: "View context",
+        slashName: "context",
+        run: () => {
+          dialog.replace(() => <DialogContext />)
         },
         category: "System",
       },
