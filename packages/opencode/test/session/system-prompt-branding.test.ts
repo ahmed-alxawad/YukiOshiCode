@@ -6,7 +6,6 @@ const identityPrompts = [
   "anthropic.txt",
   "beast.txt",
   "codex.txt",
-  "copilot-gpt-5.txt",
   "default.txt",
   "gemini.txt",
   "gpt-astra.txt",
