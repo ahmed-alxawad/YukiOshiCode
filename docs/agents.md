@@ -20,7 +20,7 @@ running. The client in `@yukioshi/agents` finds it and talks to it.
 | `answer <job> <request> allow\|deny\|reply` | answer a job's question or permission request; `--scope`, `--option`, `--text` |
 | `stop <job>` | end a job |
 | `resume <job> [text]` | continue a stopped or held job |
-| `status <job>` | the state of a job, with the requests it waits for |
+| `status [job]` | the state of a job, with the requests it waits for; without a job, the jobs of this project |
 | `result <job>` | the final text, files and usage of a job |
 | `wait <job...>` | return when a job needs an answer or has ended; `--seconds` |
 | `usage [agent]` | the quota left per agent; `--fresh` reads it again |
@@ -48,11 +48,16 @@ hide the backend's folder for that to hold.
 A job gets a policy that the backend checks itself. It is built from your
 permission rules and the mode of the session that starts it, and it is strict:
 
-- The backend stops at the first matching rule, so the rules are reversed.
-- A rule the backend could read differently becomes `ask`.
+- The backend lets any matching deny win and otherwise takes the first match,
+  so the rules are written in reverse order.
+- A rule keyed by `*` is written out for every kind of action it covers. A
+  partial key such as `playwright_*` covers only the names it matches.
+- An alias such as `write` or `websearch` may deny or ask, but its allow asks.
+- A `?` or `\` in a deny or ask is widened to what it meant (`?` is one character
+  for YukiOshi and a literal for the backend). The same pattern in an allow asks.
 - A command allow with `*` becomes `ask`, because the backend checks a whole
-  line where YukiOshi checks each part.
-- Tools that YukiOshi knows and the backend does not are `ask`.
+  line where YukiOshi checks each part. A deny on `ls *` also covers `ls`.
+- A tool is named by its permission. A rule about its arguments asks.
 - Plan mode is read-only. Review mode asks for everything.
 - Network access is on only when web fetching is allowed for every address.
 - A job may never start another job.
@@ -83,7 +88,13 @@ delegate agents. The programs are looked up in your PATH, never in the project.
 
 ## Not yet
 
-- `keep_running` and `programs` are read but not yet passed to the backend: the
-  client interface has no place for them.
+- `keep_running`, `programs` and `limits.max_running` are read and checked, but
+  the client interface has no place to pass them to the backend yet.
+- `reserve_percent` is passed to `plan` only; the backend does not yet hold back
+  quota for starts.
 - The notices to you come from the event stream while the session runs; they
   are not sent when YukiOshi is closed.
+- Case-insensitive file systems (Windows, macOS) are not handled in the policy:
+  a deny for `Secrets/*` does not reach `secrets/x` there.
+- The marker of a model shell is a guard: a shell can unset it. The sandbox has
+  to hide the backend's folder for the refusal to hold.
