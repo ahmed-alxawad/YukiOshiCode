@@ -8,10 +8,18 @@ pub(crate) mod windows;
 
 #[cfg(target_os = "linux")]
 mod linux;
-#[cfg(not(target_os = "linux"))]
+#[cfg(target_os = "macos")]
+mod macos;
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 mod other;
+#[cfg(windows)]
+mod windows_process;
 
 #[cfg(target_os = "linux")]
-pub(crate) use linux::{Status, environ_has, status};
-#[cfg(not(target_os = "linux"))]
-pub(crate) use other::{Status, environ_has, status};
+pub(crate) use linux::{MARKS_READABLE, Status, environ_has, status};
+#[cfg(target_os = "macos")]
+pub(crate) use macos::{MARKS_READABLE, Status, environ_has, status};
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+pub(crate) use other::{MARKS_READABLE, Status, environ_has, status};
+#[cfg(windows)]
+pub(crate) use windows_process::{MARKS_READABLE, Status, environ_has, status};

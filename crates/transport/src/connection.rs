@@ -18,7 +18,7 @@ use tokio::{
     task::{Id, JoinError, JoinHandle, JoinSet},
     time::{sleep, timeout},
 };
-use yukioshi_agent_protocol::{Handler, Peer, Reply, RpcError};
+use yukioshi_agent_protocol::{Handler, Membership, Peer, Reply, RpcError};
 
 use crate::{
     Limits,
@@ -36,6 +36,8 @@ pub(crate) struct Context {
     pub handler: Arc<dyn Handler>,
     pub limits: Limits,
     pub clients: Arc<AtomicUsize>,
+    /// The supervisor's check of its children. Without it, callers are judged by marks only.
+    pub members: Option<Arc<dyn Membership>>,
 }
 
 /// Why a connection ends.

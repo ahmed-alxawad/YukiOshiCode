@@ -3,6 +3,9 @@
 
 use std::fs;
 
+/// Marks are read from /proc/<pid>/environ.
+pub(crate) const MARKS_READABLE: bool = true;
+
 /// What /proc/<pid>/status tells about a process.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Status {

@@ -22,7 +22,7 @@ use std::{
 };
 
 use tokio::{sync::watch, task::JoinHandle};
-use yukioshi_agent_protocol::Handler;
+use yukioshi_agent_protocol::{Handler, Membership};
 
 /// Where the server listens.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -95,7 +95,7 @@ impl Server {
     }
 }
 
-/// Serves with the default limits.
+/// Serves with the default limits. Callers are judged by their marks only.
 pub async fn serve(
     endpoint: Endpoint,
     handler: Arc<dyn Handler>,
@@ -110,8 +110,27 @@ pub async fn serve_with(
     handler: Arc<dyn Handler>,
     limits: Limits,
 ) -> Result<Server, TransportError> {
+    start(endpoint, handler, limits, None).await
+}
+
+/// Serves with the default limits, and asks `members` whether a caller is one of the supervisor's
+/// children. Without that answer, a caller on Windows cannot be judged, so it is refused.
+pub async fn serve_checked(
+    endpoint: Endpoint,
+    handler: Arc<dyn Handler>,
+    members: Arc<dyn Membership>,
+) -> Result<Server, TransportError> {
+    start(endpoint, handler, Limits::default(), Some(members)).await
+}
+
+async fn start(
+    endpoint: Endpoint,
+    handler: Arc<dyn Handler>,
+    limits: Limits,
+    members: Option<Arc<dyn Membership>>,
+) -> Result<Server, TransportError> {
     let clients = Arc::new(AtomicUsize::new(0));
-    let ctx = Arc::new(connection::Context { handler, limits, clients: clients.clone() });
+    let ctx = Arc::new(connection::Context { handler, limits, clients: clients.clone(), members });
     let (stop, stop_rx) = watch::channel(false);
     let task = match endpoint {
         Endpoint::Path(path) => platform_serve(&path, ctx, stop_rx).await?,
@@ -142,7 +161,7 @@ async fn serve_stdio(
     ctx: Arc<connection::Context>,
     stop: watch::Receiver<bool>,
 ) -> Result<(), TransportError> {
-    let peer = peer::launcher();
+    let peer = peer::launcher(ctx.members.as_deref());
     connection::run(tokio::io::stdin(), tokio::io::stdout(), peer, ctx, stop).await;
     Ok(())
 }

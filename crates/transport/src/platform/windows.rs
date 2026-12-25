@@ -265,7 +265,7 @@ fn admit(
     connections.spawn(connection::run(
         reader,
         writer,
-        peer::caller(Some(pid)),
+        peer::caller(Some(pid), ctx.members.as_deref()),
         ctx.clone(),
         stop.clone(),
     ));

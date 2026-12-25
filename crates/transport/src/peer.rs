@@ -1,10 +1,12 @@
 //! Who is calling: its process id, and whether an agent's process started it.
 //!
-//! A caller counts as an agent's child when it carries the mark, or when one of its parents does.
-//! When that cannot be read, the caller counts as a child: a wrong "child" only refuses a job,
-//! while a wrong "not a child" would let an agent start jobs.
+//! A caller counts as an agent's child when the supervisor's membership check finds it, or when
+//! the mark is found in its environment or in that of one of its parents. Where the environment
+//! cannot be read (Windows), the membership check is the only evidence, so without it every
+//! caller counts as a child. When a check fails, the caller counts as a child: a wrong "child"
+//! only refuses a job, while a wrong "not a child" would let an agent start jobs.
 
-use yukioshi_agent_protocol::{AGENT_MARK_ENV, Peer};
+use yukioshi_agent_protocol::{AGENT_MARK_ENV, Membership, Peer, ProcessId};
 
 use crate::platform;
 
@@ -36,43 +38,37 @@ fn own_uid() -> Option<u32> {
 }
 
 /// The caller behind `pid`, with its mark worked out now.
-pub(crate) fn caller(pid: Option<u32>) -> Peer {
-    Peer { pid, is_agent_child: is_agent_child(pid, &Backend::current()) }
+pub(crate) fn caller(pid: Option<u32>, members: Option<&dyn Membership>) -> Peer {
+    Peer { pid, is_agent_child: is_agent_child(pid, &Backend::current(), members) }
 }
 
 /// The process that started this backend, for the stdio endpoint.
-pub(crate) fn launcher() -> Peer {
-    caller(platform::status(std::process::id()).map(|status| status.ppid))
+pub(crate) fn launcher(members: Option<&dyn Membership>) -> Peer {
+    caller(platform::status(std::process::id()).map(|status| status.ppid), members)
 }
 
-fn started_before(info: &platform::Status, backend: &Backend) -> bool {
-    matches!((Some(info.started), backend.started), (Some(child), Some(backend)) if child < backend)
-}
-
-pub(crate) fn is_agent_child(pid: Option<u32>, backend: &Backend) -> bool {
+pub(crate) fn is_agent_child(
+    pid: Option<u32>,
+    backend: &Backend,
+    members: Option<&dyn Membership>,
+) -> bool {
     let Some(pid) = pid else {
         return true;
     };
     if pid == backend.pid {
         return true;
     }
+    // Without the membership check, a system that cannot read marks has no evidence at all.
+    if members.is_none() && !platform::MARKS_READABLE {
+        return true;
+    }
     let Some(mut info) = platform::status(pid) else {
         return true;
     };
     let mut current = pid;
-    for _ in 0..MAX_DEPTH {
-        match platform::environ_has(current, AGENT_MARK_ENV) {
-            Some(true) => return true,
-            Some(false) => {}
-            // An unknown environment may hide the mark. The caller itself, or a process of this user
-            // that started after the backend, may be ours. Older processes and other users' cannot
-            // be children of this backend, so the walk goes on past them.
-            None if current == pid
-                || (Some(info.uid) == backend.uid && !started_before(&info, backend)) =>
-            {
-                return true;
-            }
-            None => {}
+    for depth in 0..MAX_DEPTH {
+        if judge(current, depth == 0, &info, backend, members) {
+            return true;
         }
         let parent = info.ppid;
         // The top of the chain: init or the kernel. Nothing above it was started by us.
@@ -86,82 +82,210 @@ pub(crate) fn is_agent_child(pid: Option<u32>, backend: &Backend) -> bool {
         let Some(next) = platform::status(parent) else {
             return false;
         };
+        // A parent that started after its child is a process id that was used again.
+        if next.started > info.started {
+            return false;
+        }
         current = parent;
         info = next;
     }
     true
 }
 
-#[cfg(all(test, target_os = "linux"))]
+/// Whether one process of the chain is an agent's child, by the membership check or its mark. The
+/// answer is kept only if the process still has the start time it had when it was read: a reused
+/// process id is never answered for.
+fn judge(
+    pid: u32,
+    is_caller: bool,
+    info: &platform::Status,
+    backend: &Backend,
+    members: Option<&dyn Membership>,
+) -> bool {
+    if let Some(members) = members {
+        match members.contains(ProcessId { pid, started: info.started }) {
+            Ok(true) | Err(_) => return true,
+            Ok(false) => {}
+        }
+    }
+    if platform::MARKS_READABLE {
+        match platform::environ_has(pid, AGENT_MARK_ENV) {
+            Some(true) => return true,
+            Some(false) => {}
+            // An unknown environment may hide the mark. The caller itself, or a process of this user
+            // that started after the backend, may be ours. Older processes and other users' cannot
+            // be children of this backend, so the walk goes on past them.
+            None if is_caller
+                || (Some(info.uid) == backend.uid && !started_before(info, backend)) =>
+            {
+                return true;
+            }
+            None => {}
+        }
+    }
+    platform::status(pid).map(|status| status.started) != Some(info.started)
+}
+
+fn started_before(info: &platform::Status, backend: &Backend) -> bool {
+    matches!((Some(info.started), backend.started), (Some(child), Some(backend)) if child < backend)
+}
+
+#[cfg(test)]
 mod tests {
-    use std::process::{Command, Stdio};
+    use std::{
+        io::{self, BufRead, BufReader, Read},
+        process::{Command, Stdio},
+    };
 
     use super::*;
+
+    const ROLE: &str = "YUKIOSHI_PEER_ROLE";
+    const MARKER: &str = "YUKIOSHI_PID ";
+
+    /// Runs in a child started by these tests, and does nothing in a normal test run. It prints its
+    /// process id, starts a leaf when the role is `tree`, then waits until its stdin is closed.
+    /// The leaf is not waited for on purpose: it ends with this process, when stdin is closed.
+    #[test]
+    #[allow(clippy::zombie_processes)]
+    fn helper_process() {
+        let Ok(role) = std::env::var(ROLE) else {
+            return;
+        };
+        println!("{MARKER}{}", std::process::id());
+        if role == "tree" {
+            // The leaf keeps the stdin and stdout of this process, and has no mark.
+            Command::new(std::env::current_exe().expect("test binary path"))
+                .args(["--exact", "peer::tests::helper_process", "--nocapture", "--test-threads=1"])
+                .env(ROLE, "leaf")
+                .env_remove(AGENT_MARK_ENV)
+                .spawn()
+                .expect("leaf starts");
+        }
+        let _ = std::io::stdin().read_to_end(&mut Vec::new());
+    }
+
+    /// A membership check with a fixed answer for each process id.
+    enum Members {
+        Only(Vec<u32>),
+        Broken,
+    }
+
+    impl Membership for Members {
+        fn contains(&self, process: ProcessId) -> io::Result<bool> {
+            match self {
+                Members::Only(pids) => Ok(pids.contains(&process.pid)),
+                Members::Broken => Err(io::Error::other("the check is broken")),
+            }
+        }
+    }
 
     /// A backend id that no process has, so that the spawned children are not its children.
     fn other_backend() -> Backend {
         let own = platform::status(std::process::id());
-        Backend {
-            pid: u32::MAX - 1,
-            uid: own.map(|status| status.uid),
-            started: own.map(|status| status.started),
+        Backend { pid: u32::MAX - 1, uid: own_uid(), started: own.map(|status| status.started) }
+    }
+
+    /// A tree of helper processes: the first one is the tree, the second is its leaf. The tree
+    /// keeps the mark only when `marked`. Closing the stdin of the tree ends both.
+    struct Tree {
+        child: std::process::Child,
+        tree: u32,
+        leaf: u32,
+    }
+
+    impl Tree {
+        fn start(marked: bool) -> Tree {
+            let mut command = Command::new(std::env::current_exe().expect("test binary path"));
+            command
+                .args(["--exact", "peer::tests::helper_process", "--nocapture", "--test-threads=1"])
+                .env(ROLE, "tree")
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::null());
+            if marked {
+                command.env(AGENT_MARK_ENV, "1");
+            } else {
+                command.env_remove(AGENT_MARK_ENV);
+            }
+            let mut child = command.spawn().expect("tree starts");
+            let mut lines = BufReader::new(child.stdout.take().expect("piped"));
+            let tree = read_pid(&mut lines);
+            let leaf = read_pid(&mut lines);
+            Tree { child, tree, leaf }
         }
     }
 
-    fn spawn_sleep(mark: bool) -> std::process::Child {
-        let mut command = Command::new("sleep");
-        command.arg("30").stdin(Stdio::null()).stdout(Stdio::null());
-        if mark {
-            command.env(AGENT_MARK_ENV, "1");
+    impl Drop for Tree {
+        fn drop(&mut self) {
+            drop(self.child.stdin.take());
+            let _ = self.child.wait();
         }
-        command.spawn().expect("sleep starts")
     }
 
-    #[test]
-    fn marked_process_is_an_agent_child() {
-        let mut child = spawn_sleep(true);
-        let answer = is_agent_child(Some(child.id()), &other_backend());
-        child.kill().expect("child stops");
-        child.wait().expect("child is reaped");
-        assert!(answer);
-    }
-
-    #[test]
-    fn unmarked_process_is_not_an_agent_child() {
-        let mut child = spawn_sleep(false);
-        let answer = is_agent_child(Some(child.id()), &other_backend());
-        child.kill().expect("child stops");
-        child.wait().expect("child is reaped");
-        assert!(!answer);
-    }
-
-    #[test]
-    fn unmarked_process_with_marked_parent_is_an_agent_child() {
-        // The shell starts sleep without the mark, and the shell itself carries it.
-        let mut shell = Command::new("/bin/sh")
-            .args(["-c", "env -u YUKIOSHI_AGENT_MARK sleep 30 & echo $!; wait"])
-            .env(AGENT_MARK_ENV, "1")
-            .stdout(Stdio::piped())
-            .stdin(Stdio::null())
-            .spawn()
-            .expect("shell starts");
+    /// Reads output until the next marker line, and returns its process id.
+    fn read_pid(lines: &mut impl BufRead) -> u32 {
         let mut line = String::new();
-        std::io::BufRead::read_line(
-            &mut std::io::BufReader::new(shell.stdout.take().expect("piped")),
-            &mut line,
-        )
-        .expect("shell prints the pid");
-        let grandchild: u32 = line.trim().parse().expect("pid is a number");
-        let answer = is_agent_child(Some(grandchild), &other_backend());
-        Command::new("kill").arg(grandchild.to_string()).status().expect("kill runs");
-        shell.kill().expect("shell stops");
-        shell.wait().expect("shell is reaped");
-        assert!(answer);
+        loop {
+            line.clear();
+            assert!(lines.read_line(&mut line).expect("output is readable") > 0, "a marker line");
+            if let Some(found) = line.find(MARKER) {
+                return line[found + MARKER.len()..].trim().parse().expect("a process id");
+            }
+        }
     }
 
     #[test]
-    fn unknown_caller_is_an_agent_child() {
-        assert!(is_agent_child(None, &other_backend()));
-        assert!(is_agent_child(Some(u32::MAX - 2), &other_backend()));
+    fn unknown_caller_is_a_child() {
+        assert!(is_agent_child(None, &other_backend(), Some(&Members::Only(vec![]))));
+        assert!(is_agent_child(Some(u32::MAX - 2), &other_backend(), None));
+    }
+
+    #[test]
+    fn backend_itself_is_a_child() {
+        let backend = Backend { pid: std::process::id(), uid: None, started: None };
+        assert!(is_agent_child(Some(std::process::id()), &backend, Some(&Members::Only(vec![]))));
+    }
+
+    #[test]
+    fn failed_check_is_a_child() {
+        let tree = Tree::start(false);
+        assert!(is_agent_child(Some(tree.leaf), &other_backend(), Some(&Members::Broken)));
+    }
+
+    #[test]
+    fn member_is_a_child() {
+        let tree = Tree::start(false);
+        let members = Members::Only(vec![tree.leaf]);
+        assert!(is_agent_child(Some(tree.leaf), &other_backend(), Some(&members)));
+    }
+
+    #[test]
+    fn process_outside_the_check_is_not_a_child() {
+        let tree = Tree::start(false);
+        let members = Members::Only(vec![]);
+        assert!(!is_agent_child(Some(tree.leaf), &other_backend(), Some(&members)));
+    }
+
+    #[test]
+    fn child_of_a_member_is_a_child() {
+        let tree = Tree::start(false);
+        let members = Members::Only(vec![tree.tree]);
+        assert!(is_agent_child(Some(tree.leaf), &other_backend(), Some(&members)));
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn marked_parent_is_a_child_without_the_check() {
+        let tree = Tree::start(true);
+        let members = Members::Only(vec![]);
+        assert!(is_agent_child(Some(tree.leaf), &other_backend(), Some(&members)));
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn unmarked_chain_is_not_a_child_without_the_check() {
+        let tree = Tree::start(false);
+        let members = Members::Only(vec![]);
+        assert!(!is_agent_child(Some(tree.leaf), &other_backend(), Some(&members)));
     }
 }
