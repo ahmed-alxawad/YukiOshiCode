@@ -7,6 +7,7 @@ import { Permission } from "@/permission"
 import { SessionShare } from "@/share/session"
 import { Session } from "@/session/session"
 import { SessionCompaction } from "@/session/compaction"
+import { SessionSideQuestion } from "@/session/side-question"
 import { MessageV2 } from "@/session/message-v2"
 import { SessionPrompt } from "@/session/prompt"
 import { SessionRevert } from "@/session/revert"
@@ -34,6 +35,7 @@ import {
   PromptPayload,
   RevertPayload,
   ShellPayload,
+  SideQuestionPayload,
   SummarizePayload,
   UpdatePayload,
 } from "../groups/session"
@@ -306,6 +308,19 @@ export const sessionHandlers = HttpApiBuilder.group(InstanceHttpApi, "session", 
       return true
     })
 
+    const sideQuestion = Effect.fn("SessionHttpApi.sideQuestion")(function* (ctx: {
+      params: { sessionID: SessionID }
+      payload: typeof SideQuestionPayload.Type
+    }) {
+      yield* requireSession(ctx.params.sessionID)
+      const answer = yield* SessionSideQuestion.ask({
+        sessionID: ctx.params.sessionID,
+        question: ctx.payload.question,
+        model: { providerID: ctx.payload.providerID, modelID: ctx.payload.modelID },
+      }).pipe(Effect.mapError(() => new HttpApiError.BadRequest({})))
+      return { answer }
+    })
+
     const prompt = Effect.fn("SessionHttpApi.prompt")(function* (ctx: {
       params: { sessionID: SessionID }
       payload: typeof PromptPayload.Type
@@ -449,6 +464,7 @@ export const sessionHandlers = HttpApiBuilder.group(InstanceHttpApi, "session", 
       .handle("share", share)
       .handle("unshare", unshare)
       .handle("summarize", summarize)
+      .handle("sideQuestion", sideQuestion)
       .handle("prompt", prompt)
       .handle("promptAsync", promptAsync)
       .handle("command", command)

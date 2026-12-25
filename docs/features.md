@@ -352,6 +352,12 @@ transcript" save the whole conversation, the export as a Markdown `.md` file.
 Rename a session from the session list. Continue the latest session of this
 folder with `yukioshi -c` or `yukioshi run -c "<message>"`.
 
+## Side questions
+
+"Side question" in the command palette (`/side`) asks one question about the
+conversation, with the current model, and shows the answer in a dialog. Neither the
+question nor the answer is added to the session, and the model gets no tools.
+
 ## Worktrees
 
 Run several sessions on the same repository without them editing the same

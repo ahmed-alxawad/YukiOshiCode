@@ -1597,6 +1597,38 @@ const scenarios: Scenario[] = [
       "status",
     ),
   http.protected
+    .post("/session/{sessionID}/side-question", "session.sideQuestion")
+    .preserveDatabase()
+    .withLlm()
+    .seeded((ctx) =>
+      Effect.gen(function* () {
+        const session = yield* ctx.session({ title: "Side question" })
+        yield* ctx.message(session.id, { text: "fix the build" })
+        yield* ctx.llmText("The build failure is in the lockfile.")
+        return session
+      }),
+    )
+    .at((ctx) => ({
+      path: route("/session/{sessionID}/side-question", { sessionID: ctx.state.id }),
+      headers: ctx.headers(),
+      body: { question: "what broke the build?", providerID: "test", modelID: "test-model" },
+    }))
+    .jsonEffect(
+      200,
+      (body, ctx) =>
+        Effect.gen(function* () {
+          object(body)
+          check(
+            body.answer === "The build failure is in the lockfile.",
+            "side question should return the model answer",
+          )
+          const messages = yield* ctx.messages(ctx.state.id)
+          check(messages.length === 1, "side question should not add messages to the session")
+          yield* ctx.llmWait(1)
+        }),
+      "status",
+    ),
+  http.protected
     .post("/session/{sessionID}/revert", "session.revert")
     .mutating()
     .seeded((ctx) =>

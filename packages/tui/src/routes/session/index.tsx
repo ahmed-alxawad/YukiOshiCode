@@ -58,6 +58,7 @@ import { DialogTimeline } from "./dialog-timeline"
 import { runningSubagentIDs } from "./subagents"
 import { DialogForkFromTimeline } from "./dialog-fork-from-timeline"
 import { DialogSessionRename } from "../../component/dialog-session-rename"
+import { DialogSideQuestion } from "../../component/dialog-side-question"
 import { Sidebar } from "./sidebar"
 import { SubagentFooter } from "./subagent-footer.tsx"
 import { filetype } from "../../util/filetype"
@@ -564,6 +565,31 @@ export function Session() {
       },
       run: () => {
         dialog.replace(() => <DialogSessionRename session={route.sessionID} />)
+      },
+    },
+    {
+      title: "Side question",
+      value: "session.side-question",
+      category: "Session",
+      slash: {
+        name: "side",
+      },
+      run: () => {
+        const selectedModel = local.model.current()
+        if (!selectedModel) {
+          toast.show({
+            variant: "warning",
+            message: "Connect a provider before asking a side question",
+            duration: 3000,
+          })
+          return
+        }
+        dialog.replace(() => (
+          <DialogSideQuestion
+            session={route.sessionID}
+            model={{ providerID: selectedModel.providerID, modelID: selectedModel.modelID }}
+          />
+        ))
       },
     },
     {

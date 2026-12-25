@@ -1705,6 +1705,7 @@ export type HookHttp = {
    * Default 5000.
    */
   timeoutMs?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  failClosed?: boolean
 }
 
 export type HookCommand = {
@@ -1717,6 +1718,7 @@ export type HookCommand = {
    * Default 60000.
    */
   timeoutMs?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  failClosed?: boolean
 }
 
 export type HooksConfig = {
@@ -1784,6 +1786,7 @@ export type McpRemoteConfig = {
    */
   oauth?: McpOAuthConfig | false
   timeout?: number
+  allowPrivateAddress?: boolean
 }
 
 export type PermissionActionConfig = "ask" | "allow" | "deny"
@@ -10504,6 +10507,46 @@ export type SessionSummarizeResponses = {
 }
 
 export type SessionSummarizeResponse = SessionSummarizeResponses[keyof SessionSummarizeResponses]
+
+export type SessionSideQuestionData = {
+  body?: {
+    question: string
+    providerID: string
+    modelID: string
+  }
+  path: {
+    sessionID: string
+  }
+  query?: {
+    directory?: string
+    workspace?: string
+  }
+  url: "/session/{sessionID}/side-question"
+}
+
+export type SessionSideQuestionErrors = {
+  /**
+   * BadRequest | InvalidRequestError
+   */
+  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+  /**
+   * NotFoundError
+   */
+  404: NotFoundError
+}
+
+export type SessionSideQuestionError = SessionSideQuestionErrors[keyof SessionSideQuestionErrors]
+
+export type SessionSideQuestionResponses = {
+  /**
+   * Answer to the side question
+   */
+  200: {
+    answer: string
+  }
+}
+
+export type SessionSideQuestionResponse = SessionSideQuestionResponses[keyof SessionSideQuestionResponses]
 
 export type SessionPromptAsyncData = {
   body?: {
