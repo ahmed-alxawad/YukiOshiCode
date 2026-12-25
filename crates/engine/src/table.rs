@@ -599,7 +599,20 @@ impl Actor {
         job.record.info.last_seq = self.seq + 1;
         self.save(id).await;
         self.emit(id, EventBody::State { state }).await;
+        self.attention(id, state).await;
         self.changed.send_modify(|version| *version += 1);
+    }
+
+    /// A notice for the states that someone may be waiting for. Stopped is left out: the user
+    /// stopped it. The text names only the job, never its prompt or an answer.
+    async fn attention(&mut self, id: &str, state: JobState) {
+        let (level, text) = match state {
+            JobState::Waiting => (Level::Warning, "waits for your answer"),
+            JobState::Done => (Level::Info, "has finished"),
+            JobState::Failed => (Level::Error, "has failed"),
+            _ => return,
+        };
+        self.notice(id, level, format!("job {id} {text}")).await;
     }
 
     async fn close_requests(&mut self, id: &str) {
