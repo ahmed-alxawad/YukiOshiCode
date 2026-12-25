@@ -36,6 +36,7 @@ import { WatchCommand } from "./cli/cmd/watch"
 import { SkillCommand } from "./cli/cmd/skill"
 import { WorktreeCommand } from "./cli/cmd/worktree"
 import { ChildRegistry } from "@yukioshi/core/child-registry"
+import { releaseLeftovers } from "@yukioshi/sandbox"
 
 const args = hideBin(process.argv)
 
@@ -81,6 +82,8 @@ const cli = yargs(args)
     }
 
     Heap.start()
+    // What a killed session or a power cut left behind by the Windows sandbox.
+    releaseLeftovers()
 
     process.env.AGENT = "1"
     process.env.YUKIOSHI = "1"

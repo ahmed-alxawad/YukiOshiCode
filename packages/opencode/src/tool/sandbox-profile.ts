@@ -9,6 +9,7 @@ import * as Sandbox from "@yukioshi/sandbox"
 import { Effect } from "effect"
 
 export type State = ShellSandbox.State
+export const windowsNotice = ShellSandbox.windowsNotice
 export const sandboxProfile: (instance: InstanceContext, cfg: ConfigSandboxV1.Info | undefined) => Sandbox.Profile =
   ShellSandbox.profile
 export const sandboxState: (

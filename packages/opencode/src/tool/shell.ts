@@ -15,7 +15,7 @@ import { Config } from "@/config/config"
 import { RuntimeFlags } from "@/effect/runtime-flags"
 import { Shell } from "@yukioshi/core/shell"
 import { ShellID } from "./shell/id"
-import { sandboxState } from "./sandbox-profile"
+import { sandboxState, windowsNotice } from "./sandbox-profile"
 import { EventV2Bridge } from "@/event-v2-bridge"
 import { TuiEvent } from "@/server/tui-event"
 import * as ShellBackend from "./shell-backend"
@@ -748,18 +748,17 @@ export const ShellTool = Tool.define(
       }
     })
 
+    const toast = Effect.fnUntraced(function* (title: string, message: string) {
+      yield* Effect.logWarning(message)
+      if (events._tag === "Some")
+        yield* events.value.publish(TuiEvent.ToastShow, { title, message, variant: "warning", duration: 15_000 })
+    })
+
     /** Says once per session that commands run without the sandbox, and returns the text that first time. */
     const warnOnce = Effect.fnUntraced(function* (sessionID: string, message: string) {
       if (noticed.has(sessionID)) return
       noticed.add(sessionID)
-      yield* Effect.logWarning(message)
-      if (events._tag === "Some")
-        yield* events.value.publish(TuiEvent.ToastShow, {
-          title: "Sandbox off",
-          message,
-          variant: "warning",
-          duration: 15_000,
-        })
+      yield* toast("Sandbox off", message)
     })
 
     return () =>
@@ -770,7 +769,9 @@ export const ShellTool = Tool.define(
         const limits = yield* trunc.limits()
         const prompt = ShellPrompt.render(name, process.platform, limits, defaultTimeoutMs)
         const bg = backgroundShell(flags, cfg)
-        const sandboxable = cfg.sandbox?.enabled !== false && process.platform !== "win32"
+        const windows = process.platform === "win32"
+        // Windows has no sandbox to leave where the helper program is missing.
+        const sandboxable = cfg.sandbox?.enabled !== false && (!windows || Sandbox.backendSupport().available)
         const extra = {
           ...(bg
             ? {
@@ -799,7 +800,11 @@ export const ShellTool = Tool.define(
               ? "\n\nBackground jobs: set background to true to start a long-running command without waiting for it. It returns a job id. Follow it with monitor, job_list and job_stop. The timeout does not apply to a background job."
               : "") +
             (sandboxable
-              ? "\n\nSandbox: commands usually run in an OS sandbox. They can write to the project, $TMPDIR (use it for temporary files, /tmp is read-only) and package download caches, but not to git config or hooks, and cannot read private keys or sign-in data. For a command that needs more, set outside_sandbox to the reason."
+              ? "\n\nSandbox: commands usually run in an OS sandbox. " +
+                (windows
+                  ? "They can write only to the project and the temporary folder in %TEMP%. Reading and the network are not limited."
+                  : "They can write to the project, $TMPDIR (use it for temporary files, /tmp is read-only) and package download caches, but not to git config or hooks, and cannot read private keys or sign-in data.") +
+                " For a command that needs more, set outside_sandbox to the reason."
               : ""),
           parameters: parameters as typeof prompt.parameters,
           execute: (params: Parameters & { background?: boolean; outside_sandbox?: string }, ctx: Tool.Context) =>
@@ -840,6 +845,8 @@ export const ShellTool = Tool.define(
 
               const sandbox = state.kind === "on" && !reason ? state.profile : undefined
               if (state.kind === "unavailable") yield* warnOnce(ctx.sessionID, state.notice)
+              const first = sandbox ? windowsNotice() : undefined
+              if (first) yield* toast("Sandbox", first)
               if (params.background === true) {
                 return yield* startBackground(
                   { shell, command: params.command, cwd, env: yield* shellEnv(ctx, cwd) },

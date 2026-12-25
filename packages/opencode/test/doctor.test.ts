@@ -5,6 +5,13 @@ import path from "node:path"
 import { runDoctor } from "../src/cli/cmd/doctor"
 
 describe("doctor", () => {
+  it("says on Windows what the sandbox leaves out and what it refuses", async () => {
+    const report = await runDoctor({ platform: "win32", sandbox: { network: "deny" } })
+    const sandbox = report.checks.find((check) => check.name === "sandbox")
+    expect(sandbox?.status).toBe("problem")
+    expect(sandbox?.detail).toContain('"network": "deny" cannot be enforced on Windows')
+  })
+
   it("reports safe provider presence without exposing values", async () => {
     const report = await runDoctor({
       cwd: path.resolve(os.tmpdir(), "workspace", "project"),

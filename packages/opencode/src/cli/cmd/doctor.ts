@@ -174,7 +174,11 @@ export async function runDoctor(input: DoctorInput = {}): Promise<DoctorReport> 
     platform === process.platform
       ? await Effect.runPromise(sandboxState({ directory: cwd, worktree: cwd } as InstanceContext, input.sandbox, input.remoteShell))
       : undefined
-  const notice = state?.kind === "unavailable" ? state.notice : undefined
+  const unenforceable =
+    platform === "win32" && input.sandbox?.enabled !== false && input.sandbox?.network === "deny"
+      ? 'shell commands are refused: "network": "deny" cannot be enforced on Windows'
+      : undefined
+  const notice = unenforceable ?? (state?.kind === "unavailable" ? state.notice : undefined)
   add(
     "sandbox",
     notice || !sandbox.available ? "problem" : "ok",

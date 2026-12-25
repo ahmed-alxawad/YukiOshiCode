@@ -194,6 +194,8 @@ const layer = Layer.effectDiscard(
                   isTimeout(error) ? Effect.succeed(undefined) : Effect.fail(error),
                 ),
               )
+              const windows = state.kind === "on" ? ShellSandbox.windowsNotice() : undefined
+              if (windows) warnings.push(windows)
               if (state.kind === "unavailable" && !noticed.has(context.sessionID)) {
                 noticed.add(context.sessionID)
                 warnings.push(state.notice)

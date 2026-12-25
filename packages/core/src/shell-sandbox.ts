@@ -4,7 +4,7 @@ export * as ShellSandbox from "./shell-sandbox"
  * The sandbox policy of shell commands for this application, shared by both shell tools: what
  * YukiOshi Code's own folders allow, and when the sandbox is on.
  */
-import { readdirSync } from "fs"
+import { existsSync, readdirSync, writeFileSync } from "fs"
 import path from "path"
 import * as Sandbox from "@yukioshi/sandbox"
 import { Effect } from "effect"
@@ -28,6 +28,7 @@ export type Folders = { readonly directory: string; readonly worktree: string }
 export function profile(
   instance: Folders,
   cfg: ConfigSandboxV1.Info | undefined,
+  platform: NodeJS.Platform = process.platform,
 ): Sandbox.Profile {
   const project =
     instance.directory === instance.worktree || instance.worktree === "/"
@@ -35,7 +36,10 @@ export function profile(
       : [instance.worktree, instance.directory]
 
   const extra = (cfg?.writablePaths ?? []).map((entry) => resolveWritablePath(entry, project[0]))
-  const own = [
+  // Windows cannot keep anything back inside a writable folder, so there the folders that hold
+  // settings, approvals, credentials and programs are not writable at all.
+  const checkouts = path.join(Global.Path.data, "worktree")
+  const all = [
     Global.Path.data,
     Global.Path.cache,
     Global.Path.config,
@@ -44,6 +48,7 @@ export function profile(
     Global.Path.log,
     Global.Path.repos,
   ]
+  const own = platform === "win32" ? [Global.Path.repos, checkouts].filter((folder) => existsSync(folder)) : all
 
   // YukiOshi's own settings, trust and approval records, credentials and installed programs are read by
   // YukiOshi outside the sandbox. A command that could rewrite them would outlive the sandbox (turn it off,
@@ -59,13 +64,14 @@ export function profile(
 
   return Sandbox.shellProfile({
     project,
-    checkouts: [...extra, Global.Path.repos, path.join(Global.Path.data, "worktree")],
+    checkouts: [...extra, Global.Path.repos, checkouts],
     writable: [...own, ...extra],
     protected: locked,
     temporary: Global.Path.tmp,
     home: Global.Path.home,
     data: Global.Path.data,
     network: cfg?.network ?? "allow",
+    platform,
   })
 }
 
@@ -87,25 +93,45 @@ export function state(
   instance: Folders,
   cfg: ConfigSandboxV1.Info | undefined,
   remote = false,
+  platform: NodeJS.Platform = process.platform,
 ): Effect.Effect<State> {
   return Effect.gen(function* () {
     if (cfg?.enabled === false) return { kind: "off" as const }
     if (cfg?.enabled === true)
-      return { kind: "on" as const, profile: profile(instance, cfg), required: true }
+      return { kind: "on" as const, profile: profile(instance, cfg, platform), required: true }
     // Read at call time: the test setup of this repository turns the default off with it.
     if (remote || process.env["YUKIOSHI_SANDBOX_DEFAULT"] === "off") return { kind: "off" as const }
+    // The Windows sandbox cannot block the network. Running without any sandbox instead would give
+    // the user less than they asked for, so the command is refused.
+    if (platform === "win32" && cfg?.network === "deny")
+      return { kind: "on" as const, profile: profile(instance, cfg, platform), required: true }
     const reason = yield* Effect.suspend(() => {
-      if (process.platform === "win32") return Effect.succeed("Windows has no OS sandbox")
       const key = JSON.stringify([instance.directory, instance.worktree, cfg])
       if (probes.has(key)) return Effect.succeed(probes.get(key))
-      return Effect.suspend(() => Sandbox.startFailure(profile(instance, cfg))).pipe(
+      return Effect.suspend(() => Sandbox.startFailure(profile(instance, cfg, platform))).pipe(
         Effect.catchDefect((defect) => Effect.succeed(defect instanceof Error ? defect.message : String(defect))),
         Effect.tap((failure) => Effect.sync(() => probes.set(key, failure))),
       )
     })
     if (reason) return { kind: "unavailable" as const, reason, notice: Sandbox.unavailableNotice(reason) }
-    return { kind: "on" as const, profile: profile(instance, cfg), required: false }
+    return { kind: "on" as const, profile: profile(instance, cfg, platform), required: false }
   })
+}
+
+/**
+ * What the user is told the first time commands run in the Windows sandbox, and never again. The
+ * mark is in the state folder, which commands cannot write.
+ */
+export function windowsNotice(platform: NodeJS.Platform = process.platform) {
+  if (platform !== "win32") return undefined
+  try {
+    writeFileSync(path.join(Global.Path.state, "windows-sandbox-notice"), "", { flag: "wx" })
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "EEXIST") return undefined
+    // Better said twice than never.
+    console.warn(`yukioshi: could not remember that the sandbox notice was shown: ${String(error)}`)
+  }
+  return Sandbox.WINDOWS_NOTICE
 }
 
 const dataWritable = new Set(["log", "repos", "worktree"])
