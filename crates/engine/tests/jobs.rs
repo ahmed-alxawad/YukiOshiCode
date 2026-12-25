@@ -552,3 +552,35 @@ async fn a_notice_is_stored_after_the_text_that_came_before_it() {
         .collect();
     assert_eq!(order, vec!["text", "notice", "text"]);
 }
+
+#[tokio::test]
+async fn a_stop_the_store_refuses_leaves_the_job_running_and_is_kept_until_it_is_stored() {
+    let mut h = Harness::new().await;
+    let (job, mut agent) = h.working(h.spec("long task")).await;
+    *h.store.fail_saves.lock().unwrap() = true;
+    let error = h.call("job.stop", json!({"job": job.id})).await.unwrap_err();
+    assert!(error.message.contains("could not be stored"), "{}", error.message);
+    assert_eq!(h.get(&job.id).await.state, JobState::Working);
+
+    *h.store.fail_saves.lock().unwrap() = false;
+    h.pass(1).await;
+    h.until(&job.id, JobState::Stopped).await;
+    agent.closed().await;
+    let h = h.crash().await;
+    assert_eq!(h.get(&job.id).await.state, JobState::Stopped);
+}
+
+#[tokio::test]
+async fn a_job_that_ends_while_the_disk_is_full_is_stored_once_the_disk_has_room() {
+    let mut h = Harness::new().await;
+    let (job, agent) = h.working(h.spec("fails")).await;
+    *h.store.fail_saves.lock().unwrap() = true;
+    agent.turn_end(Outcome::Failed, None).await;
+    h.until(&job.id, JobState::Failed).await;
+    assert!(h.stored(&job.id).iter().any(|event| event["type"] == "notice"));
+
+    *h.store.fail_saves.lock().unwrap() = false;
+    h.pass(1).await;
+    let h = h.crash().await;
+    assert_eq!(h.get(&job.id).await.state, JobState::Failed);
+}

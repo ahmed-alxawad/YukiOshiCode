@@ -27,6 +27,7 @@ const CONTINUE: &str = "The previous turn was cut off. Continue the task where y
                         check what is already done before you repeat a step.";
 const MASK_MARK: &str = "[REDACTED:";
 const NOT_SAVED: &str = "the job could not be stored; check the free space on the disk";
+const NOT_STORED: &str = "the job's state could not be stored; the backend keeps trying";
 
 type Answered<T> = oneshot::Sender<Result<T, RpcError>>;
 
@@ -207,6 +208,10 @@ struct Job {
     blind: u32,
     /// What the user approved for the rest of the job. Not kept over a restart: then it asks again.
     approved: Vec<(Action, String)>,
+    /// The last save of the record failed, so the store has an older state. Retried every tick.
+    unsaved: bool,
+    /// The user asked to stop the job, and the store has not taken the stop yet.
+    stop_wanted: bool,
 }
 
 impl Job {
@@ -222,6 +227,8 @@ impl Job {
             fruitless: 0,
             blind: 0,
             approved: Vec::new(),
+            unsaved: false,
+            stop_wanted: false,
         }
     }
 
@@ -438,10 +445,8 @@ impl Actor {
                 drop(reply.send(done.and_then(|()| self.info(&job))));
             }
             Call::Stop(job, reply) => {
-                if self.jobs.get(&job).is_some_and(|job| !job.state().is_final()) {
-                    self.finish(&job, JobState::Stopped, None).await;
-                }
-                drop(reply.send(self.info(&job)));
+                let done = self.stop(&job).await;
+                drop(reply.send(done.and_then(|()| self.info(&job))));
             }
             Call::Resume(job, reply) => {
                 let done = self.resume(&job).await;
@@ -481,6 +486,52 @@ impl Actor {
         }
     }
 
+    /// Stops a job. The stop is stored before the session is closed. If the store refuses it, the
+    /// job keeps running and the stop is retried on every tick, so that a crash cannot start a job
+    /// that the user stopped.
+    async fn stop(&mut self, id: &str) -> Result<(), RpcError> {
+        let job = self.jobs.get_mut(id).ok_or_else(|| not_found(id))?;
+        if job.state().is_final() {
+            job.stop_wanted = false;
+            return Ok(());
+        }
+        job.stop_wanted = true;
+        let mut record = job.record.clone();
+        record.info.state = JobState::Stopped;
+        record.info.error = None;
+        if let Err(error) = self.journal.save(&record).await {
+            tracing::error!(job = %id, %error, "cannot store the stop");
+            let message = format!(
+                "the job is still running: the stop could not be stored ({error}); \
+                 it is retried while the backend runs"
+            );
+            return Err(RpcError::new(RpcError::INTERNAL, message));
+        }
+        if let Some(job) = self.jobs.get_mut(id) {
+            job.stop_wanted = false;
+        }
+        self.finish(id, JobState::Stopped, None).await;
+        Ok(())
+    }
+
+    async fn retry_stores(&mut self) {
+        let wanted: Vec<JobId> = self
+            .jobs
+            .iter()
+            .filter(|(_, job)| job.stop_wanted)
+            .map(|(id, _)| id.clone())
+            .collect();
+        for id in wanted {
+            // The refusal was logged when it happened; the stop stays wanted until it is stored.
+            let _ = self.stop(&id).await;
+        }
+        let unsaved: Vec<JobId> =
+            self.jobs.iter().filter(|(_, job)| job.unsaved).map(|(id, _)| id.clone()).collect();
+        for id in unsaved {
+            self.save(&id).await;
+        }
+    }
+
     fn info(&self, job: &str) -> Result<JobInfo, RpcError> {
         self.jobs.get(job).map(|job| job.record.info.clone()).ok_or_else(|| not_found(job))
     }
@@ -505,14 +556,26 @@ impl Actor {
         self.emit(id, EventBody::Notice { level, text: text.into() }).await;
     }
 
-    /// The record decides what happens after a crash, so it is on disk before this returns.
-    async fn save(&self, id: &str) -> bool {
+    /// The record decides what happens after a crash, so it is on disk before this returns. When
+    /// the store refuses it, the user is told once and the save is retried on every tick.
+    async fn save(&mut self, id: &str) -> bool {
         let Some(job) = self.jobs.get(id) else { return false };
         let saved = self.journal.save(&job.record).await;
-        if let Err(error) = &saved {
-            tracing::error!(job = %id, %error, "cannot save the job");
+        let Some(job) = self.jobs.get_mut(id) else { return false };
+        match saved {
+            Ok(()) => {
+                job.unsaved = false;
+                true
+            }
+            Err(error) => {
+                tracing::error!(job = %id, %error, "cannot save the job");
+                if !job.unsaved {
+                    job.unsaved = true;
+                    self.notice(id, Level::Warning, NOT_STORED).await;
+                }
+                false
+            }
         }
-        saved.is_ok()
     }
 
     async fn set_state(&mut self, id: &str, state: JobState) {
@@ -1378,6 +1441,7 @@ impl Actor {
         for id in ids {
             self.tick_job(&id, now, passed, slept).await;
         }
+        self.retry_stores().await;
         if now.saturating_sub(self.last_sweep) >= limits::SWEEP_EVERY {
             self.last_sweep = now;
             self.sweep().await;
