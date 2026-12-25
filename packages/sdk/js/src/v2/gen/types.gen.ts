@@ -1663,6 +1663,36 @@ export type ServerConfig = {
   cors?: Array<string>
 }
 
+export type AgentsConfig = {
+  enabled?: boolean
+  /**
+   * Quota kept back for the user, in percent of each agent's limit. Defaults to 10.
+   */
+  reserve_percent?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  keep_running?: boolean
+  limits?: {
+    /**
+     * Jobs that run at the same time. The rest wait in the queue. Defaults to 8.
+     */
+    max_running?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    /**
+     * Default time limit for one job, in minutes. Defaults to 60.
+     */
+    minutes?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    /**
+     * Default turn limit for one job. Defaults to 50.
+     */
+    turns?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    /**
+     * Default cost limit for one job, in US dollars. No limit by default.
+     */
+    cost_usd?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  }
+  programs?: {
+    [key: string]: string
+  }
+}
+
 export type ConfigTriggersV1 = {
   enabled?: boolean
   token_env?: string
@@ -1705,6 +1735,7 @@ export type HookHttp = {
    * Default 5000.
    */
   timeoutMs?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  failClosed?: boolean
 }
 
 export type HookCommand = {
@@ -1717,6 +1748,7 @@ export type HookCommand = {
    * Default 60000.
    */
   timeoutMs?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  failClosed?: boolean
 }
 
 export type HooksConfig = {
@@ -1784,6 +1816,7 @@ export type McpRemoteConfig = {
    */
   oauth?: McpOAuthConfig | false
   timeout?: number
+  allowPrivateAddress?: boolean
 }
 
 export type PermissionActionConfig = "ask" | "allow" | "deny"
@@ -2099,6 +2132,7 @@ export type Config = {
       }
     }
   }
+  agents?: AgentsConfig
   browser?: {
     enabled?: boolean
     headless?: boolean
@@ -2334,6 +2368,25 @@ export type Config = {
     continue_loop_on_deny?: boolean
     mcp_timeout?: number
     policies?: Array<ConfigV2ExperimentalPolicy>
+  }
+}
+
+export type AgentJobSetup = {
+  enabled: boolean
+  reservePercent: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  limits: {
+    minutes: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    turns: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    costUsd: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  }
+  policy: {
+    access?: "read_only" | "project" | "full"
+    network?: boolean
+    rules?: Array<{
+      action: "command" | "edit" | "read" | "network" | "tool"
+      pattern: string
+      effect: "allow" | "deny" | "ask"
+    }>
   }
 }
 
@@ -7771,6 +7824,36 @@ export type EventSubscribeResponses = {
 }
 
 export type EventSubscribeResponse = EventSubscribeResponses[keyof EventSubscribeResponses]
+
+export type AgentsSetupData = {
+  body?: never
+  path?: never
+  query: {
+    directory?: string
+    workspace?: string
+    agent: string
+    sessionID?: string
+  }
+  url: "/agents/setup"
+}
+
+export type AgentsSetupErrors = {
+  /**
+   * BadRequest | InvalidRequestError
+   */
+  400: EffectHttpApiErrorBadRequest | InvalidRequestError
+}
+
+export type AgentsSetupError = AgentsSetupErrors[keyof AgentsSetupErrors]
+
+export type AgentsSetupResponses = {
+  /**
+   * Whether agent jobs are on, their limits and the policy of new jobs
+   */
+  200: AgentJobSetup
+}
+
+export type AgentsSetupResponse = AgentsSetupResponses[keyof AgentsSetupResponses]
 
 export type ConfigGetData = {
   body?: never
