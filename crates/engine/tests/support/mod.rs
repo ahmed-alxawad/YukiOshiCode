@@ -13,7 +13,7 @@ use std::{
 use async_trait::async_trait;
 use serde_json::{Value, json};
 use tokio::{
-    sync::{mpsc, watch},
+    sync::{mpsc, oneshot, watch},
     time::timeout,
 };
 use yukioshi_agent_engine::{Clock, Engine, Parts};
@@ -137,6 +137,8 @@ impl Agent {
 pub struct FakeAdapter {
     opened: mpsc::UnboundedSender<Agent>,
     pub fail_open: Mutex<Vec<AgentError>>,
+    /// Holds the next `open` back until the sender is used or dropped.
+    pub slow_open: Mutex<Option<oneshot::Receiver<()>>>,
     native: AtomicU64,
 }
 
@@ -171,6 +173,10 @@ impl Adapter for FakeAdapter {
     ) -> Result<Box<dyn Session>, AgentError> {
         if let Some(error) = self.fail_open.lock().unwrap().pop() {
             return Err(error);
+        }
+        let gate = self.slow_open.lock().unwrap().take();
+        if let Some(gate) = gate {
+            let _ = gate.await;
         }
         let number = self.native.fetch_add(1, Ordering::SeqCst);
         let id = spec.resume.clone().unwrap_or_else(|| format!("native-{number}"));
@@ -254,6 +260,7 @@ impl Harness {
         let adapter = Arc::new(FakeAdapter {
             opened,
             fail_open: Mutex::default(),
+            slow_open: Mutex::default(),
             native: AtomicU64::new(1),
         });
         let engine = Engine::open(Parts {

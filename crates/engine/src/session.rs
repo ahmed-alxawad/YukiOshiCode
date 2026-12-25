@@ -102,9 +102,12 @@ where
     let native_session_id = session.native_session_id();
     report(Report::Opened { native_session_id }).await;
 
-    match call(session.send(&opening.first_text, SendMode::Queue)).await {
-        Ok(()) => report(Report::Delivered).await,
-        Err(error) => report(Report::Failed(error)).await,
+    // The job may have been stopped while the session opened: then the task is not sent at all.
+    if !queue.is_closed() {
+        match call(session.send(&opening.first_text, SendMode::Queue)).await {
+            Ok(()) => report(Report::Delivered).await,
+            Err(error) => report(Report::Failed(error)).await,
+        }
     }
     // Ends when the job table drops the sender.
     while let Some(command) = queue.recv().await {

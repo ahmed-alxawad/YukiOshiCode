@@ -351,3 +351,16 @@ async fn a_restart_does_not_depend_on_the_last_events() {
     h.pass(2).await;
     h.until(&waiting.id, JobState::Stopped).await;
 }
+
+#[tokio::test]
+async fn a_job_stopped_while_its_session_opens_is_never_told_its_task() {
+    let mut h = Harness::new().await;
+    let (open, gate) = tokio::sync::oneshot::channel();
+    *h.adapter.slow_open.lock().unwrap() = Some(gate);
+    let job = h.start("costly").await;
+    h.until(&job.id, JobState::Starting).await;
+    h.call("job.stop", json!({"job": job.id})).await.unwrap();
+    open.send(()).ok();
+    let mut agent = h.agent().await;
+    assert!(matches!(agent.said().await, Said::Close));
+}
