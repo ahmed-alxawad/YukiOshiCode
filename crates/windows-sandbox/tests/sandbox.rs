@@ -5,6 +5,7 @@
 #![cfg(windows)]
 
 use std::io::Write;
+use std::os::windows::process::CommandExt;
 use std::path::Path;
 use std::path::PathBuf;
 use std::process::Command;
@@ -40,6 +41,8 @@ impl Fixture {
         std::fs::write(&self.settings, settings.to_string()).unwrap();
         let mut command = Command::new(env!("CARGO_BIN_EXE_yukioshi-sandbox-windows"));
         command.arg("--settings").arg(&self.settings).arg("--").current_dir(&self.inside);
+        // The caller's temporary folder is not writable inside the sandbox.
+        command.env("TEMP", &self.inside).env("TMP", &self.inside);
         command
     }
 
@@ -50,6 +53,14 @@ impl Fixture {
             .output()
             .unwrap()
     }
+}
+
+/// The same script without the sandbox. `raw_arg`, because cmd.exe does not understand the
+/// quote escaping Rust would add.
+fn unsandboxed(script: &str, folder: &Path) -> Command {
+    let mut command = Command::new("cmd.exe");
+    command.raw_arg(format!("/s /c \"{script}\"")).current_dir(folder);
+    command
 }
 
 fn write_to(file: &Path) -> String {
@@ -146,29 +157,80 @@ fn does_not_write_through_a_junction() {
     assert!(!fixture.outside.join("blocked").exists());
 }
 
-/// A service started by WMI or the task scheduler would not be a child of the sandbox.
-#[test]
-fn cannot_have_a_windows_service_write_for_it() {
-    let fixture = Fixture::new();
-    let by_wmi = fixture.outside.join("wmi");
-    let by_task = fixture.outside.join("task");
-    let wmi = format!(
+/// Waits for a file that another process writes some time later.
+fn appears(file: &Path) -> bool {
+    for _ in 0..20 {
+        if file.exists() {
+            return true;
+        }
+        std::thread::sleep(Duration::from_millis(500));
+    }
+    false
+}
+
+fn write_by_wmi(file: &Path) -> String {
+    format!(
         "powershell -NoProfile -Command \"Invoke-CimMethod -ClassName Win32_Process \
          -MethodName Create -Arguments @{{CommandLine='cmd.exe /c echo x> {}'}}\"",
-        by_wmi.display()
-    );
-    let task_name = format!("yukioshi-sandbox-test-{}", std::process::id());
-    let task = format!(
-        "schtasks /create /f /tn {task_name} /sc once /st 00:00 /tr \"cmd.exe /c echo x> {}\" \
-         && schtasks /run /tn {task_name}",
-        by_task.display()
-    );
-    fixture.script(&wmi);
-    fixture.script(&task);
-    std::thread::sleep(Duration::from_secs(10));
-    let _ = Command::new("schtasks").args(["/delete", "/f", "/tn", &task_name]).output();
-    assert!(!by_wmi.exists(), "WMI started a process outside the sandbox");
-    assert!(!by_task.exists(), "the task scheduler started a process outside the sandbox");
+        file.display()
+    )
+}
+
+/// A process started by a Windows service is not a child of the sandbox.
+#[test]
+fn cannot_have_wmi_write_for_it() {
+    let fixture = Fixture::new();
+    let control = fixture.outside.join("control");
+    let blocked = fixture.outside.join("blocked");
+    assert!(unsandboxed(&write_by_wmi(&control), &fixture.inside).status().unwrap().success());
+    assert!(appears(&control), "the control never wrote");
+
+    fixture.script(&write_by_wmi(&blocked));
+    assert!(!appears(&blocked), "WMI started a process outside the sandbox");
+}
+
+#[test]
+fn cannot_have_the_task_scheduler_write_for_it() {
+    let fixture = Fixture::new();
+    let name = format!("yukioshi-sandbox-test-{}", std::process::id());
+    let write_by_task = |file: &Path| {
+        format!(
+            "schtasks /create /f /tn {name} /sc once /st 00:00 /tr \"cmd.exe /c echo x> {}\" \
+             && schtasks /run /tn {name}",
+            file.display()
+        )
+    };
+    let delete = || Command::new("schtasks").args(["/delete", "/f", "/tn", &name]).output();
+    let control = fixture.outside.join("control");
+    let blocked = fixture.outside.join("blocked");
+    assert!(unsandboxed(&write_by_task(&control), &fixture.inside).status().unwrap().success());
+    let control_wrote = appears(&control);
+    delete().unwrap();
+    assert!(control_wrote, "the control never wrote");
+
+    fixture.script(&write_by_task(&blocked));
+    let escaped = appears(&blocked);
+    delete().unwrap();
+    assert!(!escaped, "the task scheduler started a process outside the sandbox");
+}
+
+/// A file server, not this machine's token check, decides about writes to a share.
+#[test]
+fn does_not_write_through_a_network_share() {
+    let fixture = Fixture::new();
+    let through_share = |file: &Path| {
+        let path = file.to_str().unwrap();
+        let (drive, rest) = path.split_once(":\\").expect("a path with a drive letter");
+        PathBuf::from(format!("\\\\localhost\\{drive}$\\{rest}"))
+    };
+    let control = fixture.outside.join("control");
+    let blocked = fixture.outside.join("blocked");
+    let written = unsandboxed(&write_to(&through_share(&control)), &fixture.inside).status();
+    assert!(written.unwrap().success() && control.exists(), "the control never wrote");
+
+    assert_success(&fixture.script("echo started"));
+    fixture.script(&write_to(&through_share(&blocked)));
+    assert!(!blocked.exists(), "the sandbox wrote outside through a network share");
 }
 
 #[test]
@@ -243,9 +305,7 @@ fn ends_background_processes_with_the_command() {
     let late = fixture.inside.join("late");
     let script = "start /b cmd.exe /c \"ping -n 6 127.0.0.1 >NUL & echo x> late\"";
 
-    let control = Command::new("cmd.exe")
-        .args(["/c", &script.replace("late", "control")])
-        .current_dir(&fixture.inside)
+    let control = unsandboxed(&script.replace("late", "control"), &fixture.inside)
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .status()
