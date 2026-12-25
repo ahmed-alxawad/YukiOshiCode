@@ -147,7 +147,7 @@ Normal `{env:…}` substitution applies to both aliases. If a local MCP server s
 | `webhooks`             | optional outgoing notifications for turns, permission asks, and questions | [Webhooks](#webhooks) |
 | `budget`               | optional dollar/token limits for a session, day, or month | [Spending limits](#spending-limits) |
 | `delegate`             | hand tasks to other coding agents over ACP: `enabled`, `agents`, per-agent `timeout` and `handshakeTimeout` (default 60000 ms) (off by default) | [Features](features.md#delegating-to-other-agents) |
-| `browser`              | browser automation via Playwright MCP: `enabled` (off by default), `headless` (default true), `engine` (`chrome` default, `chromium`, `firefox`, `webkit`, `msedge`) | [Features](features.md#browser-automation) |
+| `browser`              | browser automation via Playwright MCP, using an installed Brave, Chrome, Chromium or Edge: `enabled` (off by default), `headless` (default true), `engine` (`brave`, `chrome`, `chromium`, `msedge`; default: first installed), `executable` (program path), `allow_private` (default false) | [Features](features.md#browser-automation) |
 | `checkpoints`          | durable git commits on `refs/yukioshi/checkpoints/*` (off by default) | [Features](features.md#git-checkpoints) |
 | `git`                  | `auto_commit`: commit each completed turn's changes (off by default); `/undo` reverts them | [Features](features.md#undo-and-auto-commit) |
 | `audit`                | local log of tool calls and approvals: `enabled` (off by default; global config only) | [Permissions and safety](permissions-and-safety.md#audit-log) |

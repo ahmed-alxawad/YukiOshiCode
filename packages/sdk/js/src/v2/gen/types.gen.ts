@@ -2102,7 +2102,9 @@ export type Config = {
   browser?: {
     enabled?: boolean
     headless?: boolean
-    engine?: "chrome" | "chromium" | "firefox" | "webkit" | "msedge"
+    engine?: "brave" | "chrome" | "chromium" | "msedge"
+    executable?: string
+    allow_private?: boolean
   }
   background_shell?: {
     enabled?: boolean

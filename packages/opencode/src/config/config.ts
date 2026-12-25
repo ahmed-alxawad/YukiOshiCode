@@ -26,6 +26,7 @@ import { ConfigV1 } from "@yukioshi/core/v1/config/config"
 import { RemoteAuthError } from "@yukioshi/core/v1/config/error"
 import { ConfigPermissionV1 } from "@yukioshi/core/v1/config/permission"
 import { ConfigPluginV1 } from "@yukioshi/core/v1/config/plugin"
+import { ConfigBrowserV1 } from "@yukioshi/core/v1/config/browser"
 import { ConfigMCPV1 } from "@yukioshi/core/v1/config/mcp"
 import { ConfigAgent } from "./agent"
 import { ConfigCommand } from "./command"
@@ -1113,20 +1114,14 @@ const layer = Layer.effect(
         }
 
         if (result.browser?.enabled) {
-          const browserMcp: ConfigMCPV1.Local = {
-            type: "local",
-            command: [
-              "npx",
-              "-y",
-              "@playwright/mcp@latest",
-              "--isolated",
-              ...(result.browser.headless !== false ? ["--headless"] : []),
-              ...(result.browser.engine ? ["--browser", result.browser.engine] : []),
-            ],
-          }
-          result.mcp = {
-            browser: browserMcp,
-            ...result.mcp,
+          const resolution = ConfigBrowserV1.resolve(result.browser)
+          if ("server" in resolution) {
+            result.mcp = {
+              browser: resolution.server,
+              ...result.mcp,
+            }
+          } else {
+            yield* Effect.logWarning("browser control is on but cannot start", { problem: resolution.problem })
           }
         }
 

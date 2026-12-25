@@ -21907,7 +21907,13 @@
               },
               "engine": {
                 "type": "string",
-                "enum": ["chrome", "chromium", "firefox", "webkit", "msedge"]
+                "enum": ["brave", "chrome", "chromium", "msedge"]
+              },
+              "executable": {
+                "type": "string"
+              },
+              "allow_private": {
+                "type": "boolean"
               }
             },
             "additionalProperties": false

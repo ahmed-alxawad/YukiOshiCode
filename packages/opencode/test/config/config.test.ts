@@ -1,5 +1,6 @@
 import { test, expect, describe, afterEach, beforeEach, spyOn } from "bun:test"
 import { ConfigV1 } from "@yukioshi/core/v1/config/config"
+import { ConfigBrowserV1 } from "@yukioshi/core/v1/config/browser"
 import { LayerNode } from "@yukioshi/core/effect/layer-node"
 import { httpClient } from "@yukioshi/core/effect/app-node-platform"
 import { Cause, Effect, Exit, Layer, Logger, Option } from "effect"
@@ -1421,11 +1422,11 @@ it.effect("leaves browser and browser mcp server off by default", () =>
   ),
 )
 
-it.effect("adds browser MCP server with isolated and headless flags when enabled", () =>
+it.effect("adds browser MCP server with pinned version, isolated and headless flags when enabled", () =>
   withConfigTree(
     {
       project: {
-        browser: { enabled: true },
+        browser: { enabled: true, executable: process.execPath },
       },
     },
     Effect.gen(function* () {
@@ -1433,7 +1434,15 @@ it.effect("adds browser MCP server with isolated and headless flags when enabled
       expect(config.browser?.enabled).toBe(true)
       expect(config.mcp?.browser).toEqual({
         type: "local",
-        command: ["npx", "-y", "@playwright/mcp@latest", "--isolated", "--headless"],
+        command: expect.arrayContaining([
+          "npx",
+          "-y",
+          `@playwright/mcp@${ConfigBrowserV1.PLAYWRIGHT_MCP_VERSION}`,
+          "--isolated",
+          "--headless",
+          "--executable-path",
+          process.execPath,
+        ]),
       })
     }),
   ),
@@ -1443,54 +1452,42 @@ it.effect("omits --headless when browser.headless is false", () =>
   withConfigTree(
     {
       project: {
-        browser: { enabled: true, headless: false },
+        browser: { enabled: true, headless: false, executable: process.execPath },
       },
     },
     Effect.gen(function* () {
       const config = yield* Config.use.get()
       expect(config.browser?.enabled).toBe(true)
-      expect(config.mcp?.browser).toEqual({
-        type: "local",
-        command: ["npx", "-y", "@playwright/mcp@latest", "--isolated"],
-      })
+      expect(config.mcp?.browser).toMatchObject({ command: expect.not.arrayContaining(["--headless"]) })
     }),
   ),
 )
 
-it.effect("passes --browser flag to MCP server when browser.engine is set", () =>
+it.effect("passes --browser flag to MCP server when browser.engine is chrome", () =>
   withConfigTree(
     {
       project: {
-        browser: { enabled: true, engine: "chromium" },
+        browser: { enabled: true, engine: "chrome", executable: process.execPath },
       },
     },
     Effect.gen(function* () {
       const config = yield* Config.use.get()
-      expect(config.browser?.enabled).toBe(true)
-      expect(config.browser?.engine).toBe("chromium")
-      expect(config.mcp?.browser).toEqual({
-        type: "local",
-        command: ["npx", "-y", "@playwright/mcp@latest", "--isolated", "--headless", "--browser", "chromium"],
-      })
+      expect(config.browser?.engine).toBe("chrome")
+      expect(config.mcp?.browser).toMatchObject({ command: expect.arrayContaining(["--browser", "chrome"]) })
     }),
   ),
 )
 
-it.effect("passes --browser flag without --headless when headless is false and engine is set", () =>
+it.effect("never uses @latest for the browser MCP server", () =>
   withConfigTree(
     {
       project: {
-        browser: { enabled: true, headless: false, engine: "firefox" },
+        browser: { enabled: true, executable: process.execPath },
       },
     },
     Effect.gen(function* () {
       const config = yield* Config.use.get()
-      expect(config.browser?.enabled).toBe(true)
-      expect(config.browser?.engine).toBe("firefox")
-      expect(config.mcp?.browser).toEqual({
-        type: "local",
-        command: ["npx", "-y", "@playwright/mcp@latest", "--isolated", "--browser", "firefox"],
-      })
+      expect(JSON.stringify(config.mcp?.browser)).not.toContain("@latest")
     }),
   ),
 )

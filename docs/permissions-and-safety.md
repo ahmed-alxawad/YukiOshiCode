@@ -89,6 +89,7 @@ Patterns are checked in order and **the last match wins**, so put the catch-all
 `permission` block in their `agent` entry. Browser automation tools (`browser_browser_navigate`,
 `browser_browser_snapshot`, `browser_browser_click`, and other tools provided by the `browser` MCP server)
 follow the permission rules like other MCP tools (for example, `"browser_browser_*": "ask"`).
+Reading a page (navigate, snapshot, find, console messages) is allowed in build, goal, research and reasoning modes and asks in auto mode, as webfetch does. Acting on a page asks, and plan mode hides all browser tools. The browser server refuses loopback, private and link-local addresses written as numbers or as `localhost`, unless `browser.allow_private` is true. It does not catch a public name that resolves to a private address, and it prompts for nothing as webfetch does. See [Browser automation](features.md#browser-automation).
 
 ## Repository trust
 

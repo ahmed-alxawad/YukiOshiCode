@@ -630,45 +630,49 @@ Browser automation is off by default. Turn it on in your configuration:
 ```json
 {
   "browser": {
-    "enabled": true,
-    "headless": true,
-    "engine": "chromium"
+    "enabled": true
   }
 }
 ```
 
-- `"headless"` defaults to `true`. Set `"headless": false` to show the browser window while working.
-- `"engine"` selects the browser engine (`"chrome"`, `"chromium"`, `"firefox"`, `"webkit"`, `"msedge"`). When omitted, it defaults to `"chrome"`.
-- When enabled, YukiOshi registers a built-in MCP server named `browser` using Playwright (`npx -y @playwright/mcp@latest --isolated`, plus `--headless` unless `headless: false`, and `--browser <engine>` when configured).
-- This equips the model with browser tools to navigate pages (`browser_browser_navigate`), take snapshots (`browser_browser_snapshot`), click elements (`browser_browser_click`), fill forms (`browser_browser_fill_form`), and evaluate page content.
-- If your configuration defines its own `mcp.browser` entry, your custom entry takes precedence.
+YukiOshi drives a Brave, Chrome, Chromium or Microsoft Edge that is already installed on your computer. Nothing is downloaded. Install one of them first:
 
-### Required installations by engine
+- **Brave**, **Chrome**, **Chromium** or **Edge** from its own site, or with your package manager on Linux (for example `sudo apt install google-chrome-stable`).
+- **Node.js 20 or newer**, which provides `npx`. The browser server is started with it.
 
-- **Default (`chrome` or unset)**: Uses system Google Chrome. Requires root/sudo privileges to install on Linux:
-  ```bash
-  sudo apt install -y google-chrome-stable
-  ```
-- **`chromium` (recommended for unprivileged environments)**: Uses Playwright's own Chromium (Chrome for Testing). Does **not** require sudo or root privileges:
-  ```bash
-  npx -y @playwright/mcp@latest install-browser chromium
-  ```
-  *(or `npx playwright install chromium`)*
-- **`firefox`**: Uses Playwright's own Firefox build. Does **not** require sudo or root privileges:
-  ```bash
-  npx -y @playwright/mcp@latest install-browser firefox
-  ```
-  *(or `npx playwright install firefox`)*
-- **`webkit`**: Uses Playwright's own WebKit build. Does **not** require sudo or root privileges:
-  ```bash
-  npx -y @playwright/mcp@latest install-browser webkit
-  ```
-  *(or `npx playwright install webkit`)*
-- **`msedge`**: Uses system Microsoft Edge. Requires root/sudo privileges to install on Linux:
-  ```bash
-  sudo apt install -y microsoft-edge-stable
-  ```
-- Like other executable tools, an untrusted repository's own project configuration cannot enable browser automation until explicitly trusted with `yukioshi trust .` (see [Repository trust](permissions-and-safety.md#repository-trust)).
+Options:
+
+- `"engine"`: `"brave"`, `"chrome"`, `"chromium"` or `"msedge"`. Without it, YukiOshi uses the first one it finds, in that order. With it, YukiOshi never falls back to another browser.
+- `"executable"`: the path of the browser program, when it is installed somewhere YukiOshi does not look. This skips the search.
+- `"headless"`: defaults to `true`. Set `"headless": false` to show the browser window while working.
+- `"allow_private"`: defaults to `false`. Set it to `true` to let the browser open `localhost` and private-network addresses, as [`webfetch.allow_private`](permissions-and-safety.md) does for webfetch.
+
+Where YukiOshi looks:
+
+- **Linux**: the command names `brave-browser`, `google-chrome`, `chromium` and `microsoft-edge` on your `PATH`, then their usual install folders (for example `/usr/bin`, `/opt/google/chrome`).
+- **macOS**: the application folders `/Applications` and `~/Applications`.
+- **Windows**: the `Program Files` folders and `%LOCALAPPDATA%`.
+
+If nothing is found, or Node.js is missing, YukiOshi writes a warning to its log that says what to install. The browser tools are then not offered to the model.
+
+### What the model gets
+
+- YukiOshi registers a built-in MCP server named `browser`, started with a pinned `@playwright/mcp` version (`0.0.88`, Apache-2.0). It runs `--isolated` with a temporary profile, `--headless` unless `headless` is false, `--no-webmcp` (pages cannot add tools), and `--image-responses omit` (no pictures).
+- The tools are named `browser_browser_<tool>`, for example `browser_browser_navigate`, `browser_browser_snapshot` and `browser_browser_click`. Pages are returned as an outline with references, not as images.
+- Your own `mcp.browser` entry takes precedence over the built-in one.
+
+### Permissions
+
+- **Reading** (`navigate`, `snapshot`, `find`, `console_messages`, and back, forward and reload) is allowed in build, goal, research and reasoning modes. In auto mode it asks, as webfetch does.
+- **Acting** (click, type, fill a form, upload, evaluate, run code and every other browser tool) asks first in those modes. A rule in your configuration can allow or deny each tool.
+- **Plan mode** does not act on pages: its browser tools are hidden from the model.
+- Addresses on loopback, private-network and link-local ranges are blocked for the browser unless `allow_private` is true. This covers addresses written as numbers and the name `localhost`. It does not cover a public name that resolves to a private address, and the browser prompts nothing for those addresses, unlike webfetch. See the limits in [Permissions and safety](permissions-and-safety.md).
+- An untrusted repository's own configuration cannot switch browser automation on until it is explicitly trusted with `yukioshi trust .` (see [Repository trust](permissions-and-safety.md#repository-trust)).
+
+### Profile and cleanup
+
+- The browser uses its own temporary profile, never your Brave, Chrome, Chromium or Edge profile, and never your signed-in windows.
+- When the session ends, the browser process is stopped and its profile is removed. If YukiOshi is killed, the browser process is stopped with it, but the profile folder can stay in the temporary folder until removed by hand. Removing it at the next start is not done yet.
 
 ## GitHub Actions
 

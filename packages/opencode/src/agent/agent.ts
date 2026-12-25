@@ -1,5 +1,6 @@
 import { LayerNode } from "@yukioshi/core/effect/layer-node"
 import { PermissionV1 } from "@yukioshi/core/v1/permission"
+import { ConfigBrowserV1 } from "@yukioshi/core/v1/config/browser"
 import { Config } from "@/config/config"
 import { serviceUse } from "@yukioshi/core/effect/service-use"
 import { Provider } from "@/provider/provider"
@@ -147,6 +148,7 @@ const layer = Layer.effect(
             "*.env.*": "ask",
             "*.env.example": "allow",
           },
+          ...ConfigBrowserV1.permission,
         })
 
         const user = Permission.fromConfig(cfg.permission ?? {})
@@ -201,6 +203,7 @@ const layer = Layer.effect(
                   [path.join(".opencode", "plans", "*.md")]: "allow",
                   [path.relative(ctx.worktree, path.join(Global.Path.data, path.join("plans", "*.md")))]: "allow",
                 },
+                ...ConfigBrowserV1.planPermission,
               }),
               user,
             ),

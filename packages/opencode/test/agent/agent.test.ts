@@ -1,4 +1,4 @@
-import { afterEach, expect } from "bun:test"
+import { afterEach, describe, expect } from "bun:test"
 import { LayerNode } from "@yukioshi/core/effect/layer-node"
 import { Cause, Effect, Exit } from "effect"
 import path from "path"
@@ -821,3 +821,42 @@ it.instance(
     },
   },
 )
+
+describe("browser tools", () => {
+  const browser = (tool: string) => `browser_${tool}`
+
+  it.instance("reading a page is allowed in build mode", () =>
+    Effect.gen(function* () {
+      const build = yield* load((svc) => svc.get("build"))
+      expect(evalPerm(build, browser("browser_navigate"))).toBe("allow")
+      expect(evalPerm(build, browser("browser_snapshot"))).toBe("allow")
+    }),
+  )
+
+  it.instance("acting on a page asks in build, goal, research and auto mode", () =>
+    Effect.gen(function* () {
+      for (const name of ["build", "goal", "research", "auto"]) {
+        const agent = yield* load((svc) => svc.get(name))
+        for (const tool of ["browser_click", "browser_type", "browser_file_upload", "browser_run_code_unsafe"]) {
+          expect(evalPerm(agent, browser(tool))).toBe("ask")
+        }
+      }
+    }),
+  )
+
+  it.instance("plan mode neither reads nor acts on pages", () =>
+    Effect.gen(function* () {
+      const plan = yield* load((svc) => svc.get("plan"))
+      for (const tool of ["browser_navigate", "browser_snapshot", "browser_click", "browser_run_code_unsafe"]) {
+        expect(evalPerm(plan, browser(tool))).toBe("deny")
+      }
+    }),
+  )
+
+  it.instance("unknown tools of the browser server ask, so a new release cannot act silently", () =>
+    Effect.gen(function* () {
+      const build = yield* load((svc) => svc.get("build"))
+      expect(evalPerm(build, browser("browser_some_future_tool"))).toBe("ask")
+    }),
+  )
+})
