@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+import type { AgentNotice } from "../../src/agents/notices"
 import { createAgentSession } from "../../src/agents/session"
 import { fakeClient } from "./fake-client"
 
@@ -41,7 +42,7 @@ describe("agent session", () => {
   })
 
   test("reports jobs that need the user, and skips events already on record", async () => {
-    const notices: { title: string; message: string }[] = []
+    const notices: AgentNotice[] = []
     const client = fakeClient(
       {
         "job.list": () => [job("j1", "working", 7)],

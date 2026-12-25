@@ -16,7 +16,7 @@ function errorMessage(error: unknown) {
 
 export function DialogAgentJobs(props: { session: AgentSession; onOpen(job: JobInfo): void }) {
   const dialog = useDialog()
-  const [jobs] = createResource(async () => (await props.session.client()).call("job.list", { all: false }))
+  const [jobs] = createResource(async () => (await props.session.client()).call("job.list", { all: true }))
   const options = createMemo(() => jobOptions(jobs() ?? [], Date.now()))
   return (
     <DialogSelect

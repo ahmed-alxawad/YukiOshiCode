@@ -2,7 +2,7 @@ import type { AgentInfo, AgentKind, JobInfo } from "@yukioshi/agents/types"
 import { agentName, jobStateLabel } from "./format"
 
 export type OpenPlan =
-  | { ok: true; label: string; program: string; args: string[]; cwd: string }
+  | { ok: true; program: string; args: string[]; cwd: string }
   | { ok: false; message: string }
 
 const WORDS: Record<string, AgentKind> = {
@@ -50,13 +50,13 @@ function planJob(job: JobInfo, agents: AgentInfo[]): OpenPlan {
   }
   const program = programFor(job.agent, agents)
   if (!program.ok) return program
-  return { ok: true, label: name, program: program.program, args, cwd: job.worktree ?? job.cwd }
+  return { ok: true, program: program.program, args, cwd: job.worktree ?? job.cwd }
 }
 
 function planAgent(agent: AgentInfo, directory: string): OpenPlan {
   const program = programFor(agent.kind, [agent])
   if (!program.ok) return program
-  return { ok: true, label: agentName(agent.kind), program: program.program, args: [], cwd: directory }
+  return { ok: true, program: program.program, args: [], cwd: directory }
 }
 
 function programFor(kind: AgentKind, agents: AgentInfo[]): { ok: true; program: string } | { ok: false; message: string } {

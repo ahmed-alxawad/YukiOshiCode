@@ -22,7 +22,6 @@ describe("open plan", () => {
   test("resumes a finished Claude job in its session, in its worktree when it has one", () => {
     expect(planOpen({ target: "j1", jobs: [job({ worktree: "/work/wt" })], agents, directory: "/d" })).toEqual({
       ok: true,
-      label: "Claude Code job j1",
       program: "/usr/bin/claude",
       args: ["--resume=sess-1"],
       cwd: "/work/wt",
@@ -67,7 +66,6 @@ describe("open plan", () => {
   test("an agent name opens the agent fresh, in the project folder", () => {
     expect(planOpen({ target: "claude", jobs: [], agents, directory: "/d" })).toEqual({
       ok: true,
-      label: "Claude Code",
       program: "/usr/bin/claude",
       args: [],
       cwd: "/d",
