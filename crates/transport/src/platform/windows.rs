@@ -260,6 +260,11 @@ fn admit(
     let Some(pid) = same_account_pid(&pipe, own_sid) else {
         return;
     };
+    if connections.len() >= ctx.limits.connections {
+        // Best effort: a new pipe has room for this one short line.
+        let _ = pipe.try_write(&connection::too_many_clients_line(ctx.limits.connections));
+        return;
+    }
     let (reader, writer): (ReadHalf<NamedPipeServer>, WriteHalf<NamedPipeServer>) =
         tokio::io::split(pipe);
     connections.spawn(connection::run(

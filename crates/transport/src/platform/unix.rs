@@ -156,6 +156,11 @@ fn admit(
     if credentials.uid() != owner {
         return;
     }
+    if connections.len() >= ctx.limits.connections {
+        // Best effort: a new connection has room for this one short line.
+        let _ = stream.try_write(&connection::too_many_clients_line(ctx.limits.connections));
+        return;
+    }
     let pid = credentials.pid().and_then(|pid| u32::try_from(pid).ok());
     let (reader, writer) = stream.into_split();
     connections.spawn(connection::run(

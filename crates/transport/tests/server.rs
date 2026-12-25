@@ -313,6 +313,23 @@ async fn a_client_that_never_says_hello_is_dropped() {
 }
 
 #[tokio::test]
+async fn a_client_over_the_connection_limit_is_told_why_and_closed() {
+    let limits = Limits { connections: 2, ..Limits::default() };
+    let harness = start(limits).await;
+    let _first = Client::connect(&harness.path).await;
+    let _second = Client::connect(&harness.path).await;
+    let mut refused = Client::connect(&harness.path).await;
+
+    let answer = refused.next().await;
+    assert_eq!(answer["id"], Value::Null);
+    assert_eq!(answer["error"]["code"], json!(-32013));
+    let after =
+        timeout(WAIT, refused.lines.next_line()).await.expect("connection ends").expect("reads");
+    assert!(after.is_none());
+    harness.server.stop().await.expect("stop");
+}
+
+#[tokio::test]
 async fn stop_while_calls_are_open_answers_them_and_returns() {
     let limits = Limits { stop_grace: Duration::from_millis(100), ..Limits::default() };
     let mut harness = start(limits).await;

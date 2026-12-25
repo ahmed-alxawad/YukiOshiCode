@@ -3,6 +3,7 @@
 
 use std::{
     collections::HashMap,
+    future::Future,
     io,
     sync::{
         Arc,
@@ -30,6 +31,8 @@ use crate::{
 const QUEUED_MESSAGES: usize = 1024;
 /// Requests read ahead of the calls that run them.
 const READ_AHEAD: usize = 16;
+/// Time given to the writer to send the answers of a stop. A client that does not read gets no more.
+const FLUSH_GRACE: Duration = Duration::from_millis(500);
 
 /// Shared by all connections of one server.
 pub(crate) struct Context {
@@ -61,12 +64,14 @@ struct Queued {
     _space: OwnedSemaphorePermit,
 }
 
-/// The sending side of a connection. Waits while the client is slow and the budget is used up.
+/// The sending side of a connection. Waits while the client is slow and the budget is used up, but
+/// not once the server stops.
 #[derive(Clone)]
 struct Outbox {
     queue: mpsc::Sender<Queued>,
     space: Arc<Semaphore>,
     capacity: u32,
+    stop: watch::Receiver<bool>,
 }
 
 /// The writer has ended, so the client is gone.
@@ -96,10 +101,35 @@ impl Outbox {
     }
 
     async fn send_bytes(&self, bytes: Vec<u8>) -> Result<(), Gone> {
-        let space =
-            self.space.clone().acquire_many_owned(bytes.len() as u32).await.map_err(|_| Gone)?;
-        self.queue.send(Queued { bytes, _space: space }).await.map_err(|_| Gone)
+        let needed = bytes.len() as u32;
+        let space = match self.space.clone().try_acquire_many_owned(needed) {
+            Ok(space) => space,
+            Err(_) => {
+                let wait = self.space.clone().acquire_many_owned(needed);
+                self.unless_stopped(wait).await?.map_err(|_| Gone)?
+            }
+        };
+        self.unless_stopped(self.queue.send(Queued { bytes, _space: space }))
+            .await?
+            .map_err(|_| Gone)
     }
+
+    /// Waits for `pending`, unless the server stops first. A stopping server does not wait for a
+    /// client that has stopped reading.
+    async fn unless_stopped<T>(&self, pending: impl Future<Output = T>) -> Result<T, Gone> {
+        let mut stop = self.stop.clone();
+        tokio::select! {
+            biased;
+            value = pending => Ok(value),
+            () = stopped(&mut stop) => Err(Gone),
+        }
+    }
+}
+
+/// The line that tells a client the server has no room for it. Sent before the connection is closed.
+pub(crate) fn too_many_clients_line(limit: usize) -> Vec<u8> {
+    let text = format!("this backend already serves {limit} clients; close one and try again");
+    wire::encode(&rpc::error(&Value::Null, RpcError::new(rpc::TOO_MANY_CLIENTS, text)))
 }
 
 fn id_of(message: &Value) -> Value {
@@ -138,6 +168,7 @@ pub(crate) async fn run<R, W>(
         queue: queue_tx,
         space: Arc::new(Semaphore::new(limits.outbox_bytes as usize)),
         capacity: limits.outbox_bytes,
+        stop: stop.clone(),
     };
     let mut writer = tokio::spawn(write_queue(output, queue_rx, limits.write_stall));
     let (request_tx, mut requests) = mpsc::channel(READ_AHEAD);
@@ -372,13 +403,14 @@ impl Session {
                 if timeout(grace, self.drain()).await.is_err() {
                     self.abort_calls().await;
                 }
-                let _ = timeout(grace, self.answer_stopping()).await;
+                // Once the server stops, sends do not wait for room, so this does not wait either.
+                self.answer_stopping().await;
             }
         }
         // Dropping the last sender lets the writer send what is queued, then end.
         drop(self.outbox);
         // A writer that already ended was polled by `serve`, and must not be polled again.
-        if !writer.is_finished() && timeout(grace, &mut writer).await.is_err() {
+        if !writer.is_finished() && timeout(FLUSH_GRACE, &mut writer).await.is_err() {
             writer.abort();
         }
     }
@@ -465,6 +497,7 @@ mod tests {
     use tokio::{
         io::{AsyncBufReadExt, AsyncWriteExt, BufReader, DuplexStream, Lines},
         sync::watch,
+        task::JoinHandle,
     };
     use yukioshi_agent_protocol::PROTOCOL_VERSION;
 
@@ -560,6 +593,106 @@ mod tests {
             ended |= line["params"]["id"] == json!(1) && line["params"]["end"] == json!(true);
         }
         timeout(WAIT, connection).await.expect("the connection ends").expect("no panic");
+    }
+
+    /// Produces events without end. The count shows how many were taken from the stream.
+    struct Flood {
+        sent: Arc<AtomicUsize>,
+    }
+
+    #[async_trait]
+    impl Handler for Flood {
+        async fn call(
+            &self,
+            _peer: &Peer,
+            method: &str,
+            _params: Value,
+        ) -> Result<Reply, RpcError> {
+            if method != "flood" {
+                return Err(RpcError::new(
+                    RpcError::METHOD_NOT_FOUND,
+                    format!("no method {method}"),
+                ));
+            }
+            let (tx, rx) = mpsc::channel::<Value>(1);
+            let sent = self.sent.clone();
+            tokio::spawn(async move {
+                while tx.send(json!("x".repeat(1000))).await.is_ok() {
+                    sent.fetch_add(1, Ordering::SeqCst);
+                }
+            });
+            Ok(Reply::Stream(json!("flood"), rx))
+        }
+    }
+
+    /// Starts a connection whose client never reads, so its outbox fills up. Returns the pieces the
+    /// test needs to drive it.
+    async fn stalled_connection(
+        limits: Limits,
+    ) -> (DuplexStream, DuplexStream, watch::Sender<bool>, Arc<AtomicUsize>, JoinHandle<()>) {
+        let sent = Arc::new(AtomicUsize::new(0));
+        let (stop_tx, stop) = watch::channel(false);
+        let (mut input, server_input) = tokio::io::duplex(1 << 16);
+        let (server_output, output) = tokio::io::duplex(2048);
+        let ctx = Arc::new(Context {
+            handler: Arc::new(Flood { sent: sent.clone() }),
+            limits,
+            clients: Arc::new(AtomicUsize::new(0)),
+            served: Arc::new(AtomicUsize::new(0)),
+            members: None,
+        });
+        let peer = Peer { pid: None, is_agent_child: false };
+        let connection = tokio::spawn(run(server_input, server_output, peer, ctx, stop));
+        send(&mut input, json!({"jsonrpc": "2.0", "id": 0, "method": "hello", "params": {"protocol_version": PROTOCOL_VERSION}})).await;
+        send(&mut input, json!({"jsonrpc": "2.0", "id": 1, "method": "flood"})).await;
+        (input, output, stop_tx, sent, connection)
+    }
+
+    /// Waits until the stream stops producing: it is then blocked by the full outbox. Yields only,
+    /// no timer, so the wait ends as soon as the stream is stuck.
+    async fn until_stalled(sent: &AtomicUsize) {
+        let mut last = usize::MAX;
+        loop {
+            for _ in 0..100 {
+                tokio::task::yield_now().await;
+            }
+            let now = sent.load(Ordering::SeqCst);
+            if now == last {
+                return;
+            }
+            last = now;
+        }
+    }
+
+    /// A client that does not read must not hold up a stop: the stop ends in about two seconds.
+    #[tokio::test]
+    async fn a_full_outbox_does_not_delay_stop() {
+        let limits = Limits { outbox_bytes: 4096, ..Limits::default() };
+        let (_input, _output, stop, sent, connection) = stalled_connection(limits).await;
+        timeout(WAIT, until_stalled(&sent)).await.expect("the outbox fills up");
+
+        stop.send_replace(true);
+        timeout(Duration::from_secs(3), connection)
+            .await
+            .expect("the stop ends within about two seconds")
+            .expect("no panic");
+    }
+
+    /// A refused call waits for the full outbox too. It must not keep the connection from stopping.
+    #[tokio::test]
+    async fn a_refusal_waiting_for_a_full_outbox_does_not_delay_stop() {
+        let limits = Limits { outbox_bytes: 4096, calls_per_client: 1, ..Limits::default() };
+        let (mut input, _output, stop, sent, connection) = stalled_connection(limits).await;
+        timeout(WAIT, until_stalled(&sent)).await.expect("the outbox fills up");
+        for id in 2..42 {
+            send(&mut input, json!({"jsonrpc": "2.0", "id": id, "method": "flood"})).await;
+        }
+
+        stop.send_replace(true);
+        timeout(Duration::from_secs(3), connection)
+            .await
+            .expect("the stop ends within about two seconds")
+            .expect("no panic");
     }
 
     /// An event bigger than the outbox must not vanish: the client sees the stream say what went

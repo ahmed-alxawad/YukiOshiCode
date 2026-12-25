@@ -8,6 +8,7 @@ pub const INVALID_REQUEST: i64 = -32600;
 pub const UNSUPPORTED_PROTOCOL: i64 = -32010;
 pub const TOO_MANY_CALLS: i64 = -32011;
 pub const STOPPING: i64 = -32012;
+pub const TOO_MANY_CLIENTS: i64 = -32013;
 
 /// What one line from a client means.
 #[derive(Debug)]

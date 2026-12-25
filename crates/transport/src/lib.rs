@@ -45,8 +45,12 @@ pub struct Limits {
     pub write_stall: Duration,
     /// How long a client may take to say hello.
     pub hello_timeout: Duration,
-    /// How long open calls get to finish when the server stops.
+    /// How long open calls get to finish when the server stops. Then the answers get up to half a
+    /// second more to reach the clients.
     pub stop_grace: Duration,
+    /// Connections the server keeps at once, for all clients of this user. A client over the limit
+    /// is told so and closed.
+    pub connections: usize,
 }
 
 impl Default for Limits {
@@ -55,8 +59,9 @@ impl Default for Limits {
             calls_per_client: 32,
             outbox_bytes: 64 << 20,
             write_stall: Duration::from_secs(30),
-            hello_timeout: Duration::from_secs(10),
-            stop_grace: Duration::from_secs(5),
+            hello_timeout: Duration::from_secs(5),
+            stop_grace: Duration::from_millis(1500),
+            connections: 100,
         }
     }
 }
