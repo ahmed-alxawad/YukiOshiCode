@@ -22,6 +22,12 @@ const LICENSE_NAME = /^(licen[cs]e|copying|unlicense|notice)([-_.].*)?$/i
 const REVIEWED: Record<string, { license: string; reason: string }> = {
   "caniuse-lite@1.0.30001793": { license: "CC-BY-4.0", reason: "browser data table, not code" },
   "spdx-exceptions@2.5.0": { license: "CC-BY-3.0", reason: "SPDX list data, not code" },
+  // The registry metadata of this version names no licence. The MIT licence is in the source
+  // repository (LICENSE, and "license" in packages/poe-oauth/package.json there) and in the registry.
+  "poe-oauth@0.0.8": {
+    license: "MIT",
+    reason: "registry metadata names no licence; source github.com/poe-platform/poe-code is MIT",
+  },
 }
 
 // The Rust targets the backend is released for. The union of their dependencies is what ships.
@@ -40,7 +46,7 @@ const COPIED: { project: string; from: string; repository: string; license: stri
   {
     project: "herdr-core",
     from: "herdr-core",
-    repository: "https://github.com/ogulcancelik/herdr",
+    repository: "https://github.com/herdrdev/herdr-core",
     license: "Apache-2.0",
     texts: ["Apache-2.0.txt"],
   },
@@ -104,6 +110,13 @@ const readLicensesFolder = (names: string[]) =>
 
 // ---------- npm packages (the ones bundled into the compiled binary)
 
+// A reviewed exception stands in for a licence that the package metadata does not name, and only for
+// the exact version it was reviewed for.
+const licenseFor = (heading: string, declared: string) => {
+  const reviewed = REVIEWED[heading]
+  return reviewed && declared === "UNKNOWN" ? reviewed.license : declared
+}
+
 const npmNotices = async (): Promise<Notice[]> => {
   process.chdir(pkgDir)
   const result = await Bun.build({
@@ -149,11 +162,12 @@ const npmNotices = async (): Promise<Notice[]> => {
         : Array.isArray(lic)
           ? lic.map((l: any) => l.type ?? String(l)).join(" OR ")
           : (lic.type ?? "UNKNOWN")
+    const heading = `${name}@${json.version}`
     const repo = typeof json.repository === "string" ? json.repository : (json.repository?.url ?? "")
     const texts = readLicenseFiles(root)
     notices.push({
-      heading: `${name}@${json.version}`,
-      license,
+      heading,
+      license: licenseFor(heading, license),
       repository: repo.replace(/^git\+/, "").replace(/\.git$/, "") || "not specified",
       details: [],
       texts,
@@ -325,7 +339,7 @@ const out: string[] = [
   ...section("npm packages in YukiOshi Code", npm),
   "## Reviewed exceptions",
   "",
-  "These licences are not software licences in the usual sense. Each was checked by hand.",
+  "Each licence below was checked by hand, because it is not a software licence in the usual sense or the package metadata names none.",
   "",
   ...reviewedLines,
   "",
