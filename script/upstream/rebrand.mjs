@@ -42,8 +42,10 @@ function lower(pre, post, line, ext) {
   // npm scopes. v1 used @opencode-ai/*, v2 uses @opencode/*; both are the fork's @yukioshi/*.
   if (prev === "@") {
     if (/^-ai(?![A-Za-z0-9_-])/.test(post)) return ["yukioshi", 3]
-    if (next === "/") return EXTERNAL_SCOPED.test(post) ? null : "yukioshi"
-    return null
+    if (EXTERNAL_SCOPED.test(post)) return null
+    // Also the scope alone in a path list or written inside a regular expression. Not e-mail like domains.
+    if (/^(?:\(\?:-ai\)\?)\\\//.test(post)) return ["yukioshi", "(?:-ai)?".length]
+    return /^(?:\/|\\\/|\[|["'`])/.test(post) ? "yukioshi" : null
   }
 
   // HTTP headers.

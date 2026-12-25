@@ -210,7 +210,7 @@ const installed = (directory: string[], npm = false) =>
         return path.join(pkg, "bin", "opencode")
       }),
   )
-const npmGlobal = ["lib", "node_modules", "@opencode", "cli"]
+const npmGlobal = ["lib", "node_modules", "@yukioshi", "cli"]
 
 // Version managers such as fnm give each Node install its own prefix, while the npm on PATH may belong to another one.
 unix("npm runs from the prefix that owns the running binary with that prefix's node first on PATH", () =>
@@ -242,7 +242,7 @@ unix("npm runs from the prefix that owns the running binary with that prefix's n
 
 unix("npm only derives a prefix when the running package is that prefix's global package", () =>
   Effect.gen(function* () {
-    const test = yield* installed(["lib", "node_modules", "wrapper", "node_modules", "@opencode", "cli"], true)
+    const test = yield* installed(["lib", "node_modules", "wrapper", "node_modules", "@yukioshi", "cli"], true)
     yield* test.updater.method()
     expect(test.commands[0]).toEqual(["npm", "list", "-g", "--depth=0", "@yukioshi/cli"])
     expect(test.paths[0]).toBeUndefined()
@@ -265,13 +265,13 @@ const managers = [
   {
     name: "Volta",
     label: "~/.volta",
-    directory: [".volta", "tools", "image", "packages", "@opencode", "cli", ...npmGlobal],
+    directory: [".volta", "tools", "image", "packages", "@yukioshi", "cli", ...npmGlobal],
     command: "volta install @yukioshi/cli",
   },
   {
     name: "Volta",
     label: "custom VOLTA_HOME",
-    directory: ["volta-home", "tools", "image", "packages", "@opencode", "cli", ...npmGlobal],
+    directory: ["volta-home", "tools", "image", "packages", "@yukioshi", "cli", ...npmGlobal],
     command: "volta install @yukioshi/cli",
   },
   {

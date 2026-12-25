@@ -66,7 +66,7 @@ windows("installed accepts package-manager and curl binaries only", () =>
     const original = process.execPath
     yield* Effect.addFinalizer(() => Effect.sync(() => (process.execPath = original)))
     const cases = [
-      [path.join(home, ".bun", "install", "global", "node_modules", "@opencode", "cli", "bin", "yukioshi.exe"), true],
+      [path.join(home, ".bun", "install", "global", "node_modules", "@yukioshi", "cli", "bin", "yukioshi.exe"), true],
       [path.join(home, ".opencode", "bin", "yukioshi.exe"), true],
       [
         path.join(

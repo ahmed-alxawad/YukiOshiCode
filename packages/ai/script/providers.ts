@@ -107,7 +107,7 @@ export async function check() {
   const generated = await generate()
   const exported = Object.keys(JSON.parse(generated.files.get("package.json")!).exports)
   const snapshot = (await read("../core/src/models-dev/snapshot.txt")) ?? ""
-  const named = new Set([...snapshot.matchAll(/"@opencode\/ai(\/[^"]*)?"/g)].map((match) => `.${match[1] ?? ""}`))
+  const named = new Set([...snapshot.matchAll(/"@yukioshi\/ai(\/[^"]*)?"/g)].map((match) => `.${match[1] ?? ""}`))
   const stale = await Promise.all(
     [...generated.files].map(async ([name, text]) => ((await read(name)) === text ? [] : [`${name} is out of date`])),
   )

@@ -761,7 +761,7 @@ export const rootSession = (ctx: Context, sessionID: Session.ID): Effect.Effect<
  */
 export function shellTarget(command: string, shell: typeof ShellOutput.Type) {
   if (shell.exitCode !== 0) return undefined
-  if (/(?:^|[\s;&|(/])(?:opencode-console|@opencode\/console(?:@\S+)?)\s+artifact\s+share\b/.test(command)) {
+  if (/(?:^|[\s;&|(/])(?:opencode-console|@yukioshi\/console(?:@\S+)?)\s+artifact\s+share\b/.test(command)) {
     // The share's first line (`Shared <slug>: <url>`, or `Updated <slug> …`), or its `--json` output.
     const slugs = new Set(
       Array.from(
