@@ -8,9 +8,14 @@
 - `fixtures/agy/usage.tsv`: the four lines of `agy usage` as written in
   `reports/backend-2026-12/analysis/prefix-and-usage.md`. It was not captured from a run of this
   adapter, and the tests that use it check the parser only.
+- `fixtures/agy/live-usage.tsv`: sanitized live output of `agy usage` (piped TSV).
+- `fixtures/agy/session.jsonl`: sanitized recorded sessions of `agy acp --sandbox` (1.6.4),
+  divided by `mark` into: `start`, `normal`, `tools`, `cancel`, `permission`,
+  `permission_cancel`, `load_unknown`, `load`, `resume`.
 - `fake_agent/mod.rs`: a fake agent that plays a script (a recording, or steps built in a test). It
   fails the test when the backend sends a message the script did not expect.
-- `replay.rs`: the scenarios.
+- `replay.rs`: the OpenCode scenarios.
+- `agy.rs`: the Antigravity (`agy acp` and `agy usage`) scenarios.
 
 ## How the OpenCode recording was made
 
@@ -45,8 +50,9 @@
 - Tokens: a prompt answer may carry `usage` with `inputTokens` and `outputTokens` (the OpenCode
   recording has it, with zeros). Those are added to a running total for the session, which the
   engine expects. Cost and cache counts are not read and stay at zero.
-- Antigravity: no answer was recorded, so it is not known whether `agy acp` sends `usage`. If it
-  does not, its jobs show zero tokens. Not verified.
+- Antigravity: `agy acp` DOES send `usage` (`inputTokens`, `outputTokens`, `cachedReadTokens`,
+  `cachedWriteTokens`, `thoughtTokens`, `totalTokens`) both in `PromptResponse` and in
+  `usage_update._meta.antigravity.turnUsage`. Cost is not sent and stays `None`.
 - Quota of Antigravity: `agy usage` is read with a 30-second limit in the adapter. The engine gives
   up after 10 seconds and lists the agent with `not read: ...` when it has no earlier number.
 
@@ -74,42 +80,74 @@ A line of more than 16 MiB cannot be read, and it may have been a permission req
 a turn. The reader then ends the process, which fails the open turn with the error and reports a
 notice. Test: `a_line_too_long_to_read_ends_the_turn_with_an_error` in `replay.rs`.
 
-## Still to record with the real Antigravity (`agy acp`)
+## Recorded from real Antigravity 1.6.4 (`agy acp --sandbox` and `agy usage`)
 
-Nothing below was recorded, because Antigravity has no quota right now and must not be started.
-Each item needs a short real session in an empty folder, with personal data removed.
+Recorded against `agy` 1.6.4 with model `gemini-helium` in empty folders, with working folder
+paths replaced by `/work`, session UUIDs replaced by `agy-session-1`, `available_commands_update`
+lines removed, and all personal data scrubbed:
 
-1. `initialize`: the real `agentCapabilities` (`loadSession`, `sessionCapabilities`) and whether
-   `authMethods` appear. Abilities are read from this answer, so it must be checked.
-2. `session/new`: the `configOptions` for the `model` option (ids and value format) and the
-   `mode` option, and whether `session/set_config_option` for the model is accepted.
-3. A normal turn: the `session/update` kinds that really appear (text, thought, tool kinds `read`,
-   `execute`, `edit`, `search`, `fetch`), and the `stopReason` values.
-4. A permission request: the `toolCall` shape, the option ids and kinds (`allow_once`,
-   `allow_always`, `reject_once`, `reject_always`), and the `autoReview` metadata of auto mode.
-5. File access: whether agy sends `fs/read_text_file` when `readTextFile` is offered, and
-   whether it sends `fs/write_text_file` or `terminal/*` at all. The backend offers no terminal
-   and no write, so the replies must be checked.
-6. Cancel: the `stopReason` after `session/cancel`, the answer to a permission request that was
-   open at cancel time, and whether a second `session/prompt` steers the running turn or waits. The
-   backend currently queues every message, so this is open.
-7. `session/load` and `session/resume`: the replay of history, and the error for sessions saved by
-   the desktop or IDE app (`-32002`).
-8. Sign-in: the error code and text when the session needs a login (expected `-32000`). Do this
-   without signing in and without reading any sign-in file.
-9. `elicitation/create`: whether `elicitation/create` is sent when the client does not offer it.
-10. Exit: the exit code of `agy acp` when its input closes, and on a crash.
-11. `agy usage`: the live output (tabs or spaces, group names, the reset format, whether the
-    output says when it was measured). Its percentages are "remaining", and the group names decide
-    which models a window counts for. Check the group names against the real model ids.
-12. `--sandbox`: that the flag is accepted by `agy acp` and what it blocks.
-13. Failure text of a quota stop: the backend marks a turn as a limit when the message contains
-    "limit" or "quota". Check the real text.
-14. Windows: whether `agy` there is an `.exe` or a `.cmd` shim. A `.cmd` cannot be started
-    directly without `cmd /c`, which the spawner does not do yet.
+1. `initialize`: advertises `protocolVersion: 1`, `agentInfo` (`Antigravity ACP Server`, `1.6.4`),
+   `agentCapabilities.loadSession: true`, `sessionCapabilities` (`resume`, `close`, `load`, `list`,
+   `additionalDirectories`, `fork`), `promptCapabilities` (`image`, `audio`, `embeddedContext`),
+   `mcpCapabilities` (`http`), `auth.logout`, `_meta.antigravity` (`tier`, `systemPrompt.append`,
+   `autoReview`, `turnUsage`), and `authMethods` (`oauth-personal`, `gemini-api-key`,
+   `agent-platform`).
+2. `session/new`: returns `sessionId`, `models.availableModels`, `modes` (`default`, `accept-edits`,
+   `auto`, `plan`; current `default`), and `configOptions`: `model` (`gemini-4-neon`,
+   `gemini-4-carbon`, `gemini-helium`, `gemini-4-hydrogen`, `gemini-pro-orchestrator-neon`,
+   `gemini-pro-orchestrator`, `claude-opus-5-5`, `claude-sonnet-5-5`), `thought_level` (`low`,
+   `medium`, `high`, `xhigh`), and `mode`. `session/set_config_option` accepts `model` and `mode`
+   and echoes the updated `currentValue`.
+3. Normal & tool turns: `session/update` emits `config_option_update`, `usage_update` (initial
+   `used: 0, size: 1048576`, then with `_meta.antigravity.turnUsage`), `session_info_update`,
+   `agent_thought_chunk`, `agent_message_chunk`, and `tool_call` / `tool_call_update` (`kind`:
+   `edit` for `write_file`, `read` for `read_file`, `execute` for `run_command`, `other` for
+   `ask_question`). `PromptResponse` carries `stopReason` (`end_turn`, `cancelled`) and `usage`.
+4. Permission request: in plain `mode: "default"`, `agy acp --sandbox` ran `write_file`,
+   `read_file`, and `run_command` without sending `session/request_permission`. When a workspace
+   `.agents/hooks.json` `PreToolUse` hook returned `{"decision":"force_ask"}`, `agy acp` sent
+   `session/request_permission` with string `id`, `toolCall` (`sessionUpdate: "tool_call"`,
+   `toolCallId`, `name`, `args`, `status: "pending"`, `kind`, `title`, `rawInput`), and `options`
+   `[{"optionId":"allow","kind":"allow_once"},{"optionId":"deny","kind":"reject_once"}]` (no
+   `allow_always`, `reject_always`, or `autoReview` metadata appeared on that prompt). Replying
+   `{"outcome":{"outcome":"selected","optionId":"allow"}}` executed the command and finished with
+   `end_turn`.
+5. File access & terminal: with `clientCapabilities` `fs: {readTextFile: true, writeTextFile: false}`
+   and `terminal: false`, `agy acp` never sent `fs/read_text_file`, `fs/write_text_file`, or
+   `terminal/*`; it ran its own internal `read_file`, `write_file`, and `run_command` tools.
+6. Cancel & concurrent prompt: `session/cancel` ends a running turn with `stopReason: "cancelled"`.
+   Sending `session/cancel` while `session/request_permission` is open marks the pending tool call
+   `status: "failed"` and finishes the turn with `stopReason: "cancelled"` without requiring a
+   permission reply (though the adapter also sends `outcome: "cancelled"`). Sending a second
+   `session/prompt` while a turn is active supersedes/finishes the first turn (`stopReason:
+   "end_turn"`) and runs the second prompt (the adapter still sets `steer: false` and queues
+   turns sequentially).
+7. `session/load` and `session/resume`: `session/load` on `"nonexistent-session-id"` returns
+   JSON-RPC error `-32002` (`"Session not found: nonexistent-session-id"`). `session/load` on a
+   valid id replays `user_message_chunk`, `agent_thought_chunk`, `agent_message_chunk`, and
+   completed `tool_call` updates; `session/resume` restores without history replay.
+8. Sign-in (`-32000`): running `agy acp --sandbox --gemini-dir <empty>` still attached to the
+   authenticated app-data-dir and succeeded on `session/new`, while `--app-data-dir` rejected
+   absolute paths with `-32603`. Live `-32000` when signed out was not triggered (no sign-out or
+   sign-in file access was performed); `agy.rs` verifies `-32000` maps to `AgentError::SignedOut`.
+9. `elicitation/create`: when `clientCapabilities` does not advertise `elicitation`, `agy acp` does
+   not send `elicitation/create` (asking for a choice A/B used an internal `ask_question` tool call
+   `kind: "other"` instead).
+10. Exit: closing stdin causes `agy acp --sandbox` to exit cleanly with code `0`.
+11. `agy usage`: when piped, prints 4 tab-separated lines (`Gemini Models` and `Claude and GPT
+    models`, `Weekly Limit Remaining` and `Five Hour Limit Remaining`, percentage remaining, and
+    ISO-8601 UTC reset time or empty trailing field; no "measured at" line). All 8 model ids from
+    `session/new` `configOptions` match those two groups.
+12. `--sandbox`: accepted by `agy acp --sandbox`; `touch ../outside.txt` inside `run_command`
+    failed with `Read-only file system`, while writing `note.txt` inside `cwd` succeeded.
 
 ## Not verified by these tests
 
-- Windows and macOS run only the type check (`cargo check --target`), not the tests.
+- Item 13 (live quota-exhaustion wire text): not triggered live because account quota > 0% and
+  quota must not be exhausted; `agy.rs` tests that `"limit"` / `"quota"` errors map to `Outcome::Limit`.
+- Item 14 (Windows `.exe`/`.cmd` shim runtime): Windows and macOS run only the type check
+  (`cargo check --target`), not the tests.
+- Item 8 live unauthenticated `-32000` wire error (not signed out during recording; verified via
+  replay test in `agy.rs`).
 - Symlink checks ran on Linux only.
 - A hard link to a file outside the folder is not detected.
