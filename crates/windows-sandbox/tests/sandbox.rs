@@ -205,9 +205,9 @@ fn keeps_normal_tools_working() {
     assert!(text(&powershell.stdout).contains("a b"));
 }
 
-fn git_sh() -> PathBuf {
+fn git_program(name: &str) -> PathBuf {
     let program_files = std::env::var_os("ProgramFiles").expect("ProgramFiles");
-    Path::new(&program_files).join("Git\\bin\\sh.exe")
+    Path::new(&program_files).join("Git").join(name)
 }
 
 #[test]
@@ -231,15 +231,18 @@ fn commits_with_git_and_its_hook() {
 fn cannot_start_an_msys_shell_while_one_runs_outside() {
     let fixture = Fixture::new();
     let ready = fixture.outside.join("ready");
-    let mut outside = Command::new(git_sh())
-        .args(["-c", "echo > ready; sleep 30"])
+    // Not `bin\sh.exe`, which only starts this one: killing it would leave the shell behind,
+    // and `read` waits without starting a process of its own.
+    let mut outside = Command::new(git_program("usr\\bin\\sh.exe"))
+        .args(["-c", "echo > ready; read line"])
         .current_dir(&fixture.outside)
+        .stdin(Stdio::piped())
         .spawn()
         .unwrap();
     assert!(appears(&ready), "the outside shell never started");
     let inside = fixture
         .sandbox(&[&fixture.inside], &[], "allow")
-        .arg(git_sh())
+        .arg(git_program("bin\\sh.exe"))
         .args(["-c", "echo started"])
         .output()
         .unwrap();
