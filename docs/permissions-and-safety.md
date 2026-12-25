@@ -223,10 +223,11 @@ mode (`!`) are not sandboxed.
 | `"network": "deny"` | yes | yes | no |
 
 `yukioshi debug sandbox` (or `--format json`) and `yukioshi doctor` show what
-applies on your machine and how to fix it. Ubuntu 24.04 and later block the
-user namespaces bubblewrap needs until
-`sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`. On Windows,
-run YukiOshi Code inside WSL to have a sandbox.
+applies on your machine. If bubblewrap is missing, the notice says how to
+install it. Ubuntu 24.04 and later restrict the user namespaces bubblewrap
+needs (an AppArmor setting); the restriction protects the whole system, so
+YukiOshi does not suggest turning it off. On Windows, run YukiOshi Code inside
+WSL to have a sandbox.
 
 What the sandbox does not do:
 
@@ -239,8 +240,9 @@ What the sandbox does not do:
 - Only shell commands are sandboxed. Hooks, local MCP servers, language
   servers, formatters, webhooks and delegated agent programs run outside it.
 - On Linux, the D-Bus, Docker, SSH agent and tmux sockets are hidden, but other
-  sockets are not, and with the network allowed a command shares the host's
-  network, including abstract sockets.
+  sockets are not. With the network allowed a command shares the host's
+  network, including abstract sockets: they have no file, so they cannot be
+  hidden, and services that listen on one stay reachable.
 - There is no memory or process limit; a command ends at its timeout (two
   minutes by default).
 

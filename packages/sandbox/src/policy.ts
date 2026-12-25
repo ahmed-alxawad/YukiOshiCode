@@ -176,35 +176,29 @@ export function shellProfile(input: PolicyInput): Profile {
   }
 }
 
-function linuxFix(found: boolean) {
-  if (!found) {
-    const release = (() => {
-      try {
-        return readFileSync("/etc/os-release", "utf8")
-      } catch {
-        return ""
-      }
-    })()
-    if (/^ID(_LIKE)?=.*(fedora|rhel|centos)/m.test(release)) return "sudo dnf install bubblewrap"
-    if (/^ID(_LIKE)?=.*arch/m.test(release)) return "sudo pacman -S bubblewrap"
-    if (/^ID(_LIKE)?=.*suse/m.test(release)) return "sudo zypper install bubblewrap"
-    return "sudo apt install bubblewrap"
-  }
-  const restricted = (() => {
+function installCommand() {
+  const release = (() => {
     try {
-      return readFileSync("/proc/sys/kernel/apparmor_restrict_unprivileged_userns", "utf8").trim() === "1"
+      return readFileSync("/etc/os-release", "utf8")
     } catch {
-      return false
+      return ""
     }
   })()
-  return restricted
-    ? "sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0"
-    : "sudo sysctl -w kernel.unprivileged_userns_clone=1 user.max_user_namespaces=15000"
+  if (/^ID(_LIKE)?=.*(fedora|rhel|centos)/m.test(release)) return "sudo dnf install bubblewrap"
+  if (/^ID(_LIKE)?=.*arch/m.test(release)) return "sudo pacman -S bubblewrap"
+  if (/^ID(_LIKE)?=.*suse/m.test(release)) return "sudo zypper install bubblewrap"
+  return "sudo apt install bubblewrap"
 }
+
+// Where bubblewrap is installed and still cannot start, the reason is a setting that protects the whole
+// system. It is explained, and no command to turn it off is offered.
+const RESTRICTED =
+  " bubblewrap is installed but cannot start here, often because the system restricts unprivileged user namespaces, which it needs (on Ubuntu 24.04 and later an AppArmor setting). That restriction protects the whole system, so changing it is not suggested."
 
 /** The command that makes the sandbox work on this machine, where there is one. */
 export function fix(platform: NodeJS.Platform = process.platform) {
-  if (platform === "linux") return linuxFix(existsSync(process.env.YUKIOSHI_SANDBOX_BWRAP_PATH ?? "/usr/bin/bwrap"))
+  if (platform === "linux")
+    return existsSync(process.env.YUKIOSHI_SANDBOX_BWRAP_PATH ?? "/usr/bin/bwrap") ? undefined : installCommand()
   if (platform === "win32") return "wsl --install (then run YukiOshi Code inside WSL)"
   return undefined
 }
@@ -212,9 +206,10 @@ export function fix(platform: NodeJS.Platform = process.platform) {
 /** The one notice a user sees when commands run without the sandbox they would have by default. */
 export function unavailableNotice(reason: string, platform: NodeJS.Platform = process.platform) {
   const command = fix(platform)
+  const advice = command ? ` To turn it on: ${command}.` : platform === "linux" ? RESTRICTED : ""
   return (
     `The sandbox cannot run here, so shell commands run under the permission rules only (${reason}).` +
-    (command ? ` To turn it on: ${command}.` : "") +
+    advice +
     ` To silence this notice, set "sandbox": { "enabled": false }.`
   )
 }
