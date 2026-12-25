@@ -3,11 +3,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { readFile, rm, writeFile } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
-import { spawn } from "node:child_process"
-import type { Stream } from "node:stream"
 import { resolveZedDbPath, resolveZedSelection } from "./editor-zed"
-
-type EditorStdio = "inherit" | "pipe" | "ignore" | number | Stream
+import { runInTerminal, type ProgramStdio } from "./terminal-program"
 
 export function normalizePromptContent(content: string) {
   if (content.endsWith("\r\n")) {
@@ -23,33 +20,24 @@ export function normalizePromptContent(content: string) {
   return content
 }
 
-export async function openEditor(input: { value: string; renderer: CliRenderer; cwd?: string; stdin?: EditorStdio }) {
+export async function openEditor(input: { value: string; renderer: CliRenderer; cwd?: string; stdin?: ProgramStdio }) {
   const editor = process.env.VISUAL || process.env.EDITOR
   if (!editor) return
   const file = path.join(os.tmpdir(), `${Date.now()}.md`)
   await writeFile(file, input.value)
-  input.renderer.suspend()
-  input.renderer.currentRenderBuffer.clear()
   try {
-    await new Promise<void>((resolve, reject) => {
-      const parts = editor.split(" ")
-      const child = spawn(parts[0]!, [...parts.slice(1), file], {
-        cwd: input.cwd && existsSync(input.cwd) ? input.cwd : process.cwd(),
-        stdio: [input.stdin ?? "inherit", "inherit", "inherit"],
-        shell: process.platform === "win32",
-      })
-      child.on("error", reject)
-      child.on("exit", (code, signal) => {
-        if (code === 0) return resolve()
-        reject(new Error(`Editor exited with ${signal ? `signal ${signal}` : `code ${code}`}`))
-      })
+    const parts = editor.split(" ")
+    const exit = await runInTerminal({
+      renderer: input.renderer,
+      command: parts[0]!,
+      args: [...parts.slice(1), file],
+      cwd: input.cwd && existsSync(input.cwd) ? input.cwd : process.cwd(),
+      stdin: input.stdin,
     })
+    if (exit.code !== 0) throw new Error(`Editor exited with ${exit.signal ? `signal ${exit.signal}` : `code ${exit.code}`}`)
     return (await readFile(file, "utf8")) || undefined
   } finally {
     await rm(file, { force: true }).catch(() => {})
-    input.renderer.currentRenderBuffer.clear()
-    input.renderer.resume()
-    input.renderer.requestRender()
   }
 }
 
