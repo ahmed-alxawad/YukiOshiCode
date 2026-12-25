@@ -135,7 +135,7 @@ function lower(pre, post, line, ext) {
   // Bare identifier in code.
   if (!prose && !comment) {
     // A variable called opencode keeps its name where it is called, typed or passed on, as where it is declared.
-    if (!/["'`#]/.test(pre) && (/^\(/.test(post) || /^>/.test(post) || (/\w: $/.test(pre) && /^\s*[,})]/.test(post)))) return null
+    if (!/["'`#]/.test(pre) && (/^\(/.test(post) || /^>/.test(post) || /^\?\./.test(post) || /\btypeof $/.test(pre) || (/\w: $/.test(pre) && /^\s*[,})]/.test(post)))) return null
     if (/\bimport\s+$/.test(pre) && /^\s+from\b/.test(post)) return null
     if (/\b(?:const|let|var|function|yield\*|await|return|typeof|\.\.\.)\s*$/.test(pre) && /^\s*(?:[=;,)(\]}]|$)/.test(post)) return null
     if (/[({[,]\s*$/.test(pre) && /^\s*(?:[,)}\]]|:(?! ))/.test(post)) return null
@@ -160,6 +160,8 @@ function pascal(pre, post, line, ext) {
   const next = post[0] ?? ""
   if (IDENT.test(prev) || IDENT.test(next)) return null
   if (PRODUCT.test(post)) return null
+  // A name alone on its line is an item of a multi-line import or export of the client's OpenCode namespace.
+  if (!PROSE_EXT.has(ext) && /^\s*$/.test(pre) && /^,\s*$/.test(post)) return null
   if (/x-$/i.test(pre) && next === "-") return SERVICE_HEADER.test(post.toLowerCase()) ? null : "YukiOshi"
   // Namespace or class reference in code.
   if (/^\.[A-Za-z_]/.test(post)) return null

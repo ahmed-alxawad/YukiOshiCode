@@ -4,7 +4,7 @@ import path from "path"
 import { pathToFileURL } from "node:url"
 import {
   ClientError,
-  YukiOshi,
+  OpenCode,
   type EventSubscribeOutput,
   type FormInfo,
   type MessageListOutput,

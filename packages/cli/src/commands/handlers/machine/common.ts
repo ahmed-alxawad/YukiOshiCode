@@ -4,7 +4,7 @@ import {
   isInvalidRequestError,
   isMachineNotFoundError,
   isServiceUnavailableError,
-  YukiOshi,
+  OpenCode,
   type MachineInfo,
   type MachineInvite,
   type MachineStatus,

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, mock, spyOn, test } from "bun:test"
 import {
   ClientError,
-  YukiOshi,
+  OpenCode,
   type EventSubscribeOutput,
   type ExperimentalJobListOutput,
   type SessionActiveOutput,

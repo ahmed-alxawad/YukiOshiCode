@@ -104,8 +104,8 @@ describe("SkillPlugin.Plugin", () => {
         Effect.provide(sandboxEnvironment),
       )
       const opencode = (yield* skill.list()).find((item) => item.id === "opencode")
-      expect(yukioshi?.content).toBe(SkillPlugin.OpencodeContent)
-      expect(yukioshi?.content).not.toContain("yukioshi://")
+      expect(opencode?.content).toBe(SkillPlugin.OpencodeContent)
+      expect(opencode?.content).not.toContain("yukioshi://")
     }),
   )
 
@@ -122,7 +122,7 @@ describe("SkillPlugin.Plugin", () => {
         Effect.provide(localEnvironment),
       )
       const opencode = (yield* skill.list()).find((item) => item.id === "opencode")
-      expect(yukioshi?.content).toContain("yukioshi://")
+      expect(opencode?.content).toContain("yukioshi://")
     }),
   )
 })

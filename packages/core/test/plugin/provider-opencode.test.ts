@@ -3038,7 +3038,7 @@ describe("OpencodePlugin with a Console config", () => {
           const bus = yield* Bus.Service
           const opencode = { id: WebSearch.ID.make("opencode"), name: "YukiOshi Web Search" }
           // Config.testLayer does not announce integration changes the way config reloads do.
-          const announced = (expected: typeof yukioshi | undefined) =>
+          const announced = (expected: typeof opencode | undefined) =>
             bus
               .publish(Event.Updated, {})
               .pipe(Effect.andThen(eventually(websearch.default(), (value) => value?.id === expected?.id)))

@@ -7,7 +7,7 @@ import {
   Event,
   Location,
   Model,
-  YukiOshi,
+  OpenCode,
   Prompt,
   Session,
   SessionMessage,

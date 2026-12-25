@@ -5,7 +5,7 @@ import {
   isInvalidRequestError,
   isMachineNotFoundError,
   isServiceUnavailableError,
-  YukiOshi,
+  OpenCode,
 } from "@yukioshi/client"
 import { Identity } from "@yukioshi/core/machine/identity"
 import { Machine } from "@yukioshi/core/machine/index"

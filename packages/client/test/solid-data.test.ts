@@ -4,7 +4,7 @@ import { createRoot, createSignal } from "solid-js"
 import { unwrap } from "solid-js/store"
 import { createData, type CreateDataInput } from "../src/solid"
 import {
-  YukiOshi,
+  OpenCode,
   type ModelInfo,
   type OpenCodeEvent,
   type Project,
