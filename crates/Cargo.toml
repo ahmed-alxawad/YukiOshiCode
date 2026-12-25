@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["protocol", "store", "supervisor", "transport", "codex", "claude", "acp", "router", "terminal", "engine", "agentd"]
+members = ["protocol", "store", "supervisor", "transport", "codex", "claude", "acp", "browser",
+    "router", "terminal", "engine", "agentd"]
 exclude = ["windows-sandbox"]
 
 [workspace.package]
@@ -24,6 +25,7 @@ yukioshi-agent-transport = { path = "transport" }
 yukioshi-agent-codex = { path = "codex" }
 yukioshi-agent-claude = { path = "claude" }
 yukioshi-agent-acp = { path = "acp" }
+yukioshi-agent-browser = { path = "browser" }
 yukioshi-agent-router = { path = "router" }
 yukioshi-agent-terminal = { path = "terminal" }
 yukioshi-agent-engine = { path = "engine" }
