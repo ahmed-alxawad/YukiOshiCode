@@ -47,7 +47,8 @@ impl Fixture {
     /// Starts a session's hold on `writable` and returns once the folders are labelled.
     /// Closing its standard input ends the session.
     pub fn hold(&self, writable: &[&Path]) -> Child {
-        let settings = serde_json::json!({ "writable": writable, "hidden": [], "network": "allow" });
+        let settings =
+            serde_json::json!({ "writable": writable, "hidden": [], "network": "allow" });
         let file = self.root.path().join("hold.json");
         std::fs::write(&file, settings.to_string()).unwrap();
         let mut child = Command::new(env!("CARGO_BIN_EXE_yukioshi-sandbox-windows"))

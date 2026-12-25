@@ -2,8 +2,11 @@
 //! folders, a private desktop, and a job that ends every process it started.
 
 use crate::settings::Settings;
+use anyhow::Context;
 use anyhow::Result;
 use anyhow::ensure;
+use std::fs::File;
+use std::io::Write;
 use std::path::Path;
 
 mod desktop;
@@ -17,6 +20,27 @@ mod volume;
 /// fails.
 pub fn run(settings: &Settings, command: &[String]) -> Result<i32> {
     let command_line = crate::command_line::build(command)?;
+    // Held until the command has ended.
+    let _labels = label_writable(settings)?;
+    let token = token::low_integrity()?;
+    let desktop = desktop::PrivateDesktop::create()?;
+    process::run(&token, &desktop, &command_line)
+}
+
+/// Keeps the writable folders labelled, between commands too, until standard input closes, which
+/// it also does when the caller is killed. Then the labels that nobody else holds are removed.
+pub fn hold(settings: &Settings) -> Result<()> {
+    let labels = label_writable(settings)?;
+    let mut out = std::io::stdout();
+    writeln!(out, "held").and_then(|()| out.flush()).context("cannot tell the caller")?;
+    // Whatever arrives is ignored, and a broken pipe ends the hold like a closed one.
+    let _ = std::io::copy(&mut std::io::stdin().lock(), &mut std::io::sink());
+    drop(labels);
+    release()
+}
+
+/// The labels stay at least as long as the returned notes are held.
+fn label_writable(settings: &Settings) -> Result<Vec<File>> {
     let state = label::state_folder()?;
     ensure_is_protected(&settings.writable, &std::env::current_exe()?.canonicalize()?)?;
     ensure_is_protected(&settings.writable, &state)?;
@@ -24,11 +48,7 @@ pub fn run(settings: &Settings, command: &[String]) -> Result<i32> {
     for folder in &settings.writable {
         volume::ensure_folder_enforces_permissions(folder)?;
     }
-    // Held until the command has ended.
-    let _labels = label::hold(&state, &settings.writable)?;
-    let token = token::low_integrity()?;
-    let desktop = desktop::PrivateDesktop::create()?;
-    process::run(&token, &desktop, &command_line)
+    label::hold(&state, &settings.writable)
 }
 
 /// Removes the labels that earlier commands left on their writable folders.

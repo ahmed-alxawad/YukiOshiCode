@@ -3,6 +3,11 @@
 //! Runs one command that can write only in the folders the settings name. Exit code: the
 //! command's own, or 125 when it was not run.
 //!
+//! yukioshi-sandbox-windows --settings <file.json> --hold
+//!
+//! Labels the writable folders, prints "held", and keeps them labelled until standard input
+//! closes. Then removes what no other command or hold uses. Exit code 0, or 125.
+//!
 //! yukioshi-sandbox-windows --release
 //!
 //! Removes what earlier commands left on their writable folders. Exit code 0, or 125.
@@ -17,7 +22,8 @@ mod windows;
 
 const NOT_RUN: u8 = 125;
 const USAGE: &str = "usage: yukioshi-sandbox-windows --settings <file.json> -- <program> \
-                     [arguments...]\n       yukioshi-sandbox-windows --release";
+                     [arguments...]\n       yukioshi-sandbox-windows --settings <file.json> --hold\n       \
+                     yukioshi-sandbox-windows --release";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
@@ -34,6 +40,12 @@ fn main() -> ExitCode {
 fn run(args: &[std::ffi::OsString]) -> anyhow::Result<i32> {
     if args.len() == 1 && args[0] == "--release" {
         return release();
+    }
+    if let [flag, settings_file, mode] = args
+        && flag == "--settings"
+        && mode == "--hold"
+    {
+        return hold(&settings::load(Path::new(settings_file))?);
     }
     let [flag, settings_file, separator, command @ ..] = args else {
         anyhow::bail!(USAGE);
@@ -59,6 +71,16 @@ fn launch(settings: &settings::Settings, command: &[String]) -> anyhow::Result<i
 #[cfg(windows)]
 fn release() -> anyhow::Result<i32> {
     windows::release().map(|()| 0)
+}
+
+#[cfg(windows)]
+fn hold(settings: &settings::Settings) -> anyhow::Result<i32> {
+    windows::hold(settings).map(|()| 0)
+}
+
+#[cfg(not(windows))]
+fn hold(_settings: &settings::Settings) -> anyhow::Result<i32> {
+    anyhow::bail!("this program sandboxes commands on Windows only")
 }
 
 #[cfg(not(windows))]
