@@ -8,11 +8,15 @@ on:
     paths:
       - "crates/**"
       - "packages/agents/**"
+      - "packages/opencode/src/agents/**"
+      - "packages/opencode/src/schedule/**"
       - ".github/workflows/agents.yml"
   pull_request:
     paths:
       - "crates/**"
       - "packages/agents/**"
+      - "packages/opencode/src/agents/**"
+      - "packages/opencode/src/schedule/**"
       - ".github/workflows/agents.yml"
   workflow_dispatch:
   workflow_call:
@@ -175,3 +179,60 @@ jobs:
           name: ${{ matrix.asset }}
           path: agentd-out/${{ matrix.asset }}
           if-no-files-found: error
+
+  # Installs the user service for real, checks it, removes it, and checks that it is gone. It needs a yukioshi
+  # build with the agent backend inside, so the backend is built for this system first.
+  service:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Install Rust
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal
+      - run: bun install --frozen-lockfile
+      - name: Build the agent backend for this system
+        working-directory: crates
+        run: cargo +"$RUST_VERSION" build --locked --release -p yukioshi-agentd
+      - name: Put the backend where the CLI build looks for it
+        run: |
+          key="$(bun -e 'console.log(`${process.platform === "win32" ? "windows" : process.platform}-${process.arch}`)')"
+          suffix=""
+          if [[ "$key" == windows-* ]]; then suffix=".exe"; fi
+          mkdir -p packages/opencode/agentd
+          cp "crates/target/release/yukioshi-agentd$suffix" "packages/opencode/agentd/yukioshi-agentd-$key$suffix"
+      - name: Build the CLI for this system
+        working-directory: packages/opencode
+        run: bun run script/build.ts --single --skip-install
+      - name: Find the CLI
+        run: echo "YUKIOSHI_BIN=$(ls -d "$PWD"/packages/opencode/dist/*/bin/yukioshi* | head -1)" >> "$GITHUB_ENV"
+      - name: Let the user service run without a login session (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          loginctl enable-linger "$USER"
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+      - name: Install the service
+        run: $YUKIOSHI_BIN agents service install --yes
+      - name: Show the service status
+        run: $YUKIOSHI_BIN agents service status
+      - name: Remove the service
+        run: $YUKIOSHI_BIN agents service remove --yes
+      - name: Check the service is gone
+        run: |
+          status="$($YUKIOSHI_BIN agents service status)"
+          echo "$status"
+          if ! grep -q "Installed: no\|Task: not installed" <<< "$status"; then
+            echo "The service is still installed after remove." >&2
+            exit 1
+          fi
