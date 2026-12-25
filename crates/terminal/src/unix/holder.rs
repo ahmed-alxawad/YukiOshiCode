@@ -53,6 +53,9 @@ const NUDGE_WAIT: Duration = Duration::from_millis(30);
 const DETACH_WAIT: Duration = Duration::from_secs(1);
 /// Longest a waiting thread sleeps before it checks again whether its client has gone.
 const WAKE: Duration = Duration::from_millis(250);
+/// How long a write to an attached client may wait. A client that stops reading must not keep
+/// its attachment, and so the holder, alive for ever.
+const CLIENT_WRITE_WAIT: Duration = Duration::from_secs(5);
 
 struct Shared {
     id: String,
@@ -351,6 +354,8 @@ impl Shared {
     /// Ends the program: hang-up first, then a kill. Returns once it has ended.
     fn close(&self) -> crate::Result<()> {
         if self.lock().exit.is_some() {
+            // The shell or program may have left jobs in its group, which outlive it.
+            pty::signal_group(self.pid, libc::SIGKILL)?;
             return Ok(());
         }
         pty::signal_group(self.pid, libc::SIGHUP)?;
@@ -370,6 +375,7 @@ impl Shared {
         size: Size,
         control: bool,
     ) -> io::Result<()> {
+        stream.set_write_timeout(Some(CLIENT_WRITE_WAIT))?;
         if let Err(error) = check_size(size) {
             return write_result(&mut stream, Err(error));
         }
@@ -533,4 +539,38 @@ fn wait_for_program(shared: &Shared, mut child: Child) {
         Err(_) => Exit { code: None, signal: None },
     };
     shared.record_exit(exit);
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{collections::BTreeMap, os::unix::net::UnixStream, sync::mpsc};
+
+    use super::*;
+
+    #[test]
+    fn a_client_that_stops_reading_is_dropped_instead_of_holding_the_terminal() {
+        let size = Size { cols: 80, rows: 24 };
+        let (master, _slave) = pty::open(size).expect("a pseudo-terminal");
+        let spawn = Spawn {
+            id: "0".repeat(32),
+            program: "/bin/true".into(),
+            args: Vec::new(),
+            cwd: "/".into(),
+            env: BTreeMap::new(),
+            size,
+        };
+        let shared = Arc::new(Shared::new(&spawn.id, &spawn, master, 0, PathBuf::from("/unused")));
+        shared.push_output(&vec![b'x'; TAIL_BYTES]);
+        // The client end is kept open and never read, like a viewer that is suspended.
+        let (server, _client) = UnixStream::pair().expect("a socket pair");
+        let (sender, receiver) = mpsc::channel();
+        let attaching = shared.clone();
+        spawn_thread(move || {
+            let _ = sender.send(attaching.attach(server, size, false));
+        })
+        .expect("a thread");
+
+        let outcome = receiver.recv_timeout(Duration::from_secs(30));
+        assert!(outcome.expect("the attachment ends").is_err(), "a stuck client is an error");
+    }
 }

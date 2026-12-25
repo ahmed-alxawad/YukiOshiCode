@@ -363,3 +363,30 @@ fn process_alive(pid: u32) -> bool {
     // SAFETY: signal 0 only checks that the process exists.
     unsafe { libc::kill(pid as libc::pid_t, 0) == 0 }
 }
+
+#[test]
+fn closing_a_terminal_whose_program_ended_stops_the_jobs_it_left_running() {
+    let harness = Harness::new();
+    let pid_file = harness.dir.path().join("background.pid");
+    // A job that ignores the hang-up, as `nohup` makes one, outlives the shell that started it.
+    let script = format!("trap '' HUP; sleep 300 & echo $! > '{}'; exit 0", pid_file.display());
+    let info = open(&harness.holder, &shell(&script, harness.dir.path(), SIZE)).expect("open");
+    wait_for_exit(&harness.holder, &info.id);
+    let background: u32 = std::fs::read_to_string(&pid_file)
+        .expect("the program wrote its job id")
+        .trim()
+        .parse()
+        .expect("a pid");
+
+    close(&harness.holder, &info.id).expect("close");
+    assert!(!process_running(background), "the background job outlives its terminal");
+}
+
+/// Asks `ps` for the state: a zombie has ended, but `kill` still finds it.
+fn process_running(pid: u32) -> bool {
+    let output =
+        Command::new("ps").args(["-o", "stat=", "-p", &pid.to_string()]).output().expect("ps runs");
+    let state = String::from_utf8_lossy(&output.stdout);
+    let state = state.trim();
+    !state.is_empty() && !state.starts_with('Z')
+}

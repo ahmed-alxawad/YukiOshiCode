@@ -52,10 +52,21 @@ pub fn write_frame(out: &mut impl Write, kind: u8, payload: &[u8]) -> io::Result
 /// `Ok(None)` when the other side closed the connection between two frames.
 pub fn read_frame(input: &mut impl Read) -> io::Result<Option<Frame>> {
     let mut header = [0u8; 5];
-    match input.read_exact(&mut header) {
-        Ok(()) => {}
-        Err(error) if error.kind() == io::ErrorKind::UnexpectedEof => return Ok(None),
-        Err(error) => return Err(error),
+    let mut filled = 0;
+    while filled < header.len() {
+        match input.read(&mut header[filled..]) {
+            Ok(0) if filled == 0 => return Ok(None),
+            // A header cut short is a broken connection, not the end of the frames.
+            Ok(0) => {
+                return Err(io::Error::new(
+                    io::ErrorKind::UnexpectedEof,
+                    "the connection ended inside a frame header",
+                ));
+            }
+            Ok(read) => filled += read,
+            Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
+            Err(error) => return Err(error),
+        }
     }
     let len = u32::from_le_bytes([header[1], header[2], header[3], header[4]]) as usize;
     if len > MAX_FRAME {
@@ -112,4 +123,25 @@ pub struct Spawn {
     /// The whole environment of the program, sent here and never through argv or a file.
     pub env: BTreeMap<String, String>,
     pub size: Size,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{CONTROL, read_frame, write_frame};
+
+    #[test]
+    fn a_frame_round_trips_and_the_end_between_frames_is_none() {
+        let mut bytes = Vec::new();
+        write_frame(&mut bytes, CONTROL, b"hello").expect("write");
+        let mut input = bytes.as_slice();
+        let frame = read_frame(&mut input).expect("read").expect("one frame");
+        assert_eq!(frame.payload, b"hello");
+        assert!(read_frame(&mut input).expect("read").is_none());
+    }
+
+    #[test]
+    fn a_connection_cut_inside_a_header_is_an_error_not_the_end() {
+        let mut input: &[u8] = &[1, 4, 0];
+        assert!(read_frame(&mut input).is_err());
+    }
 }
