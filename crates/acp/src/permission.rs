@@ -5,7 +5,8 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 use yukioshi_agent_protocol::{
-    Access, Action, Answer, Decision, Effect, Policy, Request, RequestKind, RequestOption, Scope,
+    Action, Answer, Decision, Effect, Policy, Request, RequestKind, RequestOption, Scope,
+    decide_permission,
 };
 
 use crate::{files, wire::clip};
@@ -25,6 +26,8 @@ pub struct Choice {
 pub struct Ask {
     pub request: Request,
     pub choices: Vec<Choice>,
+    /// Every path or command the request names, for the policy to judge.
+    pub named: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -40,7 +43,8 @@ pub fn ask_from_permission(id: String, params: &Value) -> Ask {
     let kind = tool_call.get("kind").and_then(Value::as_str).unwrap_or("other");
     let action = action_for_kind(kind);
     let title = text_or(tool_call.get("title"), "Permission requested", TITLE_LIMIT);
-    let target = target_of(tool_call, action);
+    let named = named_targets(tool_call, action);
+    let target = request_target(&named);
     let choices: Vec<Choice> = params
         .get("options")
         .and_then(Value::as_array)
@@ -76,6 +80,7 @@ pub fn ask_from_permission(id: String, params: &Value) -> Ask {
             options,
         },
         choices,
+        named,
     }
 }
 
@@ -133,31 +138,31 @@ pub fn automatic_answer(verdict: Verdict) -> Option<Answer> {
     Some(Answer { decision, scope: Scope::Once, option: None, text: None })
 }
 
-/// Decides one action on one target against the policy. Access and the working folder are hard
-/// limits. Then the first matching rule decides. Reads inside the folder are allowed, and
-/// everything else waits for the user.
-pub fn verdict(policy: &Policy, action: Action, target: &str, cwd: &Path) -> Verdict {
+/// Decides one action on what it names against the policy. Editing or reading outside the working
+/// folder is refused first. Then the shared permission check decides, and what it leaves open
+/// goes to the user.
+pub fn verdict(policy: &Policy, action: Action, named: &[String], cwd: &Path) -> Verdict {
     let is_path = matches!(action, Action::Edit | Action::Read);
-    let outside = is_path && !target.is_empty() && !files::inside(cwd, Path::new(target));
-    if outside || (action == Action::Edit && policy.access == Access::ReadOnly) {
+    let outside = is_path
+        && named.iter().any(|path| !path.is_empty() && !files::inside(cwd, Path::new(path)));
+    if outside {
         return Verdict::Deny;
     }
-    if action == Action::Network && !policy.network {
-        return Verdict::Deny;
+    let texts: Vec<&str> = named.iter().map(String::as_str).collect();
+    match decide_permission(policy, action, &texts) {
+        Some(Effect::Deny) => Verdict::Deny,
+        Some(_) => Verdict::Allow,
+        None if reads_inside_by_default(policy, action, named) => Verdict::Allow,
+        None => Verdict::Ask,
     }
-    for rule in &policy.rules {
-        if rule.action == action && wildcard(&rule.pattern, target) {
-            return match rule.effect {
-                Effect::Allow => Verdict::Allow,
-                Effect::Deny => Verdict::Deny,
-                Effect::Ask => Verdict::Ask,
-            };
-        }
-    }
-    if action == Action::Read {
-        return Verdict::Allow;
-    }
-    Verdict::Ask
+}
+
+/// ACP lets the agent read inside the folder when the policy has no rule for reads at all. A rule
+/// for reads, even an ask, takes that default away.
+fn reads_inside_by_default(policy: &Policy, action: Action, named: &[String]) -> bool {
+    action == Action::Read
+        && !named.is_empty()
+        && policy.rules.iter().all(|rule| rule.action != Action::Read)
 }
 
 fn action_for_kind(kind: &str) -> Action {
@@ -170,28 +175,43 @@ fn action_for_kind(kind: &str) -> Action {
     }
 }
 
-/// The path or command a request is about, for the policy and the user.
-fn target_of(tool_call: &Value, action: Action) -> Option<String> {
+/// Every path or command a request names. A file change lists its paths in `locations` unless the
+/// raw input names one. A tool has no target of its own, so its title stands in for its name.
+fn named_targets(tool_call: &Value, action: Action) -> Vec<String> {
     let input = tool_call.get("rawInput");
     let from_input =
         |keys: &[&str]| keys.iter().find_map(|key| input?.get(*key)?.as_str().map(str::to_string));
-    let from_location = tool_call
-        .get("locations")
-        .and_then(Value::as_array)
-        .and_then(|locations| locations.first())
-        .and_then(|first| first.get("path"))
-        .and_then(Value::as_str)
-        .map(str::to_string);
-    let found = match action {
-        Action::Command => from_input(&["command", "cmd"]),
-        Action::Network => from_input(&["url"]),
-        Action::Edit | Action::Read => {
-            from_input(&["filePath", "filepath", "path", "file_path"]).or(from_location)
-        }
-        Action::Tool => None,
+    let from_locations = || {
+        tool_call
+            .get("locations")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|location| location.get("path")?.as_str().map(str::to_string))
+            .collect::<Vec<String>>()
     };
-    let fallback = tool_call.get("title").and_then(Value::as_str).map(str::to_string);
-    found.or(fallback).map(|text| clip(&text, TARGET_LIMIT))
+    match action {
+        Action::Command => from_input(&["command", "cmd"]).into_iter().collect(),
+        Action::Network => from_input(&["url"]).into_iter().collect(),
+        Action::Edit | Action::Read => {
+            match from_input(&["filePath", "filepath", "path", "file_path"]) {
+                Some(path) => vec![path],
+                None => from_locations(),
+            }
+        }
+        Action::Tool => {
+            tool_call.get("title").and_then(Value::as_str).map(str::to_string).into_iter().collect()
+        }
+    }
+}
+
+/// The target the user and the engine see. A target too long to show whole is left out, because a
+/// clipped text could hide a chained command from the rules.
+fn request_target(named: &[String]) -> Option<String> {
+    match named {
+        [only] if only.len() <= TARGET_LIMIT => Some(only.clone()),
+        _ => None,
+    }
 }
 
 fn text_or(value: Option<&Value>, fallback: &str, limit: usize) -> String {
@@ -201,33 +221,9 @@ fn text_or(value: Option<&Value>, fallback: &str, limit: usize) -> String {
     }
 }
 
-/// Matches `text` against `pattern`, where `*` stands for any text and everything else is literal.
-pub fn wildcard(pattern: &str, text: &str) -> bool {
-    let pattern: Vec<char> = pattern.chars().collect();
-    let text: Vec<char> = text.chars().collect();
-    let (mut p, mut t) = (0, 0);
-    let mut star: Option<(usize, usize)> = None;
-    while t < text.len() {
-        if p < pattern.len() && pattern[p] == '*' {
-            star = Some((p, t));
-            p += 1;
-        } else if p < pattern.len() && pattern[p] == text[t] {
-            p += 1;
-            t += 1;
-        } else if let Some((star_p, star_t)) = star {
-            p = star_p + 1;
-            t = star_t + 1;
-            star = Some((star_p, star_t + 1));
-        } else {
-            return false;
-        }
-    }
-    pattern[p..].iter().all(|c| *c == '*')
-}
-
 #[cfg(test)]
 mod tests {
-    use yukioshi_agent_protocol::PolicyRule;
+    use yukioshi_agent_protocol::{Access, PolicyRule};
 
     use super::*;
 
@@ -239,21 +235,55 @@ mod tests {
         PolicyRule { action, pattern: pattern.into(), effect }
     }
 
+    fn named(text: &str) -> Vec<String> {
+        vec![text.to_string()]
+    }
+
     #[test]
-    fn wildcard_matches_like_a_glob_with_star_only() {
-        assert!(wildcard("git *", "git status"));
-        assert!(wildcard("*.rs", "src/main.rs"));
-        assert!(wildcard("a*b*c", "axxbyyc"));
-        assert!(!wildcard("git *", "gitk"));
-        assert!(!wildcard("a?c", "abc"), "only * is a wildcard");
-        assert!(wildcard("*", ""));
+    fn a_chained_command_under_an_allow_rule_is_a_question_to_the_user() {
+        let params = json!({
+            "toolCall": { "title": "run", "kind": "execute",
+                "rawInput": { "command": "git status && rm -rf x" } },
+            "options": []
+        });
+        let ask = ask_from_permission("p".into(), &params);
+        let p = policy(Access::Project, false, vec![rule(Action::Command, "git *", Effect::Allow)]);
+        assert_eq!(verdict(&p, Action::Command, &ask.named, Path::new("/")), Verdict::Ask);
+        assert_eq!(ask.request.target.as_deref(), Some("git status && rm -rf x"));
+    }
+
+    #[test]
+    fn a_file_change_with_one_path_outside_the_folder_is_denied() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let params = json!({
+            "toolCall": { "title": "write", "kind": "edit",
+                "locations": [{ "path": "inside.txt" }, { "path": "/definitely/outside/file" }] },
+            "options": []
+        });
+        let ask = ask_from_permission("p".into(), &params);
+        assert_eq!(ask.named.len(), 2);
+        assert!(ask.request.target.is_none());
+        let p = policy(Access::Full, true, vec![rule(Action::Edit, "*", Effect::Allow)]);
+        assert_eq!(verdict(&p, Action::Edit, &ask.named, dir.path()), Verdict::Deny);
+    }
+
+    #[test]
+    fn a_command_too_long_to_show_whole_has_no_target() {
+        let long = format!("git status {}", "x".repeat(TARGET_LIMIT));
+        let params = json!({
+            "toolCall": { "title": "run", "kind": "execute", "rawInput": { "command": long } },
+            "options": []
+        });
+        let ask = ask_from_permission("p".into(), &params);
+        assert!(ask.request.target.is_none());
+        assert_eq!(ask.named, vec![long]);
     }
 
     #[test]
     fn read_only_access_denies_every_edit_without_asking() {
         let cwd = Path::new("/").join("project-root-does-not-matter");
         let p = policy(Access::ReadOnly, false, vec![rule(Action::Edit, "*", Effect::Allow)]);
-        assert_eq!(verdict(&p, Action::Edit, "a.txt", &cwd), Verdict::Deny);
+        assert_eq!(verdict(&p, Action::Edit, &named("a.txt"), &cwd), Verdict::Deny);
     }
 
     #[test]
@@ -268,10 +298,11 @@ mod tests {
                 rule(Action::Command, "rm *", Effect::Deny),
             ],
         );
-        assert_eq!(verdict(&p, Action::Command, "git status", cwd), Verdict::Allow);
-        assert_eq!(verdict(&p, Action::Command, "rm -rf x", cwd), Verdict::Deny);
-        assert_eq!(verdict(&p, Action::Command, "make", cwd), Verdict::Ask);
-        assert_eq!(verdict(&p, Action::Network, "https://example.com", cwd), Verdict::Deny);
+        assert_eq!(verdict(&p, Action::Command, &named("git status"), cwd), Verdict::Allow);
+        assert_eq!(verdict(&p, Action::Command, &named("rm -rf x"), cwd), Verdict::Deny);
+        assert_eq!(verdict(&p, Action::Command, &named("make"), cwd), Verdict::Ask);
+        let network = named("https://example.com");
+        assert_eq!(verdict(&p, Action::Network, &network, cwd), Verdict::Deny);
     }
 
     #[test]
@@ -279,10 +310,11 @@ mod tests {
         let dir = tempfile::tempdir().expect("tempdir");
         let cwd = dir.path();
         let p = policy(Access::Full, true, vec![rule(Action::Edit, "*", Effect::Allow)]);
-        assert_eq!(verdict(&p, Action::Edit, "/definitely/outside/file", cwd), Verdict::Deny);
-        assert_eq!(verdict(&p, Action::Read, "/definitely/outside/file", cwd), Verdict::Deny);
-        assert_eq!(verdict(&p, Action::Edit, "inside.txt", cwd), Verdict::Allow);
-        assert_eq!(verdict(&p, Action::Read, "inside.txt", cwd), Verdict::Allow);
+        let outside = named("/definitely/outside/file");
+        assert_eq!(verdict(&p, Action::Edit, &outside, cwd), Verdict::Deny);
+        assert_eq!(verdict(&p, Action::Read, &outside, cwd), Verdict::Deny);
+        assert_eq!(verdict(&p, Action::Edit, &named("inside.txt"), cwd), Verdict::Allow);
+        assert_eq!(verdict(&p, Action::Read, &named("inside.txt"), cwd), Verdict::Allow);
     }
 
     #[test]

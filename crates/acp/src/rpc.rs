@@ -430,8 +430,7 @@ impl Shared {
         let key = request_key("permission", &rpc_id);
         let ask = permission::ask_from_permission(key.clone(), params);
         let action = ask.request.action.unwrap_or(Action::Tool);
-        let target = ask.request.target.clone().unwrap_or_default();
-        let verdict = permission::verdict(&policy, action, &target, &cwd);
+        let verdict = permission::verdict(&policy, action, &ask.named, &cwd);
         let automatic = permission::automatic_answer(verdict).and_then(|answer| {
             permission::permission_outcome(&ask.choices, &answer).map(|outcome| (answer, outcome))
         });
@@ -503,7 +502,8 @@ impl Shared {
     async fn read_checked(&self, view: &RouteView, read: &ReadArgs) -> Result<String, String> {
         let target = view.cwd.join(&read.path);
         let (line, limit) = (read.line, read.limit);
-        match permission::verdict(&view.policy, Action::Read, &read.path, &view.cwd) {
+        let named = std::slice::from_ref(&read.path);
+        match permission::verdict(&view.policy, Action::Read, named, &view.cwd) {
             permission::Verdict::Deny => Err("the policy does not allow reading this path".into()),
             permission::Verdict::Allow => files::read_text(&target, line, limit).await,
             permission::Verdict::Ask => {
