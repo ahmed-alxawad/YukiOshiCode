@@ -119,7 +119,7 @@ jobs:
 
   # Each backend is one static file: musl on Linux, the MSVC runtime linked in on Windows.
   build:
-    needs: [fmt, clippy, test, typescript]
+    needs: [fmt, clippy, test, typescript, licences]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     strategy:
