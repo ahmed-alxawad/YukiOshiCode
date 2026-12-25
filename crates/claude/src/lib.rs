@@ -6,7 +6,6 @@
 mod adapter;
 mod args;
 mod lines;
-mod policy;
 mod session;
 mod settings;
 mod state;

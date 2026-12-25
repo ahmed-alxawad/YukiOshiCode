@@ -3,12 +3,15 @@
 //! Claude Code checks deny rules first, then ask rules, then allow rules, and the settings from
 //! the user's own files are merged in. The categories in `ask` therefore make Claude Code ask
 //! for every such call, so that an allow rule elsewhere cannot skip the backend's answer.
+//! Allow rules for commands, files and hosts are never handed over: Claude Code judges their
+//! wildcards differently, so the backend's check decides those calls.
 
 use serde_json::{Value, json};
 use yukioshi_agent_protocol::{Access, Action, Effect, Policy};
 
-/// Categories that always get a permission request, whatever the user's own settings allow.
-const ASK_TOOLS: [&str; 4] = ["Bash", "Edit", "WebFetch", "WebSearch"];
+/// Categories that always get a permission request, whatever the user's own settings allow. Read
+/// covers reads and searches of files, which Claude Code would otherwise allow without asking.
+const ASK_TOOLS: [&str; 5] = ["Bash", "Edit", "Read", "WebFetch", "WebSearch"];
 
 pub(crate) fn settings_for(policy: &Policy) -> Result<Value, String> {
     let mut allow = Vec::new();
@@ -16,10 +19,10 @@ pub(crate) fn settings_for(policy: &Policy) -> Result<Value, String> {
     let mut ask: Vec<String> = ASK_TOOLS.iter().map(|tool| tool.to_string()).collect();
     for rule in &policy.rules {
         let text = rule_text(rule.action, &rule.pattern)?;
-        match rule.effect {
-            Effect::Allow => allow.push(text),
-            Effect::Deny => deny.push(text),
-            Effect::Ask => ask.push(text),
+        match (rule.effect, rule.action) {
+            (Effect::Allow, Action::Tool) => allow.push(text),
+            (Effect::Allow, _) | (Effect::Ask, _) => ask.push(text),
+            (Effect::Deny, _) => deny.push(text),
         }
     }
     if policy.access == Access::ReadOnly {
@@ -94,7 +97,7 @@ mod tests {
         let settings = settings_for(&Policy::default()).expect("valid");
         assert_eq!(
             settings["permissions"]["ask"],
-            json!(["Bash", "Edit", "WebFetch", "WebSearch"])
+            json!(["Bash", "Edit", "Read", "WebFetch", "WebSearch"])
         );
         assert_eq!(settings["permissions"]["allow"], json!([]));
         assert_eq!(settings["sandbox"]["enabled"], json!(true));
@@ -126,7 +129,7 @@ mod tests {
         assert_eq!(settings["sandbox"], json!({ "enabled": false }));
         assert_eq!(
             settings["permissions"]["ask"],
-            json!(["Bash", "Edit", "WebFetch", "WebSearch"])
+            json!(["Bash", "Edit", "Read", "WebFetch", "WebSearch"])
         );
     }
 
@@ -145,12 +148,36 @@ mod tests {
             ..Policy::default()
         };
         let settings = settings_for(&policy).expect("valid");
-        assert_eq!(
-            settings["permissions"]["allow"],
-            json!(["Bash(npm test *)", "WebFetch(domain:example.com)", "mcp__docs__*"])
-        );
+        assert_eq!(settings["permissions"]["allow"], json!(["mcp__docs__*"]));
         assert_eq!(settings["permissions"]["deny"], json!(["Edit(src/*)"]));
-        assert_eq!(settings["permissions"]["ask"][4], json!("Read"));
+        assert_eq!(
+            settings["permissions"]["ask"],
+            json!([
+                "Bash",
+                "Edit",
+                "Read",
+                "WebFetch",
+                "WebSearch",
+                "Bash(npm test *)",
+                "Read",
+                "WebFetch(domain:example.com)"
+            ])
+        );
+    }
+
+    #[test]
+    fn an_allow_for_a_command_is_never_handed_over_as_an_allow() {
+        let policy = Policy {
+            rules: vec![rule(Action::Command, "git *", Effect::Allow)],
+            ..Policy::default()
+        };
+        let settings = settings_for(&policy).expect("valid");
+        assert_eq!(settings["permissions"]["allow"], json!([]));
+        assert!(
+            settings["permissions"]["ask"]
+                .as_array()
+                .is_some_and(|ask| { ask.contains(&json!("Bash(git *)")) })
+        );
     }
 
     #[test]

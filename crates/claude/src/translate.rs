@@ -7,10 +7,9 @@ use serde_json::{Value, json};
 use yukioshi_agent_protocol::{
     Action, AdapterEvent, Answer, ChangeKind, Decision, Effect, EventBody, FileChange, Level,
     Outcome, Policy, Request, RequestKind, RequestOption, Scope, Tokens, ToolCall, ToolStatus,
-    TurnEnd,
+    TurnEnd, decide_permission,
 };
 
-use crate::policy::decide;
 use crate::state::{OpenRequest, State, ToolUse};
 use crate::usage::{parse_rfc3339_millis, unified_usage};
 
@@ -352,7 +351,7 @@ fn can_use_tool(
             options: Vec::new(),
         }),
     );
-    match decide(policy, action, &target) {
+    match decide_permission(policy, action, &named_targets(&target)) {
         Some(effect @ (Effect::Allow | Effect::Deny)) => {
             let decision = if effect == Effect::Allow { Decision::Allow } else { Decision::Deny };
             if decision == Decision::Deny {
@@ -371,6 +370,11 @@ fn can_use_tool(
             state.open.insert(id.to_string(), OpenRequest::Permission { tool_use_id, input });
         }
     }
+}
+
+/// The target a request names, or none when it names nothing.
+fn named_targets(target: &str) -> Vec<&str> {
+    if target.is_empty() { Vec::new() } else { vec![target] }
 }
 
 fn ask_question(id: &str, input: Value, state: &mut State, out: &mut Translation) {
@@ -591,6 +595,7 @@ fn preview(line: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use yukioshi_agent_protocol::PolicyRule;
 
     fn feed(recorded: &str, state: &mut State, policy: &Policy) -> Vec<AdapterEvent> {
         recorded
@@ -641,6 +646,29 @@ mod tests {
             .expect("a turn end");
         assert_eq!(end.outcome, Outcome::Limit);
         assert_eq!(end.resets_at, Some(1_798_203_600_000));
+    }
+
+    #[test]
+    fn a_chained_command_under_an_allow_rule_is_a_question_to_the_user() {
+        let policy = Policy {
+            rules: vec![PolicyRule {
+                action: Action::Command,
+                pattern: "git *".into(),
+                effect: Effect::Allow,
+            }],
+            ..Policy::default()
+        };
+        let chained = r#"{"type":"control_request","request_id":"R1","request":{"subtype":"can_use_tool","tool_name":"Bash","input":{"command":"git status && rm -rf x"},"tool_use_id":"t1"}}"#;
+        let mut state = State::default();
+        let out = translate_line(chained, &mut state, &policy);
+        assert!(out.events.iter().any(|event| matches!(&event.body,
+            EventBody::Request(request) if request.kind == RequestKind::Permission)));
+        assert!(out.replies.is_empty());
+        assert!(state.open.contains_key("R1"));
+
+        let plain = chained.replace("git status && rm -rf x", "git status");
+        let out = translate_line(&plain, &mut State::default(), &policy);
+        assert_eq!(out.replies.len(), 1);
     }
 
     #[test]
