@@ -117,13 +117,10 @@ async fn read_output(
                 let mut state = shared.lock();
                 translate_line(&line, &mut state, &shared.policy, &shared.project)
             }
-            Ok(Line::TooLong) => notice_translation(
-                Level::Warning,
-                format!(
-                    "claude printed a line longer than {} bytes; it was skipped",
-                    lines::MAX_LINE
-                ),
-            ),
+            Ok(Line::TooLong) => {
+                lose_the_session(&shared, control.as_ref()).await;
+                break;
+            }
             Err(error) => {
                 // Without its output the session cannot go on. The exit is reported below.
                 let out = notice_translation(
@@ -140,6 +137,31 @@ async fn read_output(
         }
     }
     finish(&shared, control.as_ref()).await;
+}
+
+/// A line too long to read is lost, and it may have been a permission request, the end of a turn
+/// or something unknown. Nothing can be waited for after it, so the turn ends with an error and
+/// the process is ended. The exit is reported by `finish`.
+async fn lose_the_session(shared: &Shared, control: &dyn ChildControl) {
+    let turn_was_open = std::mem::take(&mut shared.lock().turn_open);
+    let text = format!(
+        "claude printed a line longer than {} bytes, which cannot be read. The session was ended.",
+        lines::MAX_LINE
+    );
+    let mut out = notice_translation(Level::Error, text.clone());
+    if turn_was_open {
+        out.events.push(AdapterEvent {
+            parent_tool: None,
+            body: EventBody::TurnEnd(TurnEnd {
+                outcome: Outcome::Failed,
+                structured: None,
+                error: Some(text),
+                resets_at: None,
+            }),
+        });
+    }
+    shared.deliver(out).await;
+    control.stop(CLOSE_GRACE).await;
 }
 
 /// The output ended: the open requests are closed, an open turn fails, and the exit is reported.
@@ -228,8 +250,29 @@ impl ClaudeSession {
 
     /// The process ends when its input is closed. After `grace` it is killed.
     pub(crate) async fn stop(&self, grace: Duration) {
-        self.shared.writer.lock().await.take();
+        // A process that stopped reading its input can block a write that holds the input for
+        // ever. Waiting for it only for the grace time lets the process end on its own input close
+        // first; after that it is killed, which closes the pipe and ends the write.
+        if let Ok(mut writer) = tokio::time::timeout(grace, self.shared.writer.lock()).await {
+            writer.take();
+        }
         self.control.stop(grace).await;
+    }
+}
+
+impl Drop for ClaudeSession {
+    /// A session dropped before it was closed, such as a usage read that gave up, would keep
+    /// its process and the open input of it for good. Such a process is ended here.
+    fn drop(&mut self) {
+        let open = self.shared.writer.try_lock().is_ok_and(|writer| writer.is_some());
+        if !open {
+            return;
+        }
+        let Ok(runtime) = tokio::runtime::Handle::try_current() else { return };
+        let control = self.control.clone();
+        runtime.spawn(async move {
+            control.stop(CLOSE_GRACE).await;
+        });
     }
 }
 
@@ -251,8 +294,12 @@ impl Session for ClaudeSession {
         if let Some(priority) = self.priority(mode) {
             message["priority"] = json!(priority);
         }
-        self.shared.write(&message).await?;
-        self.shared.lock().turn_open = true;
+        // Marked before the write: a result that comes back at once must not find the turn closed.
+        let was_open = std::mem::replace(&mut self.shared.lock().turn_open, true);
+        if let Err(error) = self.shared.write(&message).await {
+            self.shared.lock().turn_open = was_open;
+            return Err(error);
+        }
         Ok(())
     }
 
@@ -260,18 +307,28 @@ impl Session for ClaudeSession {
         if answer.scope == Scope::Session {
             return Err(AgentError::Unsupported("an answer for the whole session"));
         }
-        let (reply, denied_tool) = {
-            let state = self.shared.lock();
-            let open = state
-                .open
-                .get(request_id)
-                .ok_or_else(|| AgentError::Protocol(format!("no open request {request_id}")))?;
-            answer_reply(request_id, open, &answer)?
+        // The request is taken out before its reply is written, so that a second answer finds
+        // nothing and cannot send a second decision, for instance an allow after a deny.
+        let open = self
+            .shared
+            .lock()
+            .open
+            .remove(request_id)
+            .ok_or_else(|| AgentError::Protocol(format!("no open request {request_id}")))?;
+        let sent = match answer_reply(request_id, &open, &answer) {
+            Ok((reply, denied_tool)) => self.shared.write(&reply).await.map(|()| denied_tool),
+            Err(error) => Err(error),
         };
-        self.shared.write(&reply).await?;
+        let denied_tool = match sent {
+            Ok(denied_tool) => denied_tool,
+            Err(error) => {
+                // Nothing reached claude, so the request stays open for another answer.
+                self.shared.lock().open.insert(request_id.to_string(), open);
+                return Err(error);
+            }
+        };
         {
             let mut state = self.shared.lock();
-            state.open.remove(request_id);
             if let Some(tool) = denied_tool.and_then(|id| state.tools.get_mut(&id)) {
                 tool.denied = true;
             }
@@ -348,4 +405,286 @@ fn question_reply(request_id: &str, question: &str, input: &Value, value: String
         request_id,
         json!({ "behavior": "allow", "updatedInput": Value::Object(updated) }),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::io::{AsyncWrite, DuplexStream};
+    use yukioshi_agent_protocol::ExitInfo;
+
+    /// A process that does not read its input. Ending it closes the pipe of its input.
+    struct SilentProcess {
+        pipe: Mutex<Option<DuplexStream>>,
+    }
+
+    #[async_trait]
+    impl ChildControl for SilentProcess {
+        fn pid(&self) -> Option<u32> {
+            None
+        }
+
+        fn stderr_tail(&self) -> String {
+            String::new()
+        }
+
+        async fn wait(&self) -> ExitInfo {
+            ExitInfo::default()
+        }
+
+        async fn stop(&self, grace: Duration) -> ExitInfo {
+            tokio::time::sleep(grace).await;
+            drop(self.pipe.lock().unwrap_or_else(PoisonError::into_inner).take());
+            ExitInfo { code: None, signal: Some(9) }
+        }
+    }
+
+    #[tokio::test]
+    async fn stop_ends_a_process_that_does_not_read_its_input() {
+        let (stdin, pipe) = tokio::io::duplex(64);
+        let control = Arc::new(SilentProcess { pipe: Mutex::new(Some(pipe)) });
+        let (events, _received) = mpsc::channel(8);
+        let writer: Box<dyn AsyncWrite + Send + Unpin> = Box::new(stdin);
+        let shared = Arc::new(Shared {
+            state: Mutex::new(State::default()),
+            writer: AsyncMutex::new(Some(writer)),
+            events,
+            policy: Policy::default(),
+            project: ProjectRoot::new("/w", "/w"),
+        });
+        let session = ClaudeSession { shared: shared.clone(), control };
+        let writing = shared.clone();
+        // Far more than the pipe holds, so this write waits for a read that never comes.
+        tokio::spawn(async move {
+            let _ = writing.write(&json!({ "data": "x".repeat(4096) })).await;
+        });
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        tokio::time::timeout(Duration::from_secs(5), session.stop(Duration::from_millis(50)))
+            .await
+            .expect("stop must end the process even while a write is stuck");
+    }
+
+    /// Records that the process was asked to end.
+    struct StopSpy {
+        stopped: Arc<std::sync::atomic::AtomicBool>,
+    }
+
+    #[async_trait]
+    impl ChildControl for StopSpy {
+        fn pid(&self) -> Option<u32> {
+            None
+        }
+
+        fn stderr_tail(&self) -> String {
+            String::new()
+        }
+
+        async fn wait(&self) -> ExitInfo {
+            ExitInfo::default()
+        }
+
+        async fn stop(&self, _grace: Duration) -> ExitInfo {
+            self.stopped.store(true, std::sync::atomic::Ordering::SeqCst);
+            ExitInfo::default()
+        }
+    }
+
+    #[tokio::test]
+    async fn a_session_dropped_before_it_was_closed_ends_its_process() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+
+        let stopped = Arc::new(AtomicBool::new(false));
+        let control = Arc::new(StopSpy { stopped: stopped.clone() });
+        let (stdin, _pipe) = tokio::io::duplex(64);
+        let writer: Box<dyn AsyncWrite + Send + Unpin> = Box::new(stdin);
+        let (events, _received) = mpsc::channel(8);
+        let shared = Arc::new(Shared {
+            state: Mutex::new(State::default()),
+            writer: AsyncMutex::new(Some(writer)),
+            events,
+            policy: Policy::default(),
+            project: ProjectRoot::new("/w", "/w"),
+        });
+        // A usage read that gave up drops the session like this, with its input still open.
+        drop(ClaudeSession { shared, control });
+
+        let deadline = tokio::time::Instant::now() + Duration::from_secs(5);
+        while !stopped.load(Ordering::SeqCst) {
+            assert!(tokio::time::Instant::now() < deadline, "the process was never ended");
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    }
+
+    use std::pin::Pin;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::task::{Context, Poll};
+    use tokio::io::AsyncBufReadExt;
+
+    /// A process that ends at once when it is asked to.
+    struct QuickProcess;
+
+    #[async_trait]
+    impl ChildControl for QuickProcess {
+        fn pid(&self) -> Option<u32> {
+            None
+        }
+
+        fn stderr_tail(&self) -> String {
+            String::new()
+        }
+
+        async fn wait(&self) -> ExitInfo {
+            ExitInfo::default()
+        }
+
+        async fn stop(&self, _grace: Duration) -> ExitInfo {
+            ExitInfo { code: None, signal: Some(15) }
+        }
+    }
+
+    /// Records whether the session was marked as open when its input was written, and fails the
+    /// write when asked to.
+    struct ProbeWriter {
+        shared: std::sync::Weak<Shared>,
+        open_seen: Arc<AtomicBool>,
+        fail: bool,
+    }
+
+    impl AsyncWrite for ProbeWriter {
+        fn poll_write(
+            self: Pin<&mut Self>,
+            _cx: &mut Context<'_>,
+            buf: &[u8],
+        ) -> Poll<io::Result<usize>> {
+            let this = self.get_mut();
+            if let Some(shared) = this.shared.upgrade() {
+                this.open_seen.store(shared.lock().turn_open, Ordering::SeqCst);
+            }
+            if this.fail {
+                return Poll::Ready(Err(io::Error::new(io::ErrorKind::BrokenPipe, "closed")));
+            }
+            Poll::Ready(Ok(buf.len()))
+        }
+
+        fn poll_flush(self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+            Poll::Ready(Ok(()))
+        }
+
+        fn poll_shutdown(self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+            Poll::Ready(Ok(()))
+        }
+    }
+
+    fn session_with_probe(fail: bool, open_seen: Arc<AtomicBool>) -> (ClaudeSession, Arc<Shared>) {
+        let (events, _received) = mpsc::channel(8);
+        let shared = Arc::new_cyclic(|weak| {
+            let writer: Box<dyn AsyncWrite + Send + Unpin> =
+                Box::new(ProbeWriter { shared: weak.clone(), open_seen, fail });
+            Shared {
+                state: Mutex::new(State::default()),
+                writer: AsyncMutex::new(Some(writer)),
+                events,
+                policy: Policy::default(),
+                project: ProjectRoot::new("/w", "/w"),
+            }
+        });
+        let control = Arc::new(QuickProcess);
+        (ClaudeSession { shared: shared.clone(), control }, shared)
+    }
+
+    #[tokio::test]
+    async fn a_turn_is_open_while_its_message_is_written() {
+        let open_seen = Arc::new(AtomicBool::new(false));
+        let (session, _shared) = session_with_probe(false, open_seen.clone());
+        session.send("hello", SendMode::Queue).await.expect("sent");
+        assert!(open_seen.load(Ordering::SeqCst), "a result that comes first must not be lost");
+    }
+
+    #[tokio::test]
+    async fn a_failed_write_takes_the_turn_open_mark_back() {
+        let (session, shared) = session_with_probe(true, Arc::new(AtomicBool::new(false)));
+        assert!(session.send("hello", SendMode::Queue).await.is_err());
+        assert!(!shared.lock().turn_open);
+    }
+
+    #[tokio::test]
+    async fn two_answers_to_one_request_write_one_reply() {
+        let (stdin, mut replies) = tokio::io::duplex(16);
+        let (events, _received) = mpsc::channel(8);
+        let writer: Box<dyn AsyncWrite + Send + Unpin> = Box::new(stdin);
+        let shared = Arc::new(Shared {
+            state: Mutex::new(State::default()),
+            writer: AsyncMutex::new(Some(writer)),
+            events,
+            policy: Policy::default(),
+            project: ProjectRoot::new("/w", "/w"),
+        });
+        shared.lock().open.insert(
+            "R1".to_string(),
+            OpenRequest::Permission { tool_use_id: "t1".into(), input: json!({}) },
+        );
+        let session = ClaudeSession { shared, control: Arc::new(QuickProcess) };
+        let allow =
+            Answer { decision: Decision::Allow, scope: Scope::Once, option: None, text: None };
+        let deny =
+            Answer { decision: Decision::Deny, scope: Scope::Once, option: None, text: None };
+
+        let reading = async {
+            let mut lines = tokio::io::BufReader::new(&mut replies).lines();
+            let mut seen = 0;
+            while let Ok(Ok(Some(_))) =
+                tokio::time::timeout(Duration::from_millis(300), lines.next_line()).await
+            {
+                seen += 1;
+            }
+            seen
+        };
+        let (first, second, seen) =
+            tokio::join!(session.answer("R1", allow), session.answer("R1", deny), reading);
+        assert_eq!(first.is_ok() as u8 + second.is_ok() as u8, 1, "only one answer counts");
+        assert_eq!(seen, 1, "one reply goes to claude");
+    }
+
+    #[tokio::test]
+    async fn a_line_over_the_limit_ends_the_turn_with_an_error() {
+        let (events, mut received) = mpsc::channel(16);
+        let (stdin, _pipe) = tokio::io::duplex(64);
+        let writer: Box<dyn AsyncWrite + Send + Unpin> = Box::new(stdin);
+        let shared = Arc::new(Shared {
+            state: Mutex::new(State::default()),
+            writer: AsyncMutex::new(Some(writer)),
+            events,
+            policy: Policy::default(),
+            project: ProjectRoot::new("/w", "/w"),
+        });
+        shared.lock().turn_open = true;
+        let (mut output, output_read) = tokio::io::duplex(64 * 1024);
+        let stdout: Box<dyn AsyncRead + Send + Unpin> = Box::new(output_read);
+        // The line never ends, and the output stays open, as a process that went silent would.
+        tokio::spawn(async move {
+            let mut line = vec![b'x'; lines::MAX_LINE + 1];
+            line.push(b'\n');
+            let _ = output.write_all(&line).await;
+            tokio::time::sleep(Duration::from_secs(30)).await;
+        });
+        tokio::spawn(read_output(
+            tokio::io::BufReader::new(stdout),
+            Arc::new(QuickProcess),
+            shared,
+        ));
+
+        let end = tokio::time::timeout(Duration::from_secs(10), async {
+            while let Some(event) = received.recv().await {
+                if let EventBody::TurnEnd(end) = event.body {
+                    return Some(end);
+                }
+            }
+            None
+        })
+        .await
+        .expect("the turn must end, not wait for the lost line")
+        .expect("a turn end");
+        assert_eq!(end.outcome, Outcome::Failed);
+        assert!(end.error.is_some_and(|text| text.contains("longer than")));
+    }
 }
