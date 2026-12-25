@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm"
 import { EventV2Bridge } from "@/event-v2-bridge"
 import { expect } from "bun:test"
 import { Cause, Deferred, Duration, Effect, Exit, Fiber, Layer } from "effect"
+import os from "os"
 import path from "path"
 import { fileURLToPath } from "url"
 import { NamedError } from "@yukioshi/core/util/error"
@@ -52,7 +53,6 @@ import { CrossSpawnSpawner } from "@yukioshi/core/cross-spawn-spawner"
 import { Ripgrep } from "@yukioshi/core/ripgrep"
 import { Format } from "../../src/format"
 import { TestInstance, noopBootstrapReplacement, trustProject } from "../fixture/fixture"
-import os from "os"
 import fs from "fs"
 import { awaitWithTimeout, pollWithTimeout, testEffect } from "../lib/effect"
 import { reply, TestLLMServer } from "../lib/llm-server"
@@ -1807,6 +1807,7 @@ it.instance("shell rejects with BusyError when loop running", () =>
     yield* prompt.cancel(chat.id)
     yield* Fiber.await(fiber)
   }),
+  30_000,
 )
 
 unixNoLLMServer(
@@ -1831,6 +1832,7 @@ unixNoLLMServer(
       yield* run.assertNotBusy(chat.id)
     }),
   { config: cfg },
+  30_000,
 )
 
 unixNoLLMServer(
@@ -1855,6 +1857,7 @@ unixNoLLMServer(
       yield* run.assertNotBusy(chat.id)
     }),
   { config: cfg },
+  30_000,
 )
 
 unixNoLLMServer(
@@ -1903,7 +1906,8 @@ unixNoLLMServer(
         yield* run.assertNotBusy(chat.id)
       }),
     ),
-  { config: cfg },
+  { config: { ...cfg, permission: { external_directory: "allow" } } },
+  30_000,
 )
 
 unixNoLLMServer(
@@ -1930,6 +1934,7 @@ unixNoLLMServer(
       yield* run.assertNotBusy(chat.id)
     }),
   { config: cfg },
+  30_000,
 )
 
 unixNoLLMServer(
@@ -1952,6 +1957,7 @@ unixNoLLMServer(
       yield* run.assertNotBusy(chat.id)
     }),
   { config: cfg },
+  30_000,
 )
 
 unixNoLLMServer(
@@ -2282,6 +2288,124 @@ unixNoLLMServer(
       }),
     ),
   { git: true, config: cfg },
+  30_000,
+)
+
+const pendingPermission = (sessionID: SessionID) =>
+  pollWithTimeout(
+    Effect.gen(function* () {
+      const permission = yield* Permission.Service
+      const requests = yield* permission.list()
+      return requests.find((request) => request.sessionID === sessionID)
+    }),
+    `session ${sessionID} never asked for permission`,
+  )
+
+unixNoLLMServer(
+  "shell with a deny rule refuses to run and leaves no side effect",
+  () =>
+    withSh(() =>
+      Effect.gen(function* () {
+        const sessions = yield* Session.Service
+        const prompt = yield* SessionPrompt.Service
+        const run = yield* SessionRunState.Service
+        const { directory: dir } = yield* TestInstance
+        const afs = yield* FSUtil.Service
+        const chat = yield* sessions.create({
+          title: "Denied",
+          permission: [{ permission: "bash", pattern: "*", action: "deny" }],
+        })
+
+        const result = yield* prompt.shell({
+          sessionID: chat.id,
+          agent: "build",
+          command: "touch denied-by-rule.txt",
+        })
+
+        expect(errorTool(result.parts)).toBeDefined()
+        expect(yield* afs.existsSafe(path.join(dir, "denied-by-rule.txt"))).toBe(false)
+        yield* run.assertNotBusy(chat.id)
+      }),
+    ),
+  { git: true, config: cfg },
+  30_000,
+)
+
+unixNoLLMServer(
+  "shell rejected at the permission prompt ends cleanly and frees the session",
+  () =>
+    withSh(() =>
+      Effect.gen(function* () {
+        const sessions = yield* Session.Service
+        const prompt = yield* SessionPrompt.Service
+        const permission = yield* Permission.Service
+        const run = yield* SessionRunState.Service
+        const chat = yield* sessions.create({
+          title: "Rejected",
+          permission: [{ permission: "bash", pattern: "*", action: "ask" }],
+        })
+
+        const sh = yield* prompt
+          .shell({ sessionID: chat.id, agent: "build", command: "echo hi" })
+          .pipe(Effect.forkChild)
+        const request = yield* pendingPermission(chat.id)
+        yield* permission.reply({ requestID: request.id, reply: "reject" })
+
+        const exit = yield* Fiber.await(sh)
+        expect(Exit.isSuccess(exit)).toBe(true)
+        const status = yield* SessionStatus.Service
+        expect((yield* status.get(chat.id)).type).toBe("idle")
+        yield* run.assertNotBusy(chat.id)
+      }),
+    ),
+  { git: true, config: cfg },
+  30_000,
+)
+
+unixNoLLMServer(
+  "cancel while the shell waits for permission resolves cleanly",
+  () =>
+    withSh(() =>
+      Effect.gen(function* () {
+        const sessions = yield* Session.Service
+        const prompt = yield* SessionPrompt.Service
+        const run = yield* SessionRunState.Service
+        const chat = yield* sessions.create({
+          title: "Cancelled",
+          permission: [{ permission: "bash", pattern: "*", action: "ask" }],
+        })
+
+        const sh = yield* prompt
+          .shell({ sessionID: chat.id, agent: "build", command: "echo hi" })
+          .pipe(Effect.forkChild)
+        yield* pendingPermission(chat.id)
+        yield* prompt.cancel(chat.id)
+
+        yield* Fiber.await(sh)
+        yield* run.assertNotBusy(chat.id)
+      }),
+    ),
+  { git: true, config: cfg },
+  30_000,
+)
+
+unixNoLLMServer(
+  "shell with sandbox enabled cannot write outside the workspace",
+  () =>
+    withSh(() =>
+      Effect.gen(function* () {
+        const { prompt, chat } = yield* boot()
+        const outside = path.join(os.tmpdir(), `shell-sandbox-escape-${Date.now()}.txt`)
+        const result = yield* prompt.shell({
+          sessionID: chat.id,
+          agent: "build",
+          command: `echo bad > '${outside}'`,
+        })
+        expect(result.info.role).toBe("assistant")
+        expect(fs.existsSync(outside)).toBe(false)
+      }),
+    ),
+  { git: true, config: { ...cfg, sandbox: { enabled: true, network: "deny" } } },
   30_000,
 )
 

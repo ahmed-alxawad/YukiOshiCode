@@ -1,40 +1,48 @@
-import { TextAttributes } from "@opentui/core"
-import { useTheme } from "../context/theme"
+import { createMemo } from "solid-js"
+import { useTuiConfig } from "../config"
+import { TuiKeybind } from "../config/keybind"
+import { formatKeySequence, useOpencodeKeymap } from "../keymap"
 import { useDialog } from "./dialog"
-import { useBindings, useCommandShortcut } from "../keymap"
+import { DialogSelect, type DialogSelectOption } from "./dialog-select"
+
+// Keys typed into the prompt itself. They are not in the keybind config, so they are listed here.
+const PROMPT_KEYS: DialogSelectOption<string>[] = [
+  { title: "Run a shell command in this folder (empty prompt)", value: "!", footer: "!" },
+  { title: "Show this keyboard help (empty prompt)", value: "?", footer: "?" },
+  { title: "Run a command", value: "/", footer: "/" },
+]
 
 export function DialogHelp() {
   const dialog = useDialog()
-  const { theme } = useTheme()
-  const commandShortcut = useCommandShortcut("command.palette.show")
+  const config = useTuiConfig()
+  const keymap = useOpencodeKeymap()
 
-  useBindings(() => ({
-    bindings: [
-      { key: "return", desc: "Close help", group: "Dialog", cmd: () => dialog.clear() },
-      { key: "escape", desc: "Close help", group: "Dialog", cmd: () => dialog.clear() },
-    ],
-  }))
+  // Built from the configured keys, not from the bindings active right now, so a key shows
+  // even when its screen is not open. "none" means unbound and is left out.
+  const options = createMemo<DialogSelectOption<string>[]>(() => {
+    const actions = Object.entries(TuiKeybind.CommandMap).flatMap(([name, command]) => {
+      const bindings = config.keybinds.get(command)
+      if (bindings.length === 0) return []
+      const footer = bindings
+        .map((binding) => formatKeySequence(keymap.parseKeySequence(binding.key), config))
+        .join(", ")
+      return [
+        {
+          title: TuiKeybind.Descriptions[name as keyof typeof TuiKeybind.Descriptions],
+          value: command,
+          footer,
+        },
+      ]
+    })
+    return [...PROMPT_KEYS, ...actions]
+  })
 
   return (
-    <box paddingLeft={2} paddingRight={2} gap={1}>
-      <box flexDirection="row" justifyContent="space-between">
-        <text attributes={TextAttributes.BOLD} fg={theme.text}>
-          Help
-        </text>
-        <text fg={theme.textMuted} onMouseUp={() => dialog.clear()}>
-          esc/enter
-        </text>
-      </box>
-      <box paddingBottom={1}>
-        <text fg={theme.textMuted}>
-          Press {commandShortcut()} to see all available actions and commands in any context.
-        </text>
-      </box>
-      <box flexDirection="row" justifyContent="flex-end" paddingBottom={1}>
-        <box paddingLeft={3} paddingRight={3} backgroundColor={theme.primary} onMouseUp={() => dialog.clear()}>
-          <text fg={theme.selectedListItemText}>ok</text>
-        </box>
-      </box>
-    </box>
+    <DialogSelect
+      title="Keyboard help"
+      placeholder="Search keys and actions"
+      options={options()}
+      onSelect={() => dialog.clear()}
+    />
   )
 }

@@ -4,14 +4,22 @@ import path from "path"
 import { useTheme } from "../context/theme"
 import { useDialog } from "../ui/dialog"
 import { useSync } from "../context/sync"
+import { useLocal } from "../context/local"
+import { InstallationVersion } from "@yukioshi/core/installation/version"
 import { For, Match, Switch, Show, createMemo } from "solid-js"
 
 export type DialogStatusProps = {}
 
 export function DialogStatus() {
   const sync = useSync()
+  const local = useLocal()
   const { theme } = useTheme()
   const dialog = useDialog()
+
+  const model = createMemo(() => {
+    const current = local.model.current()
+    return current ? `${current.providerID}/${current.modelID}` : "none selected"
+  })
 
   const enabledFormatters = createMemo(() => sync.data.formatter.filter((f) => f.enabled))
 
@@ -50,6 +58,10 @@ export function DialogStatus() {
         <text fg={theme.textMuted} onMouseUp={() => dialog.clear()}>
           esc
         </text>
+      </box>
+      <box>
+        <text fg={theme.text}>Version {InstallationVersion}</text>
+        <text fg={theme.text}>Model {model()}</text>
       </box>
       <Show when={Object.keys(sync.data.mcp).length > 0} fallback={<text fg={theme.text}>No MCP servers</text>}>
         <box>

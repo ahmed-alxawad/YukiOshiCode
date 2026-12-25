@@ -43,6 +43,7 @@ import { errorMessage } from "../../util/error"
 import { formatDuration } from "../../util/format"
 import { createColors, createFrames } from "../../ui/spinner"
 import { useDialog } from "../../ui/dialog"
+import { DialogHelp } from "../../ui/dialog-help"
 import { DialogProvider as DialogProviderConnect } from "../dialog-provider"
 import { DialogModel } from "../dialog-model"
 import { DialogAlert } from "../../ui/dialog-alert"
@@ -850,6 +851,26 @@ export function Prompt(props: PromptProps) {
             setStore("placeholder", randomIndex(shell().length))
             setStore("mode", "shell")
           },
+        },
+      ],
+    }
+  })
+
+  useBindings(() => {
+    return {
+      target: inputTarget,
+      enabled:
+        inputTarget() !== undefined &&
+        !props.disabled &&
+        store.mode === "normal" &&
+        !auto()?.visible &&
+        store.prompt.input === "",
+      bindings: [
+        {
+          key: "?",
+          desc: "Keyboard help",
+          group: "Prompt",
+          cmd: () => dialog.replace(() => <DialogHelp />),
         },
       ],
     }

@@ -26,6 +26,7 @@ import { ShellPrompt, type Parameters } from "./shell/prompt"
 import { BashArity } from "@/permission/arity"
 import { Redact } from "@yukioshi/core/redact"
 import { SafetyGuards } from "@yukioshi/core/permission/guards"
+import { PermissionV1 } from "@yukioshi/core/v1/permission"
 import { BackgroundShell } from "@/background/shell"
 import { auditJob, backgroundShell } from "./background-shell"
 
@@ -272,10 +273,14 @@ const parse = Effect.fn("ShellTool.parse")(function* (command: string, ps: boole
   return tree
 })
 
+type AskPermission = (
+  request: Omit<PermissionV1.Request, "id" | "sessionID" | "tool">,
+) => Effect.Effect<void, PermissionV1.Error>
+
 const ask = Effect.fn("ShellTool.ask")(function* (
-  ctx: Tool.Context,
+  askPermission: AskPermission,
   scan: Scan,
-  input: { command: string },
+  command: string,
   background = false,
 ) {
   // The same protected paths the file tools refuse (YukiOshi's own config and trust store, ~/.ssh, ...).
@@ -288,12 +293,12 @@ const ask = Effect.fn("ShellTool.ask")(function* (
       if (process.platform === "win32") return FSUtil.normalizePathPattern(path.join(dir, "*"))
       return path.join(dir, "*")
     })
-    yield* ctx.ask({
+    yield* askPermission({
       permission: "external_directory",
       patterns: globs,
       always: globs,
       metadata: {
-        command: input.command,
+        command,
         directories,
         patterns: globs,
         ...(background ? { background: true } : {}),
@@ -302,15 +307,34 @@ const ask = Effect.fn("ShellTool.ask")(function* (
   }
 
   if (scan.patterns.size === 0) return
-  yield* ctx.ask({
+  yield* askPermission({
     permission: ShellID.ToolID,
     patterns: Array.from(scan.patterns),
     always: Array.from(scan.always),
     metadata: {
-      command: input.command,
+      command,
       ...(background ? { background: true } : {}),
     },
   })
+})
+
+/**
+ * Asks for permission before a command runs. The shell tool and the `!` prompt command both
+ * call it, so one command meets the same deny, ask and allow rules in either place.
+ */
+export const authorizeCommand = Effect.fn("ShellTool.authorizeCommand")(function* (
+  input: { command: string; cwd: string; shell: string; instance: InstanceContext; background?: boolean },
+  askPermission: AskPermission,
+) {
+  const ps = Shell.ps(input.shell)
+  yield* Effect.scoped(
+    Effect.gen(function* () {
+      const tree = yield* Effect.acquireRelease(parse(input.command, ps), (tree) => Effect.sync(() => tree.delete()))
+      const scan = yield* collect(tree.rootNode, input.cwd, ps, input.shell, input.instance)
+      if (!containsPath(input.cwd, input.instance)) scan.dirs.add(input.cwd)
+      yield* ask(askPermission, scan, input.command, input.background === true)
+    }),
+  )
 })
 
 function cmd(shell: string, command: string, cwd: string, env: NodeJS.ProcessEnv, killOnExit: boolean) {
@@ -365,6 +389,89 @@ const OUTPUT_DRAIN = "1 second"
 const drainOutput = <A, E>(reader: Fiber.Fiber<A, E>) =>
   Fiber.await(reader).pipe(Effect.timeout(OUTPUT_DRAIN), Effect.ignore)
 
+const cygpath = Effect.fn("ShellTool.cygpath")(function* (shell: string, text: string) {
+  const spawner = yield* ChildProcessSpawner
+  const lines = yield* spawner
+    .lines(ChildProcess.make(shell, ["-lc", 'cygpath -w -- "$1"', "_", text]))
+    .pipe(Effect.catch(() => Effect.succeed([] as string[])))
+  const file = lines[0]?.trim()
+  if (!file) return
+  return FSUtil.normalizePath(file)
+})
+
+const resolvePath = Effect.fn("ShellTool.resolvePath")(function* (text: string, root: string, shell: string) {
+  if (process.platform === "win32") {
+    if (Shell.posix(shell) && text.startsWith("/") && FSUtil.windowsPath(text) === text) {
+      const file = yield* cygpath(shell, text)
+      if (file) return file
+    }
+    return FSUtil.normalizePath(path.resolve(root, FSUtil.windowsPath(text)))
+  }
+  return path.resolve(root, text)
+})
+
+const argPath = Effect.fn("ShellTool.argPath")(function* (arg: string, cwd: string, ps: boolean, shell: string) {
+  const text = ps ? expand(arg, cwd, shell) : home(unquote(arg))
+  const file = text && prefix(text)
+  if (!file || dynamic(file, ps)) return
+  const next = ps ? provider(file) : file
+  if (!next) return
+  return yield* resolvePath(next, cwd, shell)
+})
+
+const collect = Effect.fn("ShellTool.collect")(function* (
+  root: Node,
+  cwd: string,
+  ps: boolean,
+  shell: string,
+  instance: InstanceContext,
+) {
+  const fs = yield* FSUtil.Service
+  const scan: Scan = {
+    dirs: new Set<string>(),
+    patterns: new Set<string>(),
+    always: new Set<string>(),
+    writes: new Set<string>(),
+  }
+  const shellKind = ShellID.toKind(Shell.name(shell))
+
+  for (const node of commands(root)) {
+    const command = parts(node)
+    const tokens = command.map((item) => item.text)
+    const cmd = ps || shellKind === "cmd" ? tokens[0]?.toLowerCase() : tokens[0]
+
+    if (cmd && (FILES.has(cmd) || (shellKind === "cmd" && CMD_FILES.has(cmd)))) {
+      for (const arg of pathArgs(command, ps, shellKind === "cmd")) {
+        const resolved = yield* argPath(arg, cwd, ps, shell)
+        yield* Effect.logInfo("resolved path", { arg, resolved })
+        if (!resolved || containsPath(resolved, instance)) continue
+        if (!READS.has(cmd)) scan.writes.add(resolved)
+        const dir = (yield* fs.isDir(resolved)) ? resolved : path.dirname(resolved)
+        scan.dirs.add(dir)
+      }
+    }
+
+    if (tokens.length && (!cmd || !CWD.has(cmd))) {
+      scan.patterns.add(source(node))
+      // Also check the plain form, so `command rm`, `\\rm` or `git -C . push` meet the same deny rules.
+      const plain = BashArity.normalize(tokens)
+      if (plain) scan.patterns.add(plain)
+      scan.always.add(BashArity.always(tokens))
+    }
+  }
+
+  if (!ps) {
+    for (const redirect of root.descendantsOfType("file_redirect")) {
+      const target = redirect?.childForFieldName("destination")
+      if (!target || !redirect!.text.includes(">")) continue
+      const resolved = yield* argPath(target.text, cwd, ps, shell)
+      if (resolved && !containsPath(resolved, instance)) scan.writes.add(resolved)
+    }
+  }
+
+  return scan
+})
+
 export const ShellTool = Tool.define(
   ShellID.ToolID,
   Effect.gen(function* () {
@@ -407,87 +514,6 @@ export const ShellTool = Tool.define(
         detached: process.platform !== "win32",
         killOnExit,
       } as any)
-    })
-
-    const cygpath = Effect.fn("ShellTool.cygpath")(function* (shell: string, text: string) {
-      const lines = yield* spawner
-        .lines(ChildProcess.make(shell, ["-lc", 'cygpath -w -- "$1"', "_", text]))
-        .pipe(Effect.catch(() => Effect.succeed([] as string[])))
-      const file = lines[0]?.trim()
-      if (!file) return
-      return FSUtil.normalizePath(file)
-    })
-
-    const resolvePath = Effect.fn("ShellTool.resolvePath")(function* (text: string, root: string, shell: string) {
-      if (process.platform === "win32") {
-        if (Shell.posix(shell) && text.startsWith("/") && FSUtil.windowsPath(text) === text) {
-          const file = yield* cygpath(shell, text)
-          if (file) return file
-        }
-        return FSUtil.normalizePath(path.resolve(root, FSUtil.windowsPath(text)))
-      }
-      return path.resolve(root, text)
-    })
-
-    const argPath = Effect.fn("ShellTool.argPath")(function* (arg: string, cwd: string, ps: boolean, shell: string) {
-      const text = ps ? expand(arg, cwd, shell) : home(unquote(arg))
-      const file = text && prefix(text)
-      if (!file || dynamic(file, ps)) return
-      const next = ps ? provider(file) : file
-      if (!next) return
-      return yield* resolvePath(next, cwd, shell)
-    })
-
-    const collect = Effect.fn("ShellTool.collect")(function* (
-      root: Node,
-      cwd: string,
-      ps: boolean,
-      shell: string,
-      instance: InstanceContext,
-    ) {
-      const scan: Scan = {
-        dirs: new Set<string>(),
-        patterns: new Set<string>(),
-        always: new Set<string>(),
-        writes: new Set<string>(),
-      }
-      const shellKind = ShellID.toKind(Shell.name(shell))
-
-      for (const node of commands(root)) {
-        const command = parts(node)
-        const tokens = command.map((item) => item.text)
-        const cmd = ps || shellKind === "cmd" ? tokens[0]?.toLowerCase() : tokens[0]
-
-        if (cmd && (FILES.has(cmd) || (shellKind === "cmd" && CMD_FILES.has(cmd)))) {
-          for (const arg of pathArgs(command, ps, shellKind === "cmd")) {
-            const resolved = yield* argPath(arg, cwd, ps, shell)
-            yield* Effect.logInfo("resolved path", { arg, resolved })
-            if (!resolved || containsPath(resolved, instance)) continue
-            if (!READS.has(cmd)) scan.writes.add(resolved)
-            const dir = (yield* fs.isDir(resolved)) ? resolved : path.dirname(resolved)
-            scan.dirs.add(dir)
-          }
-        }
-
-        if (tokens.length && (!cmd || !CWD.has(cmd))) {
-          scan.patterns.add(source(node))
-          // Also check the plain form, so `command rm`, `\\rm` or `git -C . push` meet the same deny rules.
-          const plain = BashArity.normalize(tokens)
-          if (plain) scan.patterns.add(plain)
-          scan.always.add(BashArity.always(tokens))
-        }
-      }
-
-      if (!ps) {
-        for (const redirect of root.descendantsOfType("file_redirect")) {
-          const target = redirect?.childForFieldName("destination")
-          if (!target || !redirect!.text.includes(">")) continue
-          const resolved = yield* argPath(target.text, cwd, ps, shell)
-          if (resolved && !containsPath(resolved, instance)) scan.writes.add(resolved)
-        }
-      }
-
-      return scan
     })
 
     const shellEnv = Effect.fn("ShellTool.shellEnv")(function* (ctx: Tool.Context, cwd: string) {
@@ -778,16 +804,16 @@ export const ShellTool = Tool.define(
               if (params.background === true && !bg) {
                 throw new Error('Background shell is off. Turn it on with "background_shell": { "enabled": true } in the config.')
               }
-              yield* Effect.scoped(
-                Effect.gen(function* () {
-                  const tree = yield* Effect.acquireRelease(parse(params.command, ps), (tree) =>
-                    Effect.sync(() => tree.delete()),
-                  )
-                  const scan = yield* collect(tree.rootNode, cwd, ps, shell, instanceCtx)
-                  if (!containsPath(cwd, instanceCtx)) scan.dirs.add(cwd)
-                  yield* ask(ctx, scan, params, params.background === true)
-                }),
-              )
+              yield* authorizeCommand(
+                {
+                  command: params.command,
+                  cwd,
+                  shell,
+                  instance: instanceCtx,
+                  background: params.background === true,
+                },
+                ctx.ask,
+              ).pipe(Effect.orDie)
 
               if (params.background === true) {
                 return yield* startBackground(
@@ -808,7 +834,10 @@ export const ShellTool = Tool.define(
                 ctx,
                 instanceCtx,
               )
-            }),
+            }).pipe(
+              Effect.provideService(ChildProcessSpawner, spawner),
+              Effect.provideService(FSUtil.Service, fs),
+            ),
         }
       })
   }),

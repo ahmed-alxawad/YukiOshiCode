@@ -358,6 +358,14 @@ folder with `yukioshi -c` or `yukioshi run -c "<message>"`.
 conversation, with the current model, and shows the answer in a dialog. Neither the
 question nor the answer is added to the session, and the model gets no tools.
 
+## Shell prompt, keyboard help and status
+
+A prompt that starts with `!` runs a shell command in this folder. The command
+meets the same permission rules as the shell tool, and with the OS sandbox on it
+runs inside the sandbox. A refused command does not run. On an empty prompt, `?`
+opens the keyboard help, which lists the keys and actions set in your config. The
+`/status` dialog shows the YukiOshi version and the selected model.
+
 ## Worktrees
 
 Run several sessions on the same repository without them editing the same

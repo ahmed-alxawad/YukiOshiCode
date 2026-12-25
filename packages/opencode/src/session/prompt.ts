@@ -50,6 +50,9 @@ import { SessionStatus } from "./status"
 import { LLM } from "./llm"
 import { Shell } from "@yukioshi/core/shell"
 import { ShellID } from "@/tool/shell/id"
+import { authorizeCommand } from "@/tool/shell"
+import { sandboxProfile } from "@/tool/sandbox-profile"
+import * as Sandbox from "@yukioshi/sandbox"
 import { FSUtil } from "@yukioshi/core/fs-util"
 import { Truncate } from "@/tool/truncate"
 import { Image } from "@/image/image"
@@ -597,7 +600,7 @@ const layer = Layer.effect(
       return yield* Effect.uninterruptibleMask((restore) =>
         Effect.gen(function* () {
           const markReady = ready ? ready.open.pipe(Effect.asVoid) : Effect.void
-          const { msg, part, cwd } = yield* Effect.gen(function* () {
+          const { msg, part, cwd, ruleset } = yield* Effect.gen(function* () {
             const ctx = yield* InstanceState.context
             const session = yield* sessions.get(input.sessionID).pipe(Effect.orDie)
             if (session.revert) {
@@ -661,7 +664,7 @@ const layer = Layer.effect(
               },
             }
             yield* sessions.updatePart(part)
-            return { msg, part, cwd: ctx.directory }
+            return { msg, part, cwd: ctx.directory, ruleset: Permission.merge(agent.permission, session.permission ?? []) }
           }).pipe(Effect.ensuring(markReady))
 
           const cfg = yield* config.get()
@@ -669,6 +672,7 @@ const layer = Layer.effect(
           const args = Shell.args(sh, input.command, cwd)
           let output = ""
           let aborted = false
+          let refused = false
 
           const finish = Effect.uninterruptible(
             Effect.gen(function* () {
@@ -680,7 +684,16 @@ const layer = Layer.effect(
                 msg.time.completed = completed
                 yield* sessions.updateMessage(msg)
               }
-              if (part.state.status === "running") {
+              if (part.state.status === "running" && refused) {
+                part.state = {
+                  status: "error",
+                  error: "The command did not run: permission was refused or rejected.",
+                  time: { ...part.state.time, end: completed },
+                  input: part.state.input,
+                  metadata: { output },
+                }
+                yield* sessions.updatePart(part)
+              } else if (part.state.status === "running") {
                 part.state = {
                   status: "completed",
                   time: { ...part.state.time, end: completed },
@@ -694,20 +707,22 @@ const layer = Layer.effect(
             }),
           )
 
-          const exit = yield* restore(
+          const spawnShell = (sandbox: Sandbox.Profile | undefined) =>
             Effect.gen(function* () {
               const shellEnv = yield* plugin.trigger(
                 "shell.env",
                 { cwd, sessionID: input.sessionID, callID: part.callID },
                 { env: {} },
               )
-              const cmd = ChildProcess.make(sh, args, {
+              const env = { ...shellEnv.env, TERM: "dumb" }
+              const local = ChildProcess.make(sh, args, {
                 cwd,
                 extendEnv: true,
-                env: { ...shellEnv.env, TERM: "dumb" },
+                env,
                 stdin: "ignore",
                 forceKillAfter: "3 seconds",
               })
+              const cmd = sandbox ? yield* Sandbox.prepareCommand(local, cwd, env) : local
               const handle = yield* spawner.spawn(cmd)
               yield* Stream.runForEach(Stream.decodeText(handle.all), (chunk) =>
                 Effect.gen(function* () {
@@ -719,7 +734,35 @@ const layer = Layer.effect(
                 }),
               )
               yield* handle.exitCode
-            }).pipe(Effect.scoped, Effect.orDie),
+            })
+
+          const exit = yield* restore(
+            Effect.gen(function* () {
+              const instance = yield* InstanceState.context
+              const allowed = yield* authorizeCommand(
+                { command: input.command, cwd, shell: sh, instance },
+                (request) =>
+                  permission.ask({
+                    ...request,
+                    sessionID: input.sessionID,
+                    tool: { messageID: msg.id, callID: part.callID },
+                    ruleset,
+                  }),
+              ).pipe(
+                Effect.as(true),
+                Effect.catch(() => Effect.succeed(false)),
+                Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
+                Effect.provideService(FSUtil.Service, fsys),
+              )
+              if (!allowed) {
+                refused = true
+                return
+              }
+              const sandbox = cfg.sandbox?.enabled ? sandboxProfile(instance, cfg.sandbox) : undefined
+              yield* Effect.scoped(sandbox ? Sandbox.run(sandbox, spawnShell(sandbox)) : spawnShell(undefined)).pipe(
+                Effect.orDie,
+              )
+            }),
           ).pipe(Effect.exit)
 
           if (Exit.isFailure(exit) && Cause.hasInterrupts(exit.cause) && !Cause.hasDies(exit.cause)) {
@@ -727,6 +770,7 @@ const layer = Layer.effect(
           }
           yield* finish
 
+          if (refused) return { info: msg, parts: [part] }
           if (Exit.isFailure(exit) && !aborted && !Cause.hasInterruptsOnly(exit.cause)) {
             return yield* Effect.failCause(exit.cause)
           }
