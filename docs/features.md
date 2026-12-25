@@ -56,6 +56,7 @@ missing, until the goal is done.
 | Command          | Does                                              |
 | ---------------- | ------------------------------------------------- |
 | `/goal <text>`   | set the goal and start working on it             |
+| `/goal --max-rounds 5 <text>` | the same, with at most 5 continuation rounds for this goal |
 | `/goal`          | show the goal, its status, and rounds used        |
 | `/goal pause`    | stop continuing after the current turn            |
 | `/goal resume`   | continue a paused goal (with a fresh round allowance) |
@@ -64,7 +65,8 @@ missing, until the goal is done.
 A goal pauses by itself when you interrupt, when a permission is refused, when
 a turn ends with an error, when the check says it needs you (a question, a
 decision, or missing access), or after `goal.max_rounds` continuation rounds
-(default 20). Each check is one small-model call. It also works from scripts:
+(default 20, or the number given with `--max-rounds`). Each check is one
+small-model call. It also works from scripts:
 `yukioshi run --command goal "…"` exits with 0 when the goal is done, 3 when
 it needs you, and 4 when it used all its rounds (see
 [exit codes](commands.md#exit-codes)). Turn it off with
@@ -256,6 +258,13 @@ Because memory goes into every request, it is kept small: at most
 entry. When it is full, a save is refused and the agent sees the current entries
 so it can forget stale ones or merge several into one before saving more.
 
+## Path-scoped rules
+
+Put a Markdown file in `.yukioshi/rules/` with a `paths` list of globs in its
+frontmatter (for example `paths: ["src/**/*.ts"]`). Its text is added to the
+context when the agent reads a matching file, once per message. A rule without
+`paths` is skipped with a warning. Use `/init` for the main `AGENTS.md`.
+
 ## Semantic code search
 
 ```json
@@ -332,6 +341,16 @@ After a completed turn, YukiOshi can show the files changed, additions, and
 deletions. The TUI setting is on by default; use `/changes` to show the latest
 summary on demand. Headless `yukioshi run` prints the same summary to stderr;
 use `--no-summary` to suppress it.
+
+## Copying answers and saving sessions
+
+`<leader>y` copies the last answer. "Copy an earlier answer" in the command palette
+lists the last ten, newest first; pick one to copy it. "Stop all subagents"
+(`/stop-subagents`) ends every running subagent after a short confirmation.
+`/context` shows what fills the conversation, without a model call. "Copy session transcript" and "Export session
+transcript" save the whole conversation, the export as a Markdown `.md` file.
+Rename a session from the session list. Continue the latest session of this
+folder with `yukioshi -c` or `yukioshi run -c "<message>"`.
 
 ## Worktrees
 
