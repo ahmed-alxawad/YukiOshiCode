@@ -13,7 +13,8 @@ describe("agent completion", () => {
   test("opens on a percent sign and on the start of a known word only", () => {
     expect(agentCompletionOpen("%")).toBe(true)
     expect(agentCompletionOpen("%c")).toBe(true)
-    expect(agentCompletionOpen("%usage")).toBe(true)
+    expect(agentCompletionOpen("%us")).toBe(true)
+    expect(agentCompletionOpen("%usage")).toBe(false)
     expect(agentCompletionOpen("%cx")).toBe(false)
     expect(agentCompletionOpen("%foo")).toBe(false)
     expect(agentCompletionOpen("%claude fix")).toBe(false)

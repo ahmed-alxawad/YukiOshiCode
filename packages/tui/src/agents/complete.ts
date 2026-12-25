@@ -22,11 +22,14 @@ export function agentQuery(value: string): string | undefined {
   return match?.[1]
 }
 
-/** The completion list opens only while the typed text is the start of a known word. */
+/**
+ * The completion list opens while the typed text is the start of a known word. A
+ * complete word closes it, so Enter sends the command rather than adding a space.
+ */
 export function agentCompletionOpen(value: string): boolean {
   const query = agentQuery(value)
   if (query === undefined) return false
-  return AGENT_WORDS.some((item) => item.word.startsWith(query))
+  return AGENT_WORDS.some((item) => item.word.startsWith(query) && item.word !== query)
 }
 
 export type AgentOption = {
