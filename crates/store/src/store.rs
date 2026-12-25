@@ -190,14 +190,24 @@ impl Store for FileStore {
 
     fn sweep(&self, keep: &Retention, now: Millis) -> Result<Vec<JobId>, StoreError> {
         let mut inner = self.lock_inner();
-        let (doomed, kept) = self.choose_for_deletion(keep, now)?;
+        let (doomed, mut kept) = self.choose_for_deletion(keep, now)?;
 
+        // A job whose log cannot be read is kept: its last number is unknown, and one damaged
+        // folder must not stop the other finished jobs from being deleted.
         let mut highest = inner.watermark;
-        for found in &doomed {
-            let record_seq = found.record.as_ref().map_or(0, |record| record.info.last_seq);
-            highest = highest
-                .max(record_seq)
-                .max(log::tail_seq_at(&found.dir.join(LOG_FILE))?.unwrap_or(0));
+        let mut deletable = Vec::new();
+        for found in doomed {
+            match log::tail_seq_at(&found.dir.join(LOG_FILE)) {
+                Ok(tail) => {
+                    let record_seq = found.record.as_ref().map_or(0, |record| record.info.last_seq);
+                    highest = highest.max(record_seq).max(tail.unwrap_or(0));
+                    deletable.push(found);
+                }
+                Err(err) => {
+                    warn!(job = %found.id, error = %err, "kept a finished job: its log is unreadable");
+                    kept.push(found);
+                }
+            }
         }
         if highest != inner.watermark {
             atomic::replace(&self.root.join(SEQ_FILE), format!("{highest}\n").as_bytes())?;
@@ -205,7 +215,7 @@ impl Store for FileStore {
         }
 
         let mut deleted = Vec::new();
-        for found in doomed {
+        for found in deletable {
             match remove_job(&self.root, &found.dir, &found.id) {
                 Ok(()) => {
                     inner.last_seq.remove(&found.id);

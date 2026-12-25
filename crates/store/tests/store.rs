@@ -256,6 +256,27 @@ fn sweep_deletes_finished_jobs_older_than_the_day_limit() {
     assert_eq!(deleted, vec!["old"]);
 }
 
+#[cfg(unix)]
+#[test]
+fn an_unreadable_log_of_a_finished_job_does_not_stop_the_sweep() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = tempfile::tempdir().expect("temp dir");
+    let root = dir.path().join("store");
+    let store = FileStore::open(&root).expect("open");
+    store.save(&record("stuck", "done", 100, 1)).expect("stuck");
+    store.append(&event("stuck", 1)).expect("append");
+    store.save(&record("plain", "done", 200, 0)).expect("plain");
+    let log = job_dir(&root, "stuck").join("events.jsonl");
+    fs::set_permissions(&log, fs::Permissions::from_mode(0o000)).expect("make unreadable");
+
+    let deleted = store.sweep(&retention(0, 365, u64::MAX), 10 * DAY).expect("sweep");
+
+    assert_eq!(deleted, vec!["plain"]);
+    assert!(job_dir(&root, "stuck").exists(), "a job whose log cannot be read is kept");
+    fs::set_permissions(&log, fs::Permissions::from_mode(0o600)).expect("restore");
+}
+
 #[test]
 fn sweep_never_deletes_unfinished_or_damaged_jobs() {
     let dir = tempfile::tempdir().expect("temp dir");
