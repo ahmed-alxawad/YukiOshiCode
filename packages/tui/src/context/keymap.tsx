@@ -31,7 +31,7 @@ import { resolveInteractivity, useInteractivity } from "./interactivity"
 
 declare module "@opentui/keymap" {
   interface Command {
-    yukioshi?: KeymapCommand
+    opencode?: KeymapCommand
     slash?: {
       name: string
       aliases?: string[]

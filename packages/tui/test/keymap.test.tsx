@@ -215,7 +215,7 @@ test("re-registered commands keep their yukioshi object until its data changes",
 test("re-registered commands keep inline slash objects until their fields change", async () => {
   const [aliases, setAliases] = createSignal(["d"])
   const [version, setVersion] = createSignal(0)
-  let registered = () => undefined as { yukioshi?: unknown; slash?: unknown } | undefined
+  let registered = () => undefined as { opencode?: unknown; slash?: unknown } | undefined
   let command = () => undefined as KeymapCommand | undefined
 
   function Harness() {
