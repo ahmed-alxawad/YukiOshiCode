@@ -11,7 +11,7 @@ use std::{
     time::Duration,
 };
 
-use serde_json::Value;
+use serde_json::{Value, json};
 use tokio::{
     io::{AsyncRead, AsyncWrite, AsyncWriteExt, BufReader},
     sync::{OwnedSemaphorePermit, Semaphore, mpsc, watch},
@@ -74,12 +74,28 @@ struct Gone;
 
 impl Outbox {
     async fn send(&self, message: &Value) -> Result<(), Gone> {
-        let mut bytes = wire::encode(message);
+        let bytes = wire::encode(message);
         if bytes.len() > self.capacity as usize {
             let text = "the answer is larger than the connection allows";
             let too_large = rpc::error(&id_of(message), RpcError::new(RpcError::INTERNAL, text));
-            bytes = wire::encode(&too_large);
+            return self.send_bytes(wire::encode(&too_large)).await;
         }
+        self.send_bytes(bytes).await
+    }
+
+    /// An event that is too large is replaced by an error value in the same stream. A null id would
+    /// not tell the client which stream lost the item.
+    async fn send_event(&self, id: &Value, event: Value) -> Result<(), Gone> {
+        let bytes = wire::encode(&rpc::event(id, event));
+        if bytes.len() <= self.capacity as usize {
+            return self.send_bytes(bytes).await;
+        }
+        let text = "the event is larger than the connection allows";
+        let error = json!({"error": {"code": RpcError::INTERNAL, "message": text}});
+        self.send(&rpc::event(id, error)).await
+    }
+
+    async fn send_bytes(&self, bytes: Vec<u8>) -> Result<(), Gone> {
         let space =
             self.space.clone().acquire_many_owned(bytes.len() as u32).await.map_err(|_| Gone)?;
         self.queue.send(Queued { bytes, _space: space }).await.map_err(|_| Gone)
@@ -434,7 +450,7 @@ async fn stream(
             biased;
             () = ended(&mut streams_end) => break,
             event = events.recv() => match event {
-                Some(event) => outbox.send(&rpc::event(id, event)).await?,
+                Some(event) => outbox.send_event(id, event).await?,
                 None => break,
             },
         }
@@ -482,6 +498,11 @@ mod tests {
                     let mut gate = self.gate.clone();
                     let _ = gate.wait_for(|open| *open).await;
                     Ok(Reply::Value(json!("through")))
+                }
+                "big" => {
+                    let (tx, rx) = mpsc::channel::<Value>(1);
+                    let _ = tx.send(json!("x".repeat(2000))).await;
+                    Ok(Reply::Stream(json!("big"), rx))
                 }
                 other => {
                     Err(RpcError::new(RpcError::METHOD_NOT_FOUND, format!("no method {other}")))
@@ -538,6 +559,42 @@ mod tests {
             answered |= line["id"] == json!(2) && line["result"] == json!("through");
             ended |= line["params"]["id"] == json!(1) && line["params"]["end"] == json!(true);
         }
+        timeout(WAIT, connection).await.expect("the connection ends").expect("no panic");
+    }
+
+    /// An event bigger than the outbox must not vanish: the client sees the stream say what went
+    /// wrong, with the stream's own id, and the stream still ends.
+    #[tokio::test]
+    async fn an_event_larger_than_the_outbox_is_replaced_inside_its_stream() {
+        let (_open_gate, gate) = watch::channel(false);
+        let (_stop, stop) = watch::channel(false);
+        let (mut input, server_input) = tokio::io::duplex(1 << 16);
+        let (server_output, output) = tokio::io::duplex(1 << 16);
+        let limits = Limits { outbox_bytes: 1024, ..Limits::default() };
+        let ctx = Arc::new(Context {
+            handler: Arc::new(Gated { gate }),
+            limits,
+            clients: Arc::new(AtomicUsize::new(0)),
+            served: Arc::new(AtomicUsize::new(0)),
+            members: None,
+        });
+        let peer = Peer { pid: None, is_agent_child: false };
+        let connection = tokio::spawn(run(server_input, server_output, peer, ctx, stop));
+        let mut output = BufReader::new(output).lines();
+
+        send(&mut input, json!({"jsonrpc": "2.0", "id": 0, "method": "hello", "params": {"protocol_version": PROTOCOL_VERSION}})).await;
+        send(&mut input, json!({"jsonrpc": "2.0", "id": 1, "method": "big"})).await;
+        assert_eq!(next(&mut output).await["id"], json!(0));
+        assert_eq!(next(&mut output).await["result"], json!("big"));
+
+        let event = next(&mut output).await;
+        assert_eq!(event["method"], json!("event"));
+        assert_eq!(event["params"]["id"], json!(1));
+        assert_eq!(event["params"]["value"]["error"]["code"], json!(RpcError::INTERNAL));
+        let end = next(&mut output).await;
+        assert_eq!(end["params"], json!({"id": 1, "end": true}));
+
+        drop(input);
         timeout(WAIT, connection).await.expect("the connection ends").expect("no panic");
     }
 }
