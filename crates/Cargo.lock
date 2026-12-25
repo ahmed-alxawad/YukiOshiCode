@@ -300,7 +300,8 @@ dependencies = [
 name = "yukioshi-agent-terminal"
 version = "0.1.0"
 dependencies = [
- "yukioshi-agent-protocol",
+ "serde",
+ "thiserror",
 ]
 
 [[package]]

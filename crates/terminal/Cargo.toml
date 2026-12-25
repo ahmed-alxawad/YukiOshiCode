@@ -5,5 +5,11 @@ edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
+[[bin]]
+name = "yukioshi-terminal-holder"
+path = "src/bin/yukioshi-terminal-holder.rs"
+
 [dependencies]
-yukioshi-agent-protocol.workspace = true
+serde = { workspace = true }
+thiserror.workspace = true
+
