@@ -281,7 +281,9 @@ export function generate(
   ]
 
   for (const rule of allow) args.push("--bind", rule.path, rule.path)
-  const readonly = [...protectedPaths(profile, required), ...git.readonly]
+  const locked = protectedPaths(profile, required)
+  const readonly = [...locked, ...git.readonly]
+  const reopen = (profile.filesystem.reopen ?? []).filter(exists).map((rule) => rule.path)
   const masked = profile.filesystem.denyRead ?? []
   const roots = allow.filter((rule) => rule.kind === "subtree").map((rule) => rule.path)
   // A folder that is a mount point cannot be renamed or removed, and so not replaced.
@@ -289,7 +291,10 @@ export function generate(
   for (const target of [...pinned].sort((a, b) => a.length - b.length)) {
     if (existsSync(target) && roots.some((root) => beneath(root, target))) args.push("--bind", target, target)
   }
-  for (const target of readonly) args.push("--ro-bind", target, target)
+  for (const target of locked) args.push("--ro-bind", target, target)
+  // Bound again after the folder around them, and before the git places, which stay read-only inside them.
+  for (const target of reopen) args.push("--bind", target, target)
+  for (const target of git.readonly) args.push("--ro-bind", target, target)
   const masks = hostSocketMasks(allow, profile.network.mode, launch.environment)
   for (const dir of masks.dirs) args.push("--tmpfs", dir)
   for (const file of masks.files) args.push("--ro-bind", "/dev/null", file)

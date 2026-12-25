@@ -47,6 +47,11 @@ function policy(profile: Profile, proxy?: ProxyRuntime) {
     params.push({ key, value: rule.path })
     return filter(rule, key)
   })
+  const reopen = (profile.filesystem.reopen ?? []).map((rule, index) => {
+    const key = `REOPEN_${index}`
+    params.push({ key, value: rule.path })
+    return filter(rule, key)
+  })
   const deny = [
     ...profile.filesystem.denyWrite,
     ...git.readonly.map(subtree),
@@ -54,7 +59,10 @@ function policy(profile: Profile, proxy?: ProxyRuntime) {
   ].flatMap((rule, index) => {
     const key = `DENY_WRITE_${index}`
     params.push({ key, value: rule.path })
-    return exclude(rule, key)
+    const refusals = exclude(rule, key)
+    // The git places are refused in a reopened folder too.
+    if (index >= profile.filesystem.denyWrite.length || reopen.length === 0) return refusals
+    return refusals.map((refusal) => `(require-any ${refusal} ${reopen.join(" ")})`)
   })
   const names = profile.filesystem.denyNames.map((name) => `(require-not (regex #"(^|/)${escape(name)}(/|$)"))`)
   const write =

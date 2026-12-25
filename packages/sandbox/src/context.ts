@@ -48,7 +48,8 @@ function assertTarget(
     if (!profile) return
     const target = yield* resolve(path)
     if (
-      profile.filesystem.denyWrite.some((rule) => matches(rule, target)) ||
+      (profile.filesystem.denyWrite.some((rule) => matches(rule, target)) &&
+        !(profile.filesystem.reopen ?? []).some((rule) => matches(rule, target))) ||
       hasDeniedName(target, profile.filesystem.denyNames) ||
       (profile.filesystem.git !== undefined && isGitControlPath(target))
     ) {

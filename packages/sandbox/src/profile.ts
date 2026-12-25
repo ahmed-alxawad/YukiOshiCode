@@ -9,6 +9,8 @@ export interface FilesystemProfile {
   readonly allowWrite: ReadonlyArray<PathRule>
   readonly denyWrite: ReadonlyArray<PathRule>
   readonly denyNames: ReadonlyArray<string>
+  /** Folders inside a `denyWrite` folder that stay writable. */
+  readonly reopen?: ReadonlyArray<PathRule> | undefined
   /** Writable where possible: a folder that is missing or has a mount inside is left read-only. */
   readonly optionalWrite?: ReadonlyArray<PathRule> | undefined
   /** Folders and files a command may neither read nor write. */

@@ -4,7 +4,7 @@ export * as ShellSandbox from "./shell-sandbox"
  * The sandbox policy of shell commands for this application, shared by both shell tools: what
  * YukiOshi Code's own folders allow, and when the sandbox is on.
  */
-import { readdirSync } from "fs"
+import { mkdirSync } from "fs"
 import path from "path"
 import * as Sandbox from "@yukioshi/sandbox"
 import { Effect } from "effect"
@@ -35,33 +35,43 @@ export function profile(
       : [instance.worktree, instance.directory]
 
   const extra = (cfg?.writablePaths ?? []).map((entry) => resolveWritablePath(entry, project[0]))
-  const own = [
-    Global.Path.data,
-    Global.Path.cache,
-    Global.Path.config,
-    Global.Path.state,
-    Global.Path.bin,
-    Global.Path.log,
-    Global.Path.repos,
-  ]
+  // The folders inside YukiOshi's own that commands and tools do write into. They are not read at start.
+  const open = [Global.Path.log, Global.Path.repos, ...["worktree", "plans"].map((name) => path.join(Global.Path.data, name))]
+  for (const folder of open) mkdirSync(folder, { recursive: true })
 
-  // YukiOshi's own settings, trust and approval records, credentials and installed programs are read by
-  // YukiOshi outside the sandbox. A command that could rewrite them would outlive the sandbox (turn it off,
-  // trust a repository, pre-approve actions, replace a binary), so they stay read-only unless the user lists
-  // them in writablePaths or the project itself lives there.
   const inside = (root: string, target: string) => {
     const relative = path.relative(root, target)
     return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative))
   }
-  const locked = [Global.Path.config, Global.Path.state, Global.Path.bin, ...protectedData()]
-    .filter((value) => !project.some((root) => inside(value, root)))
-    .filter((value) => !extra.some((root) => inside(root, value) || inside(value, root)))
+  // Read as global settings from the home folder. Where a command could create one, it is created first.
+  const homeFolders = [".yukioshi", ".opencode"].map((name) => path.join(Global.Path.home, name))
+  for (const folder of homeFolders)
+    if (project.some((root) => inside(root, folder))) mkdirSync(folder, { recursive: true })
+
+  // YukiOshi's settings, trust and approval records, credentials, database, plugins and downloaded programs
+  // are read by YukiOshi outside the sandbox. A command that could change them would outlive the sandbox
+  // (turn it off, trust a repository, pre-approve actions, replace a program). The folders are read-only as
+  // a whole, so that names which do not exist yet are covered, unless the user lists them in writablePaths
+  // or the project itself lives there.
+  const locked = [
+    Global.Path.config,
+    Global.Path.state,
+    Global.Path.data,
+    Global.Path.cache,
+    Global.Path.bin,
+    ...homeFolders,
+    // Named too: they stay read-only also when the project is the data folder itself.
+    ...["auth.json", "mcp-auth.json", "secrets", "agents"].map((name) => path.join(Global.Path.data, name)),
+  ]
+    .filter((value) => !project.some((root) => inside(value, root) && !open.some((folder) => inside(folder, root))))
+    .filter((value) => !extra.some((root) => inside(root, value)))
 
   return Sandbox.shellProfile({
     project,
     checkouts: [...extra, Global.Path.repos, path.join(Global.Path.data, "worktree")],
-    writable: [...own, ...extra],
+    writable: [...open, ...extra],
     protected: locked,
+    reopen: [...open, ...extra],
     temporary: Global.Path.tmp,
     home: Global.Path.home,
     data: Global.Path.data,
@@ -107,22 +117,6 @@ export function state(
     if (reason) return { kind: "unavailable" as const, reason, notice: Sandbox.unavailableNotice(reason) }
     return { kind: "on" as const, profile: profile(instance, cfg), required: false }
   })
-}
-
-const dataWritable = new Set(["log", "repos", "worktree"])
-
-// Credentials, approvals and the session database live in the data directory. Known names are listed even
-// when absent so the file tools refuse them; whatever else is there today is protected too.
-function protectedData() {
-  const known = ["auth.json", "mcp-auth.json", "secrets", "agents"]
-  const present = (() => {
-    try {
-      return readdirSync(Global.Path.data).filter((name) => !dataWritable.has(name))
-    } catch {
-      return []
-    }
-  })()
-  return [...new Set([...known, ...present])].map((name) => path.join(Global.Path.data, name))
 }
 
 /** Expands a leading `~` to the home directory and resolves relative entries against the project root. */

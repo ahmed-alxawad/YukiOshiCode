@@ -115,6 +115,8 @@ export interface PolicyInput {
   /** Further writable folders: the application's own and the user's `writablePaths`. */
   readonly writable: ReadonlyArray<string>
   readonly protected: ReadonlyArray<string>
+  /** Writable folders that stay so inside a protected one. */
+  readonly reopen?: ReadonlyArray<string> | undefined
   readonly temporary: string
   readonly home: string
   /** The folder that holds the application's credential files. */
@@ -159,6 +161,7 @@ export function shellProfile(input: PolicyInput): Profile {
       denyWrite: input.protected.map(subtree),
       denyRead: hiddenReads(input.home, input.data, platform),
       denyNames: [],
+      reopen: [...(input.reopen ?? []), ...(sandboxCache ? [sandboxCache] : [])].map(subtree),
       git: { roots: [...input.project, ...(input.checkouts ?? [])], home: input.home },
       temporaryDirectory: input.temporary,
     },

@@ -188,14 +188,19 @@ Inside the sandbox:
 - **Hidden, for reading and writing:** `~/.ssh`, `~/.aws`, `~/.gnupg`, browser
   profiles, YukiOshi's credential files and database, and the `agents` folder
   in its data folder.
-- **Read-only although they are YukiOshi's:** configuration, state (project
-  trust, audit log, schedules) and installed binaries, so a command cannot turn
-  the sandbox off or approve itself.
+- **Read-only although they are YukiOshi's:** its configuration, state (project
+  trust, audit log, schedules), data and cache folders as a whole, so also names
+  that do not exist yet, and `~/.yukioshi` and `~/.opencode`. A command cannot
+  turn the sandbox off, approve itself or plant a plugin. Only the logs, repos,
+  worktrees, plans and the `sandbox` cache folders stay writable.
 - **Network:** allowed by default; `"network": "deny"` cuts it.
 
-With `sandbox.enabled: true`, the file tools (`edit`, `write`, `apply_patch`)
-are held to the same write boundary, and may not
-write into `.git` at all.
+Under every sandbox setting, also `false`, the file tools (`edit`, `write`,
+`apply_patch`) never write where git runs programs from: config and hooks in
+`.git` and other git folders, the hooks folders and included files a config
+names, and your global git config. With `sandbox.enabled: true`, they are also
+held to the same write boundary as commands, and may not write into `.git` at
+all.
 
 ### Running one command outside the sandbox
 
