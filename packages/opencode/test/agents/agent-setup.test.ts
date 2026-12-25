@@ -10,7 +10,11 @@ function settingsOf(input: Parameters<typeof parseSettings>[0]) {
 
 describe("agent job setup", () => {
   test("carries the switch, reserve and limits of the agents setting", () => {
-    const settings = settingsOf({ enabled: false, reserve_percent: 20, limits: { minutes: 5, turns: 3, cost_usd: 1.5 } })
+    const settings = settingsOf({
+      enabled: false,
+      reserve_percent: 20,
+      limits: { minutes: 5, turns: 3, cost_usd: 1.5 },
+    })
     const setup = setupOf(settings, [], "manual")
     expect(setup.enabled).toBe(false)
     expect(setup.reservePercent).toBe(20)

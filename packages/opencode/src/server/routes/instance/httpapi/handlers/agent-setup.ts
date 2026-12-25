@@ -43,9 +43,13 @@ export const agentSetupHandlers = HttpApiBuilder.group(InstanceHttpApi, "agentSe
       if (sessionID === undefined) {
         return setupOf(parsed.value, Permission.merge(info.permission), NO_SESSION_MODE)
       }
-      const session = yield* sessions.get(sessionID).pipe(
-        Effect.mapError(() => new InvalidRequestError({ message: "The session of this request is gone.", field: "sessionID" })),
-      )
+      const session = yield* sessions
+        .get(sessionID)
+        .pipe(
+          Effect.mapError(
+            () => new InvalidRequestError({ message: "The session of this request is gone.", field: "sessionID" }),
+          ),
+        )
       const rules = Permission.merge(info.permission, session.permission ?? [])
       return setupOf(parsed.value, rules, yield* permission.getMode(sessionID))
     })
