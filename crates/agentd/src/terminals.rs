@@ -27,10 +27,13 @@ const MAX_ATTACHED: usize = 32;
 /// Pieces of output waiting for a client.
 const QUEUED_OUTPUT: usize = 64;
 
+/// One lock per terminal: a program that reads nothing blocks only its own input.
+type Typists = Arc<Mutex<HashMap<String, Arc<Mutex<AttachInput>>>>>;
+
 pub struct Terminals {
     holder: Result<Holder, String>,
     /// The attachment that may type, by terminal.
-    typists: Arc<Mutex<HashMap<String, AttachInput>>>,
+    typists: Typists,
     attached: Arc<AtomicUsize>,
 }
 
@@ -192,9 +195,12 @@ impl Terminals {
         });
         let controls = attachment.controls();
         let (mut output, input) = attachment.split().map_err(failed)?;
+        let id = attach.terminal;
+        let typist = Arc::new(Mutex::new(input));
         if controls && let Ok(mut typists) = self.typists.lock() {
-            typists.insert(attach.terminal, input);
+            typists.insert(id.clone(), typist.clone());
         }
+        let typists = self.typists.clone();
         let (send, receive) = mpsc::channel(QUEUED_OUTPUT);
         let attached = self.attached.clone();
         attached.fetch_add(1, Ordering::SeqCst);
@@ -215,6 +221,12 @@ impl Terminals {
                     break;
                 }
             }
+            // Its copy of the connection would keep the attachment open.
+            if let Ok(mut typists) = typists.lock()
+                && typists.get(&id).is_some_and(|current| Arc::ptr_eq(current, &typist))
+            {
+                typists.remove(&id);
+            }
             attached.fetch_sub(1, Ordering::SeqCst);
         });
         if let Err(error) = spawned {
@@ -228,10 +240,11 @@ impl Terminals {
         check_id(&input.terminal)?;
         let bytes = STANDARD.decode(&input.data).map_err(|_| invalid("data must be base64"))?;
         let typists = self.typists.clone();
+        let typist = typists.lock().ok().and_then(|map| map.get(&input.terminal).cloned());
         blocking(move || {
-            let mut typists =
-                typists.lock().map_err(|_| TerminalError::Holder("a lock is broken".into()))?;
-            let typist = typists.get_mut(&input.terminal).ok_or(TerminalError::ReadOnly)?;
+            let typist = typist.ok_or(TerminalError::ReadOnly)?;
+            let mut typist =
+                typist.lock().map_err(|_| TerminalError::Holder("a lock is broken".into()))?;
             typist.send(&bytes)
         })
         .await?;

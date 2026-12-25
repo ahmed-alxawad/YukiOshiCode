@@ -230,7 +230,7 @@ async fn a_held_job_is_caught_up_once_after_sleep_and_keeps_its_message() {
     let job = h.start("first").await;
     h.until(&job.id, JobState::Held).await;
     h.call("job.send", json!({"job": job.id, "text": "second"})).await.unwrap();
-    let mut h = h.restart().await;
+    let mut h = h.crash().await;
     assert_eq!(h.get(&job.id).await.state, JobState::Held);
     h.sleep(300).await;
     assert_eq!(h.agent().await.told().await, "first\n\nsecond");
@@ -298,7 +298,7 @@ async fn unfinished_jobs_resume_after_a_restart_and_waiting_ones_ask_again() {
     agent.ask("1", "make").await;
     h.until(&job.id, JobState::Waiting).await;
 
-    let mut h = h.restart().await;
+    let mut h = h.crash().await;
     let mut resumed = h.agent().await;
     assert_eq!(resumed.spec.resume.as_deref(), Some("native-1"));
     assert!(resumed.told().await.contains("Continue"));
@@ -339,7 +339,7 @@ async fn a_restart_does_not_depend_on_the_last_events() {
 
     h.lose_events_after(1);
     assert_eq!(h.event_count(), 1);
-    let mut h = h.restart().await;
+    let mut h = h.crash().await;
     let mut resumed = h.agent().await;
     assert_eq!(resumed.spec.resume.as_deref(), Some("native-1"));
     assert!(resumed.told().await.contains("Continue"));
@@ -363,4 +363,62 @@ async fn a_job_stopped_while_its_session_opens_is_never_told_its_task() {
     open.send(()).ok();
     let mut agent = h.agent().await;
     assert!(matches!(agent.said().await, Said::Close));
+}
+
+#[tokio::test]
+async fn a_stopped_and_resumed_job_waits_until_the_old_session_is_gone() {
+    let mut h = Harness::new().await;
+    let spec = h.spec("work");
+    let (job, mut old) = h.working(spec).await;
+    old.hangs.store(true, std::sync::atomic::Ordering::SeqCst);
+    h.call("job.interrupt", json!({"job": job.id})).await.unwrap();
+    assert!(matches!(old.said().await, Said::Interrupt));
+    h.call("job.stop", json!({"job": job.id})).await.unwrap();
+    h.call("job.resume", json!({"job": job.id})).await.unwrap();
+    // The hung call is given up after its time limit; only then the session closes.
+    tokio::time::pause();
+    let new = h.agent_after(std::time::Duration::from_secs(30)).await;
+    assert!(old.was_closed(), "two processes on one session");
+    assert_eq!(new.spec.resume.as_deref(), Some("native-1"));
+}
+
+#[tokio::test]
+async fn a_message_is_kept_until_the_agent_has_it() {
+    let h = Harness::new().await;
+    let (open, gate) = tokio::sync::oneshot::channel();
+    *h.adapter.slow_open.lock().unwrap() = Some(gate);
+    h.adapter.fail_open.lock().unwrap().clear();
+    let job = h.start("task").await;
+    h.until(&job.id, JobState::Starting).await;
+    h.call("job.send", json!({"job": job.id, "text": "and this"})).await.unwrap();
+    let mut h = h.crash().await;
+    drop(open);
+    assert_eq!(h.agent().await.told().await, "task\n\nand this");
+}
+
+#[tokio::test]
+async fn a_secret_that_was_masked_is_never_sent() {
+    let h = Harness::new().await;
+    h.adapter.fail_open.lock().unwrap().push(AgentError::Limit { resets_at: None });
+    let job = h.start("use [REDACTED:token]").await;
+    h.until(&job.id, JobState::Held).await;
+    let h = h.crash().await;
+    assert_eq!(h.get(&job.id).await.state, JobState::Failed);
+}
+
+#[tokio::test]
+async fn a_line_is_not_cut_by_time_or_by_events_on_the_side() {
+    let mut h = Harness::new().await;
+    let spec = h.spec("talk");
+    let (job, agent) = h.working(spec).await;
+    agent.emit(EventBody::Text { delta: "Bearer ".into() }).await;
+    agent.emit(EventBody::Tokens(Tokens::default())).await;
+    h.pass(1).await;
+    agent.emit(EventBody::Text { delta: "abc\n".into() }).await;
+    agent.turn_end(Outcome::Done, None).await;
+    h.until(&job.id, JobState::Idle).await;
+    let deltas: Vec<_> =
+        h.stored(&job.id).into_iter().filter(|event| event["type"] == "text").collect();
+    assert_eq!(deltas.len(), 1);
+    assert_eq!(deltas[0]["delta"], "Bearer abc\n");
 }

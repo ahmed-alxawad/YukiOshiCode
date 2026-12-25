@@ -5,7 +5,7 @@ use std::{
     path::PathBuf,
     sync::{
         Arc, Mutex,
-        atomic::{AtomicU64, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
     },
     time::Duration,
 };
@@ -86,6 +86,8 @@ pub enum Said {
 /// One session, as the test sees it.
 pub struct Agent {
     pub spec: SessionSpec,
+    /// Makes `interrupt` never return.
+    pub hangs: Arc<AtomicBool>,
     events: mpsc::Sender<AdapterEvent>,
     said: mpsc::UnboundedReceiver<Said>,
 }
@@ -105,6 +107,11 @@ impl Agent {
             Said::Send(text, _) => text,
             other => panic!("expected a message, got {other:?}"),
         }
+    }
+
+    /// Whether the session has been closed by now.
+    pub fn was_closed(&mut self) -> bool {
+        std::iter::from_fn(|| self.said.try_recv().ok()).any(|said| matches!(said, Said::Close))
     }
 
     pub async fn closed(&mut self) {
@@ -145,6 +152,7 @@ pub struct FakeAdapter {
 struct FakeSession {
     id: String,
     said: mpsc::UnboundedSender<Said>,
+    hangs: Arc<AtomicBool>,
     /// Kept so that the channel stays open while the session does.
     _events: mpsc::Sender<AdapterEvent>,
 }
@@ -181,9 +189,10 @@ impl Adapter for FakeAdapter {
         let number = self.native.fetch_add(1, Ordering::SeqCst);
         let id = spec.resume.clone().unwrap_or_else(|| format!("native-{number}"));
         let (said, heard) = mpsc::unbounded_channel();
-        let agent = Agent { spec, events: events.clone(), said: heard };
+        let hangs = Arc::new(AtomicBool::new(false));
+        let agent = Agent { spec, hangs: hangs.clone(), events: events.clone(), said: heard };
         self.opened.send(agent).ok();
-        Ok(Box::new(FakeSession { id, said, _events: events }))
+        Ok(Box::new(FakeSession { id, said, hangs, _events: events }))
     }
 
     async fn usage(&self) -> Result<UsageReport, AgentError> {
@@ -211,6 +220,9 @@ impl Session for FakeSession {
 
     async fn interrupt(&self) -> Result<(), AgentError> {
         self.said.send(Said::Interrupt).ok();
+        if self.hangs.load(Ordering::SeqCst) {
+            std::future::pending::<()>().await;
+        }
         Ok(())
     }
 
@@ -278,6 +290,16 @@ impl Harness {
         Self { engine, adapter, store, clock, folder, agents }
     }
 
+    /// The backend dies without a word: the next one finds what is on disk at this moment.
+    pub async fn crash(self) -> Self {
+        let store = Arc::new(MemStore {
+            jobs: Mutex::new(self.store.jobs.lock().unwrap().clone()),
+            events: Mutex::new(self.store.events.lock().unwrap().clone()),
+            fail_saves: Mutex::default(),
+        });
+        Self::with(store, self.clock, self.folder).await
+    }
+
     /// Ends this backend and starts the next one on the same data.
     pub async fn restart(self) -> Self {
         soon(self.engine.shutdown()).await;
@@ -317,6 +339,11 @@ impl Harness {
 
     pub async fn agent(&mut self) -> Agent {
         soon(self.agents.recv()).await.expect("no session was opened")
+    }
+
+    /// Waits on the paused clock of the runtime.
+    pub async fn agent_after(&mut self, patience: Duration) -> Agent {
+        timeout(patience, self.agents.recv()).await.expect("no session").expect("no adapter")
     }
 
     /// A job that was started, with its session, after the task arrived there.

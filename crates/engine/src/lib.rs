@@ -34,6 +34,7 @@ const TICK: Duration = Duration::from_secs(1);
 const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(30);
 /// Planning uses what is known if it is not older than this.
 const PROBE_AGE: Millis = 60_000;
+const USAGE_AGE: Millis = 5 * 60_000;
 
 /// What the engine is made of.
 pub struct Parts {
@@ -115,15 +116,21 @@ impl Engine {
     /// Ends all sessions and writes what is left. Jobs keep their state and resume next time.
     pub async fn shutdown(&self) {
         let closing = self.table.ask(Call::Shutdown).await.unwrap_or_default();
-        let all = async {
+        let sessions = async {
             for session in closing {
                 let _ = session.await;
             }
+        };
+        if tokio::time::timeout(SHUTDOWN_TIMEOUT, sessions).await.is_err() {
+            tracing::warn!("some agent sessions did not end in time");
+        }
+        // Their own time, so that shared processes end also when a session hangs.
+        let adapters = async {
             for adapter in &self.parts.adapters {
                 adapter.shutdown().await;
             }
         };
-        if tokio::time::timeout(SHUTDOWN_TIMEOUT, all).await.is_err() {
+        if tokio::time::timeout(SHUTDOWN_TIMEOUT, adapters).await.is_err() {
             tracing::warn!("some agents did not end in time");
         }
         self.table.journal().flush().await;
@@ -168,7 +175,9 @@ impl Engine {
                 continue;
             }
             let cached = self.parts.known.usage.lock().ok().and_then(|u| u.get(&kind).cloned());
-            if let Some(report) = cached.as_ref().filter(|_| !fresh) {
+            let now = self.parts.clock.now();
+            let recent = |report: &&UsageReport| now.saturating_sub(report.fetched) < USAGE_AGE;
+            if let Some(report) = cached.as_ref().filter(|_| !fresh).filter(recent) {
                 reports.push(report.clone());
                 continue;
             }

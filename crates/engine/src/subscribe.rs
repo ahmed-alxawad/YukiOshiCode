@@ -113,7 +113,8 @@ impl Feed {
                     Ok(events) => events,
                     Err(error) => {
                         tracing::warn!(%job, %error, "cannot replay the events of a job");
-                        continue;
+                        self.report_missed().await?;
+                        return Err(Closed);
                     }
                 };
                 if events.len() == PAGE {

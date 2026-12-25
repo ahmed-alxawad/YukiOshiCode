@@ -25,6 +25,7 @@ const INBOX: usize = 1024;
 const CONTINUE: &str = "The previous turn was cut off. Continue the task where you left it, and \
                         check what is already done before you repeat a step.";
 const MASK_MARK: &str = "[REDACTED:";
+const NOT_SAVED: &str = "the job could not be stored; check the free space on the disk";
 
 type Answered<T> = oneshot::Sender<Result<T, RpcError>>;
 
@@ -102,7 +103,6 @@ impl Table {
             stopping: false,
             last_tick: parts.clock.now(),
             last_sweep: 0,
-            closed: Vec::new(),
             changed,
             busy,
             drained,
@@ -145,8 +145,10 @@ struct Live {
     /// Tokens used before this session, which reports its own totals.
     base: Tokens,
     interrupting: bool,
-    /// The task text was handed to this session.
-    delivered: bool,
+    /// Bytes at the front of the stored text that the agent has confirmed.
+    delivered: usize,
+    /// Lengths of the texts that are on their way, oldest first.
+    on_the_way: VecDeque<usize>,
     lines: Lines,
 }
 
@@ -214,8 +216,6 @@ struct Actor {
     stopping: bool,
     last_tick: Millis,
     last_sweep: Millis,
-    /// Sessions of finished jobs that are still closing.
-    closed: Vec<JoinHandle<()>>,
     changed: watch::Sender<u64>,
     busy: watch::Sender<bool>,
     drained: watch::Sender<bool>,
@@ -239,6 +239,12 @@ fn cut(text: &mut String) {
     }
     text.truncate(end);
     text.push_str("\n[cut: too long to keep]");
+}
+
+/// What a new turn is told: the texts that wait, or else to go on.
+fn to_send(waiting: &str) -> String {
+    let text = waiting.trim_start_matches('\n');
+    if text.is_empty() { CONTINUE.to_owned() } else { text.to_owned() }
 }
 
 fn add(base: Tokens, session: Tokens) -> Tokens {
@@ -275,7 +281,22 @@ impl Actor {
                 let history = History::read(&self.journal, &id).await?;
                 job.record.info.last_seq = job.record.info.last_seq.max(history.last_seq);
             }
+            let masked = job.record.spec.prompt.contains(MASK_MARK);
+            if masked {
+                job.record.spec.prompt.clear();
+            }
+            let lost = masked && job.record.info.native_session_id.is_none();
             self.jobs.insert(id.clone(), job);
+            if masked && !state.is_final() {
+                if lost {
+                    let reason = "the task held a secret, which is not stored; start the job again";
+                    self.finish(&id, JobState::Failed, Some(reason.into())).await;
+                    continue;
+                }
+                let text = "a message held a secret, which is not stored; send it again";
+                self.notice(&id, Level::Warning, text).await;
+                self.save(&id).await;
+            }
             match state {
                 JobState::Idle => self.set_state(&id, JobState::Done).await,
                 JobState::Queued => self.queue.push_back(id),
@@ -293,15 +314,7 @@ impl Actor {
     async fn restore_running(&mut self, id: &str) {
         // The agent asks again when it goes on.
         self.close_requests(id).await;
-        let Some(job) = self.jobs.get(id) else { return };
-        let spec = &job.record.spec;
-        let lost = job.record.info.native_session_id.is_none() && spec.prompt.contains(MASK_MARK);
-        if lost {
-            let reason = "the task held a secret, which is not stored; start the job again";
-            self.finish(id, JobState::Failed, Some(reason.into())).await;
-        } else {
-            self.enqueue(id).await;
-        }
+        self.enqueue(id).await;
     }
 
     async fn run(mut self, mut queue: mpsc::Receiver<Message>) {
@@ -433,12 +446,13 @@ impl Actor {
     }
 
     /// The record decides what happens after a crash, so it is on disk before this returns.
-    async fn save(&self, id: &str) {
-        if let Some(job) = self.jobs.get(id)
-            && let Err(error) = self.journal.save(&job.record).await
-        {
+    async fn save(&self, id: &str) -> bool {
+        let Some(job) = self.jobs.get(id) else { return false };
+        let saved = self.journal.save(&job.record).await;
+        if let Err(error) = &saved {
             tracing::error!(job = %id, %error, "cannot save the job");
         }
+        saved.is_ok()
     }
 
     async fn set_state(&mut self, id: &str, state: JobState) {
@@ -494,8 +508,7 @@ impl Actor {
         let worktree = info.worktree.clone().map(|tree| (info.cwd.clone(), tree));
         self.set_state(id, state).await;
         let git = self.parts.git.clone();
-        self.closed.retain(|task| !task.is_finished());
-        self.closed.push(tokio::spawn(async move {
+        let cleanup = tokio::spawn(async move {
             if let Some(closing) = closing {
                 let _ = closing.await;
             }
@@ -504,7 +517,11 @@ impl Actor {
             {
                 tracing::warn!(worktree = %tree.display(), %error, "the worktree is kept");
             }
-        }));
+        });
+        // A resumed job waits for this before it touches the session or the worktree.
+        if let Some(job) = self.jobs.get_mut(id) {
+            job.closing = Some(cleanup);
+        }
     }
 
     fn running(&self) -> usize {
@@ -536,9 +553,12 @@ impl Actor {
     async fn run_job(&mut self, id: &str) {
         let Some(job) = self.jobs.get_mut(id) else { return };
         if job.has_session() {
-            let text = std::mem::take(&mut job.record.spec.prompt);
-            let text = if text.is_empty() { CONTINUE.to_owned() } else { text };
+            let text = to_send(&job.record.spec.prompt);
+            let length = job.record.spec.prompt.len();
             if job.command(Command::Send(text, SendMode::Queue)).is_ok() {
+                if let Some(live) = job.live.as_mut() {
+                    live.on_the_way.push_back(length);
+                }
                 self.working(id).await;
                 return;
             }
@@ -568,7 +588,8 @@ impl Actor {
             idle_since: None,
             base: job.record.info.tokens,
             interrupting: false,
-            delivered: false,
+            delivered: 0,
+            on_the_way: VecDeque::new(),
             lines: Lines::default(),
         });
         let spec = &job.record.spec;
@@ -578,18 +599,27 @@ impl Actor {
         self.set_state(id, JobState::Starting).await;
 
         let git = self.parts.git.clone();
+        let previous = self.jobs.get_mut(id).and_then(|job| job.closing.take());
         let inbox = self.inbox.clone();
-        let id = id.to_owned();
-        tokio::spawn(async move {
+        let job_id = id.to_owned();
+        let preparing = tokio::spawn(async move {
+            // Two processes must not work on one agent session. Every step of the old one has
+            // its own time limit.
+            if let Some(previous) = previous {
+                let _ = previous.await;
+            }
             let folder = match (worktree, git) {
                 (None, _) => Ok(cwd),
                 (Some(tree), Some(git)) => worktree::prepare(&git, &cwd, &tree).await,
                 (Some(_), None) => Err("git is not installed, so there is no worktree".into()),
             };
             if let Some(inbox) = inbox.upgrade() {
-                let _ = inbox.send(Message::Prepared { job: id, generation, folder }).await;
+                let _ = inbox.send(Message::Prepared { job: job_id, generation, folder }).await;
             }
         });
+        if let Some(job) = self.jobs.get_mut(id) {
+            job.closing = Some(preparing);
+        }
     }
 
     async fn prepared(&mut self, id: &str, folder: Result<PathBuf, String>) {
@@ -617,7 +647,7 @@ impl Actor {
                 resume: record.info.native_session_id.clone(),
                 instructions: None,
             },
-            first_text: if text.is_empty() { CONTINUE.to_owned() } else { text.clone() },
+            first_text: to_send(text),
         };
         let generation = job.generation;
         let id = id.to_owned();
@@ -630,9 +660,10 @@ impl Actor {
                 }
             })
         };
-        let previous = job.closing.take();
+        job.closing = None;
         if let Some(live) = job.live.as_mut() {
-            live.session = Some(SessionTask::start(opening, previous, report));
+            live.on_the_way.push_back(job.record.spec.prompt.len());
+            live.session = Some(SessionTask::start(opening, report));
         }
     }
 
@@ -641,8 +672,10 @@ impl Actor {
     async fn report(&mut self, id: &str, report: Report) {
         match report {
             Report::Event(event) => self.event(id, event).await,
-            Report::Opened { native_session_id } => {
-                self.note_session(id, native_session_id).await;
+            Report::Opened { native_session_id, stored } => {
+                if self.note_session(id, native_session_id).await {
+                    let _ = stored.send(());
+                }
             }
             Report::Delivered => self.delivered(id).await,
             Report::Failed(error) => self.failed(id, error).await,
@@ -650,34 +683,66 @@ impl Actor {
         }
     }
 
-    async fn note_session(&mut self, id: &str, native: Option<String>) {
-        let Some(job) = self.jobs.get_mut(id) else { return };
-        if native.is_some() && job.record.info.native_session_id != native {
-            job.record.info.native_session_id = native;
-            self.forget_prompt(id);
-            self.save(id).await;
+    /// False when the id could not be stored, which ends the job.
+    async fn note_session(&mut self, id: &str, native: Option<String>) -> bool {
+        let Some(job) = self.jobs.get_mut(id) else { return false };
+        if native.is_none() || job.record.info.native_session_id == native {
+            return true;
         }
+        job.record.info.native_session_id = native;
+        self.forget_delivered(id);
+        let saved = self.save(id).await;
+        if !saved {
+            self.finish(id, JobState::Failed, Some(NOT_SAVED.into())).await;
+        }
+        saved
     }
 
-    /// Once the agent has the text and can be resumed, the text is not sent again.
-    fn forget_prompt(&mut self, id: &str) {
+    /// Once the agent has a text and can be resumed, the text is not sent again.
+    fn forget_delivered(&mut self, id: &str) {
         let Some(job) = self.jobs.get_mut(id) else { return };
-        let delivered = job.live.as_ref().is_some_and(|live| live.delivered);
-        if delivered && job.record.info.native_session_id.is_some() {
-            job.record.spec.prompt.clear();
+        let Some(live) = job.live.as_mut() else { return };
+        let prompt = &mut job.record.spec.prompt;
+        if job.record.info.native_session_id.is_some() && prompt.is_char_boundary(live.delivered) {
+            prompt.drain(..live.delivered);
+            live.delivered = 0;
         }
     }
 
     async fn delivered(&mut self, id: &str) {
         let Some(job) = self.jobs.get_mut(id) else { return };
         if let Some(live) = job.live.as_mut() {
-            live.delivered = true;
+            live.delivered += live.on_the_way.pop_front().unwrap_or(0);
         }
-        self.forget_prompt(id);
+        self.forget_delivered(id);
         if self.jobs.get(id).is_some_and(|job| job.state() == JobState::Starting) {
             self.working(id).await;
         }
         self.save(id).await;
+    }
+
+    /// Gives a text to the open session. It stays stored until the agent has confirmed it.
+    async fn deliver(&mut self, id: &str, text: &str, mode: SendMode) -> Result<(), RpcError> {
+        let job = self.jobs.get_mut(id).ok_or_else(|| not_found(id))?;
+        let before = job.record.spec.prompt.len();
+        job.hold_text(text);
+        let length = job.record.spec.prompt.len() - before;
+        self.save(id).await;
+        let job = self.jobs.get_mut(id).ok_or_else(|| not_found(id))?;
+        let sent = job.command(Command::Send(text.to_owned(), mode));
+        match &sent {
+            Ok(()) => {
+                if let Some(live) = job.live.as_mut() {
+                    live.on_the_way.push_back(length);
+                }
+            }
+            // The caller is told and may send it again, so it must not go out twice.
+            Err(_) => {
+                job.record.spec.prompt.truncate(before);
+                self.save(id).await;
+            }
+        }
+        sent
     }
 
     async fn failed(&mut self, id: &str, error: AgentError) {
@@ -784,7 +849,18 @@ impl Actor {
             }
             return;
         }
-        self.flush_text(id).await;
+        // Other events pass by: cutting a line here could split a secret in two.
+        if matches!(
+            body,
+            EventBody::Message { .. }
+                | EventBody::Tool(_)
+                | EventBody::FileChange(_)
+                | EventBody::Request(_)
+                | EventBody::TurnEnd(_)
+                | EventBody::Exit { .. }
+        ) {
+            self.flush_text(id).await;
+        }
         match &mut body {
             // The state is decided here, not by the adapter.
             EventBody::State { .. } => return,
@@ -806,7 +882,7 @@ impl Actor {
                 self.emit_from(id, parent_tool, body).await;
                 return self.request_gone(id, &request).await;
             }
-            EventBody::Tokens(tokens) => {
+            EventBody::Tokens(tokens) if parent_tool.is_none() => {
                 if let Some(job) = self.jobs.get_mut(id)
                     && let Some(live) = job.live.as_ref()
                 {
@@ -945,7 +1021,10 @@ impl Actor {
             Some(Effect::Deny) => Decision::Deny,
             Some(Effect::Ask) | None => {
                 self.set_state(id, JobState::Waiting).await;
-                return self.save(id).await;
+                if !self.save(id).await {
+                    self.finish(id, JobState::Failed, Some(NOT_SAVED.into())).await;
+                }
+                return;
             }
         };
         let answer = Answer { decision, scope: Scope::Once, option: None, text: None };
@@ -1059,18 +1138,18 @@ impl Actor {
         let running = self.running();
         let job = self.jobs.get_mut(id).ok_or_else(|| not_found(id))?;
         match job.state() {
-            JobState::Starting | JobState::Working | JobState::Waiting => {
-                if job.has_session() {
-                    return job.command(Command::Send(text, mode));
-                }
-                // The worktree is still being made.
-                job.hold_text(&text);
+            JobState::Starting | JobState::Working | JobState::Waiting if job.has_session() => {
+                return self.deliver(id, &text, mode).await;
             }
-            JobState::Queued | JobState::Held => job.hold_text(&text),
+            // Queued, held, or the worktree is still being made.
+            JobState::Starting
+            | JobState::Working
+            | JobState::Waiting
+            | JobState::Queued
+            | JobState::Held => job.hold_text(&text),
             JobState::Idle if job.has_session() && running < MAX_RUNNING && !self.draining => {
                 self.working(id).await;
-                let job = self.jobs.get_mut(id).ok_or_else(|| not_found(id))?;
-                let sent = job.command(Command::Send(text, mode));
+                let sent = self.deliver(id, &text, mode).await;
                 if sent.is_err() {
                     self.turn_over(id).await;
                 }
@@ -1167,16 +1246,7 @@ impl Actor {
         }
     }
 
-    /// Passes on the words of a line that is still being written.
-    async fn flush_words(&mut self, id: &str) {
-        let live = self.jobs.get_mut(id).and_then(|job| job.live.as_mut());
-        if let Some((parent, body)) = live.and_then(|live| live.lines.flush_words()) {
-            self.emit_from(id, parent, body).await;
-        }
-    }
-
     async fn tick_job(&mut self, id: &str, now: Millis, passed: Millis, slept: bool) {
-        self.flush_words(id).await;
         let Some(job) = self.jobs.get_mut(id) else { return };
         match job.state() {
             JobState::Held if job.record.info.held_until.is_none_or(|until| until <= now) => {
@@ -1249,6 +1319,6 @@ impl Actor {
         }
         self.stopping = true;
         let sessions = self.jobs.values_mut().filter_map(|job| job.closing.take());
-        sessions.chain(self.closed.drain(..)).collect()
+        sessions.collect()
     }
 }

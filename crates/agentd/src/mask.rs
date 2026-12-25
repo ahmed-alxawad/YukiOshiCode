@@ -16,7 +16,7 @@ use yukioshi_agent_protocol::{
 const PATTERNS: &str = include_str!("secrets.json");
 /// The named groups of a rule that hold the secret.
 const GROUPS: [&str; 3] = ["s", "s2", "s3"];
-/// Fields of an event that name things and hold no text of anyone.
+/// Top fields of an event or request that name things and hold no text of anyone.
 const NAMES: [&str; 5] = ["type", "id", "path", "native_session_id", "state"];
 
 #[derive(Deserialize)]
@@ -72,25 +72,36 @@ impl Masker {
             Value::String(text) => *text = self.text(text),
             Value::Array(items) => items.iter_mut().for_each(|item| self.value(item)),
             Value::Object(fields) => {
-                for (key, field) in fields {
-                    match field {
-                        _ if NAMES.contains(&key.as_str()) => {}
-                        // Whatever its shape, a string under such a key is a secret.
-                        Value::String(text) if text.len() >= 4 && self.secret_key.is_match(key) => {
-                            *text = "[REDACTED:secret]".into();
-                        }
-                        _ => self.value(field),
-                    }
-                }
+                fields.iter_mut().for_each(|(key, field)| self.field(key, field));
             }
             _ => {}
         }
     }
 
+    fn field(&self, key: &str, value: &mut Value) {
+        match value {
+            // Whatever its shape, a string under such a key is a secret.
+            Value::String(text) if text.len() >= 4 && self.secret_key.is_match(key) => {
+                *text = "[REDACTED:secret]".into();
+            }
+            _ => self.value(value),
+        }
+    }
+
+    /// The names at the top stay. Deeper down anything can hold anything.
     fn part<T: Serialize + DeserializeOwned>(&self, part: &T) -> Result<T, StoreError> {
         let unreadable = |error| StoreError::Io(std::io::Error::other(error));
         let mut value = serde_json::to_value(part).map_err(unreadable)?;
-        self.value(&mut value);
+        match &mut value {
+            Value::Object(fields) => {
+                for (key, field) in fields {
+                    if !NAMES.contains(&key.as_str()) {
+                        self.field(key, field);
+                    }
+                }
+            }
+            other => self.value(other),
+        }
         serde_json::from_value(value).map_err(unreadable)
     }
 
@@ -102,7 +113,9 @@ impl Masker {
         mask(&mut record.info.error);
         mask(&mut record.spec.title);
         record.spec.prompt = self.text(&record.spec.prompt);
-        record.info.requests = self.part(&record.info.requests)?;
+        for request in &mut record.info.requests {
+            *request = self.part(request)?;
+        }
         if let Some(schema) = &mut record.spec.output_schema {
             self.value(schema);
         }
@@ -204,7 +217,7 @@ mod tests {
     #[test]
     fn references_and_plain_text_stay() {
         let masker = Masker::new().unwrap();
-        for text in ["export TOKEN=$OTHER_TOKEN", "the password is wrong", "git log -p src"] {
+        for text in ["run TOKEN=$OTHER_TOKEN now", "the password is wrong", "git log -p src"] {
             assert_eq!(masker.text(text), text);
         }
     }
@@ -215,6 +228,16 @@ mod tests {
         let mut input = serde_json::json!({"password": "hunter22", "path": "a"});
         masker.value(&mut input);
         assert_eq!(input, serde_json::json!({"password": "[REDACTED:secret]", "path": "a"}));
+
+        let body = EventBody::Tool(
+            serde_json::from_value(serde_json::json!({
+                "id": "t", "name": "x", "title": null, "status": "done", "output": null,
+                "input": {"state": {"token": "abcdefgh"}, "id": {"password": "abcdefgh"}},
+            }))
+            .unwrap(),
+        );
+        let masked = serde_json::to_string(&masker.part(&body).unwrap()).unwrap();
+        assert!(!masked.contains("abcdefgh"), "{masked}");
     }
 
     #[derive(Default, Clone)]

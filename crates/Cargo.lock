@@ -420,6 +420,12 @@ dependencies = [
 name = "yukioshi-agent-acp"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+ "tokio",
  "yukioshi-agent-protocol",
 ]
 
@@ -438,6 +444,10 @@ dependencies = [
 name = "yukioshi-agent-codex"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
+ "serde",
+ "serde_json",
+ "tokio",
  "yukioshi-agent-protocol",
 ]
 
@@ -459,6 +469,7 @@ name = "yukioshi-agent-protocol"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "libc",
  "serde",
  "serde_json",
  "thiserror",

@@ -69,7 +69,14 @@ pub async fn run(options: Options) -> Result<(), String> {
 
     let mut signals = Signals::listen().map_err(|e| at("cannot listen for signals", &e))?;
     let endpoint = if options.stdio { Endpoint::Stdio } else { socket(&folder) };
-    let server = serve(endpoint, engine.clone()).await.map_err(|e| at("cannot listen", &e))?;
+    let server = match serve(endpoint, engine.clone()).await {
+        Ok(server) => server,
+        Err(error) => {
+            // The jobs were resumed already.
+            engine.shutdown().await;
+            return Err(at("cannot listen", &error));
+        }
+    };
     tracing::info!(version = env!("CARGO_PKG_VERSION"), "ready");
     let reason = wait_for_end(&options, &engine, &server, &mut signals).await;
     tracing::info!(reason, "ending");

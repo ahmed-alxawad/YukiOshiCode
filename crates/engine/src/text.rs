@@ -40,14 +40,6 @@ impl Lines {
         ready
     }
 
-    /// The whole words held back, so that a slow line still shows up.
-    pub fn flush_words(&mut self) -> Option<Piece> {
-        let cut = self.text.rfind(' ')? + 1;
-        let rest = self.text.split_off(cut);
-        let done = std::mem::replace(&mut self.text, rest);
-        Some(self.piece(done))
-    }
-
     /// Everything still held back.
     pub fn flush(&mut self) -> Option<Piece> {
         if self.text.is_empty() {

@@ -4,16 +4,16 @@
 use std::{sync::Arc, time::Duration};
 
 use tokio::{
-    sync::mpsc,
+    sync::{mpsc, oneshot},
     task::JoinHandle,
     time::{Instant, timeout, timeout_at},
 };
-use yukioshi_agent_protocol::{
-    Adapter, AdapterEvent, AgentError, Answer, SendMode, Session, SessionSpec,
-};
+use yukioshi_agent_protocol::{Adapter, AdapterEvent, AgentError, Answer, SendMode, SessionSpec};
 
 const OPEN_TIMEOUT: Duration = Duration::from_secs(120);
 const CALL_TIMEOUT: Duration = Duration::from_secs(60);
+/// Short, because an agent that hangs is interrupted before it is replaced.
+const INTERRUPT_TIMEOUT: Duration = Duration::from_secs(5);
 const CLOSE_GRACE: Duration = Duration::from_secs(10);
 const QUEUED_COMMANDS: usize = 32;
 const QUEUED_EVENTS: usize = 64;
@@ -29,8 +29,10 @@ pub enum Report {
     Event(AdapterEvent),
     Opened {
         native_session_id: Option<String>,
+        /// Answered once the id is on disk. The text is sent only then.
+        stored: oneshot::Sender<()>,
     },
-    /// The first text of the session reached the agent.
+    /// The oldest text that was on its way reached the agent.
     Delivered,
     Failed(AgentError),
     /// The event channel is closed: the agent has nothing more to say.
@@ -52,18 +54,12 @@ pub struct Opening {
 impl SessionTask {
     /// Opens a session and sends the first text. `report` is called for everything that happens;
     /// it gives up when the job table is gone.
-    pub fn start<F>(opening: Opening, previous: Option<JoinHandle<()>>, report: F) -> Self
+    pub fn start<F>(opening: Opening, report: F) -> Self
     where
         F: Fn(Report) -> ReportFuture + Send + Sync + Clone + 'static,
     {
         let (commands, queue) = mpsc::channel(QUEUED_COMMANDS);
-        let task = tokio::spawn(async move {
-            // Two processes must not work on the same agent session at once.
-            if let Some(previous) = previous {
-                let _ = timeout(CLOSE_GRACE * 2, previous).await;
-            }
-            run(opening, queue, report).await;
-        });
+        let task = tokio::spawn(run(opening, queue, report));
         Self { commands, task }
     }
 
@@ -100,22 +96,40 @@ where
         Err(error) => return report(Report::Failed(error)).await,
     };
     let native_session_id = session.native_session_id();
-    report(Report::Opened { native_session_id }).await;
+    let (stored, id_is_stored) = oneshot::channel();
+    report(Report::Opened { native_session_id, stored }).await;
 
-    // The job may have been stopped while the session opened: then the task is not sent at all.
-    if !queue.is_closed() {
-        match call(session.send(&opening.first_text, SendMode::Queue)).await {
+    // Not answered when the job was stopped while the session opened: then nothing is sent.
+    if id_is_stored.await.is_ok() && !queue.is_closed() {
+        match call(session.send(&opening.first_text, SendMode::Queue), CALL_TIMEOUT).await {
             Ok(()) => report(Report::Delivered).await,
             Err(error) => report(Report::Failed(error)).await,
         }
     }
     // Ends when the job table drops the sender.
     while let Some(command) = queue.recv().await {
-        match execute(&*session, command).await {
-            Ok(()) => {}
-            // Not a reason to give the job up.
-            Err(error @ AgentError::Unsupported(_)) => tracing::warn!(%error, "ignored"),
-            Err(error) => report(Report::Failed(error)).await,
+        // A session that is being let go is only asked to stop, not given more to do.
+        if queue.is_closed() && !matches!(command, Command::Interrupt) {
+            continue;
+        }
+        match command {
+            Command::Send(text, mode) => {
+                match call(session.send(&text, mode), CALL_TIMEOUT).await {
+                    Ok(()) => report(Report::Delivered).await,
+                    Err(error) => report(Report::Failed(error)).await,
+                }
+            }
+            Command::Answer(id, answer) => {
+                if let Err(error) = call(session.answer(&id, answer), CALL_TIMEOUT).await {
+                    report(Report::Failed(error)).await;
+                }
+            }
+            Command::Interrupt => match call(session.interrupt(), INTERRUPT_TIMEOUT).await {
+                Ok(()) => {}
+                // Not a reason to give the job up.
+                Err(error @ AgentError::Unsupported(_)) => tracing::warn!(%error, "ignored"),
+                Err(error) => report(Report::Failed(error)).await,
+            },
         }
     }
     let deadline = Instant::now() + CLOSE_GRACE * 2;
@@ -126,14 +140,9 @@ where
     }
 }
 
-async fn call(future: impl Future<Output = Result<(), AgentError>>) -> Result<(), AgentError> {
-    timeout(CALL_TIMEOUT, future).await.unwrap_or(Err(AgentError::Timeout(CALL_TIMEOUT)))
-}
-
-async fn execute(session: &dyn Session, command: Command) -> Result<(), AgentError> {
-    match command {
-        Command::Send(text, mode) => call(session.send(&text, mode)).await,
-        Command::Answer(id, answer) => call(session.answer(&id, answer)).await,
-        Command::Interrupt => call(session.interrupt()).await,
-    }
+async fn call(
+    future: impl Future<Output = Result<(), AgentError>>,
+    limit: Duration,
+) -> Result<(), AgentError> {
+    timeout(limit, future).await.unwrap_or(Err(AgentError::Timeout(limit)))
 }
