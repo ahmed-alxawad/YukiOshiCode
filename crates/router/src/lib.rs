@@ -73,7 +73,9 @@ impl<'a> Ctx<'a> {
             infos.entry(info.kind).or_insert(info);
         }
         let mut reports: BTreeMap<AgentKind, &'a UsageReport> = BTreeMap::new();
-        for report in usage {
+        // A report dated after now (the clock was set back) is unusable, so it must not hide
+        // an older report that can still be read.
+        for report in usage.iter().filter(|report| report.fetched <= now) {
             if reports.get(&report.agent).is_none_or(|old| report.fetched > old.fetched) {
                 reports.insert(report.agent, report);
             }

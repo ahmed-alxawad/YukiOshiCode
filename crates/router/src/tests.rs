@@ -482,6 +482,25 @@ fn a_named_agent_is_used_even_below_the_reserve_of_another() {
 }
 
 #[test]
+fn a_report_dated_after_now_does_not_hide_the_newest_readable_one() {
+    // After the clock is set back, a report can be dated in the future. It must not replace
+    // the newest report that can still be read, or the agent counts as unknown.
+    let agents = [agent(AgentKind::Claude), agent(AgentKind::Codex)];
+    let claude_low = window("5 hours", 5.0, Some(NOW + 4 * HOUR), Some(300));
+    let usage = [
+        report(
+            AgentKind::Claude,
+            NOW + 10 * MINUTE,
+            vec![window("5 hours", 90.0, Some(NOW + 4 * HOUR), Some(300))],
+        ),
+        report(AgentKind::Claude, NOW - MINUTE, vec![claude_low]),
+        five_hours(AgentKind::Codex, 40.0, 4),
+    ];
+    let plan = plan(&request(AgentChoice::Auto), &agents, &usage).expect("a plan");
+    assert_eq!(plan.agent, AgentKind::Codex, "Claude is below its reserve");
+}
+
+#[test]
 fn the_order_of_the_inputs_does_not_change_the_answer() {
     for case in cases() {
         let forward = plan(&case.request, &case.agents, &case.usage);
