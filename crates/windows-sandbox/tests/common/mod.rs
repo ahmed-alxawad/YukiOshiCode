@@ -1,11 +1,15 @@
 //! Shared by the test files.
 #![allow(dead_code)] // Each test file uses its own part.
 
+use std::io::BufRead;
+use std::io::BufReader;
 use std::os::windows::process::CommandExt;
 use std::path::Path;
 use std::path::PathBuf;
+use std::process::Child;
 use std::process::Command;
 use std::process::Output;
+use std::process::Stdio;
 use tempfile::TempDir;
 
 /// `inside` may be granted to the sandbox, `outside` never is. Both are below the user profile,
@@ -38,6 +42,26 @@ impl Fixture {
         // The caller's temporary folder is not writable inside the sandbox.
         command.env("TEMP", &self.inside).env("TMP", &self.inside);
         command
+    }
+
+    /// Starts a session's hold on `writable` and returns once the folders are labelled.
+    /// Closing its standard input ends the session.
+    pub fn hold(&self, writable: &[&Path]) -> Child {
+        let settings = serde_json::json!({ "writable": writable, "hidden": [], "network": "allow" });
+        let file = self.root.path().join("hold.json");
+        std::fs::write(&file, settings.to_string()).unwrap();
+        let mut child = Command::new(env!("CARGO_BIN_EXE_yukioshi-sandbox-windows"))
+            .arg("--settings")
+            .arg(&file)
+            .arg("--hold")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut line = String::new();
+        BufReader::new(child.stdout.take().unwrap()).read_line(&mut line).unwrap();
+        assert_eq!(line, "held\n");
+        child
     }
 
     /// Runs a cmd.exe script that may write in `inside`.

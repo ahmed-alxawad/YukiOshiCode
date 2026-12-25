@@ -116,6 +116,80 @@ fn removes_the_label_of_a_run_that_was_killed() {
     assert!(!labelled(&fixture.inside));
 }
 
+/// Ends a session the way a closing or crashing caller does.
+fn end(mut session: Child) {
+    drop(session.stdin.take());
+    assert!(session.wait().unwrap().success());
+}
+
+#[test]
+fn keeps_the_folders_of_an_idle_session_until_it_ends() {
+    let first = Fixture::new();
+    let second = Fixture::new();
+    let session = first.hold(&[&first.inside]);
+    // Another session runs a command, ends, and cleans up.
+    end(second.hold(&[&second.inside]));
+    assert_success(&second.script("echo started"));
+    release();
+    assert!(labelled(&first.inside), "another session removed the label");
+    assert!(!labelled(&second.inside));
+
+    end(session);
+    assert!(!labelled(&first.inside), "the end of a session removes its labels");
+}
+
+#[test]
+fn keeps_a_folder_that_two_sessions_share() {
+    let fixture = Fixture::new();
+    let first = fixture.hold(&[&fixture.inside]);
+    let second = fixture.hold(&[&fixture.inside]);
+    end(first);
+    assert_success(&fixture.script("echo x> made"));
+    assert!(labelled(&fixture.inside));
+    end(second);
+    assert!(!labelled(&fixture.inside));
+}
+
+/// One session's project may lie inside another's.
+#[test]
+fn keeps_nested_folders_writable_when_the_other_session_ends() {
+    let fixture = Fixture::new();
+    let sub = fixture.inside.join("sub");
+    std::fs::create_dir(&sub).unwrap();
+    std::fs::write(sub.join("file"), "old").unwrap();
+    let write = |writable: &Path| {
+        fixture
+            .sandbox(&[writable], &[], "allow")
+            .args(["cmd.exe", "/c", &write_to(&sub.join("file"))])
+            .output()
+            .unwrap()
+    };
+
+    let outer = fixture.hold(&[&fixture.inside]);
+    let inner = fixture.hold(&[&sub]);
+    end(inner);
+    assert_success(&write(&fixture.inside));
+    end(outer);
+
+    let outer = fixture.hold(&[&fixture.inside]);
+    let inner = fixture.hold(&[&sub]);
+    end(outer);
+    assert_success(&write(&sub));
+    end(inner);
+    assert!(!labelled(&sub));
+}
+
+#[test]
+fn removes_the_labels_of_a_killed_session_at_the_next_cleanup() {
+    let fixture = Fixture::new();
+    let mut session = fixture.hold(&[&fixture.inside]);
+    session.kill().unwrap();
+    session.wait().unwrap();
+    assert!(labelled(&fixture.inside), "the control: a killed session leaves its label");
+    release();
+    assert!(!labelled(&fixture.inside));
+}
+
 /// A command controls what is in its writable folders. If one of them pointed elsewhere, the
 /// next run would label that place. Windows does not let the command make such a junction; the
 /// program refuses one however it came to be.
