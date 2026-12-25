@@ -7,7 +7,7 @@ export type PendingSession = { id: string; title?: string } & (
   | { state: "working" | "done" | "error" }
 )
 
-const APP = "opencode"
+const APP = "yukioshi"
 const ROOT = ""
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
