@@ -2,7 +2,7 @@
 //! from `packages/core/src/redact.ts`; the two have to be kept in step.
 
 use std::{
-    collections::HashSet,
+    collections::HashMap,
     sync::{Arc, Mutex},
 };
 
@@ -127,8 +127,59 @@ impl Masker {
 pub struct MaskingStore<S> {
     inner: S,
     masker: Arc<Masker>,
-    /// Jobs whose streamed text is in the middle of a private key.
-    in_key: Mutex<HashSet<JobId>>,
+    /// Streamed text of each job that is not complete yet, and whether it is inside a key.
+    in_key: Mutex<HashMap<JobId, KeyScan>>,
+}
+
+/// The longest unfinished row kept between chunks. A header is far shorter.
+const ROW_CAP: usize = 4096;
+const KEY_MARK: &str = "[REDACTED:private-key]\n";
+
+#[derive(Default)]
+struct KeyScan {
+    inside: bool,
+    /// The row that the last chunk ended in, without its end of line.
+    row: String,
+}
+
+impl KeyScan {
+    fn push(&mut self, piece: &str) {
+        self.row.push_str(piece);
+        if self.row.len() > ROW_CAP {
+            let mut cut = self.row.len() - ROW_CAP;
+            while !self.row.is_char_boundary(cut) {
+                cut += 1;
+            }
+            self.row.drain(..cut);
+        }
+    }
+
+    fn is_idle(&self) -> bool {
+        !self.inside && self.row.is_empty()
+    }
+}
+
+/// A PEM header or footer of a private key: it ends the row, so prose that quotes one is not one.
+fn key_marker(row: &str, word: &str) -> bool {
+    let needle = format!("-----{word} ");
+    let Some(at) = row.find(&needle) else { return false };
+    let tail = row[at + needle.len()..].trim_end();
+    tail.contains("PRIVATE KEY") && tail.ends_with("-----")
+}
+
+/// Text that cannot be a line of a key: several words after a file viewer's line number, a diff
+/// or quote mark, or a `name:` label.
+fn reads_as_prose(row: &str) -> bool {
+    if key_marker(row, "BEGIN") || key_marker(row, "END") {
+        return false;
+    }
+    let text = row.trim_start_matches(|c: char| "+-> \t\"'|".contains(c));
+    let (first, rest) = text.split_once(char::is_whitespace).unwrap_or((text, ""));
+    let label = !first.is_empty() && first.bytes().all(|b| b.is_ascii_digit())
+        || first.ends_with(':')
+        || first.ends_with('|');
+    let words = if label { rest } else { text };
+    words.split_whitespace().count() >= 2
 }
 
 impl<S: Store> MaskingStore<S> {
@@ -138,19 +189,56 @@ impl<S: Store> MaskingStore<S> {
 
     /// Streamed lines arrive one by one, so a key block has to be followed across events. True
     /// when `line` continues one.
-    fn inside_key(&self, job: &str, line: &str) -> bool {
-        let Ok(mut open) = self.in_key.lock() else { return true };
-        let was_open = open.contains(job);
-        // A header counts only at the start of a row: prose that quotes one must not hide the
-        // rest of the job.
-        for row in line.lines().map(str::trim_start) {
-            if row.starts_with("-----BEGIN ") && row.contains("PRIVATE KEY") {
-                open.insert(job.to_owned());
-            } else if row.starts_with("-----END ") {
-                open.remove(job);
+    /// Replaces the rows of a private key in a chunk of streamed text. Rows are judged whole, so
+    /// a chunk may end anywhere: an unfinished row waits for the next chunk.
+    fn hide_keys(&self, job: &str, chunk: &str) -> String {
+        let Ok(mut all) = self.in_key.lock() else { return KEY_MARK.into() };
+        let scan = all.entry(job.to_owned()).or_default();
+        let mut out = String::new();
+        let mut hidden = false;
+        for piece in chunk.split_inclusive('\n') {
+            scan.push(piece);
+            let whole = piece.ends_with('\n');
+            let row = scan.row.trim_end().to_owned();
+            if !scan.inside {
+                if !whole {
+                    out.push_str(piece);
+                    hidden = false;
+                    continue;
+                }
+                scan.row.clear();
+                if key_marker(&row, "BEGIN") {
+                    scan.inside = true;
+                    hide_run(&mut out, &mut hidden);
+                } else {
+                    out.push_str(piece);
+                    hidden = false;
+                }
+            } else if whole && key_marker(&row, "END") {
+                scan.inside = false;
+                scan.row.clear();
+                hide_run(&mut out, &mut hidden);
+            } else if reads_as_prose(&row) {
+                scan.inside = false;
+                out.push_str(&scan.row);
+                hidden = false;
+                scan.row.clear();
+            } else if whole {
+                scan.row.clear();
+                hide_run(&mut out, &mut hidden);
             }
         }
-        was_open
+        if scan.is_idle() {
+            all.remove(job);
+        }
+        out
+    }
+}
+
+fn hide_run(out: &mut String, hidden: &mut bool) {
+    if !*hidden {
+        out.push_str(KEY_MARK);
+        *hidden = true;
     }
 }
 
@@ -164,14 +252,16 @@ impl<S: Store> Store for MaskingStore<S> {
     }
 
     fn append(&self, event: &Event) -> Result<(), StoreError> {
-        let mut body: EventBody = self.masker.part(&event.body)?;
-        // Looked for in the line as it came: the masked one has lost its first line.
-        if let EventBody::Text { delta: line } | EventBody::Thinking { delta: line } = &event.body
-            && self.inside_key(&event.job, line)
-            && let EventBody::Text { delta } | EventBody::Thinking { delta } = &mut body
-        {
-            *delta = "[REDACTED:private-key]\n".into();
-        }
+        let hidden = match &event.body {
+            EventBody::Text { delta } => {
+                EventBody::Text { delta: self.hide_keys(&event.job, delta) }
+            }
+            EventBody::Thinking { delta } => {
+                EventBody::Thinking { delta: self.hide_keys(&event.job, delta) }
+            }
+            other => other.clone(),
+        };
+        let body: EventBody = self.masker.part(&hidden)?;
         self.inner.append(&Event {
             seq: event.seq,
             job: event.job.clone(),
@@ -285,6 +375,16 @@ mod tests {
         assert!(!written.contains("c2VjcmV0") && written.contains("after"), "{written}");
     }
 
+    /// The text of all stored events, without the event framing.
+    fn stored_text(kept: &Kept) -> String {
+        let events = kept.0.lock().unwrap();
+        events
+            .iter()
+            .filter_map(|json| serde_json::from_str::<Value>(json).ok())
+            .filter_map(|event| event["delta"].as_str().map(str::to_owned))
+            .collect()
+    }
+
     fn append_chunks(store: &MaskingStore<Kept>, job: &str, chunks: &[&str]) {
         for (seq, chunk) in chunks.iter().enumerate() {
             let body = EventBody::Text { delta: (*chunk).into() };
@@ -318,6 +418,112 @@ mod tests {
         );
         let written = kept.0.lock().unwrap().join("\n");
         assert!(written.contains("The next answer stays."), "{written}");
+    }
+
+    /// Row prefixes that a file viewer, diff, quote, grep or config file puts in front of a key.
+    const PREFIXES: [&str; 10] =
+        ["", "  1\t", "1: ", "1| ", "+", "> ", "id_rsa:", "key: \"", "KEY='", "2\t"];
+
+    fn key_rows(prefix: &str) -> Vec<String> {
+        vec![
+            format!("{prefix}-----BEGIN PRIVATE KEY-----\n"),
+            format!("{prefix}c2VjcmV0\n"),
+            format!("{prefix}-----END PRIVATE KEY-----\n"),
+            "after the key\n".into(),
+        ]
+    }
+
+    #[test]
+    fn a_key_behind_any_prefix_stays_hidden_row_by_row() {
+        for prefix in PREFIXES {
+            let kept = Kept::default();
+            let store = MaskingStore::new(kept.clone(), Arc::new(Masker::new().unwrap()));
+            let rows = key_rows(prefix);
+            let chunks: Vec<&str> = rows.iter().map(String::as_str).collect();
+            append_chunks(&store, "j", &chunks);
+            let written = kept.0.lock().unwrap().join("\n");
+            assert!(
+                !written.contains("c2VjcmV0") && written.contains("after the key"),
+                "{prefix:?}: {written}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_key_behind_any_prefix_stays_hidden_in_one_chunk() {
+        for prefix in PREFIXES {
+            let kept = Kept::default();
+            let store = MaskingStore::new(kept.clone(), Arc::new(Masker::new().unwrap()));
+            let text = key_rows(prefix).concat();
+            append_chunks(&store, "j", &[&text]);
+            let written = kept.0.lock().unwrap().join("\n");
+            assert!(
+                !written.contains("c2VjcmV0") && written.contains("after the key"),
+                "{prefix:?}: {written}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_key_cut_at_any_byte_stays_hidden() {
+        let text = key_rows("1: ").concat();
+        for cut in 1..text.len() {
+            let kept = Kept::default();
+            let store = MaskingStore::new(kept.clone(), Arc::new(Masker::new().unwrap()));
+            append_chunks(&store, "j", &[&text[..cut], &text[cut..]]);
+            let written = stored_text(&kept);
+            assert!(
+                !written.contains("c2VjcmV0") && written.contains("after the key"),
+                "cut {cut}: {written}"
+            );
+        }
+    }
+
+    #[test]
+    fn an_encrypted_key_keeps_its_headers_hidden() {
+        let kept = Kept::default();
+        let store = MaskingStore::new(kept.clone(), Arc::new(Masker::new().unwrap()));
+        append_chunks(
+            &store,
+            "j",
+            &[
+                "-----BEGIN RSA PRIVATE KEY-----\n",
+                "Proc-Type: 4,ENCRYPTED\n",
+                "DEK-Info: AES-128-CBC,0123456789ABCDEF\n",
+                "\n",
+                "c2VjcmV0\n",
+                "-----END RSA PRIVATE KEY-----\n",
+                "after the key\n",
+            ],
+        );
+        let written = kept.0.lock().unwrap().join("\n");
+        assert!(
+            !written.contains("c2VjcmV0")
+                && !written.contains("DEK-Info")
+                && !written.contains("Proc-Type"),
+            "{written}"
+        );
+        assert!(written.contains("after the key"), "{written}");
+    }
+
+    #[test]
+    fn a_header_at_the_end_of_a_prose_row_hides_until_normal_text() {
+        let kept = Kept::default();
+        let store = MaskingStore::new(kept.clone(), Arc::new(Masker::new().unwrap()));
+        append_chunks(
+            &store,
+            "j",
+            &[
+                "Here is the key: -----BEGIN PRIVATE KEY-----\n",
+                "c2VjcmV0\n",
+                "1: The next answer stays.\n",
+            ],
+        );
+        let written = kept.0.lock().unwrap().join("\n");
+        assert!(
+            !written.contains("c2VjcmV0") && written.contains("The next answer stays."),
+            "{written}"
+        );
     }
 
     #[test]
