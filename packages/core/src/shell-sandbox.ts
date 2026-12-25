@@ -93,6 +93,7 @@ export function state(
   instance: Folders,
   cfg: ConfigSandboxV1.Info | undefined,
   remote = false,
+  shell?: string,
   platform: NodeJS.Platform = process.platform,
 ): Effect.Effect<State> {
   return Effect.gen(function* () {
@@ -106,15 +107,21 @@ export function state(
     if (platform === "win32" && cfg?.network === "deny")
       return { kind: "on" as const, profile: profile(instance, cfg, platform), required: true }
     const reason = yield* Effect.suspend(() => {
-      const key = JSON.stringify([instance.directory, instance.worktree, cfg])
+      // Windows is probed with the shell itself: Git Bash, for one, may not start in the sandbox.
+      const used = platform === "win32" ? shell : undefined
+      const key = JSON.stringify([instance.directory, instance.worktree, cfg, used])
       if (probes.has(key)) return Effect.succeed(probes.get(key))
-      return Effect.suspend(() => Sandbox.startFailure(profile(instance, cfg, platform))).pipe(
+      return Effect.suspend(() => Sandbox.startFailure(profile(instance, cfg, platform), undefined, used)).pipe(
         Effect.catchDefect((defect) => Effect.succeed(defect instanceof Error ? defect.message : String(defect))),
         Effect.tap((failure) => Effect.sync(() => probes.set(key, failure))),
       )
     })
-    if (reason) return { kind: "unavailable" as const, reason, notice: Sandbox.unavailableNotice(reason) }
-    return { kind: "on" as const, profile: profile(instance, cfg, platform), required: false }
+    if (!reason) return { kind: "on" as const, profile: profile(instance, cfg, platform), required: false }
+    const msys = platform === "win32" && shell && /^(ba)?sh$/i.test(path.win32.parse(shell).name)
+    const told = msys
+      ? `Git Bash does not start in it while another Git Bash runs, so set "shell" to "pwsh" or "powershell"; ${reason}`
+      : reason
+    return { kind: "unavailable" as const, reason, notice: Sandbox.unavailableNotice(told) }
   })
 }
 

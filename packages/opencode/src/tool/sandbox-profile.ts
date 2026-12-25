@@ -16,6 +16,7 @@ export const sandboxState: (
   instance: InstanceContext,
   cfg: ConfigSandboxV1.Info | undefined,
   remote?: boolean,
+  shell?: string,
 ) => Effect.Effect<State> = ShellSandbox.state
 
 /**

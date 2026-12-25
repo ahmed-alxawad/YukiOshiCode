@@ -173,6 +173,8 @@ const layer = Layer.effectDiscard(
               const state = yield* ShellSandbox.state(
                 { directory: location.directory, worktree: location.project.directory },
                 Config.sandbox(entries, global.config),
+                false,
+                shell,
               )
               const timeout = input.timeout ?? DEFAULT_TIMEOUT_MS
               const spawn = (next: typeof command) =>

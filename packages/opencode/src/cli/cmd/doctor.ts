@@ -5,6 +5,7 @@ import { Global } from "@yukioshi/core/global"
 import { which } from "@yukioshi/core/util/which"
 import { sandboxEffect } from "./debug/sandbox"
 import * as ShellBackend from "@/tool/shell-backend"
+import { Shell } from "@yukioshi/core/shell"
 import { sandboxState } from "@/tool/sandbox-profile"
 import type { InstanceContext } from "@/project/instance-context"
 import type { ConfigSandboxV1 } from "@yukioshi/core/v1/config/sandbox"
@@ -22,6 +23,8 @@ type DoctorInput = {
   sandbox?: ConfigSandboxV1.Info
   /** Whether the shell runs through docker or ssh, where the default does not apply. */
   remoteShell?: boolean
+  /** The shell of the global config, where it names one. */
+  shell?: string
   cwd?: string
   env?: NodeJS.ProcessEnv
   platform?: NodeJS.Platform
@@ -172,7 +175,12 @@ export async function runDoctor(input: DoctorInput = {}): Promise<DoctorReport> 
   const sandbox = sandboxStatus(platform)
   const state =
     platform === process.platform
-      ? await Effect.runPromise(sandboxState({ directory: cwd, worktree: cwd } as InstanceContext, input.sandbox, input.remoteShell))
+      ? await Effect.runPromise(sandboxState(
+          { directory: cwd, worktree: cwd } as InstanceContext,
+          input.sandbox,
+          input.remoteShell,
+          Shell.acceptable(input.shell),
+        ))
       : undefined
   const unenforceable =
     platform === "win32" && input.sandbox?.enabled !== false && input.sandbox?.network === "deny"
@@ -220,7 +228,15 @@ export const DoctorCommand = effectCmd({
     const sandbox = global.sandbox
     const remoteShell =
       typeof global.shell === "object" && ShellBackend.active(global.shell as ShellBackend.Config) !== undefined
-    const report = yield* Effect.promise(() => runDoctor({ network: args.network, installationMethod, sandbox, remoteShell }))
+    const report = yield* Effect.promise(() =>
+      runDoctor({
+        network: args.network,
+        installationMethod,
+        sandbox,
+        remoteShell,
+        shell: typeof global.shell === "string" ? global.shell : undefined,
+      }),
+    )
     if (args.format === "json") process.stdout.write(JSON.stringify(report, null, 2) + "\n")
     else
       for (const check of report.checks)

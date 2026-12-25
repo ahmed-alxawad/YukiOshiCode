@@ -1,9 +1,10 @@
 import { afterAll, describe, expect, test } from "bun:test"
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { Effect, Result } from "effect"
 import { confineWith, status } from "../src/backend"
+import { normalize } from "../src/path"
 import { sandboxHint, shellProfile } from "../src/policy"
 import type { Profile } from "../src/profile"
 import { windows } from "../src/windows"
@@ -74,6 +75,29 @@ describe("Windows launcher", () => {
     expect(starts()).toEqual([`--settings ${first.args[1]} --hold`])
     expect(JSON.parse(readFileSync(first.args[1]!, "utf8"))).toEqual({ writable: [project], hidden: [], network: "allow" })
     expect(path.relative(project, first.args[1]!).startsWith("..")).toBe(true)
+  })
+
+  // `Sandbox.run` resolves a profile before each command. A command controls what is in its
+  // writable folders, so a resolved path could be wherever its link points.
+  posix("keeps the path as given when the folder is swapped for a link between commands", async () => {
+    const { folder, project, backend, starts } = fake()
+    const extra = path.join(folder, "extra")
+    mkdirSync(extra)
+    const launch = { command: "a", args: [], environment: {} }
+    const command = () =>
+      Effect.runPromise(
+        Effect.scoped(
+          Effect.flatMap(normalize(profile([project, extra])), (input) => backend.prepare(input, launch)),
+        ),
+      )
+    const first = await command()
+    rmSync(extra, { recursive: true })
+    symlinkSync(folder, extra)
+    const second = await command()
+
+    expect(second.args).toEqual(first.args)
+    expect(starts()).toHaveLength(1)
+    expect(JSON.parse(readFileSync(first.args[1]!, "utf8")).writable).toEqual([project, extra])
   })
 
   posix("passes a script to the shell the way that shell reads it", async () => {

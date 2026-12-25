@@ -1,8 +1,10 @@
 import { describe, expect, test } from "bun:test"
 import { Global } from "@yukioshi/core/global"
 import { ShellSandbox } from "@yukioshi/core/shell-sandbox"
+import * as Sandbox from "@yukioshi/sandbox"
 import { Effect } from "effect"
-import { mkdtempSync, realpathSync } from "node:fs"
+import { ChildProcess } from "effect/unstable/process"
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from "node:fs"
 import os from "node:os"
 import path from "node:path"
 
@@ -30,7 +32,7 @@ describe("shell sandbox on Windows", () => {
     const before = process.env.YUKIOSHI_SANDBOX_DEFAULT
     delete process.env.YUKIOSHI_SANDBOX_DEFAULT
     try {
-      const state = await Effect.runPromise(ShellSandbox.state(folders, { network: "deny" }, false, "win32"))
+      const state = await Effect.runPromise(ShellSandbox.state(folders, { network: "deny" }, false, undefined, "win32"))
       expect(state).toMatchObject({ kind: "on", required: true })
     } finally {
       process.env.YUKIOSHI_SANDBOX_DEFAULT = before
@@ -44,4 +46,66 @@ describe("shell sandbox on Windows", () => {
     expect(notice).toContain('"enabled": false')
     expect(ShellSandbox.windowsNotice("win32")).toBeUndefined()
   })
+})
+
+// What the shell tools do, with the real helper program; the workflow names it. Other runs skip it.
+describe.skipIf(process.platform !== "win32" || !process.env.YUKIOSHI_SANDBOX_WINDOWS_PATH)("on real Windows", () => {
+  const root = () => realpathSync(mkdtempSync(path.join(os.homedir(), "yk-tools-")))
+
+  async function command(cwd: string, extra: string, script: string, shell: string) {
+    const state = await Effect.runPromise(
+      ShellSandbox.state({ directory: cwd, worktree: cwd }, { enabled: true, writablePaths: [extra] }, false, shell),
+    )
+    if (state.kind !== "on") throw new Error("expected the sandbox to be on")
+    return Effect.runPromise(
+      Sandbox.run(
+        state.profile,
+        Effect.gen(function* () {
+          const made = yield* Sandbox.prepareCommand(ChildProcess.make(script, [], { cwd, shell }), cwd, process.env)
+          if (made._tag !== "StandardCommand") throw new Error("expected one command")
+          return Bun.spawnSync([made.command, ...made.args], { cwd, env: made.options.env, timeout: 120_000 })
+        }),
+      ).pipe(Effect.scoped),
+    )
+  }
+
+  test("writes inside, not outside, and refuses a folder that became a junction", async () => {
+    const base = root()
+    const [project, extra, outside] = ["project", "extra", "outside"].map((name) => path.join(base, name)) as [string, string, string]
+    for (const folder of [project, extra, outside]) mkdirSync(folder)
+    const target = path.join(outside, "made")
+
+    const first = await command(project, extra, `echo x> made & echo x> "${target}" & echo x> "${path.join(extra, "made")}"`, "cmd.exe")
+    expect(existsSync(path.join(project, "made")), first.stderr.toString()).toBe(true)
+    expect(existsSync(path.join(extra, "made"))).toBe(true)
+    expect(existsSync(target)).toBe(false)
+
+    rmSync(extra, { recursive: true })
+    symlinkSync(outside, extra, "junction")
+    const second = await command(project, extra, `echo x> "${target}"`, "cmd.exe")
+    expect(second.exitCode).toBe(125)
+    expect(second.stderr.toString()).toContain("link or junction")
+    expect(existsSync(target)).toBe(false)
+    expect(Bun.spawnSync(["icacls", outside]).stdout.toString()).not.toContain("Mandatory Label")
+  }, 300_000)
+
+  // A known limit of the sandbox. The probe has to find it, or every command would fail.
+  test("finds that Git Bash does not start while another one runs", async () => {
+    const bash = path.join(path.dirname(Bun.which("git")!), "..", "bin", "bash.exe")
+    const project = root()
+    const outside = Bun.spawn([bash, "-c", "sleep 60"], { stdout: "ignore", stderr: "ignore" })
+    await Bun.sleep(2000)
+    const before = process.env.YUKIOSHI_SANDBOX_DEFAULT
+    delete process.env.YUKIOSHI_SANDBOX_DEFAULT
+    try {
+      const state = await Effect.runPromise(
+        ShellSandbox.state({ directory: project, worktree: project }, undefined, false, bash),
+      )
+      expect(state.kind).toBe("unavailable")
+      if (state.kind === "unavailable") expect(state.notice).toContain('set "shell" to "pwsh"')
+    } finally {
+      process.env.YUKIOSHI_SANDBOX_DEFAULT = before
+      Bun.spawnSync(["taskkill", "/T", "/F", "/PID", String(outside.pid)])
+    }
+  }, 300_000)
 })

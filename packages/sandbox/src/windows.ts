@@ -102,7 +102,8 @@ export function windows(options: { helper?: () => string; settings?: () => strin
   const sessions = new Map<string, Promise<string>>()
 
   const session = (profile: Profile) => {
-    const requested = profile.filesystem.allowWrite.map((rule) => rule.path)
+    // Not the resolved paths: where one has become a link, the helper has to see that and refuse it.
+    const requested = (profile.filesystem.givenWrite ?? profile.filesystem.allowWrite).map((rule) => rule.path)
     const key = JSON.stringify(requested)
     const existing = sessions.get(key)
     if (existing) return existing
@@ -130,9 +131,10 @@ export function windows(options: { helper?: () => string; settings?: () => strin
         ? { available: true }
         : { available: false, reason: `${helper()} is missing; reinstall YukiOshi Code` },
     // The helper refuses a writable folder that is reached through a link, so paths stay as given.
-    probe: () => ({
-      command: process.env.ComSpec ?? "cmd.exe",
-      args: ["/c", "exit 0"],
+    probe: (shell) => ({
+      command: "exit 0",
+      args: [],
+      shell: shell ?? process.env.ComSpec ?? "cmd.exe",
       environment: process.env,
     }),
     prepare: (profile, launch) =>

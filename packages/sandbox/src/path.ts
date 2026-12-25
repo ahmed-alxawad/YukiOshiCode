@@ -81,6 +81,7 @@ export function normalize(profile: Profile): Effect.Effect<Profile, PlatformErro
       ...profile,
       filesystem: {
         allowWrite,
+        givenWrite: profile.filesystem.givenWrite ?? profile.filesystem.allowWrite,
         optionalWrite,
         denyWrite,
         denyRead,

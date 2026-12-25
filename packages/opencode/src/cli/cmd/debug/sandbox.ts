@@ -4,6 +4,7 @@ import { effectCmd } from "../../effect-cmd"
 import { InstanceState } from "@/effect/instance-state"
 import { sandboxState } from "@/tool/sandbox-profile"
 import * as ShellBackend from "@/tool/shell-backend"
+import { Shell } from "@yukioshi/core/shell"
 
 /** What happens to a shell command given the platform and whether the sandbox is on for it. */
 export function sandboxEffect(available: boolean, enabled: boolean, platform: NodeJS.Platform, notice?: string) {
@@ -21,11 +22,13 @@ export const sandboxReport = Effect.gen(function* () {
   const { Config } = yield* Effect.promise(() => import("@/config/config"))
   const config = yield* Config.Service
   const global = yield* config.getGlobal()
-  const settings = (yield* config.get()).sandbox
+  const merged = yield* config.get()
+  const settings = merged.sandbox
+  const shell = Shell.acceptable(typeof merged.shell === "string" ? merged.shell : undefined)
   const remote = typeof global.shell === "object" && ShellBackend.active(global.shell as ShellBackend.Config) !== undefined
-  const state = yield* sandboxState(yield* InstanceState.context, settings, remote)
+  const state = yield* sandboxState(yield* InstanceState.context, settings, remote, shell)
   const status = sandboxStatus()
-  const failure = state.kind === "on" ? yield* startFailure(state.profile) : undefined
+  const failure = state.kind === "on" ? yield* startFailure(state.profile, undefined, shell) : undefined
   return {
     status,
     state,

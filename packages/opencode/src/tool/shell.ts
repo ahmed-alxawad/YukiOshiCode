@@ -822,7 +822,8 @@ export const ShellTool = Tool.define(
                 throw new Error('Background shell is off. Turn it on with "background_shell": { "enabled": true } in the config.')
               }
               const settings = (yield* config.get()).sandbox
-              const state = yield* sandboxState(instanceCtx, settings, ShellBackend.active(backendConfig) !== undefined)
+              const remote = ShellBackend.active(backendConfig) !== undefined
+              const state = yield* sandboxState(instanceCtx, settings, remote, shell)
               const reason = state.kind === "on" ? params.outside_sandbox?.trim() : undefined
               yield* Effect.scoped(
                 Effect.gen(function* () {

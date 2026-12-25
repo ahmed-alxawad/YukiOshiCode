@@ -31,10 +31,10 @@ export interface Backend {
     proxy?: ProxyRuntime,
   ) => Effect.Effect<Launch, PlatformError.PlatformError, Scope.Scope>
   /**
-   * The command `startFailure` tries, for a backend that has no /bin/sh. Such a backend also takes
-   * the profile's paths as they are.
+   * The command `startFailure` tries, for a backend that has no /bin/sh. It goes through the shell
+   * that commands will use. Such a backend also takes the profile's paths as they are.
    */
-  readonly probe?: () => Launch
+  readonly probe?: (shell?: string) => Launch
 }
 
 /** Said wherever the Windows sandbox is described, so that nobody takes it for the one on Linux or macOS. */
@@ -172,14 +172,14 @@ export function prepareCommand(
  * Why the sandbox cannot run with this profile, or nothing when it can. It really starts a sandboxed
  * program: a backend that is installed can still be refused by the kernel or by the folders involved.
  */
-export function startFailure(profile: Profile, selected: Backend = backend) {
+export function startFailure(profile: Profile, selected: Backend = backend, shell?: string) {
   return Effect.gen(function* () {
     const normalized = selected.probe ? profile : yield* normalize(profile)
     const support = selected.support(normalized.network)
     if (!support.available) return support.reason ?? "the sandbox backend is unavailable"
     const launch = yield* selected.prepare(
       normalized,
-      selected.probe?.() ?? { command: "/bin/sh", args: ["-c", "exit 0"], cwd: "/", environment: {} },
+      selected.probe?.(shell) ?? { command: "/bin/sh", args: ["-c", "exit 0"], cwd: "/", environment: {} },
     )
     const result = spawnSync(launch.command, [...launch.args], {
       encoding: "utf8",

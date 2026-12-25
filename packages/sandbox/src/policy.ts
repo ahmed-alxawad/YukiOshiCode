@@ -222,10 +222,10 @@ const BLOCKED = [
   /cannot connect to the docker daemon|docker\.sock/i,
 ]
 
-const BLOCKED_ON_WINDOWS = [/access is denied/i, /access to the path .* is denied/i, /\bEPERM\b/]
+const BLOCKED_ON_WINDOWS = [/access is denied/i, /access to the path .* is denied/i, /\bEPERM\b/, /Win32 error 5\b/]
 
 const WINDOWS_HINT =
-  "The command ran inside the sandbox, which may be why it failed: only the project and the temporary folder in %TEMP% are writable, and programs run with fewer rights than usual."
+  "The command ran inside the sandbox, which may be why it failed: only the project and the temporary folder in %TEMP% are writable, and programs run with fewer rights than usual. Git Bash does not start in it while another Git Bash runs."
 
 const HINT =
   "The command ran inside the sandbox, which may be why it failed: only the project, $TMPDIR and package download caches are writable, private keys and sign-in data (~/.ssh, ~/.aws, ~/.gnupg) are hidden, and git config and hooks are read-only."

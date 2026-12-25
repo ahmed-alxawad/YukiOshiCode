@@ -243,8 +243,11 @@ try {
     foreach ($helper in Get-ChildItem -Path $extractedDir -Filter "yukioshi-sandbox-windows.*" -Recurse) {
         $helperPath = Join-Path $targetFolder $helper.Name
         if (Test-Path -Path $helperPath) {
-            Remove-Item -Path "$helperPath.old" -Force -ErrorAction SilentlyContinue
-            Move-Item -Path $helperPath -Destination "$helperPath.old" -Force
+            $old = "$helperPath.old"
+            Remove-Item -Path $old -Force -ErrorAction SilentlyContinue
+            # An earlier one that is still running cannot be removed.
+            if (Test-Path -Path $old) { $old = "$helperPath.old.$PID" }
+            Move-Item -Path $helperPath -Destination $old -Force
         }
         Copy-Item -Path $helper.FullName -Destination $helperPath -Force
     }

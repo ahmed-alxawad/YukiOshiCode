@@ -438,8 +438,10 @@ install_sandbox_helper() {
         [ -f "$helper" ] || continue
         local destination="${INSTALL_DIR}/${helper##*/}"
         if [ -e "$destination" ]; then
-            rm -f "$destination.old"
-            mv "$destination" "$destination.old"
+            local old="$destination.old"
+            # An earlier one that is still running cannot be removed.
+            rm -f "$old" 2>/dev/null || old="$destination.old.$$"
+            mv "$destination" "$old"
         fi
         cp "$helper" "$destination"
     done
