@@ -1,4 +1,5 @@
 import { Context, Effect, PlatformError } from "effect"
+import { isGitControlPath } from "./git"
 import { canonicalize, canonicalizeEntry, hasDeniedName, matches, normalize } from "./path"
 import type { Profile } from "./profile"
 import { withProxy } from "./proxy"
@@ -48,11 +49,13 @@ function assertTarget(
     const target = yield* resolve(path)
     if (
       profile.filesystem.denyWrite.some((rule) => matches(rule, target)) ||
-      hasDeniedName(target, profile.filesystem.denyNames)
+      hasDeniedName(target, profile.filesystem.denyNames) ||
+      (profile.filesystem.git !== undefined && isGitControlPath(target))
     ) {
       yield* Effect.fail(denied(path, method))
     }
-    if (!profile.filesystem.allowWrite.some((rule) => matches(rule, target))) {
+    const writable = [...profile.filesystem.allowWrite, ...(profile.filesystem.optionalWrite ?? [])]
+    if (!writable.some((rule) => matches(rule, target))) {
       yield* Effect.fail(denied(path, method))
     }
   })

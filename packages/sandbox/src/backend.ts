@@ -1,7 +1,9 @@
 import { Effect, PlatformError, Scope } from "effect"
 import { ChildProcess } from "effect/unstable/process"
 import { bubblewrap } from "./bubblewrap"
+import { spawnSync } from "node:child_process"
 import { current } from "./context"
+import { normalize } from "./path"
 import { assertProcessNetwork, networkEnvironment } from "./network"
 import type { Profile } from "./profile"
 import { seatbelt } from "./seatbelt"
@@ -162,6 +164,30 @@ export function prepareCommand(
       shell: false,
     })
   })
+}
+
+/**
+ * Why the sandbox cannot run with this profile, or nothing when it can. It really starts a sandboxed
+ * program: a backend that is installed can still be refused by the kernel or by the folders involved.
+ */
+export function startFailure(profile: Profile, selected: Backend = backend) {
+  return Effect.gen(function* () {
+    const normalized = yield* normalize(profile)
+    const support = selected.support(normalized.network)
+    if (!support.available) return support.reason ?? "the sandbox backend is unavailable"
+    const launch = yield* selected.prepare(normalized, {
+      command: "/bin/sh",
+      args: ["-c", "exit 0"],
+      cwd: "/",
+      environment: {},
+    })
+    const result = spawnSync(launch.command, [...launch.args], { encoding: "utf8", timeout: 10_000, cwd: launch.cwd })
+    if (result.status === 0) return undefined
+    return result.error?.message ?? (result.stderr.trim().slice(0, 300) || `exited with status ${result.status}`)
+  }).pipe(
+    Effect.scoped,
+    Effect.catch((error) => Effect.succeed(error.reason.description ?? error.message)),
+  )
 }
 
 export function backendSupport(network?: Profile["network"]) {

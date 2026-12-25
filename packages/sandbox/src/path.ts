@@ -72,11 +72,19 @@ export function normalize(profile: Profile): Effect.Effect<Profile, PlatformErro
       ? yield* canonicalize(profile.filesystem.temporaryDirectory)
       : undefined
 
+    const optionalWrite = yield* Effect.forEach(profile.filesystem.optionalWrite ?? [], normalizeRule)
+    const denyRead = yield* Effect.forEach(profile.filesystem.denyRead ?? [], canonicalize)
+    const git = profile.filesystem.git
+    const roots = yield* Effect.forEach(git?.roots ?? [], canonicalize)
+
     return {
       ...profile,
       filesystem: {
         allowWrite,
+        optionalWrite,
         denyWrite,
+        denyRead,
+        ...(git ? { git: { roots, home: git.home } } : {}),
         denyNames: profile.filesystem.denyNames,
         ...(temporaryDirectory === undefined ? {} : { temporaryDirectory }),
       },

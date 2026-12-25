@@ -9,6 +9,12 @@ export interface FilesystemProfile {
   readonly allowWrite: ReadonlyArray<PathRule>
   readonly denyWrite: ReadonlyArray<PathRule>
   readonly denyNames: ReadonlyArray<string>
+  /** Writable where possible: a folder that is missing or has a mount inside is left read-only. */
+  readonly optionalWrite?: ReadonlyArray<PathRule> | undefined
+  /** Folders and files a command may neither read nor write. */
+  readonly denyRead?: ReadonlyArray<string> | undefined
+  /** Keep the git places that start programs read-only under these roots. */
+  readonly git?: { readonly roots: ReadonlyArray<string>; readonly home: string } | undefined
   readonly temporaryDirectory?: string | undefined
 }
 

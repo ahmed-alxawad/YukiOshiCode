@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs"
 import { Effect } from "effect"
 import type { Backend, Launch, Support } from "./backend"
+import { gitProtection } from "./git"
 import type { PathRule, Profile } from "./profile"
 import { base } from "./seatbelt-base"
 import { networkPolicy } from "./seatbelt-network"
@@ -33,12 +34,24 @@ function exclude(rule: PathRule, key: string) {
 
 function policy(profile: Profile, proxy?: ProxyRuntime) {
   const params: Array<Param> = []
-  const allow = profile.filesystem.allowWrite.map((rule, index) => {
+  const git = gitProtection(profile.filesystem.git?.roots ?? [], profile.filesystem.git?.home ?? "")
+  const literal = (value: string): PathRule => ({ path: value, kind: "literal" })
+  const subtree = (value: string): PathRule => ({ path: value, kind: "subtree" })
+  const writable = [
+    ...profile.filesystem.allowWrite,
+    ...(profile.filesystem.optionalWrite ?? []),
+    ...git.writable.map(subtree),
+  ]
+  const allow = writable.map((rule, index) => {
     const key = `ALLOW_WRITE_${index}`
     params.push({ key, value: rule.path })
     return filter(rule, key)
   })
-  const deny = profile.filesystem.denyWrite.flatMap((rule, index) => {
+  const deny = [
+    ...profile.filesystem.denyWrite,
+    ...git.readonly.map(subtree),
+    ...git.absent.map(subtree),
+  ].flatMap((rule, index) => {
     const key = `DENY_WRITE_${index}`
     params.push({ key, value: rule.path })
     return exclude(rule, key)
@@ -48,12 +61,24 @@ function policy(profile: Profile, proxy?: ProxyRuntime) {
     allow.length === 0
       ? ""
       : `(allow file-write*\n  (require-all\n    (require-any ${allow.join(" ")})\n    ${[...deny, ...names].join("\n    ")}\n  )\n)`
+  // Later rules win, so these close what the rules above opened.
+  const last = [
+    ...git.pinned.map((value, index) => {
+      params.push({ key: `PINNED_${index}`, value })
+      return `(deny file-write-unlink ${filter(literal(value), `PINNED_${index}`)})`
+    }),
+    ...(profile.filesystem.denyRead ?? []).map((value, index) => {
+      params.push({ key: `HIDDEN_${index}`, value })
+      return `(deny file-read* file-write* ${filter(subtree(value), `HIDDEN_${index}`)})`
+    }),
+  ]
   return {
     value: [
       base,
       networkPolicy(profile, proxy),
       "; reads are not confined by the file-level sandbox\n(allow file-read*)",
       write,
+      ...last,
     ].join("\n"),
     params,
   }

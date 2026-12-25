@@ -1,10 +1,11 @@
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
-import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs"
+import { existsSync, readFileSync, readdirSync, realpathSync, rmSync, statSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { Effect, PlatformError } from "effect"
 import type { Backend, Launch, Support } from "./backend"
+import { gitProtection, type GitProtection } from "./git"
 import type { PathRule, Profile } from "./profile"
 import type { ProxyRuntime } from "./proxy"
 
@@ -188,6 +189,24 @@ function overlaps(allow: ReadonlyArray<PathRule>, target: string) {
   return allow.some((rule) => beneath(rule.path, target) || beneath(target, rule.path))
 }
 
+/** Folders that are bound only if they can be: a mount inside one must not stop every command. */
+function extra(rules: ReadonlyArray<PathRule>, mounts: ReadonlyArray<string>) {
+  return rules
+    .filter(exists)
+    .filter((rule) => !mounts.some((mount) => mount !== rule.path && beneath(rule.path, mount)))
+}
+
+/** Arguments that empty a hidden folder or file. They come last, so nothing binds it back. */
+function hidden(paths: ReadonlyArray<string>) {
+  return paths
+    .filter((target) => existsSync(target))
+    .flatMap((target) =>
+      statSync(target).isDirectory()
+        ? ["--tmpfs", target, "--remount-ro", target]
+        : ["--ro-bind", "/dev/null", target],
+    )
+}
+
 export function hostSocketMasks(
   allow: ReadonlyArray<PathRule>,
   network: Profile["network"]["mode"],
@@ -222,9 +241,20 @@ export function generate(
   executable: string,
   mounts = process.platform === "linux" ? mountpoints() : [],
   proxy?: ProxyRuntime,
+  git: GitProtection = protection(profile),
 ): Launch {
-  const allow = writable(profile)
-  validate(allow, executable, mounts)
+  const required = writable(profile)
+  validate(required, executable, mounts)
+  const optional = extra(
+    [
+      ...(profile.filesystem.optionalWrite ?? []),
+      ...git.writable.map((target) => ({ path: target, kind: "subtree" as const })),
+    ],
+    mounts,
+  )
+  const allow = [...required, ...optional].sort((a, b) => a.path.length - b.path.length)
+  if (allow.some((rule) => beneath(rule.path, executable)))
+    throw new Error(`Bubblewrap executable is writable by the sandbox profile: ${executable}`)
   const worker = profile.network.mode === "proxy" ? relay() : undefined
   const filter = profile.network.mode === "proxy" ? seccomp() : undefined
   if (profile.network.mode === "proxy" && (!proxy?.socket || !worker || !filter)) {
@@ -249,10 +279,15 @@ export function generate(
   ]
 
   for (const rule of allow) args.push("--bind", rule.path, rule.path)
-  for (const target of protectedPaths(profile, allow)) args.push("--ro-bind", target, target)
+  // A folder that is a mount point cannot be renamed or removed, and so not replaced.
+  for (const target of [...git.pinned].sort((a, b) => a.length - b.length)) {
+    if (allow.some((rule) => beneath(rule.path, target))) args.push("--bind", target, target)
+  }
+  for (const target of [...protectedPaths(profile, required), ...git.readonly]) args.push("--ro-bind", target, target)
   const masks = hostSocketMasks(allow, profile.network.mode, launch.environment)
   for (const dir of masks.dirs) args.push("--tmpfs", dir)
   for (const file of masks.files) args.push("--ro-bind", "/dev/null", file)
+  args.push(...hidden(profile.filesystem.denyRead ?? []))
   if (proxy?.socket) args.push("--ro-bind", proxy.socket, proxy.socket)
   args.push("--proc", "/proc")
   if (launch.cwd) args.push("--chdir", launch.cwd)
@@ -270,6 +305,11 @@ export function generate(
     command: executable,
     args,
   }
+}
+
+function protection(profile: Profile) {
+  const git = profile.filesystem.git
+  return gitProtection(git?.roots ?? [], git?.home ?? "")
 }
 
 function bundled() {
@@ -413,11 +453,23 @@ function setup(cause: unknown, launch: Launch) {
 export const bubblewrap: Backend = {
   support,
   prepare: (profile, launch, proxy) =>
-    Effect.try({
-      try: () => {
-        const selected = selection()
-        return selected.executable ? generate(profile, launch, selected.executable, undefined, proxy) : launch
-      },
-      catch: (cause) => setup(cause, launch),
+    Effect.gen(function* () {
+      const selected = selection()
+      const executable = selected.executable
+      if (!executable) return launch
+      const prepared = yield* Effect.try({
+        try: () => {
+          const git = protection(profile)
+          return { git, launch: generate(profile, launch, executable, undefined, proxy, git) }
+        },
+        catch: (cause) => setup(cause, launch),
+      })
+      // A file cannot be locked before it exists, so one the command planted is removed when it ends.
+      yield* Effect.addFinalizer(() =>
+        Effect.sync(() => {
+          for (const target of prepared.git.absent) rmSync(target, { force: true, recursive: true })
+        }),
+      )
+      return prepared.launch
     }),
 }
