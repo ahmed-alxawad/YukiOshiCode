@@ -191,6 +191,9 @@ Inside the sandbox:
 - **Sign-in files, hidden too:** `~/.netrc`, `~/.git-credentials`,
   `~/.config/git/credentials`, gh's `hosts.yml`, `~/.docker/config.json`,
   `~/.kube/config`, `~/.pypirc`, and `~/.npmrc` if it holds a token or password.
+  Also where a variable moved them: `XDG_CONFIG_HOME`, `GH_CONFIG_DIR`,
+  `DOCKER_CONFIG`, `KUBECONFIG`, `NPM_CONFIG_USERCONFIG`,
+  `AWS_SHARED_CREDENTIALS_FILE` and `GNUPGHOME`.
   A command that needs one fails; the model is told that it has to run outside
   the sandbox, which asks you. To let sandboxed commands read a file, list it in
   your global config: `"sandbox": { "readablePaths": ["~/.netrc"] }`. A project's

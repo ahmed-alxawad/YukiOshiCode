@@ -100,13 +100,32 @@ const SIGN_IN_FILES = [
 // .npmrc often holds only harmless settings. A value taken from a variable is not a secret in the file.
 const NPM_SECRET = /^[^#;\n]*(_authToken|_auth|_password)\s*=\s*(?!\s|"?\$\{)\S/m
 
-function holdsSecret(file: string) {
-  if (path.basename(file) !== ".npmrc") return true
+function holdsSecret(file: string, npmSettings: string | undefined) {
+  if (path.basename(file) !== ".npmrc" && file !== npmSettings) return true
   try {
     return NPM_SECRET.test(readFileSync(file, "utf8"))
   } catch {
     // What cannot be read here cannot be judged, so it stays hidden.
     return true
+  }
+}
+
+type Variables = Readonly<Record<string, string | undefined>>
+
+/** The same files and key folders where a variable of the user puts them, for example `KUBECONFIG`. */
+function movedSignIns(env: Variables) {
+  const below = (name: string, ...parts: string[]) => (env[name] ? [path.join(env[name], ...parts)] : [])
+  return {
+    files: [
+      ...below("XDG_CONFIG_HOME", "git", "credentials"),
+      ...below("XDG_CONFIG_HOME", "gh", "hosts.yml"),
+      ...below("GH_CONFIG_DIR", "hosts.yml"),
+      ...below("DOCKER_CONFIG", "config.json"),
+      ...(env.KUBECONFIG ?? "").split(path.delimiter),
+      ...below("NPM_CONFIG_USERCONFIG"),
+      ...below("AWS_SHARED_CREDENTIALS_FILE"),
+    ].filter(path.isAbsolute),
+    folders: below("GNUPGHOME").filter(path.isAbsolute),
   }
 }
 
@@ -116,7 +135,9 @@ export function hiddenReads(
   data: string | undefined,
   platform: NodeJS.Platform = process.platform,
   readable: ReadonlyArray<string> = [],
+  env: Variables = {},
 ) {
+  const moved = movedSignIns(env)
   const fixed = [".ssh", ".aws", ".gnupg", ...(platform === "darwin" ? BROWSERS.darwin : BROWSERS.linux)].map((name) =>
     path.join(home, name),
   )
@@ -134,10 +155,10 @@ export function hiddenReads(
       return []
     }
   })()
-  const signIns = SIGN_IN_FILES.map((name) => path.join(home, name)).filter(
-    (file) => !readable.includes(file) && existsSync(file) && holdsSecret(file),
+  const signIns = [...SIGN_IN_FILES.map((name) => path.join(home, name)), ...moved.files].filter(
+    (file) => !readable.includes(file) && existsSync(file) && holdsSecret(file, env.NPM_CONFIG_USERCONFIG),
   )
-  return [...[...fixed, ...own, ...(agents ? [agents] : [])].filter((target) => existsSync(target)), ...signIns]
+  return [...[...fixed, ...moved.folders, ...own, ...(agents ? [agents] : [])].filter((target) => existsSync(target)), ...signIns]
 }
 
 export interface PolicyInput {
@@ -194,7 +215,7 @@ export function shellProfile(input: PolicyInput): Profile {
       allowWrite: [...input.project, ...input.writable, input.temporary, ...(sandboxCache ? [sandboxCache] : [])].map(subtree),
       optionalWrite: cacheWrites(input.home, platform),
       denyWrite: input.protected.map(subtree),
-      denyRead: hiddenReads(input.home, input.data, platform, input.readable),
+      denyRead: hiddenReads(input.home, input.data, platform, input.readable, input.env ?? process.env),
       denyNames: [],
       reopen: [...(input.reopen ?? []), ...(sandboxCache ? [sandboxCache] : [])].map(subtree),
       git: { roots: [...input.project, ...(input.checkouts ?? [])], home: input.home },

@@ -77,6 +77,57 @@ describe("sign-in files", () => {
     expect(await cat(".pypirc", [path.join(home, ".netrc")])).toBe("")
   })
 
+  test("sign-in files that a variable moved elsewhere are hidden too", () => {
+    const moved = {
+      XDG_CONFIG_HOME: path.join(home, "cfg"),
+      GH_CONFIG_DIR: path.join(home, "gh"),
+      DOCKER_CONFIG: path.join(home, "docker"),
+      KUBECONFIG: [path.join(home, "kube-a"), path.join(home, "kube-b")].join(path.delimiter),
+      NPM_CONFIG_USERCONFIG: path.join(home, "npm-settings"),
+      AWS_SHARED_CREDENTIALS_FILE: path.join(home, "aws-keys"),
+      GNUPGHOME: path.join(home, "keys"),
+    }
+    const expected = [
+      put("cfg/git/credentials"),
+      put("cfg/gh/hosts.yml"),
+      put("gh/hosts.yml"),
+      put("docker/config.json"),
+      put("kube-a"),
+      put("kube-b"),
+      put("npm-settings", "//registry.example.invalid/:_authToken=abc"),
+      put("aws-keys"),
+      path.dirname(put("keys/private.key")),
+    ]
+    const hidden = hiddenReads(home, undefined, process.platform, [], moved)
+    expect(expected.filter((file) => !hidden.includes(file))).toEqual([])
+    expect(hiddenReads(home, undefined, process.platform, [expected[4]!], moved)).not.toContain(expected[4])
+    put("npm-settings", "save-exact=true")
+    expect(hiddenReads(home, undefined, process.platform, [], moved)).not.toContain(expected[6])
+    // A variable without a full path names no file that can be hidden, and an empty one names none.
+    expect(hiddenReads(home, undefined, process.platform, [], { KUBECONFIG: "", GNUPGHOME: "keys" })).toEqual(
+      hiddenReads(home, undefined),
+    )
+  })
+
+  test("the variables of the running program count when none are given", () => {
+    const before = process.env.KUBECONFIG
+    process.env.KUBECONFIG = put("kube-running")
+    try {
+      const profile = shellProfile({
+        project: [project],
+        writable: [],
+        protected: [],
+        temporary: path.join(base, "tmp"),
+        home,
+        network: "allow",
+      })
+      expect(profile.filesystem.denyRead).toContain(path.join(home, "kube-running"))
+    } finally {
+      if (before === undefined) delete process.env.KUBECONFIG
+      else process.env.KUBECONFIG = before
+    }
+  })
+
   test(".npmrc is hidden only when it holds a token or password", () => {
     expect(npmrc("registry=https://example.invalid/\nsave-exact=true\n")).toBe(false)
     expect(npmrc("//registry.example.invalid/:_authToken=${NPM_TOKEN}\n")).toBe(false)
