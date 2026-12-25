@@ -12,6 +12,8 @@ import { Flag } from "@yukioshi/core/flag/flag"
 import { FSUtil } from "@yukioshi/core/fs-util"
 import { withTransientReadRetry } from "@/util/effect-http-client"
 import { Global } from "@yukioshi/core/global"
+import { ConfigMarkdown } from "@yukioshi/core/config/markdown"
+import { Glob } from "@yukioshi/core/util/glob"
 import type { MessageID } from "./schema"
 
 function extract(messages: SessionV1.WithParts[]) {
@@ -107,6 +109,35 @@ const layer: Layer.Layer<
 
     const read = Effect.fnUntraced(function* (filepath: string) {
       return yield* fs.readFileString(filepath).pipe(Effect.catch(() => Effect.succeed("")))
+    })
+
+    // Rule files in .yukioshi/rules/*.md apply to the files whose project-relative path matches their
+    // `paths` list. They are text, read the same way as AGENTS.md, so a project gets nothing from them
+    // that its instruction file does not already give it.
+    const rules = Effect.fnUntraced(function* (target: string) {
+      if (Flag.YUKIOSHI_DISABLE_PROJECT_CONFIG) return []
+      const ctx = yield* InstanceState.context
+      const root = ctx.worktree !== "/" ? ctx.worktree : ctx.directory
+      const relativeTarget = path.relative(root, target).split(path.sep).join("/")
+      if (relativeTarget === "" || relativeTarget.startsWith("..") || path.isAbsolute(relativeTarget)) return []
+
+      const files = yield* fs
+        .glob(".yukioshi/rules/*.md", { cwd: root, absolute: true, include: "file" })
+        .pipe(Effect.catch(() => Effect.succeed([] as string[])))
+      const matched: { filepath: string; content: string }[] = []
+      for (const file of files) {
+        if (!(yield* inProject(file))) continue
+        const parsed = ConfigMarkdown.parseOption(yield* read(file))
+        const patterns = parsed?.data.paths
+        if (!parsed || !Array.isArray(patterns) || !patterns.every((pattern) => typeof pattern === "string")) {
+          yield* Effect.logWarning("rule file skipped: its frontmatter needs a `paths` list of globs", { file })
+          continue
+        }
+        if (patterns.some((pattern) => Glob.match(pattern, relativeTarget))) {
+          matched.push({ filepath: path.resolve(file), content: parsed.content })
+        }
+      }
+      return matched
     })
 
     const fetch = Effect.fnUntraced(function* (url: string) {
@@ -206,6 +237,18 @@ const layer: Layer.Layer<
       const s = yield* InstanceState.get(state)
       const root = path.resolve(yield* InstanceState.directory)
 
+      // Each instruction file is attached at most once per message.
+      const claim = (file: string) => {
+        let set = s.claims.get(messageID)
+        if (!set) {
+          set = new Set()
+          s.claims.set(messageID, set)
+        }
+        if (set.has(file)) return false
+        set.add(file)
+        return true
+      }
+
       const target = path.resolve(filepath)
       let current = path.dirname(target)
 
@@ -217,23 +260,22 @@ const layer: Layer.Layer<
           continue
         }
 
-        let set = s.claims.get(messageID)
-        if (!set) {
-          set = new Set()
-          s.claims.set(messageID, set)
-        }
-        if (set.has(found)) {
+        if (!claim(found)) {
           current = path.dirname(current)
           continue
         }
 
-        set.add(found)
         const content = yield* read(found)
         if (content) {
           results.push({ filepath: found, content: `Instructions from: ${found}\n${content}` })
         }
 
         current = path.dirname(current)
+      }
+
+      for (const rule of yield* rules(target)) {
+        if (rule.filepath === target || already.has(rule.filepath) || !claim(rule.filepath)) continue
+        results.push({ filepath: rule.filepath, content: `Instructions from: ${rule.filepath}\n${rule.content}` })
       }
 
       return results

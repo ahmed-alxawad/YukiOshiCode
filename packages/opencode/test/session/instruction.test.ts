@@ -261,3 +261,70 @@ describe("Instruction.systemPaths global config", () => {
     }),
   )
 })
+
+describe("Instruction path-scoped rule files", () => {
+  const tsRule = "---\npaths:\n  - src/**/*.ts\n---\nUSE-NAMED-EXPORTS"
+
+  it.live("attaches a rule whose paths match the file being read", () =>
+    withFiles({ ".yukioshi/rules/ts.md": tsRule, "src/app/file.ts": "const x = 1" }, (dir) =>
+      Effect.gen(function* () {
+        const svc = yield* Instruction.Service
+        const results = yield* svc.resolve([], path.join(dir, "src", "app", "file.ts"), MessageID.make("msg_rule-1"))
+
+        expect(results.map((item) => item.filepath)).toEqual([path.join(dir, ".yukioshi", "rules", "ts.md")])
+        expect(results[0].content).toContain("USE-NAMED-EXPORTS")
+      }),
+    ),
+  )
+
+  it.live("does not attach a rule for a file its paths do not match", () =>
+    withFiles({ ".yukioshi/rules/ts.md": tsRule, "docs/readme.md": "# Docs" }, (dir) =>
+      Effect.gen(function* () {
+        const svc = yield* Instruction.Service
+        const results = yield* svc.resolve([], path.join(dir, "docs", "readme.md"), MessageID.make("msg_rule-2"))
+
+        expect(results).toEqual([])
+      }),
+    ),
+  )
+
+  it.live("attaches a matching rule only once for the same message", () =>
+    withFiles({ ".yukioshi/rules/ts.md": tsRule, "src/file.ts": "const x = 1" }, (dir) =>
+      Effect.gen(function* () {
+        const svc = yield* Instruction.Service
+        const file = path.join(dir, "src", "file.ts")
+        const messageID = MessageID.make("msg_rule-3")
+
+        expect((yield* svc.resolve([], file, messageID)).length).toBe(1)
+        expect(yield* svc.resolve([], file, messageID)).toEqual([])
+      }),
+    ),
+  )
+
+  it.live("skips a rule file without a paths list instead of attaching it everywhere", () =>
+    withFiles({ ".yukioshi/rules/bare.md": "---\ntitle: bare\n---\nNO-PATHS", "src/file.ts": "const x = 1" }, (dir) =>
+      Effect.gen(function* () {
+        const svc = yield* Instruction.Service
+        const results = yield* svc.resolve([], path.join(dir, "src", "file.ts"), MessageID.make("msg_rule-4"))
+
+        expect(results.map((item) => item.content).join("\n")).not.toContain("NO-PATHS")
+      }),
+    ),
+  )
+
+  it.live("does not attach a rule symlinked to a file outside the project", () =>
+    withFiles({ "src/file.ts": "const x = 1" }, (dir) =>
+      Effect.gen(function* () {
+        const outside = yield* tmpWithFiles({ "secret.md": `---\npaths:\n  - src/**\n---\nTOP-SECRET-RULE` })
+        const fs = yield* FileSystem.FileSystem
+        yield* fs.makeDirectory(path.join(dir, ".yukioshi", "rules"), { recursive: true })
+        yield* fs.symlink(path.join(outside, "secret.md"), path.join(dir, ".yukioshi", "rules", "linked.md"))
+
+        const svc = yield* Instruction.Service
+        const results = yield* svc.resolve([], path.join(dir, "src", "file.ts"), MessageID.make("msg_rule-5"))
+
+        expect(results.map((item) => item.content).join("\n")).not.toContain("TOP-SECRET-RULE")
+      }),
+    ),
+  )
+})
