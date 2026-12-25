@@ -47,7 +47,7 @@ function assertAbsolutePath(value: string, name: string): void {
   }
 }
 
-function xmlEscape(value: string): string {
+export function xmlEscape(value: string): string {
   return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -143,7 +143,7 @@ export function launchctlBootoutArgs(uid: number, plistPath: string): string[] {
   return ["bootout", `gui/${uid}`, plistPath]
 }
 
-function launchdEnvironment(home: string, pathEnv: string, extraEnv: Record<string, string>): Record<string, string> {
+export function launchdEnvironment(home: string, pathEnv: string, extraEnv: Record<string, string>): Record<string, string> {
   assertPlistText(pathEnv, "PATH")
   const result: Record<string, string> = { PATH: pathEnv, HOME: home }
   for (const [name, value] of Object.entries(extraEnv)) {
