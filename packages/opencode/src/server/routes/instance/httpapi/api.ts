@@ -7,6 +7,7 @@ import { Integration } from "@yukioshi/core/integration"
 import { SkillV2 } from "@yukioshi/core/skill"
 import { InstanceDisposed } from "@/server/event"
 import { Question } from "@/question"
+import { AgentSetupApi } from "./groups/agent-setup"
 import { ConfigApi } from "./groups/config"
 import { ControlApi } from "./groups/control"
 import { ControlPlaneApi } from "./groups/control-plane"
@@ -59,6 +60,7 @@ export const RootHttpApi = HttpApi.make("opencode-root")
   .middleware(Authorization)
 
 export const InstanceHttpApi = HttpApi.make("opencode-instance")
+  .addHttpApi(AgentSetupApi)
   .addHttpApi(ConfigApi)
   .addHttpApi(ExperimentalApi)
   .addHttpApi(FileApi)
