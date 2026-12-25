@@ -293,16 +293,16 @@ impl Harness {
     pub async fn new() -> Self {
         let clock = Arc::new(ManualClock(AtomicU64::new(1_000_000)));
         let folder = Arc::new(tempfile::tempdir().unwrap());
-        Self::with(Arc::default(), clock, folder).await
+        Self::with(Arc::default(), clock, folder, Arc::new(AtomicBool::new(false))).await
     }
 
     async fn with(
         store: Arc<MemStore>,
         clock: Arc<ManualClock>,
         folder: Arc<tempfile::TempDir>,
+        terminal_open: Arc<AtomicBool>,
     ) -> Self {
         let (opened, agents) = mpsc::unbounded_channel();
-        let terminal_open = Arc::new(AtomicBool::new(false));
         let adapter = Arc::new(FakeAdapter {
             opened,
             fail_open: Mutex::default(),
@@ -336,13 +336,13 @@ impl Harness {
             fail_saves: Mutex::default(),
             damaged: Mutex::new(self.store.damaged.lock().unwrap().clone()),
         });
-        Self::with(store, self.clock, self.folder).await
+        Self::with(store, self.clock, self.folder, self.terminal_open).await
     }
 
     /// Ends this backend and starts the next one on the same data.
     pub async fn restart(self) -> Self {
         soon(self.engine.shutdown()).await;
-        Self::with(self.store, self.clock, self.folder).await
+        Self::with(self.store, self.clock, self.folder, self.terminal_open).await
     }
 
     pub async fn call_as(

@@ -381,7 +381,32 @@ impl Actor {
     async fn restore_running(&mut self, id: &str) {
         // The agent asks again when it goes on.
         self.close_requests(id).await;
+        if self.open_in_terminal(id).await {
+            // Resuming it here would be a second program on the same session.
+            let text = "its agent is still open in a terminal; send a message after it ends";
+            self.notice(id, Level::Info, text).await;
+            self.set_state(id, JobState::Idle).await;
+            return;
+        }
         self.enqueue(id).await;
+    }
+
+    /// Whether a terminal still has the job's session open. When that cannot be told, the job is
+    /// resumed as before, and the reason is logged.
+    async fn open_in_terminal(&self, id: &str) -> bool {
+        let Some(terminals) = &self.parts.in_terminal else { return false };
+        let Some(session) =
+            self.jobs.get(id).and_then(|job| job.record.info.native_session_id.clone())
+        else {
+            return false;
+        };
+        match terminals.holds(&session).await {
+            Ok(held) => held,
+            Err(error) => {
+                tracing::warn!(job = %id, %error, "cannot tell whether a terminal has the session");
+                false
+            }
+        }
     }
 
     async fn run(mut self, mut queue: mpsc::Receiver<Message>) {
