@@ -33,8 +33,9 @@ const QUEUED_OUTPUT: usize = 64;
 const RESUME_LOOKS: u32 = 10;
 const RESUME_LOOK: Duration = Duration::from_millis(100);
 
-/// One lock per terminal: a program that reads nothing blocks only its own input.
-type Typists = Arc<Mutex<HashMap<String, Arc<Mutex<AttachInput>>>>>;
+/// One lock per terminal. Callers wait for it without holding a thread of the blocking pool, so a
+/// program that reads nothing ties up one thread, and only for its own input.
+type Typists = Arc<Mutex<HashMap<String, Arc<tokio::sync::Mutex<AttachInput>>>>>;
 
 pub struct Terminals {
     dir: PathBuf,
@@ -42,6 +43,9 @@ pub struct Terminals {
     /// The attachment that may type, by terminal.
     typists: Typists,
     attached: Arc<AtomicUsize>,
+    /// Held while a terminal is opened and while the records are pruned, so that a pruning never
+    /// removes the record of a terminal that is being opened.
+    records: tokio::sync::Mutex<()>,
 }
 
 #[derive(Deserialize)]
@@ -193,7 +197,13 @@ impl Terminals {
         let holder = program
             .map_err(|error| format!("cannot find the backend program: {error}"))
             .and_then(|program| Holder::new(dir, program).map_err(|error| error.to_string()));
-        Self { dir: dir.to_path_buf(), holder, typists: Arc::default(), attached: Arc::default() }
+        Self {
+            dir: dir.to_path_buf(),
+            holder,
+            typists: Arc::default(),
+            attached: Arc::default(),
+            records: tokio::sync::Mutex::default(),
+        }
     }
 
     /// The agent session a terminal was opened for, kept beside the terminal so that it still
@@ -213,6 +223,36 @@ impl Terminals {
         }
     }
 
+    /// Removes the records of terminals that are not listed any more: their holder has ended, and
+    /// nothing else would ever remove them.
+    fn forget_records(&self, listed: &[terminal::TerminalInfo]) -> Result<(), RpcError> {
+        let entries = match fs::read_dir(&self.dir) {
+            Ok(entries) => entries,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+            Err(error) => return Err(RpcError::new(RpcError::INTERNAL, error.to_string())),
+        };
+        for entry in entries {
+            let entry =
+                entry.map_err(|error| RpcError::new(RpcError::INTERNAL, error.to_string()))?;
+            let name = entry.file_name();
+            let Some(id) = name.to_str().and_then(|name| name.strip_suffix(".session")) else {
+                continue;
+            };
+            if listed.iter().any(|info| info.id == id) {
+                continue;
+            }
+            match fs::remove_file(entry.path()) {
+                Ok(()) => {}
+                Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+                Err(error) => {
+                    let message = format!("cannot remove the record of terminal {id}: {error}");
+                    return Err(RpcError::new(RpcError::INTERNAL, message));
+                }
+            }
+        }
+        Ok(())
+    }
+
     fn holder(&self) -> Result<Holder, RpcError> {
         if cfg!(windows) {
             let message = "terminals work on Linux and macOS only for now";
@@ -222,6 +262,7 @@ impl Terminals {
     }
 
     async fn open(&self, open: Open) -> Result<Value, RpcError> {
+        let _records = self.records.lock().await;
         let holder = self.holder()?;
         if !open.cwd.is_absolute() {
             return Err(invalid("cwd must be a full path"));
@@ -282,7 +323,7 @@ impl Terminals {
         let controls = attachment.controls();
         let (mut output, input) = attachment.split().map_err(failed)?;
         let id = attach.terminal;
-        let typist = Arc::new(Mutex::new(input));
+        let typist = Arc::new(tokio::sync::Mutex::new(input));
         if controls && let Ok(mut typists) = self.typists.lock() {
             typists.insert(id.clone(), typist.clone());
         }
@@ -327,13 +368,9 @@ impl Terminals {
         let bytes = STANDARD.decode(&input.data).map_err(|_| invalid("data must be base64"))?;
         let typists = self.typists.clone();
         let typist = typists.lock().ok().and_then(|map| map.get(&input.terminal).cloned());
-        blocking(move || {
-            let typist = typist.ok_or(TerminalError::ReadOnly)?;
-            let mut typist =
-                typist.lock().map_err(|_| TerminalError::Holder("a lock is broken".into()))?;
-            typist.send(&bytes)
-        })
-        .await?;
+        let typist = typist.ok_or_else(|| failed(TerminalError::ReadOnly))?;
+        let mut typist = typist.lock_owned().await;
+        blocking(move || typist.send(&bytes)).await?;
         Ok(Value::Null)
     }
 }
@@ -379,13 +416,34 @@ impl Handler for Terminals {
 #[async_trait]
 impl InTerminal for Terminals {
     async fn holds(&self, session: &str) -> Result<bool, RpcError> {
+        let _records = self.records.lock().await;
         let holder = self.holder()?;
         let listed = blocking(move || terminal::list(&holder)).await?;
+        self.forget_records(&listed)?;
         for info in listed.iter().filter(|info| info.exit.is_none()) {
             if self.recorded(&info.id)?.as_deref() == Some(session) {
                 return Ok(true);
             }
         }
         Ok(false)
+    }
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn the_record_of_an_ended_terminal_is_removed_and_others_stay() {
+        let folder = tempfile::tempdir().unwrap();
+        let gone = "0".repeat(32);
+        fs::write(folder.path().join(format!("{gone}.session")), "session-1").unwrap();
+        fs::write(folder.path().join("notes.txt"), "keep").unwrap();
+        let terminals = Terminals::new(folder.path(), Ok(PathBuf::from("/bin/true")));
+
+        assert!(!terminals.holds("session-1").await.unwrap());
+
+        assert!(!folder.path().join(format!("{gone}.session")).exists());
+        assert!(folder.path().join("notes.txt").exists());
     }
 }
