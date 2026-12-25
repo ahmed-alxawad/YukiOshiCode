@@ -116,8 +116,9 @@ fn removes_the_label_of_a_run_that_was_killed() {
     assert!(!labelled(&fixture.inside));
 }
 
-/// The command controls what is in its writable folders. If it could point one of them
-/// elsewhere, the next run would label that place.
+/// A command controls what is in its writable folders. If one of them pointed elsewhere, the
+/// next run would label that place. Windows does not let the command make such a junction; the
+/// program refuses one however it came to be.
 #[test]
 fn refuses_a_writable_folder_that_was_turned_into_a_junction() {
     let fixture = Fixture::new();
@@ -131,10 +132,11 @@ fn refuses_a_writable_folder_that_was_turned_into_a_junction() {
             .output()
             .unwrap()
     };
-    let swap = format!("rmdir /s /q tmp && mklink /J tmp \"{}\"", fixture.outside.display());
-    assert_success(&run(&swap));
-    assert!(temp.symlink_metadata().unwrap().is_symlink(), "the command made no junction");
+    let link = format!("mklink /J tmp \"{}\"", fixture.outside.display());
+    run(&format!("rmdir /s /q tmp && {link}"));
+    assert!(!temp.exists(), "the command made a junction to a folder it was not given");
 
+    assert_success(&unsandboxed(&link, &fixture.inside).output().unwrap());
     let next = run(&format!("del /f /q \"{}\"", fixture.outside.join("file").display()));
     assert_eq!(next.status.code(), Some(125), "{}", text(&next.stderr));
     assert!(!labelled(&fixture.outside));
