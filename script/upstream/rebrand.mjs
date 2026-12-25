@@ -136,7 +136,7 @@ function lower(pre, post, line, ext) {
   // Bare identifier in code.
   if (!prose && !comment) {
     // A variable called opencode keeps its name where it is called, typed or passed on, as where it is declared.
-    if (!/["'`#]/.test(pre) && (/^\(/.test(post) || /^>/.test(post) || /^\?\./.test(post) || /\?\.$/.test(pre) || /\btypeof $/.test(pre) || (/\w: $/.test(pre) && /^\s*[,})]/.test(post)))) return null
+    if (!/["'`#]/.test(pre) && (/^\(/.test(post) || /^>/.test(post) || /^\?\./.test(post) || /\?\.$/.test(pre) || (/^\s*$/.test(pre) && /^ = [(\w]/.test(post)) || /\btypeof $/.test(pre) || (/\w: $/.test(pre) && /^\s*[,})]/.test(post)))) return null
     if (/\bimport\s+$/.test(pre) && /^\s+from\b/.test(post)) return null
     if (/\b(?:const|let|var|function|yield\*|await|return|typeof|\.\.\.)\s*$/.test(pre) && /^\s*(?:[=;,)(\]}]|$)/.test(post)) return null
     if (/[({[,]\s*$/.test(pre) && /^\s*(?:[,)}\]]|:(?! ))/.test(post)) return null

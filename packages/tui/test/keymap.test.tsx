@@ -182,7 +182,7 @@ test("re-registered commands keep their yukioshi object until its data changes",
         },
       ],
     }))
-    yukioshi = () =>
+    opencode = () =>
       keymap.getCommandEntries({ visibility: "registered" }).find((entry) => entry.command.name === "demo.command")
         ?.command.opencode
     command = () => commands().find((item) => item.id === "demo.command")
