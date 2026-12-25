@@ -18,7 +18,7 @@ import { formatPlan } from "./format"
 import { createAgentSession, type AgentSession } from "./session"
 import { runAgentPrompt, type AgentCommandUi, type AgentPromptOutcome, type JobSetup } from "./dispatch"
 import type { AgentPrompt } from "./prefix"
-import { planOpen } from "./open"
+import { endJob, planOpen } from "./open"
 
 export const { use: useAgentSession, provider: AgentsProvider } = createSimpleContext({
   name: "AgentSession",
@@ -69,6 +69,7 @@ export function useAgentPrompt(sessionID: () => string | undefined) {
         toast.show({ variant: "error", title: "Cannot open", message: plan.message })
         return
       }
+      if (plan.stopJob) await endJob(client, plan.stopJob)
       dialog.clear()
       await runInTerminal({ renderer, command: plan.program, args: plan.args, cwd: plan.cwd })
     } catch (error) {

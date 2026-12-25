@@ -1,7 +1,11 @@
 import type { AgentInfo, AgentKind, JobInfo } from "@yukioshi/agents/types"
+import type { AgentsClient } from "@yukioshi/agents/api"
 import { agentName, jobStateLabel } from "./format"
 
-export type OpenPlan = { ok: true; program: string; args: string[]; cwd: string } | { ok: false; message: string }
+/** `stopJob` is an idle job: it is stopped first, and its agent lets go of the session once it has ended. */
+export type OpenPlan =
+  | { ok: true; program: string; args: string[]; cwd: string; stopJob?: string }
+  | { ok: false; message: string }
 
 const WORDS: Record<string, AgentKind> = {
   claude: "claude",
@@ -13,6 +17,8 @@ const WORDS: Record<string, AgentKind> = {
 
 // Only a job that has ended is opened: until then its agent may still hold the session.
 const ENDED = new Set(["done", "failed", "stopped"])
+const END_TIMEOUT_MS = 60_000
+const WAIT_SECONDS = 30
 
 /**
  * Which program to run in the terminal for `%open`. A job resumes its own session
@@ -32,7 +38,7 @@ export function planOpen(input: { target: string; jobs: JobInfo[]; agents: Agent
 
 function planJob(job: JobInfo, agents: AgentInfo[]): OpenPlan {
   const name = `${agentName(job.agent)} job ${job.id}`
-  if (!ENDED.has(job.state)) {
+  if (job.state !== "idle" && !ENDED.has(job.state)) {
     return {
       ok: false,
       message: `${name} is ${jobStateLabel(job.state)}. Open it after it has ended, so that its agent lets go of the session.`,
@@ -47,7 +53,26 @@ function planJob(job: JobInfo, agents: AgentInfo[]): OpenPlan {
   }
   const program = programFor(job.agent, agents)
   if (!program.ok) return program
-  return { ok: true, program: program.program, args, cwd: job.worktree ?? job.cwd }
+  const cwd = job.worktree ?? job.cwd
+  if (job.state === "idle") return { ok: true, program: program.program, args, cwd, stopJob: job.id }
+  return { ok: true, program: program.program, args, cwd }
+}
+
+/**
+ * Stops a job and returns once it has ended. Waits with the backend's own wait, so that nothing
+ * polls. Gives up after a minute, which is then reported, so the caller does not open a live session.
+ */
+export async function endJob(client: AgentsClient, job: string, options: { timeoutMs?: number } = {}): Promise<void> {
+  const deadline = Date.now() + (options.timeoutMs ?? END_TIMEOUT_MS)
+  await client.call("job.stop", { job })
+  for (;;) {
+    const [info] = (await client.call("job.wait", { jobs: [job], seconds: WAIT_SECONDS })) as JobInfo[]
+    if (!info) throw new Error(`No job ${job} to end.`)
+    if (ENDED.has(info.state)) return
+    if (Date.now() >= deadline) {
+      throw new Error(`Job ${job} has not ended yet, so it cannot be opened. Try again in a moment.`)
+    }
+  }
 }
 
 function planAgent(agent: AgentInfo, directory: string): OpenPlan {

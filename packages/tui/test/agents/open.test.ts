@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { planOpen } from "../../src/agents/open"
+import { endJob, planOpen } from "../../src/agents/open"
+import { fakeClient } from "./fake-client"
 import { jobStateLabel } from "../../src/agents/format"
 
 const agents = [
@@ -41,13 +42,21 @@ describe("open plan", () => {
   })
 
   test("refuses a job that has not ended, so one session has one driver", () => {
-    for (const state of ["queued", "starting", "working", "waiting", "idle", "held"]) {
+    for (const state of ["queued", "starting", "working", "waiting", "held"]) {
       const plan = planOpen({ target: "j1", jobs: [job({ state })], agents, directory: "/d" })
       expect(plan).toEqual({
         ok: false,
         message: `Claude Code job j1 is ${jobStateLabel(state as any)}. Open it after it has ended, so that its agent lets go of the session.`,
       })
     }
+  })
+
+  test("an idle job is stopped first, so that its session has no driver", () => {
+    expect(planOpen({ target: "j1", jobs: [job({ state: "idle" })], agents, directory: "/d" })).toMatchObject({
+      ok: true,
+      stopJob: "j1",
+      args: ["--resume=sess-1"],
+    })
   })
 
   test("opens a job that has failed or was stopped", () => {
@@ -97,5 +106,27 @@ describe("open plan", () => {
       ok: false,
       message: 'No job or agent called "nope". Open %jobs to see the jobs.',
     })
+  })
+})
+
+describe("ending a job before it is opened", () => {
+  const info = (state: string) => ({ id: "j1", state })
+
+  test("stops the job and waits until it has ended", async () => {
+    let waits = 0
+    const client = fakeClient({
+      "job.stop": () => info("working"),
+      "job.wait": () => {
+        waits += 1
+        return [info(waits === 1 ? "working" : "stopped")]
+      },
+    })
+    await endJob(client as any, "j1")
+    expect(client.calls.map((call) => call.method)).toEqual(["job.stop", "job.wait", "job.wait"])
+  })
+
+  test("gives up when the job has not ended in time, and says so", async () => {
+    const client = fakeClient({ "job.stop": () => info("working"), "job.wait": () => [info("working")] })
+    await expect(endJob(client as any, "j1", { timeoutMs: 0 })).rejects.toThrow("has not ended yet")
   })
 })
