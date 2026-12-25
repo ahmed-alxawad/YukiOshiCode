@@ -112,7 +112,9 @@ impl Masker {
         mask(&mut record.info.title);
         mask(&mut record.info.error);
         mask(&mut record.spec.title);
-        record.spec.prompt = self.text(&record.spec.prompt);
+        let task = self.text(&record.spec.prompt);
+        record.prompt_masked = Some(task != record.spec.prompt);
+        record.spec.prompt = task;
         for request in &mut record.info.requests {
             *request = self.part(request)?;
         }
@@ -330,6 +332,30 @@ mod tests {
         );
         let masked = serde_json::to_string(&masker.part(&body).unwrap()).unwrap();
         assert!(!masked.contains("abcdefgh"), "{masked}");
+    }
+
+    #[test]
+    fn the_record_says_whether_its_task_had_a_secret() {
+        let masker = Masker::new().unwrap();
+        // Made up, and put together here so that no scanner takes this file for a leak.
+        let fake = "abcdefghij".repeat(4);
+        let record = |prompt: &str| -> JobRecord {
+            serde_json::from_value(serde_json::json!({
+                "info": {
+                    "id": "j", "client_id": null, "title": null, "agent": "claude", "model": null,
+                    "state": "idle", "cwd": "/work", "worktree": null, "parent": null,
+                    "native_session_id": null, "created": 1, "updated": 1, "last_seq": 0,
+                    "turns": 0, "restarts": 0, "held_until": null, "error": null
+                },
+                "spec": { "prompt": prompt, "cwd": "/work" }
+            }))
+            .unwrap()
+        };
+        let masked = masker.record(&record(&format!("use sk-ant-{fake}"))).unwrap();
+        assert_eq!(masked.prompt_masked, Some(true));
+        assert!(!masked.spec.prompt.contains(&fake[..20]), "{}", masked.spec.prompt);
+        let plain = masker.record(&record("see [REDACTED:token] in the log")).unwrap();
+        assert_eq!(plain.prompt_masked, Some(false));
     }
 
     #[derive(Default, Clone)]
