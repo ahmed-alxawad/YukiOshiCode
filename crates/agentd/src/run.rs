@@ -15,6 +15,7 @@ use crate::{
     mask::{Masker, MaskingStore},
     options::Options,
     signals::Signals,
+    terminals::Terminals,
 };
 
 /// How often it is checked whether the backend is still needed.
@@ -45,6 +46,8 @@ pub async fn run(options: Options) -> Result<(), String> {
     let log = Log::open(folder.join("agentd.log"), log::LIMIT, masker.clone())
         .map_err(|e| at("cannot open the log file", &e))?;
     tracing_subscriber::fmt().with_writer(log).with_ansi(false).init();
+    // Found before the working folder changes.
+    let program = std::env::current_exe();
     // So that no program or file is ever taken from a project.
     std::env::set_current_dir(&folder).map_err(|e| at("cannot enter the agents folder", &e))?;
     let supervisor = Supervisor::start(folder.join("processes"))
@@ -54,7 +57,7 @@ pub async fn run(options: Options) -> Result<(), String> {
         store: Arc::new(MaskingStore::new(store, masker)),
         adapters: adapters(Arc::new(supervisor)),
         planner: Arc::new(QuotaPlanner),
-        terminals: None,
+        terminals: Some(Arc::new(Terminals::new(&folder.join("terminals"), program))),
         clock: Arc::new(SystemClock),
         worktrees: options.data_dir.join("agent-worktrees"),
         git: find_program("git").ok(),

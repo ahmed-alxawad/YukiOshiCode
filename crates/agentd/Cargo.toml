@@ -6,6 +6,8 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+async-trait.workspace = true
+base64 = "0.22"
 regex = "1"
 serde.workspace = true
 serde_json.workspace = true
@@ -17,7 +19,10 @@ yukioshi-agent-protocol.workspace = true
 yukioshi-agent-router.workspace = true
 yukioshi-agent-store.workspace = true
 yukioshi-agent-supervisor.workspace = true
+yukioshi-agent-terminal.workspace = true
 yukioshi-agent-transport.workspace = true
 
 [dev-dependencies]
+yukioshi-agent-protocol.workspace = true
+base64 = "0.22"
 tempfile.workspace = true

@@ -291,7 +291,7 @@ async fn probe(adapter: &dyn Adapter) -> AgentInfo {
 }
 
 /// Calls that start work or decide for the user. A process of an agent may only look.
-const FOR_THE_USER: [&str; 9] = [
+const FOR_THE_USER: [&str; 10] = [
     "job.start",
     "job.send",
     "job.answer",
@@ -300,6 +300,7 @@ const FOR_THE_USER: [&str; 9] = [
     "job.resume",
     "terminal.open",
     "terminal.attach",
+    "terminal.input",
     "server.finish",
 ];
 
