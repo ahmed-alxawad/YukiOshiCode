@@ -2373,11 +2373,11 @@ export type Config = {
 
 export type AgentJobSetup = {
   enabled: boolean
-  reservePercent: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+  reservePercent: number
   limits: {
-    minutes: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    turns: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
-    costUsd: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
+    minutes: number
+    turns: number
+    costUsd: number
   }
   policy: {
     access?: "read_only" | "project" | "full"

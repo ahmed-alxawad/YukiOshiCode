@@ -23,11 +23,11 @@ const PolicyRule = Schema.Struct({
 
 const AgentSetup = Schema.Struct({
   enabled: Schema.Boolean,
-  reservePercent: Schema.Number,
+  reservePercent: Schema.Finite,
   limits: Schema.Struct({
-    minutes: Schema.Number,
-    turns: Schema.Number,
-    costUsd: Schema.NullOr(Schema.Number),
+    minutes: Schema.Finite,
+    turns: Schema.Finite,
+    costUsd: Schema.NullOr(Schema.Finite),
   }),
   policy: Schema.Struct({
     access: Schema.optionalKey(Schema.Literals(["read_only", "project", "full"])),
