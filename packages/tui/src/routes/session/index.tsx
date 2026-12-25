@@ -55,6 +55,7 @@ import { DialogMessage } from "./dialog-message"
 import type { PromptInfo } from "../../component/prompt/history"
 import { DialogConfirm } from "../../ui/dialog-confirm"
 import { DialogTimeline } from "./dialog-timeline"
+import { runningSubagentIDs } from "./subagents"
 import { DialogForkFromTimeline } from "./dialog-fork-from-timeline"
 import { DialogSessionRename } from "../../component/dialog-session-rename"
 import { Sidebar } from "./sidebar"
@@ -71,6 +72,8 @@ import { normalizePath } from "../../util/path"
 import { PermissionPrompt } from "./permission"
 import { QuestionPrompt } from "./question"
 import { DialogExportOptions } from "../../ui/dialog-export-options"
+import { DialogCopyAnswer } from "./dialog-copy-answer"
+import { recentAnswers } from "./recent-answers"
 import { DialogCheckpoints } from "./dialog-checkpoints"
 import * as Model from "../../util/model"
 import { formatTranscript } from "../../util/transcript"
@@ -189,6 +192,9 @@ export function Session() {
       .filter((x) => x.parentID === parentID || x.id === parentID)
       .toSorted((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   })
+  const runningSubagents = createMemo(() =>
+    runningSubagentIDs(sync.data.session, sync.data.session_status, route.sessionID),
+  )
   const messages = createMemo(() => sync.data.message[route.sessionID] ?? [])
   const messagesBeforeRevert = () => {
     const messageID = session()?.revert?.messageID
@@ -989,6 +995,21 @@ export function Session() {
       },
     },
     {
+      title: "Copy an earlier answer",
+      value: "messages.copy.earlier",
+      category: "Session",
+      run: () => {
+        const answers = recentAnswers(messagesBeforeRevert(), sync.data.part, 10)
+        if (answers.length === 0) {
+          toast.show({ message: "No answer with text found in this session", variant: "error" })
+          dialog.clear()
+          return
+        }
+
+        dialog.replace(() => <DialogCopyAnswer answers={answers} />)
+      },
+    },
+    {
       title: "Copy session transcript",
       value: "session.copy",
       category: "Session",
@@ -1104,6 +1125,31 @@ export function Session() {
           sessionID: route.sessionID,
           workspace: project.workspace.current(),
         })
+        dialog.clear()
+      },
+    },
+    {
+      title: "Stop all subagents",
+      value: "session.subagents.stop",
+      category: "Session",
+      slash: {
+        name: "stop-subagents",
+      },
+      enabled: runningSubagents().length > 0,
+      run: async () => {
+        const ids = runningSubagents()
+        const count = `${ids.length} running subagent${ids.length === 1 ? "" : "s"}`
+        const ok = await DialogConfirm.show(dialog, "Stop subagents", `Stop ${count}?`)
+        if (ok !== true) return
+        const results = await Promise.allSettled(ids.map((sessionID) => sdk.client.session.abort({ sessionID })))
+        const failed = results.filter(
+          (result) => result.status === "rejected" || result.value.error !== undefined,
+        ).length
+        if (failed > 0) {
+          toast.show({ message: `${failed} subagent(s) could not be stopped`, variant: "error" })
+        } else {
+          toast.show({ message: `Stopped ${count}`, variant: "success" })
+        }
         dialog.clear()
       },
     },
