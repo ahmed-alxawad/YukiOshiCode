@@ -7,7 +7,7 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use yukioshi_agent_protocol::{AgentError, ChildIo, Membership, ProcessSpec, Spawner};
 
-use crate::child;
+use crate::child::{self, ChildPipe};
 use crate::env::is_named;
 use crate::registry::Registry;
 use crate::sweep;
@@ -31,21 +31,43 @@ impl Supervisor {
     pub fn membership(&self) -> Arc<dyn Membership> {
         self.registry.clone()
     }
-}
 
-#[async_trait]
-impl Spawner for Supervisor {
-    async fn spawn(&self, spec: ProcessSpec) -> Result<ChildIo, AgentError> {
+    /// Like `spawn`, and gives the child a second pipe: it reads input on fd 3 and writes
+    /// its answers on fd 4.
+    pub async fn spawn_with_pipe(
+        &self,
+        spec: ProcessSpec,
+    ) -> Result<(ChildIo, ChildPipe), AgentError> {
+        let (io, pipe) = self.start_child(spec, true).await?;
+        let pipe = pipe.ok_or_else(|| {
+            AgentError::Protocol("the extra pipe of the new child is missing".into())
+        })?;
+        Ok((io, pipe))
+    }
+
+    async fn start_child(
+        &self,
+        spec: ProcessSpec,
+        extra_pipe: bool,
+    ) -> Result<(ChildIo, Option<ChildPipe>), AgentError> {
         check_spec(&spec)?;
         let token = sweep::new_token();
         let record = sweep::record(&self.state_dir, &token)?;
-        match child::start(&spec, &token, record.clone(), &self.registry).await {
-            Ok(io) => Ok(io),
+        match child::start(&spec, &token, record.clone(), &self.registry, extra_pipe).await {
+            Ok(started) => Ok(started),
             Err(error) => {
                 sweep::forget(&record);
                 Err(error)
             }
         }
+    }
+}
+
+#[async_trait]
+impl Spawner for Supervisor {
+    async fn spawn(&self, spec: ProcessSpec) -> Result<ChildIo, AgentError> {
+        let (io, _) = self.start_child(spec, false).await?;
+        Ok(io)
     }
 }
 

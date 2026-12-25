@@ -14,6 +14,7 @@ mod spawner;
 mod stderr;
 mod sweep;
 
+pub use child::ChildPipe;
 pub use env::clean_env;
 pub use path::find_program;
 pub use spawner::Supervisor;

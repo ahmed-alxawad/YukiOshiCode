@@ -29,10 +29,19 @@ use windows_sys::Win32::System::Threading::{
 };
 use yukioshi_agent_protocol::{ExitInfo, ProcessId};
 
+use crate::child::ChildPipe;
 use crate::registry::{Live, enroll};
 
 pub(crate) fn configure(cmd: &mut Command) {
     cmd.creation_flags(CREATE_NO_WINDOW | CREATE_SUSPENDED);
+}
+
+/// Not built yet: a child that needs the extra pipe cannot be started on Windows.
+pub(crate) fn attach_extra_pipe(_cmd: &mut Command) -> io::Result<ChildPipe> {
+    Err(io::Error::new(
+        io::ErrorKind::Unsupported,
+        "a child with an extra pipe is not supported on Windows yet",
+    ))
 }
 
 /// The job object of one child. Closing the last handle ends everything in it.

@@ -5,10 +5,12 @@
 // group id, and marked processes are signalled with the group.
 
 use std::io;
+use std::os::fd::{AsRawFd, OwnedFd, RawFd};
 use std::os::unix::process::ExitStatusExt;
 use std::process::ExitStatus;
 use std::sync::{Arc, Mutex, PoisonError};
 
+use tokio::net::unix::pipe::{Receiver, Sender};
 use tokio::process::{Child, Command};
 use yukioshi_agent_protocol::{ExitInfo, ProcessId};
 
@@ -17,7 +19,15 @@ use super::TREE_GRACE;
 use super::linux::marked_pids;
 #[cfg(target_os = "macos")]
 use super::macos::marked_pids;
+use crate::child::ChildPipe;
 use crate::registry::{Live, enroll};
+
+/// The fds the child sees for its extra pipe: input to read, and answers to write.
+const CHILD_INPUT_FD: RawFd = 3;
+const CHILD_ANSWER_FD: RawFd = 4;
+/// Copies of the child ends are taken from this number up. A copy is never 3 or 4, so an
+/// original that is 3 or 4 cannot be overwritten before it is copied.
+const COPY_FROM_FD: RawFd = 5;
 
 /// What the membership check reads from a group: its leader, and whether it may still be
 /// signalled. It lives as long as the group, so a registry entry ends with the group.
@@ -100,6 +110,52 @@ pub(crate) fn configure(cmd: &mut Command) {
     cmd.process_group(0);
     #[cfg(target_os = "linux")]
     super::linux::die_with_parent(cmd);
+}
+
+/// Gives the child a second pipe on fd 3 and fd 4. The child ends are mapped onto those fds after
+/// the fork, so they are only inherited by this child. The backend keeps the other ends, and
+/// closes its copies of the child ends when `cmd` is dropped, so the pipe ends with the child.
+pub(crate) fn attach_extra_pipe(cmd: &mut Command) -> io::Result<ChildPipe> {
+    // The pipes are close-on-exec, so no other child inherits an end of them.
+    let (input, to_child) = std::io::pipe()?;
+    let (from_child, answers) = std::io::pipe()?;
+    let input = OwnedFd::from(input);
+    let answers = OwnedFd::from(answers);
+    // SAFETY: the closure makes only fcntl and dup2 calls, which are safe between fork and exec.
+    unsafe {
+        cmd.pre_exec(move || map_extra_pipe(input.as_raw_fd(), answers.as_raw_fd()));
+    }
+    Ok(ChildPipe {
+        to_child: Box::new(Sender::from_owned_fd(OwnedFd::from(to_child))?),
+        from_child: Box::new(Receiver::from_owned_fd(OwnedFd::from(from_child))?),
+    })
+}
+
+/// Runs in the child after the fork. Both copies are taken before either target is written,
+/// so the originals may be 3 or 4 themselves.
+fn map_extra_pipe(input: RawFd, answers: RawFd) -> io::Result<()> {
+    let input_copy = copy_above_standard_fds(input)?;
+    let answers_copy = copy_above_standard_fds(answers)?;
+    move_onto(input_copy, CHILD_INPUT_FD)?;
+    move_onto(answers_copy, CHILD_ANSWER_FD)
+}
+
+fn copy_above_standard_fds(fd: RawFd) -> io::Result<RawFd> {
+    // SAFETY: F_DUPFD_CLOEXEC only adds a descriptor to this process.
+    let copy = unsafe { libc::fcntl(fd, libc::F_DUPFD_CLOEXEC, COPY_FROM_FD) };
+    if copy < 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(copy)
+}
+
+/// dup2 clears close-on-exec on the target, so the child keeps the fd after exec.
+fn move_onto(from: RawFd, to: RawFd) -> io::Result<()> {
+    // SAFETY: dup2 only changes the descriptor table of this process.
+    if unsafe { libc::dup2(from, to) } < 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(())
 }
 
 /// Returns once the child has exited, without reaping it: until it is reaped its

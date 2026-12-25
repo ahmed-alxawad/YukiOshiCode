@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use async_trait::async_trait;
+use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::process::Child as ProcessChild;
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
@@ -22,6 +23,13 @@ const FORCE_WAIT: Duration = Duration::from_secs(5);
 /// How long stderr may still deliver its last bytes after the child ended.
 const STDERR_DRAIN: Duration = Duration::from_secs(1);
 
+/// A second pipe of a child, for a protocol that does not fit stdin and stdout. The child
+/// reads `to_child` on fd 3 and writes `from_child` on fd 4. Both end when the child ends.
+pub struct ChildPipe {
+    pub to_child: Box<dyn AsyncWrite + Send + Unpin>,
+    pub from_child: Box<dyn AsyncRead + Send + Unpin>,
+}
+
 pub(crate) struct Child {
     pid: Option<u32>,
     group: Group,
@@ -30,12 +38,14 @@ pub(crate) struct Child {
 }
 
 /// Starts the program of `spec` with `token` as its mark. `record` is removed when the child has ended.
+/// With `extra_pipe`, the child also gets a `ChildPipe`; without it, no pipe is made.
 pub(crate) async fn start(
     spec: &ProcessSpec,
     token: &str,
     record: PathBuf,
     registry: &Registry,
-) -> Result<ChildIo, AgentError> {
+    extra_pipe: bool,
+) -> Result<(ChildIo, Option<ChildPipe>), AgentError> {
     let mut cmd = tokio::process::Command::new(&spec.program);
     cmd.args(&spec.args)
         .current_dir(&spec.cwd)
@@ -46,6 +56,7 @@ pub(crate) async fn start(
         .stderr(std::process::Stdio::piped())
         .kill_on_drop(true);
     platform::configure(&mut cmd);
+    let pipe = if extra_pipe { Some(platform::attach_extra_pipe(&mut cmd)?) } else { None };
 
     let (mut child, group) = spawn_grouped(&mut cmd, token, registry)?;
     let (Some(stdin), Some(stdout), Some(stderr)) =
@@ -63,7 +74,9 @@ pub(crate) async fn start(
     tokio::spawn(supervise(child, group.clone(), done_tx, reader, record));
 
     let control = Child { pid, group, tail, done: done_rx };
-    Ok(ChildIo { stdin: Box::new(stdin), stdout: Box::new(stdout), control: Arc::new(control) })
+    let io =
+        ChildIo { stdin: Box::new(stdin), stdout: Box::new(stdout), control: Arc::new(control) };
+    Ok((io, pipe))
 }
 
 /// Starts the child and puts its group in the registry. The registry is locked from before the
