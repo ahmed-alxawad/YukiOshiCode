@@ -29,6 +29,14 @@
         "turbo": "2.10.2",
       },
     },
+    "packages/agents": {
+      "name": "@yukioshi/agents",
+      "devDependencies": {
+        "@tsconfig/bun": "catalog:",
+        "@types/bun": "catalog:",
+        "@typescript/native-preview": "catalog:",
+      },
+    },
     "packages/code-graph": {
       "name": "@yukioshi/code-graph",
       "version": "0.0.0",
@@ -474,6 +482,7 @@
         "@opentui/core": "catalog:",
         "@opentui/keymap": "catalog:",
         "@opentui/solid": "catalog:",
+        "@yukioshi/agents": "workspace:*",
         "@yukioshi/core": "workspace:*",
         "@yukioshi/plugin": "workspace:*",
         "@yukioshi/sdk": "workspace:*",
@@ -1720,6 +1729,8 @@
     "@ungap/structured-clone": ["@ungap/structured-clone@1.3.1", "", {}, "sha512-mUFwbeTqrVgDQxFveS+df2yfap6iuP20NAKAsBt5jDEoOTDew+zwLAOilHCeQJOVSvmgCX4ogqIrA0mnyr08yQ=="],
 
     "@vercel/oidc": ["@vercel/oidc@3.2.0", "", {}, "sha512-UycprH3T6n3jH0k44NHMa7pnFHGu/N05MjojYr+Mc6I7obkoLIJujSWwin1pCvdy/eOxrI/l3uDLQsmcrOb4ug=="],
+
+    "@yukioshi/agents": ["@yukioshi/agents@workspace:packages/agents"],
 
     "@yukioshi/code-graph": ["@yukioshi/code-graph@workspace:packages/code-graph"],
 

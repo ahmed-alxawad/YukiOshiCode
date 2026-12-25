@@ -109,6 +109,7 @@
     "@yukioshi/plugin": "workspace:*",
     "@yukioshi/protocol": "workspace:*",
     "@yukioshi/sandbox": "workspace:*",
+    "@yukioshi/agents": "workspace:*",
     "@yukioshi/schema": "workspace:*",
     "@yukioshi/script": "workspace:*",
     "@yukioshi/sdk": "workspace:*",

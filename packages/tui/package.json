@@ -48,6 +48,7 @@
     "./component/register-spinner": "./src/component/register-spinner.ts"
   },
   "dependencies": {
+    "@yukioshi/agents": "workspace:*",
     "@yukioshi/core": "workspace:*",
     "@yukioshi/plugin": "workspace:*",
     "@yukioshi/sdk": "workspace:*",
