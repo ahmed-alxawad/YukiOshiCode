@@ -1,11 +1,23 @@
 import { execFile } from "node:child_process"
 import { createHash, randomUUID } from "node:crypto"
-import { chmod, mkdir, readdir, readFile, readlink, rename, rm, stat, writeFile } from "node:fs/promises"
-import { extname, join } from "node:path"
+import {
+  appendFile,
+  chmod,
+  mkdir,
+  readdir,
+  readFile,
+  readlink,
+  realpath,
+  rename,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises"
+import { basename, extname, join } from "node:path"
 import { promisify } from "node:util"
 import type { ConnectOptions, EmbeddedProgram } from "./api"
 import { AgentsError } from "./errors"
-import { ensureAgentsDir } from "./socket"
+import { ensureAgentsDir, logPath } from "./socket"
 
 const execFileAsync = promisify(execFile)
 
@@ -65,41 +77,78 @@ export async function installEmbedded(dataDir: string, embedded: EmbeddedProgram
     }
     await writeAtomically(target, bytes, embedded.sha256)
   }
-  await removeOldCopies(binDir, target)
+  await removeOldCopies(dataDir, binDir, target)
   return target
 }
 
 /**
- * Deletes the copies of other releases that no process runs. A copy stays while it is recent,
- * because another process may be about to start it, and while the system refuses to delete it.
- * Temporary files stay too: their install is still writing them.
+ * Deletes the copies of other releases that no process runs. Problems never stop the start: a copy
+ * that cannot be deleted is kept and the reason goes to the log. Nothing is deleted when the running
+ * programs cannot be listed. Temporary files stay: their install is still writing them.
  */
-async function removeOldCopies(binDir: string, current: string): Promise<void> {
-  const olds = (await readdir(binDir))
-    .filter((name) => name.startsWith("yukioshi-agentd-") && !name.endsWith(".tmp"))
-    .map((name) => join(binDir, name))
-    .filter((path) => path !== current)
-  if (olds.length === 0) return
+export async function removeOldCopies(
+  dataDir: string,
+  binDir: string,
+  target: string,
+  listRunning: () => Promise<string[]> = runningPrograms,
+): Promise<void> {
+  const current = basename(target)
+  const names = (await readdir(binDir)).filter(
+    (name) => name.startsWith("yukioshi-agentd-") && !name.endsWith(".tmp") && name !== current,
+  )
+  if (names.length === 0) return
 
-  const running = await runningPrograms()
-  for (const path of olds) {
-    if (running.some((line) => line.includes(path))) continue
-    if (await isRecent(path)) continue
-    await rm(path).catch((cause: NodeJS.ErrnoException) => {
-      if (cause.code === "ENOENT" || BUSY_CODES.has(cause.code ?? "")) return
-      throw new AgentsError("program", `Cannot delete the old agent backend copy at ${path}: ${cause.message}`, {
-        cause,
-      })
-    })
+  let running: string[]
+  try {
+    running = await listRunning()
+  } catch (cause) {
+    const reason = `the running programs could not be listed (${errorText(cause)}), so nothing was deleted`
+    await reportCleanup(dataDir, reason)
+    return
+  }
+
+  const forms = await pathForms(binDir)
+  const problems: string[] = []
+  for (const name of names) {
+    if (forms.some((dir) => running.some((line) => line.includes(join(dir, name))))) continue
+    const problem = await deleteOldCopy(join(binDir, name))
+    if (problem !== null) problems.push(problem)
+  }
+  if (problems.length > 0) await reportCleanup(dataDir, problems.join("; "))
+}
+
+/** The bin folder as given and, when it is reached through a link, as its real path. */
+async function pathForms(binDir: string): Promise<string[]> {
+  const real = await realpath(binDir)
+  return real === binDir ? [binDir] : [binDir, real]
+}
+
+/** Returns why the copy was kept, or null when it is gone, too recent, or deleted. */
+async function deleteOldCopy(path: string): Promise<string | null> {
+  try {
+    const info = await stat(path)
+    // Another process may be starting this copy right now.
+    if (Date.now() - info.mtimeMs < RECENT_COPY_MS) return null
+    await rm(path)
+    return null
+  } catch (cause) {
+    const code = errorCode(cause)
+    if (code === "ENOENT" || BUSY_CODES.has(code)) return null
+    return `${path} was kept (${errorText(cause)})`
   }
 }
 
-async function isRecent(path: string): Promise<boolean> {
-  const info = await stat(path).catch((cause: NodeJS.ErrnoException) => {
-    if (cause.code === "ENOENT") return null
-    throw new AgentsError("program", `Cannot read the agent backend copy at ${path}: ${cause.message}`, { cause })
-  })
-  return info === null || Date.now() - info.mtimeMs < RECENT_COPY_MS
+/** The start goes on without the cleanup, so its problems are written where the backend log is. */
+async function reportCleanup(dataDir: string, text: string): Promise<void> {
+  await appendFile(logPath(dataDir), `yukioshi: could not clean up old agent backend copies: ${text}\n`)
+}
+
+function errorCode(cause: unknown): string {
+  return cause instanceof Error && "code" in cause && typeof cause.code === "string" ? cause.code : ""
+}
+
+function errorText(cause: unknown): string {
+  return cause instanceof Error ? cause.message : String(cause)
 }
 
 /**
@@ -109,16 +158,22 @@ async function isRecent(path: string): Promise<boolean> {
 async function runningPrograms(): Promise<string[]> {
   if (process.platform === "linux") {
     const pids = (await readdir("/proc")).filter((name) => /^\d+$/.test(name))
-    const links = await Promise.all(pids.map((pid) => readlink(`/proc/${pid}/exe`).catch(() => null)))
+    const links = await Promise.all(pids.map(exePath))
     return links.filter((link): link is string => link !== null)
   }
   if (process.platform === "darwin") {
-    const { stdout } = await execFileAsync("ps", ["-axo", "command="], { timeout: 5000 }).catch((cause: unknown) => {
-      throw new AgentsError("program", "Cannot list the running programs to clean up old agent backends.", { cause })
-    })
+    const { stdout } = await execFileAsync("ps", ["-axo", "command="], { timeout: 5000 })
     return stdout.split("\n")
   }
   return []
+}
+
+/** A process that ended after it was listed has no link; any other failure stops the listing. */
+async function exePath(pid: string): Promise<string | null> {
+  return readlink(`/proc/${pid}/exe`).catch((cause: NodeJS.ErrnoException) => {
+    if (cause.code === "ENOENT" || cause.code === "ESRCH") return null
+    throw cause
+  })
 }
 
 async function fileHash(path: string): Promise<string | null> {

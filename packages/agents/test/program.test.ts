@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test"
-import { copyFile, readFile, stat, utimes, writeFile } from "node:fs/promises"
+import { chmod, copyFile, readFile, rename, stat, symlink, utimes, writeFile } from "node:fs/promises"
 import { join } from "node:path"
-import { installEmbedded, resolveProgram, sha256Hex } from "../src/program"
+import { installEmbedded, removeOldCopies, resolveProgram, sha256Hex } from "../src/program"
+import { logPath } from "../src/socket"
 import { makeDataDir, removeDataDir } from "./helpers"
 
 let dataDir: string
@@ -107,6 +108,55 @@ describe("installEmbedded cleans up old copies", () => {
       child.kill()
       await child.exited
     }
+  })
+
+  test.skipIf(process.getuid?.() === 0)("keeps a copy that cannot be deleted, logs it and still starts", async () => {
+    const target = await installEmbedded(dataDir, embedded())
+    const old = join(binDir(), oldName)
+    await writeFile(old, "old release")
+    await ageFile(old)
+    await chmod(binDir(), 0o555)
+    try {
+      expect(await installEmbedded(dataDir, embedded())).toBe(target)
+      expect(await exists(old)).toBe(true)
+      expect(await readFile(logPath(dataDir), "utf8")).toContain(oldName)
+    } finally {
+      await chmod(binDir(), 0o700)
+    }
+  })
+
+  test.skipIf(process.platform === "win32")("recognises a running copy when the bin folder is a link", async () => {
+    await installEmbedded(dataDir, embedded())
+    const realBin = join(dataDir, "real-bin")
+    await rename(binDir(), realBin)
+    await symlink(realBin, binDir())
+    const running = join(realBin, oldName)
+    await copyFile("/bin/sleep", running)
+    await ageFile(running)
+    const child = Bun.spawn([running, "30"], { stdout: "ignore", stderr: "ignore" })
+    try {
+      await installEmbedded(dataDir, embedded())
+      expect(await exists(running)).toBe(true)
+    } finally {
+      child.kill()
+      await child.exited
+    }
+  })
+})
+
+describe("removeOldCopies", () => {
+  test("keeps every old copy and logs why when the running programs cannot be listed", async () => {
+    const target = await installEmbedded(dataDir, embedded())
+    const binDir = join(dataDir, "agents", "bin")
+    const old = join(binDir, "yukioshi-agentd-1111111111111111")
+    await writeFile(old, "old release")
+    const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000)
+    await utimes(old, twoHoursAgo, twoHoursAgo)
+    await removeOldCopies(dataDir, binDir, target, async () => {
+      throw new Error("ps is not installed")
+    })
+    expect(await stat(old).then(() => true, () => false)).toBe(true)
+    expect(await readFile(logPath(dataDir), "utf8")).toContain("ps is not installed")
   })
 })
 
