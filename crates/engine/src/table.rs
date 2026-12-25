@@ -946,6 +946,7 @@ impl Actor {
                 | EventBody::Tool(_)
                 | EventBody::FileChange(_)
                 | EventBody::Request(_)
+                | EventBody::Notice { .. }
                 | EventBody::TurnEnd(_)
                 | EventBody::Exit { .. }
         ) {
@@ -1043,7 +1044,11 @@ impl Actor {
 
     async fn turn_end(&mut self, id: &str, end: TurnEnd) {
         let Some(job) = self.jobs.get_mut(id) else { return };
-        job.record.info.turns += 1;
+        // A turn the quota cut short is not finished. It is not counted, so the job goes on with
+        // it after the reset and the turn limit still ends it.
+        if end.outcome != Outcome::Limit {
+            job.record.info.turns += 1;
+        }
         job.fruitless = 0;
         if let Some(live) = job.live.as_mut() {
             live.tools.clear();

@@ -515,3 +515,40 @@ async fn a_session_open_in_a_terminal_is_neither_sent_to_nor_resumed() {
     let mut resumed = h.agent().await;
     assert!(resumed.told().await.contains("Continue"));
 }
+
+#[tokio::test]
+async fn a_turn_cut_by_the_quota_is_resumed_and_then_the_turn_limit_ends_the_job() {
+    let mut h = Harness::new().await;
+    let mut spec = h.spec("one turn");
+    spec["limits"] = json!({"turns": 1});
+    let (job, mut agent) = h.working(spec).await;
+    agent.turn_end(Outcome::Limit, Some(h.now() + 60 * MINUTE)).await;
+    h.until(&job.id, JobState::Held).await;
+    agent.closed().await;
+    assert_eq!(h.get(&job.id).await.turns, 0);
+
+    h.pass(60).await;
+    let mut resumed = h.agent().await;
+    assert!(resumed.told().await.contains("Continue"));
+    resumed.turn_end(Outcome::Done, None).await;
+    h.until(&job.id, JobState::Done).await;
+    assert_eq!(h.get(&job.id).await.turns, 1);
+}
+
+#[tokio::test]
+async fn a_notice_is_stored_after_the_text_that_came_before_it() {
+    let mut h = Harness::new().await;
+    let (job, agent) = h.working(h.spec("talk")).await;
+    agent.emit(EventBody::Text { delta: "Hello ".into() }).await;
+    agent.emit(EventBody::Notice { level: Level::Info, text: "a note".into() }).await;
+    agent.emit(EventBody::Text { delta: "world\n".into() }).await;
+    agent.turn_end(Outcome::Done, None).await;
+    h.until(&job.id, JobState::Idle).await;
+    let order: Vec<_> = h
+        .stored(&job.id)
+        .into_iter()
+        .map(|event| event["type"].clone())
+        .filter(|kind| kind == "text" || kind == "notice")
+        .collect();
+    assert_eq!(order, vec!["text", "notice", "text"]);
+}
