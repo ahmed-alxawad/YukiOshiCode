@@ -22,6 +22,7 @@ import type { PromptInfo } from "../../prompt/history"
 import { useFrecency } from "../../prompt/frecency"
 import { useBindings, useCommandSlashes, useOpencodeModeStack } from "../../keymap"
 import { displayCharAt, mentionTriggerIndex } from "../../prompt/display"
+import { agentCompletionOpen, agentOptions } from "../../agents/complete"
 import type { FileSystemEntry } from "@yukioshi/sdk/v2"
 
 function removeLineRange(input: string) {
@@ -58,7 +59,7 @@ function extractLineRange(input: string) {
 
 export type AutocompleteRef = {
   onInput: (value: string) => void
-  visible: false | "@" | "/"
+  visible: false | "@" | "/" | "%"
 }
 
 export type AutocompleteOption = {
@@ -280,7 +281,7 @@ export function Autocomplete(props: {
   const references = createMemo(() => data.location.reference.list() ?? [])
 
   const referenceMatch = createMemo(() => {
-    if (!store.visible || store.visible === "/") return
+    if (!store.visible || store.visible === "/" || store.visible === "%") return
     const { baseQuery } = extractLineRange(search())
     const slash = baseQuery.indexOf("/")
     const alias = slash === -1 ? baseQuery : baseQuery.slice(0, slash)
@@ -316,7 +317,7 @@ export function Autocomplete(props: {
   const [files] = createResource(
     () => ({ query: search(), location: location() }),
     async (input) => {
-      if (!store.visible || store.visible === "/") return []
+      if (!store.visible || store.visible === "/" || store.visible === "%") return []
       if (referenceMatch()) return []
       const { lineRange, baseQuery } = extractLineRange(input.query ?? "")
 
@@ -364,7 +365,7 @@ export function Autocomplete(props: {
   )
 
   const mcpResources = createMemo(() => {
-    if (!store.visible || store.visible === "/") return []
+    if (!store.visible || store.visible === "/" || store.visible === "%") return []
 
     const options: AutocompleteOption[] = []
     const width = props.anchor().width - 4
@@ -473,6 +474,17 @@ export function Autocomplete(props: {
     }))
   })
 
+  const agentCommands: AutocompleteOption[] = agentOptions().map((item) => ({
+    ...item,
+    onSelect: () => {
+      const newText = item.display + " "
+      const cursor = props.input().logicalCursor
+      props.input().deleteRange(0, 0, cursor.row, cursor.col)
+      props.input().insertText(newText)
+      props.input().cursorOffset = Bun.stringWidth(newText)
+    },
+  }))
+
   const options = createMemo((prev: AutocompleteOption[] | undefined) => {
     const filesValue = files()
     const referenceMatchValue = referenceMatch()
@@ -489,7 +501,11 @@ export function Autocomplete(props: {
     // it shouldn't be additionally sorted by fuzzysort as it will loose the results
     const fileOptions: AutocompleteOption[] = store.visible === "@" ? filesValue || [] : []
     const nonFileOptions: AutocompleteOption[] =
-      store.visible === "@" ? [...referenceAliasesValue, ...agentsValue, ...mcpResources()] : [...commandsValue]
+      store.visible === "@"
+        ? [...referenceAliasesValue, ...agentsValue, ...mcpResources()]
+        : store.visible === "%"
+          ? agentCommands
+          : [...commandsValue]
 
     if (!searchValue) {
       return [...nonFileOptions, ...fileOptions]
@@ -640,7 +656,7 @@ export function Autocomplete(props: {
     ]),
   }))
 
-  function show(mode: "@" | "/") {
+  function show(mode: "@" | "/" | "%") {
     setStore({
       visible: mode,
       index: props.input().cursorOffset,
@@ -681,7 +697,9 @@ export function Autocomplete(props: {
             // There is a space between the trigger and the cursor
             props.input().getTextRange(store.index, props.input().cursorOffset).match(/\s/) ||
             // "/<command>" is not the sole content
-            (store.visible === "/" && value.match(/^\S+\s+\S+\s*$/))
+            (store.visible === "/" && value.match(/^\S+\s+\S+\s*$/)) ||
+            // "%" stops matching the start of a known word
+            (store.visible === "%" && !agentCompletionOpen(value))
           ) {
             hide()
           }
@@ -691,6 +709,13 @@ export function Autocomplete(props: {
         // Check if autocomplete should reopen (e.g., after backspace deleted a space)
         const offset = props.input().cursorOffset
         if (offset === 0) return
+
+        // Check for "%" at position 0 - reopen agent words while one can still match
+        if (value.startsWith("%") && agentCompletionOpen(value)) {
+          show("%")
+          setStore("index", 0)
+          return
+        }
 
         // Check for "/" at position 0 - reopen slash commands
         if (value.startsWith("/") && !value.slice(0, offset).match(/\s/)) {

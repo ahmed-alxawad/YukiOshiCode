@@ -36,6 +36,8 @@ import { expandPastedTextPlaceholders, expandTrackedPastedText } from "../../pro
 import { usePromptStash } from "../../prompt/stash"
 import { DialogStash } from "../dialog-stash"
 import { type AutocompleteRef, Autocomplete } from "./autocomplete"
+import { useAgentPrompt } from "../../agents/context"
+import { parseAgentPrompt, type AgentPrompt } from "../../agents/prefix"
 import { useRenderer, useTerminalDimensions, type JSX } from "@opentui/solid"
 import type { AssistantMessage, FilePart, UserMessage } from "@yukioshi/sdk/v2"
 import { Locale } from "../../util/locale"
@@ -162,6 +164,7 @@ export function Prompt(props: PromptProps) {
   const tuiConfig = useTuiConfig()
   const dialog = useDialog()
   const toast = useToast()
+  const runAgentPrompt = useAgentPrompt()
   const status = createMemo(() => sync.data.session_status?.[props.sessionID ?? ""] ?? { type: "idle" })
   const history = usePromptHistory()
   const stash = usePromptStash()
@@ -965,6 +968,37 @@ export function Prompt(props: PromptProps) {
     }
   }
 
+  function expandPastedText(text: string) {
+    return expandTrackedPastedText(
+      text,
+      input.extmarks.getAllForTypeId(promptPartTypeId).flatMap((extmark) => {
+        const partIndex = store.extmarkToPartIndex.get(extmark.id)
+        const part = partIndex === undefined ? undefined : store.prompt.parts[partIndex]
+        if (part?.type !== "text") return []
+        return [{ start: extmark.start, end: extmark.end, text: part.text }]
+      }),
+    )
+  }
+
+  async function submitAgentPrompt(prompt: AgentPrompt) {
+    const sendsText = prompt.kind === "task" || prompt.kind === "plan"
+    if (sendsText && store.prompt.parts.some((part) => part.type !== "text")) {
+      toast.show({
+        variant: "warning",
+        title: "Agents take text only",
+        message: "Remove the attachments to send this prompt.",
+      })
+      return false
+    }
+    if (!(await runAgentPrompt(prompt))) return false
+    history.append({ ...store.prompt, mode: "normal" })
+    input.extmarks.clear()
+    setStore("prompt", { input: "", parts: [] })
+    setStore("extmarkToPartIndex", new Map())
+    input.clear()
+    return true
+  }
+
   async function submitInner() {
     workspace.clearNotice()
 
@@ -979,6 +1013,8 @@ export function Prompt(props: PromptProps) {
     if (workspace.creating() || move.creating()) return false
     if (auto()?.visible) return false
     if (!store.prompt.input) return false
+    const agentPrompt = store.mode === "normal" ? parseAgentPrompt(expandPastedText(store.prompt.input)) : undefined
+    if (agentPrompt) return submitAgentPrompt(agentPrompt)
     const agent = local.agent.current()
     if (!agent) return false
     const trimmed = store.prompt.input.trim()
@@ -1055,15 +1091,7 @@ export function Prompt(props: PromptProps) {
       return true
     }
 
-    const inputText = expandTrackedPastedText(
-      store.prompt.input,
-      input.extmarks.getAllForTypeId(promptPartTypeId).flatMap((extmark) => {
-        const partIndex = store.extmarkToPartIndex.get(extmark.id)
-        const part = partIndex === undefined ? undefined : store.prompt.parts[partIndex]
-        if (part?.type !== "text") return []
-        return [{ start: extmark.start, end: extmark.end, text: part.text }]
-      }),
-    )
+    const inputText = expandPastedText(store.prompt.input)
 
     // Filter out text parts (pasted content) since they're now expanded inline
     const nonTextParts = store.prompt.parts.filter((part) => part.type !== "text")
