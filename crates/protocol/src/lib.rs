@@ -5,12 +5,14 @@ mod data;
 pub mod macos_env;
 mod membership;
 mod parts;
+mod rules;
 #[cfg(feature = "testing")]
 pub mod testing;
 
 pub use data::*;
 pub use membership::{Membership, ProcessId};
 pub use parts::*;
+pub use rules::decide_permission;
 
 /// Goes up when a change would break an older client.
 pub const PROTOCOL_VERSION: u32 = 1;

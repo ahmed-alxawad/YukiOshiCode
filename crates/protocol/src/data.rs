@@ -80,7 +80,8 @@ pub struct Abilities {
 pub struct Policy {
     pub access: Access,
     pub network: bool,
-    /// Checked in order, the first match decides. Without a match the job waits for an answer.
+    /// Decided by `decide_permission`: a matching deny always wins, and without a match the job
+    /// waits for an answer.
     pub rules: Vec<PolicyRule>,
 }
 
