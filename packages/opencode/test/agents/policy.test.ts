@@ -50,6 +50,17 @@ describe("agents job policy", () => {
     expect(find(policy.rules!, "command", "ls")).toBe("deny")
   })
 
+  test("an ask on the bare command also covers the command without arguments", () => {
+    const policy = policyFor([rule("bash", "git *", "ask")], "manual")
+    expect(find(policy.rules!, "command", "git *")).toBe("ask")
+    expect(find(policy.rules!, "command", "git")).toBe("ask")
+  })
+
+  test("a broad command allow asks for the bare command too, never allows it", () => {
+    const policy = policyFor([rule("bash", "git *", "allow")], "manual")
+    expect(find(policy.rules!, "command", "git")).toBe("ask")
+  })
+
   test("a ? in a deny widens to what it meant, so that the backend still denies it", () => {
     const policy = policyFor([rule("bash", "rm ?", "deny")], "manual")
     expect(find(policy.rules!, "command", "rm *")).toBe("deny")
