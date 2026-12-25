@@ -1,8 +1,6 @@
 //! Decides which addresses the browser may reach, and pins each host to one address class.
 //!
-//! Port of packages/plugin-browser/src/egress-policy.ts from the YukiOshi Code TypeScript tree,
-//! commit 00e7cc774e (checkout wt-port267). Licence: the project LICENSE, which says all rights
-//! reserved; packages/plugin-browser/package.json says MIT. The two were not reconciled.
+//! Port of packages/plugin-browser/src/egress-policy.ts of this repository.
 //! Changed: DNS and the hosts file go through the `Resolver` trait and tokio instead of Node; the
 //! hosts file is read when a name needs it, with no cache; the pin store is one mutex-guarded
 //! value that policies share; odd IPv4 spellings are parsed by hand, without a URL crate; the
