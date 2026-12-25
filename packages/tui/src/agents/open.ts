@@ -11,12 +11,13 @@ const WORDS: Record<string, AgentKind> = {
   opencode: "opencode",
 }
 
-const ACTIVE = new Set(["starting", "working", "waiting"])
+// Only a job that has ended is opened: until then its agent may still hold the session.
+const ENDED = new Set(["done", "failed", "stopped"])
 
 /**
  * Which program to run in the terminal for `%open`. A job resumes its own session
- * where the agent supports that, and only when no turn is running, since two
- * processes must not drive one session.
+ * where the agent supports that, and only once it has ended, since two processes
+ * must not drive one session.
  */
 export function planOpen(input: { target: string; jobs: JobInfo[]; agents: AgentInfo[]; directory: string }): OpenPlan {
   const job = input.jobs.find((item) => item.id === input.target)
@@ -31,8 +32,11 @@ export function planOpen(input: { target: string; jobs: JobInfo[]; agents: Agent
 
 function planJob(job: JobInfo, agents: AgentInfo[]): OpenPlan {
   const name = `${agentName(job.agent)} job ${job.id}`
-  if (ACTIVE.has(job.state)) {
-    return { ok: false, message: `${name} is ${jobStateLabel(job.state)}. Stop it or wait, then open it.` }
+  if (!ENDED.has(job.state)) {
+    return {
+      ok: false,
+      message: `${name} is ${jobStateLabel(job.state)}. Open it after it has ended, so that its agent lets go of the session.`,
+    }
   }
   if (!job.native_session_id) {
     return { ok: false, message: `${name} has no agent session to resume yet.` }

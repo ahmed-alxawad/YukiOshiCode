@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { planOpen } from "../../src/agents/open"
+import { jobStateLabel } from "../../src/agents/format"
 
 const agents = [
   { kind: "claude", program: "/usr/bin/claude" },
@@ -11,7 +12,7 @@ const job = (overrides: Record<string, unknown>) =>
   ({
     id: "j1",
     agent: "claude",
-    state: "idle",
+    state: "done",
     cwd: "/work/project",
     worktree: undefined,
     native_session_id: "sess-1",
@@ -39,13 +40,19 @@ describe("open plan", () => {
     })
   })
 
-  test("refuses while a turn is running, so one session has one driver", () => {
-    for (const state of ["starting", "working", "waiting"]) {
+  test("refuses a job that has not ended, so one session has one driver", () => {
+    for (const state of ["queued", "starting", "working", "waiting", "idle", "held"]) {
       const plan = planOpen({ target: "j1", jobs: [job({ state })], agents, directory: "/d" })
       expect(plan).toEqual({
         ok: false,
-        message: `Claude Code job j1 is ${state === "waiting" ? "waiting for an answer" : state}. Stop it or wait, then open it.`,
+        message: `Claude Code job j1 is ${jobStateLabel(state as any)}. Open it after it has ended, so that its agent lets go of the session.`,
       })
+    }
+  })
+
+  test("opens a job that has failed or was stopped", () => {
+    for (const state of ["failed", "stopped"]) {
+      expect(planOpen({ target: "j1", jobs: [job({ state })], agents, directory: "/d" })).toMatchObject({ ok: true })
     }
   })
 
