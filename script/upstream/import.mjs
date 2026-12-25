@@ -10,6 +10,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { execFileSync, spawnSync } from "node:child_process"
+import { dropExcluded } from "./exclude.mjs"
 
 const here = import.meta.dirname
 const root = path.resolve(here, "../..")
@@ -89,6 +90,7 @@ function render(tag, dest) {
     const archive = path.join(work, "source.tar")
     run("git", ["-C", clone, "archive", "-o", archive, tag, "--", ...present])
     run("tar", ["-xf", archive, "-C", source])
+    dropExcluded(source, lists.exclude)
     run(process.execPath, [path.join(here, "rebrand.mjs"), source, dest])
     editJson(path.join(dest, "package.json"), ownRootManifest)
     editJson(path.join(dest, "packages/cli/package.json"), (json) => {

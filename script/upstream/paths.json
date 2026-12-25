@@ -43,5 +43,10 @@
     "packages/plugins": "hosted plugins",
     "packages/process-daemon": "source of @opencode/pty, consumed from npm",
     "packages/sdk": "embedding SDK, not used by the CLI"
+  },
+  "exclude": {
+    "packages/core/src/plugin/provider/google-ai-plan.ts": "Google sign-in with an OAuth client that Google approved for OpenCode only",
+    "packages/core/test/plugin/provider-google-ai-plan.test.ts": "test of the Google sign-in above",
+    "packages/ui/src/assets/icons/provider/google-ai-plan.svg": "icon of the Google sign-in above"
   }
 }
