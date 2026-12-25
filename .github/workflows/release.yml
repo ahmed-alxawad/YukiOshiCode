@@ -15,7 +15,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The same checks and builds as on main, for the tagged commit. The build needs its programs.
+  agents:
+    uses: ./.github/workflows/agents.yml
+    with:
+      ref: ${{ inputs.tag || github.ref }}
+
   build:
+    needs: agents
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -35,6 +42,13 @@ jobs:
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
+
+      - name: Download the agent backend
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: yukioshi-agentd-*
+          path: packages/opencode/agentd
+          merge-multiple: true
 
       # Draft first so `releases/latest` never points at a release without binaries.
       - name: Create draft release
@@ -152,6 +166,8 @@ jobs:
             exit 1
           fi
 
+          "$BIN" debug agentd
+
           SKILLS=$("$BIN" debug skill --print-logs --log-level WARN 2>skills-stderr.txt || true)
           # Here-strings, not pipes: `grep -q` stops at the first match, and under pipefail the
           # writer's SIGPIPE (exit 141) would turn a found skill into a failure.
@@ -188,6 +204,7 @@ jobs:
               echo "Version mismatch: got \"${ACTUAL_VERSION}\", expected \"${EXPECTED_VERSION}\""
               exit 1
             fi
+            "${BIN}" debug agentd
             SKILLS=$("${BIN}" debug skill)
             if ! echo "${SKILLS}" | grep -q "\"name\": \"nightmare\""; then
               echo "Expected skill list to contain \"name\": \"nightmare\""
