@@ -41,11 +41,23 @@ export interface AgentsClient {
   close(): Promise<void>
 }
 
+/** Where the build keeps the backend: `file` is readable, `sha256` is its hex digest. */
+export interface EmbeddedProgram {
+  file: string
+  sha256: string
+  version: string
+}
+
 export interface ConnectOptions {
   /** YukiOshi's data folder. The backend keeps its files in `agents` below it. */
   dataDir: string
-  /** The backend program. Without it, the one shipped inside YukiOshi Code is used. */
+  /** The backend program. Without it, the copy embedded in this build is used. */
   program?: string
+  /**
+   * The copy of the backend that this build embeds, or null when the build has none. The client
+   * cannot find it by itself: the release build generates the module that describes it.
+   */
+  embedded?: EmbeddedProgram | null
   /** Do not start a backend when none is running. */
   startIfMissing?: boolean
   signal?: AbortSignal
