@@ -500,8 +500,10 @@ dependencies = [
 name = "yukioshi-agent-transport"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
  "libc",
  "serde_json",
+ "tempfile",
  "thiserror",
  "tokio",
  "windows-sys",

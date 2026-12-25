@@ -6,4 +6,18 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+regex = "1"
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }
+yukioshi-agent-engine.workspace = true
 yukioshi-agent-protocol.workspace = true
+yukioshi-agent-router.workspace = true
+yukioshi-agent-store.workspace = true
+yukioshi-agent-supervisor.workspace = true
+yukioshi-agent-transport.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
