@@ -20,7 +20,11 @@ const EDITABLE_ROLES: &[&str] = &["textbox", "searchbox", "combobox", "spinbutto
 const PLAIN_INPUT_TYPES: &[&str] = &["text", "search", "email", "url", "tel", "number"];
 
 /// Roles that only group other content. They are shown through their children.
-const WRAPPER_ROLES: &[&str] = &["none", "generic"];
+const WRAPPER_ROLES: &[&str] = &["none", "generic", "LabelText", "LineBreak"];
+
+/// Text nodes repeat the name of their parent, and the value of a field. They are shown only
+/// where the parent has no name of its own and is not a field.
+const TEXT_ROLES: &[&str] = &["StaticText", "InlineTextBox"];
 
 /// Whether the value of a field may be written into the outline.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -122,25 +126,26 @@ pub fn build(
     let mut outline = Outline::default();
     let mut used = 0;
     let mut visited = HashSet::new();
-    let mut stack = vec![(root, 0)];
-    while let Some((node, depth)) = stack.pop() {
+    let mut stack = vec![(root, 0, true)];
+    while let Some((node, depth, text_allowed)) = stack.pop() {
         if node_id(node).is_some_and(|id| !visited.insert(id)) {
             continue;
         }
-        let child_depth = match entry_for(node, depth, fields) {
-            Some(entry) => {
-                let width = render_entry(&entry).chars().count() + 1;
-                if used + width > max_chars {
-                    outline.truncated = true;
-                    break;
-                }
-                used += width;
-                outline.entries.push(entry);
-                depth + 1
-            }
-            None => depth,
+        let entry = entry_for(node, depth, text_allowed, fields);
+        let (child_depth, child_text_allowed) = match &entry {
+            Some(entry) => (depth + 1, text_below(entry)),
+            None => (depth, text_allowed && !is_label(node)),
         };
-        push_children(&mut stack, node, &by_id, child_depth);
+        if let Some(entry) = entry {
+            let width = render_entry(&entry).chars().count() + 1;
+            if used + width > max_chars {
+                outline.truncated = true;
+                break;
+            }
+            used += width;
+            outline.entries.push(entry);
+        }
+        push_children(&mut stack, node, &by_id, child_depth, child_text_allowed);
     }
     Ok(outline)
 }
@@ -183,20 +188,39 @@ fn node_id(node: &Value) -> Option<&str> {
     node.get("nodeId")?.as_str()
 }
 
-/// Returns the line for a node, or None when the node is hidden, a plain wrapper or has no
-/// DOM id to refer to. Hidden nodes and wrappers still pass their children on.
-fn entry_for(node: &Value, depth: usize, fields: &HashMap<u64, FieldKind>) -> Option<Entry> {
+/// Returns the line for a node, or None when the node is hidden, a plain wrapper, a text node
+/// that would repeat its parent, or has no DOM id to refer to. Nodes without a line still pass
+/// their children on.
+fn entry_for(
+    node: &Value,
+    depth: usize,
+    text_allowed: bool,
+    fields: &HashMap<u64, FieldKind>,
+) -> Option<Entry> {
     if node.get("ignored").and_then(Value::as_bool) == Some(true) {
         return None;
     }
     let reference = node.get("backendDOMNodeId").and_then(Value::as_u64)?;
     let role = text_at(node, "role");
     let name = clean(&text_at(node, "name"));
+    if TEXT_ROLES.contains(&role.as_str()) && (!text_allowed || name.is_empty()) {
+        return None;
+    }
     if WRAPPER_ROLES.contains(&role.as_str()) && name.is_empty() {
         return None;
     }
     let value = value_for(node, &role, reference, fields);
     Some(Entry { reference, depth, role, name, value })
+}
+
+/// A label repeats the name of the control it belongs to, which is already shown.
+fn is_label(node: &Value) -> bool {
+    text_at(node, "role") == "LabelText"
+}
+
+/// Whether text nodes below an entry may be shown: the entry must not name itself or be a field.
+fn text_below(entry: &Entry) -> bool {
+    entry.name.is_empty() && !EDITABLE_ROLES.contains(&entry.role.as_str())
 }
 
 fn value_for(
@@ -234,10 +258,11 @@ fn clean(text: &str) -> String {
 
 /// Pushes the children in reverse so they pop in document order.
 fn push_children<'a>(
-    stack: &mut Vec<(&'a Value, usize)>,
+    stack: &mut Vec<(&'a Value, usize, bool)>,
     node: &Value,
     by_id: &HashMap<&str, &'a Value>,
     depth: usize,
+    text_allowed: bool,
 ) {
     let Some(child_ids) = node.get("childIds").and_then(Value::as_array) else {
         return;
@@ -245,7 +270,7 @@ fn push_children<'a>(
     let children =
         child_ids.iter().rev().filter_map(Value::as_str).filter_map(|id| by_id.get(id).copied());
     for child in children {
-        stack.push((child, depth));
+        stack.push((child, depth, text_allowed));
     }
 }
 
