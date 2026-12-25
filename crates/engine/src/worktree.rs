@@ -56,7 +56,8 @@ pub async fn remove_if_unchanged(
     if !worktree.exists() {
         return Ok(true);
     }
-    let status = git(program, worktree, &["status", "--porcelain"]).await?;
+    // Ignored files count too: a fresh worktree has none, so they were made by the job.
+    let status = git(program, worktree, &["status", "--porcelain", "--ignored"]).await?;
     let only_here = git(
         program,
         worktree,
@@ -69,4 +70,36 @@ pub async fn remove_if_unchanged(
     let path = worktree.to_str().ok_or("the worktree path is not UTF-8")?;
     git(program, cwd, &["worktree", "remove", path]).await?;
     Ok(true)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const GIT: &str = "git";
+
+    async fn setup(repo: &Path) {
+        std::fs::create_dir_all(repo).unwrap();
+        git(Path::new(GIT), repo, &["init", "-q"]).await.unwrap();
+        std::fs::write(repo.join(".gitignore"), "*.log\n").unwrap();
+        std::fs::write(repo.join("a.txt"), "a\n").unwrap();
+        git(Path::new(GIT), repo, &["add", "-A"]).await.unwrap();
+        let identity = ["-c", "user.name=test", "-c", "user.email=test@example.invalid"];
+        let commit = [&identity[..], &["commit", "-q", "-m", "init"]].concat();
+        git(Path::new(GIT), repo, &commit).await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn a_worktree_with_an_ignored_file_is_kept() {
+        let dir = tempfile::tempdir().unwrap();
+        let repo = dir.path().join("repo");
+        setup(&repo).await;
+        let tree = prepare(Path::new(GIT), &repo, &dir.path().join("tree")).await.unwrap();
+        std::fs::write(tree.join("build.log"), "output\n").unwrap();
+
+        let removed = remove_if_unchanged(Path::new(GIT), &repo, &tree).await.unwrap();
+
+        assert!(!removed);
+        assert!(tree.join("build.log").exists());
+    }
 }
