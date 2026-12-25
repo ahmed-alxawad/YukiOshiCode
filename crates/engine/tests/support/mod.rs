@@ -157,6 +157,8 @@ pub struct FakeAdapter {
     pub once_only: AtomicBool,
     /// Makes `usage` never return.
     pub silent_usage: AtomicBool,
+    /// Makes the next `usage` crash.
+    pub crash_usage: AtomicBool,
     /// Holds `usage` back until the sender publishes `true` or is dropped.
     pub slow_usage: Mutex<Option<watch::Receiver<bool>>>,
     /// Holds the next `open` back until the sender is used or dropped.
@@ -214,6 +216,7 @@ impl Adapter for FakeAdapter {
 
     async fn usage(&self) -> Result<UsageReport, AgentError> {
         self.usage_calls.fetch_add(1, Ordering::SeqCst);
+        assert!(!self.crash_usage.swap(false, Ordering::SeqCst), "the usage check crashes");
         if self.silent_usage.load(Ordering::SeqCst) {
             std::future::pending::<()>().await;
         }
@@ -324,6 +327,7 @@ impl Harness {
             usage_calls: AtomicU64::new(0),
             once_only: AtomicBool::new(false),
             silent_usage: AtomicBool::new(false),
+            crash_usage: AtomicBool::new(false),
             slow_usage: Mutex::default(),
             slow_open: Mutex::default(),
             native: AtomicU64::new(1),

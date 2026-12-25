@@ -87,3 +87,16 @@ async fn usage_get_waits_past_ten_seconds_for_a_slow_agent() {
     assert_eq!(claude["windows"][0]["percent_left"], 74.0, "{claude}");
     assert!(claude["note"].is_null(), "{claude}");
 }
+
+#[tokio::test]
+async fn a_crashed_usage_check_does_not_block_the_next_one() {
+    let h = Harness::new().await;
+    h.report_quota(74.0, None);
+    h.adapter.crash_usage.store(true, Ordering::SeqCst);
+
+    let crashed = h.call("usage.get", json!({})).await.unwrap();
+    assert_eq!(crashed[0]["note"], "not read: usage check stopped", "{crashed}");
+
+    let reports = h.call("usage.get", json!({})).await.unwrap();
+    assert_eq!(reports[0]["windows"][0]["percent_left"], 74.0, "{reports}");
+}

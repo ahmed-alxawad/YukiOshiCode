@@ -278,7 +278,8 @@ impl Engine {
             .in_flight_usage
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        if let Some(rx) = in_flight.get(&kind) {
+        // A check that crashed leaves a closed channel behind, and the next caller starts a new one.
+        if let Some(rx) = in_flight.get(&kind).filter(|rx| rx.has_changed().is_ok()) {
             return rx.clone();
         }
         let (tx, rx) = watch::channel(None);
