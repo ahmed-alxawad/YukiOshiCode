@@ -78,11 +78,13 @@ pub async fn run(options: Options) -> Result<(), String> {
     let members = supervisor.membership();
     let supervisor: Arc<dyn Spawner> = Arc::new(supervisor);
 
+    let terminals = Arc::new(Terminals::new(&folder.join("terminals"), program));
     let engine = Engine::open(Parts {
         store: Arc::new(MaskingStore::new(store, masker)),
         adapters: adapters(&supervisor, &folder.join("scratch")),
         planner: Arc::new(QuotaPlanner),
-        terminals: Some(Arc::new(Terminals::new(&folder.join("terminals"), program))),
+        terminals: Some(terminals.clone()),
+        in_terminal: Some(terminals),
         clock: Arc::new(SystemClock),
         worktrees: options.data_dir.join("agent-worktrees"),
         git: find_program("git").ok(),

@@ -3,6 +3,7 @@
 
 use std::{
     collections::{BTreeMap, HashMap},
+    fs, io,
     path::{Path, PathBuf},
     sync::{
         Arc, Mutex,
@@ -17,6 +18,7 @@ use base64::{Engine as _, engine::general_purpose::STANDARD};
 use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
+use yukioshi_agent_engine::InTerminal;
 use yukioshi_agent_protocol::{AgentKind, Handler, Peer, Reply, RpcError};
 use yukioshi_agent_supervisor::{clean_env, find_program};
 use yukioshi_agent_terminal::{
@@ -35,6 +37,7 @@ const RESUME_LOOK: Duration = Duration::from_millis(100);
 type Typists = Arc<Mutex<HashMap<String, Arc<Mutex<AttachInput>>>>>;
 
 pub struct Terminals {
+    dir: PathBuf,
     holder: Result<Holder, String>,
     /// The attachment that may type, by terminal.
     typists: Typists,
@@ -190,7 +193,24 @@ impl Terminals {
         let holder = program
             .map_err(|error| format!("cannot find the backend program: {error}"))
             .and_then(|program| Holder::new(dir, program).map_err(|error| error.to_string()));
-        Self { holder, typists: Arc::default(), attached: Arc::default() }
+        Self { dir: dir.to_path_buf(), holder, typists: Arc::default(), attached: Arc::default() }
+    }
+
+    /// The agent session a terminal was opened for, kept beside the terminal so that it still
+    /// counts after a restart of the backend.
+    fn record_path(&self, id: &str) -> PathBuf {
+        self.dir.join(format!("{id}.session"))
+    }
+
+    fn recorded(&self, id: &str) -> Result<Option<String>, RpcError> {
+        match fs::read_to_string(self.record_path(id)) {
+            Ok(session) => Ok(Some(session)),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+            Err(error) => {
+                let message = format!("cannot read what terminal {id} is for: {error}");
+                Err(RpcError::new(RpcError::INTERNAL, message))
+            }
+        }
     }
 
     fn holder(&self) -> Result<Holder, RpcError> {
@@ -229,6 +249,15 @@ impl Terminals {
                 open.cwd.display()
             );
             return Err(RpcError::new(RpcError::WRONG_STATE, message));
+        }
+        if let Some(session) = &open.resume
+            && let Err(error) = fs::write(self.record_path(&info.id), session)
+        {
+            // The write error is the one to report; a terminal that cannot be recorded must not run.
+            let id = info.id.clone();
+            let _ = blocking(move || terminal::close(&holder, &id)).await;
+            let message = format!("cannot record the session of the terminal: {error}");
+            return Err(RpcError::new(RpcError::INTERNAL, message));
         }
         serde_json::to_value(info)
             .map_err(|error| RpcError::new(RpcError::INTERNAL, error.to_string()))
@@ -332,7 +361,10 @@ impl Handler for Terminals {
                 if let Ok(mut typists) = self.typists.lock() {
                     typists.remove(&close.terminal);
                 }
-                blocking(move || terminal::close(&holder, &close.terminal)).await?;
+                let id = close.terminal.clone();
+                blocking(move || terminal::close(&holder, &id)).await?;
+                // A file left behind is harmless: a closed terminal is not listed.
+                let _ = fs::remove_file(self.record_path(&close.terminal));
                 Value::Null
             }
             _ => {
@@ -341,5 +373,19 @@ impl Handler for Terminals {
             }
         };
         Ok(Reply::Value(value))
+    }
+}
+
+#[async_trait]
+impl InTerminal for Terminals {
+    async fn holds(&self, session: &str) -> Result<bool, RpcError> {
+        let holder = self.holder()?;
+        let listed = blocking(move || terminal::list(&holder)).await?;
+        for info in listed.iter().filter(|info| info.exit.is_none()) {
+            if self.recorded(&info.id)?.as_deref() == Some(session) {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 }
