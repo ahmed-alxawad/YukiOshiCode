@@ -26,6 +26,8 @@ const result = await Bun.build({
   target: "bun",
   metafile: true,
   entrypoints: ["./src/index.ts", "./src/cli/tui/worker.ts"],
+  // Only the shape of the generated backend module matters for the package list.
+  files: { "yukioshi-agentd.gen.ts": "export default null" },
 })
 if (!result.success || !result.metafile) {
   for (const log of result.logs) console.error(String(log))

@@ -16,6 +16,7 @@ import { SandboxCommand } from "./sandbox"
 import { SkillCommand } from "./skill"
 import { SnapshotCommand } from "./snapshot"
 import { AgentCommand } from "./agent"
+import { AgentdCommand } from "./agentd"
 import { StartupCommand } from "./startup"
 import { V2Command } from "./v2"
 
@@ -35,6 +36,7 @@ export const DebugCommand = cmd({
       .command(SnapshotCommand)
       .command(StartupCommand)
       .command(AgentCommand)
+      .command(AgentdCommand)
       .command(V2Command)
       .command(InfoCommand)
       .command(PathsCommand)

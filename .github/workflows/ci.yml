@@ -157,7 +157,7 @@ jobs:
         env:
           YUKIOSHI_CHANNEL: ci
           YUKIOSHI_VERSION: 0.0.0-ci
-        run: bun run script/build.ts --single --skip-embed-web-ui --skip-install
+        run: bun run script/build.ts --single --skip-embed-web-ui --skip-install --skip-agentd
       - name: Check the binary carries the built-in skills
         working-directory: packages/opencode
         run: |
@@ -183,7 +183,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Build native binary
         working-directory: packages/opencode
-        run: bun run script/build.ts --single --skip-embed-web-ui
+        run: bun run script/build.ts --single --skip-embed-web-ui --skip-agentd
       - name: Run release smoke tests
         shell: bash
         run: |

@@ -25,6 +25,8 @@ const plugin = createSolidTransformPlugin()
 // YukiOshi Code is terminal-only: there is no web UI to embed unless a packages/app checkout exists.
 const skipEmbedWebUi =
   process.argv.includes("--skip-embed-web-ui") || !fs.existsSync(path.join(import.meta.dirname, "../../app"))
+// Local builds may leave out the agent backend; release builds may not (see the check below).
+const skipAgentd = process.argv.includes("--skip-agentd")
 
 const createEmbeddedWebUIBundle = async () => {
   console.log(`Building Web UI to embed in the binary`)
@@ -61,6 +63,29 @@ const createEmbeddedSkillsBundle = async () => {
   )
   const entries = files.map((file, i) => `  ${JSON.stringify(file)}: file_${i},`)
   return [...imports, `export default {`, ...entries, `}`].join("\n")
+}
+
+// The agent backend (crates/agentd) is built separately and placed in packages/opencode/agentd, one
+// static file per OS and architecture. Every Linux target embeds the static musl build.
+const agentdDir = path.join(dir, "agentd")
+const agentdKey = (item: { os: string; arch: string }) => `${item.os === "win32" ? "windows" : item.os}-${item.arch}`
+const agentdFile = (key: string) =>
+  path.join(agentdDir, `yukioshi-agentd-${key}${key.startsWith("windows") ? ".exe" : ""}`)
+const backendVersion = fs
+  .readFileSync(path.join(dir, "../../crates/Cargo.toml"), "utf8")
+  .match(/\[workspace\.package\][^[]*?^version = "([^"]+)"/m)?.[1]
+if (!backendVersion) throw new Error("crates/Cargo.toml has no version under [workspace.package]")
+
+// The TypeScript side imports this module (src/agent-backend/embedded.ts). It is `null` when the
+// build leaves the backend out, so the program can say so instead of failing on a missing module.
+const createEmbeddedAgentdModule = async (key: string | undefined) => {
+  if (!key) return "export default null"
+  const file = agentdFile(key)
+  const sha256 = new Bun.CryptoHasher("sha256").update(await Bun.file(file).arrayBuffer()).digest("hex")
+  return [
+    `import file from ${JSON.stringify(file)} with { type: "file" };`,
+    `export default { file, sha256: ${JSON.stringify(sha256)}, version: ${JSON.stringify(backendVersion)} };`,
+  ].join("\n")
 }
 
 const embeddedFileMap = skipEmbedWebUi ? null : await createEmbeddedWebUIBundle()
@@ -151,6 +176,17 @@ const targets = singleFlag
     })
   : allTargets
 
+// Checked before anything is deleted, so a failed release never leaves dist half-written.
+const agentdKeys = [...new Set(targets.map(agentdKey))]
+const missingAgentd = agentdKeys.filter((key) => !fs.existsSync(agentdFile(key)))
+if (skipAgentd && Script.release) throw new Error("--skip-agentd is not allowed for a release build")
+if (!skipAgentd && missingAgentd.length > 0) {
+  throw new Error(
+    `missing agent backend for ${missingAgentd.join(", ")} in ${agentdDir}: build crates/agentd first, ` +
+      "or pass --skip-agentd for a local build without it",
+  )
+}
+
 await $`rm -rf dist`
 
 const binaries: Record<string, string> = {}
@@ -172,6 +208,7 @@ for (const item of targets) {
     .join("-")
   console.log(`building ${name}`)
   await $`mkdir -p dist/${name}/bin`
+  const embeddedAgentd = await createEmbeddedAgentdModule(skipAgentd ? undefined : agentdKey(item))
 
   const workerPath = "./src/cli/tui/worker.ts"
   const treeSitterWorkerPath = "opentui-tree-sitter-worker.js"
@@ -201,6 +238,7 @@ for (const item of targets) {
     files: {
       [treeSitterWorkerPath]: treeSitterWorker,
       "yukioshi-skills.gen.ts": embeddedSkills,
+      "yukioshi-agentd.gen.ts": embeddedAgentd,
       ...(embeddedFileMap ? { "opencode-web-ui.gen.ts": embeddedFileMap } : {}),
     },
     entrypoints: [
@@ -208,6 +246,7 @@ for (const item of targets) {
       workerPath,
       treeSitterWorkerPath,
       "yukioshi-skills.gen.ts",
+      "yukioshi-agentd.gen.ts",
       ...(embeddedFileMap ? ["opencode-web-ui.gen.ts"] : []),
     ],
     define: {
@@ -243,6 +282,10 @@ for (const item of targets) {
     } catch (e) {
       console.error(`Smoke test failed for ${name}:`, e)
       process.exit(1)
+    }
+    if (!skipAgentd) {
+      // Starts the embedded backend from this program and checks its version.
+      await $`${binaryPath} debug agentd`
     }
   }
 
