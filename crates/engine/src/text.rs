@@ -26,18 +26,23 @@ impl Lines {
             self.thinking = thinking;
         }
         self.text.push_str(delta);
-        let cut = match self.text.rfind('\n') {
-            Some(end) => end + 1,
-            None if self.text.len() < LINE_BYTES => 0,
-            // Break at a space, where no key can be cut in two.
-            None => self.text.rfind(' ').map_or(self.text.len(), |space| space + 1),
-        };
-        if cut > 0 {
+        // A delta can hold several lines, and a long line after a newline: all of them are ready.
+        while let Some(cut) = self.cut() {
             let rest = self.text.split_off(cut);
             let done = std::mem::replace(&mut self.text, rest);
             ready.push(self.piece(done));
         }
         ready
+    }
+
+    /// Where the held text can be cut: after its last newline, or once it is a whole line long at
+    /// its last space, so that no key is cut in two.
+    fn cut(&self) -> Option<usize> {
+        match self.text.rfind('\n') {
+            Some(end) => Some(end + 1),
+            None if self.text.len() < LINE_BYTES => None,
+            None => Some(self.text.rfind(' ').map_or(self.text.len(), |space| space + 1)),
+        }
     }
 
     /// Everything still held back.
@@ -53,5 +58,29 @@ impl Lines {
         let body =
             if self.thinking { EventBody::Thinking { delta } } else { EventBody::Text { delta } };
         (self.parent_tool.clone(), body)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn text_of(pieces: &[Piece]) -> String {
+        pieces
+            .iter()
+            .filter_map(|(_, body)| match body {
+                EventBody::Text { delta } => Some(delta.as_str()),
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_long_line_after_a_newline_is_passed_on_with_the_delta() {
+        let mut lines = Lines::default();
+        let long = "x".repeat(LINE_BYTES + 10);
+        let ready = lines.push(None, false, &format!("short\n{long}"));
+        assert_eq!(text_of(&ready), format!("short\n{long}"));
+        assert!(lines.flush().is_none());
     }
 }
