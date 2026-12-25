@@ -121,8 +121,20 @@ describe("agents model tool", () => {
 })
 
 describe("agents model shell", () => {
-  test("the marker of a model shell is set on its commands", async () => {
-    const source = await Bun.file(new URL("../../src/tool/shell.ts", import.meta.url)).text()
-    expect(source).toContain('YUKIOSHI_MODEL_SHELL: "1"')
-  })
+  test("a command from the model shell refuses to answer and does not reach the backend", async () => {
+    const root = new URL("../..", import.meta.url).pathname
+    const proc = Bun.spawn([process.execPath, "run", "src/main.ts", "agents", "answer", "job-1", "req-1", "allow"], {
+      cwd: root,
+      env: { ...process.env, YUKIOSHI_MODEL_SHELL: "1" },
+      stdout: "pipe",
+      stderr: "pipe",
+    })
+    try {
+      const [stderr, code] = await Promise.all([new Response(proc.stderr).text(), proc.exited])
+      expect(code).not.toBe(0)
+      expect(stderr).toContain("cannot be answered")
+    } finally {
+      proc.kill()
+    }
+  }, 60_000)
 })
