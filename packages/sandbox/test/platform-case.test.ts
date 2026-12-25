@@ -1,5 +1,4 @@
 import { describe, expect, test } from "bun:test"
-import { select } from "../src/backend"
 import { foldsCase, hasDeniedName, matches } from "../src/path"
 
 describe("case-insensitive filesystem handling", () => {
@@ -23,11 +22,5 @@ describe("case-insensitive filesystem handling", () => {
     expect(matches(rule, "/repo/SECRET/x", "win32")).toBe(true)
     expect(matches(rule, "/repo/SECRET/x", "linux")).toBe(false)
     expect(matches({ path: "/repo/a", kind: "literal" }, "/repo/A", "darwin")).toBe(true)
-  })
-
-  test("win32 backend reports unavailable so prepare fails closed", () => {
-    const support = select("win32").support()
-    expect(support.available).toBe(false)
-    expect(support.reason).toContain("Windows")
   })
 })

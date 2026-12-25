@@ -7,6 +7,7 @@ import { normalize } from "./path"
 import { assertProcessNetwork, networkEnvironment } from "./network"
 import type { Profile } from "./profile"
 import { seatbelt } from "./seatbelt"
+import { windows } from "./windows"
 import { currentProxy, type ProxyRuntime } from "./proxy"
 
 export interface Launch {
@@ -29,11 +30,16 @@ export interface Backend {
     launch: Launch,
     proxy?: ProxyRuntime,
   ) => Effect.Effect<Launch, PlatformError.PlatformError, Scope.Scope>
+  /**
+   * The command `startFailure` tries, for a backend that has no /bin/sh. Such a backend also takes
+   * the profile's paths as they are.
+   */
+  readonly probe?: () => Launch
 }
 
-export const WINDOWS_REASON =
-  "The OS sandbox is not available on Windows, so shell commands cannot be confined and are refused while sandbox.enabled is true. " +
-  "Set sandbox.enabled to false to run them without an OS sandbox, and rely on permission rules and review mode instead."
+/** Said wherever the Windows sandbox is described, so that nobody takes it for the one on Linux or macOS. */
+export const WINDOWS_GAPS =
+  "it limits writing only: private keys and sign-in data are not hidden, the network is not blocked, and git hooks and config are not protected"
 
 function unavailable(reason: string): Backend {
   return {
@@ -49,7 +55,7 @@ export function select(platform: NodeJS.Platform = process.platform): Backend {
     case "linux":
       return bubblewrap
     case "win32":
-      return unavailable(WINDOWS_REASON)
+      return windows()
     default:
       return unavailable("No sandbox backend is available for this operating system")
   }
@@ -68,13 +74,9 @@ export interface Status {
 export function status(platform: NodeJS.Platform = process.platform, selected: Backend = select(platform)): Status {
   const support = selected.support()
   if (platform === "win32") {
-    return {
-      platform,
-      available: false,
-      summary:
-        "not available on Windows: shell commands run without OS sandbox; use permission rules/review mode " +
-        "(with sandbox.enabled: true they are refused instead)",
-    }
+    return support.available
+      ? { platform, available: true, summary: `available: ${WINDOWS_GAPS}` }
+      : { platform, available: false, summary: `unavailable: ${support.reason ?? "unknown reason"}` }
   }
   if (platform === "linux") {
     return support.available
@@ -172,16 +174,19 @@ export function prepareCommand(
  */
 export function startFailure(profile: Profile, selected: Backend = backend) {
   return Effect.gen(function* () {
-    const normalized = yield* normalize(profile)
+    const normalized = selected.probe ? profile : yield* normalize(profile)
     const support = selected.support(normalized.network)
     if (!support.available) return support.reason ?? "the sandbox backend is unavailable"
-    const launch = yield* selected.prepare(normalized, {
-      command: "/bin/sh",
-      args: ["-c", "exit 0"],
-      cwd: "/",
-      environment: {},
+    const launch = yield* selected.prepare(
+      normalized,
+      selected.probe?.() ?? { command: "/bin/sh", args: ["-c", "exit 0"], cwd: "/", environment: {} },
+    )
+    const result = spawnSync(launch.command, [...launch.args], {
+      encoding: "utf8",
+      timeout: 10_000,
+      cwd: launch.cwd,
+      ...(selected.probe ? { env: launch.environment } : {}),
     })
-    const result = spawnSync(launch.command, [...launch.args], { encoding: "utf8", timeout: 10_000, cwd: launch.cwd })
     if (result.status === 0) return undefined
     return result.error?.message ?? (result.stderr.trim().slice(0, 300) || `exited with status ${result.status}`)
   }).pipe(

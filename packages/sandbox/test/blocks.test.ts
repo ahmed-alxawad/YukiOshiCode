@@ -7,7 +7,7 @@ import { createServer, type Server } from "node:net"
 import os from "node:os"
 import path from "node:path"
 import { Effect } from "effect"
-import { confineWith, prepare, select, startFailure, status, WINDOWS_REASON } from "../src/backend"
+import { confineWith, prepare, select, startFailure, status } from "../src/backend"
 import { run } from "../src/context"
 import { isGitControlPath } from "../src/git"
 import { generate as seatbelt } from "../src/seatbelt"
@@ -336,12 +336,11 @@ describe.skipIf(!posix)("the macOS profile", () => {
 })
 
 describe("notice where the sandbox cannot run", () => {
-  test("Windows: one line that names the reason and the command that fixes it", () => {
-    expect(status("win32").available).toBe(false)
-    expect(fix("win32")).toContain("wsl --install")
-    const notice = unavailableNotice(WINDOWS_REASON, "win32")
+  test("Windows: one line that names the reason and how to silence it", () => {
+    const notice = unavailableNotice("the helper is missing; reinstall YukiOshi Code", "win32")
     expect(notice).toContain("permission rules only")
-    expect(notice).toContain("wsl --install")
+    expect(notice).toContain("reinstall")
+    expect(notice).toContain('"enabled": false')
     expect(notice).not.toContain("\n")
   })
 

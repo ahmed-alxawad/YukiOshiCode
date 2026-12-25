@@ -123,23 +123,42 @@ export interface PolicyInput {
   readonly platform?: NodeJS.Platform
 }
 
+// bun and pnpm hard-link installed files to their cache, and a linked file is as writable as the
+// project. So installs inside the Windows sandbox get caches of their own.
+function ownPackageCaches(temporary: string) {
+  const folder = (name: string) => path.join(temporary, "packages", name)
+  return {
+    BUN_INSTALL_CACHE_DIR: folder("bun"),
+    npm_config_cache: folder("npm"),
+    npm_config_store_dir: folder("pnpm"),
+    pnpm_config_store_dir: folder("pnpm"),
+  }
+}
+
 export function shellProfile(input: PolicyInput): Profile {
   const platform = input.platform ?? process.platform
   const subtree = (value: string) => ({ path: value, kind: "subtree" as const })
   mkdirSync(input.temporary, { recursive: true })
+  const temporary = { TMPDIR: input.temporary, TMP: input.temporary, TEMP: input.temporary }
+  const windows = platform === "win32"
   return {
     filesystem: {
       allowWrite: [...input.project, ...input.writable, input.temporary].map(subtree),
-      optionalWrite: cacheWrites(input.home, platform),
+      // Windows cannot hide or protect anything inside what is writable, and labelling a shared
+      // cache would open it, so it has neither.
+      optionalWrite: windows ? [] : cacheWrites(input.home, platform),
       denyWrite: input.protected.map(subtree),
-      denyRead: hiddenReads(input.home, input.data, platform),
+      denyRead: windows ? [] : hiddenReads(input.home, input.data, platform),
       denyNames: [],
       git: { roots: [...input.project, ...(input.checkouts ?? [])], home: input.home },
       temporaryDirectory: input.temporary,
     },
     network: { mode: input.network, allowedHosts: [] },
     // The system temporary folder is read-only inside, so tools are pointed at the writable one.
-    environment: { deny: [], set: { TMPDIR: input.temporary, TMP: input.temporary, TEMP: input.temporary } },
+    environment: {
+      deny: [],
+      set: windows ? { ...temporary, ...ownPackageCaches(input.temporary) } : temporary,
+    },
   }
 }
 
@@ -172,9 +191,16 @@ function linuxFix(found: boolean) {
 /** The command that makes the sandbox work on this machine, where there is one. */
 export function fix(platform: NodeJS.Platform = process.platform) {
   if (platform === "linux") return linuxFix(existsSync(process.env.YUKIOSHI_SANDBOX_BWRAP_PATH ?? "/usr/bin/bwrap"))
-  if (platform === "win32") return "wsl --install (then run YukiOshi Code inside WSL)"
   return undefined
 }
+
+/** Shown once, the first time commands run in the Windows sandbox. */
+export const WINDOWS_NOTICE =
+  "Shell commands now run in the Windows sandbox. While YukiOshi is open, programs in the project folder run " +
+  "restricted, also when you start them yourself. The sandbox limits writing only: private keys and sign-in data " +
+  "are not hidden, the network is not blocked, and git hooks and config are not protected. Files that bun or pnpm " +
+  "linked into the project before can be changed in their shared cache too. " +
+  'To switch it off, set "sandbox": { "enabled": false }.'
 
 /** The one notice a user sees when commands run without the sandbox they would have by default. */
 export function unavailableNotice(reason: string, platform: NodeJS.Platform = process.platform) {
@@ -196,6 +222,11 @@ const BLOCKED = [
   /cannot connect to the docker daemon|docker\.sock/i,
 ]
 
+const BLOCKED_ON_WINDOWS = [/access is denied/i, /access to the path .* is denied/i, /\bEPERM\b/]
+
+const WINDOWS_HINT =
+  "The command ran inside the sandbox, which may be why it failed: only the project and the temporary folder in %TEMP% are writable, and programs run with fewer rights than usual."
+
 const HINT =
   "The command ran inside the sandbox, which may be why it failed: only the project, $TMPDIR and package download caches are writable, private keys and sign-in data (~/.ssh, ~/.aws, ~/.gnupg) are hidden, and git config and hooks are read-only."
 
@@ -207,11 +238,13 @@ export function sandboxHint(output: string, code: number | null, platform: NodeJ
   // Some of these git commands report success although the config was not written.
   if (/could not (write|lock) config file|unable to write upstream branch configuration/i.test(output))
     return CONFIG_HINT
-  return code !== null && code !== 0 && looksBlocked(output, platform) ? HINT : undefined
+  if (code === null || code === 0 || !looksBlocked(output, platform)) return undefined
+  return platform === "win32" ? WINDOWS_HINT : HINT
 }
 
 /** Whether the output of a failed command looks as if the sandbox stopped it. */
 export function looksBlocked(output: string, platform: NodeJS.Platform = process.platform) {
+  if (platform === "win32" && BLOCKED_ON_WINDOWS.some((pattern) => pattern.test(output))) return true
   // Seatbelt reports a refused write as a plain "Permission denied" or "Operation not permitted".
   return BLOCKED.some((pattern) => pattern.test(output)) || (platform === "darwin" && /permission denied/i.test(output))
 }
