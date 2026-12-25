@@ -1,0 +1,41 @@
+# A workspace of its own: the sandbox is a Windows-only helper program with its own lock file,
+# so that its Windows dependencies stay out of the agent backend.
+[workspace]
+
+[package]
+name = "yukioshi-sandbox-windows"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+# Parts are derived from OpenAI Codex, see NOTICE and the file headers.
+license = "Apache-2.0"
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+# Turns a folder path into its capability SID; no state file is needed.
+sha2 = "0.10"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    # CreateDesktopW takes a graphics type.
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_JobObjects",
+    "Win32_System_StationsAndDesktops",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
