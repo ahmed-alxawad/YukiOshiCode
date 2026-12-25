@@ -179,6 +179,20 @@ export function gitProtection(roots: ReadonlyArray<string>, home: string): GitPr
   }
 }
 
+/**
+ * The folders between a writable root and each protected path. Protecting a path is not enough while a
+ * folder above it can be renamed: the command would move it away and build a copy that is not protected.
+ */
+export function ancestors(paths: ReadonlyArray<string>, roots: ReadonlyArray<string>) {
+  const found = new Set<string>()
+  for (const target of paths) {
+    for (let dir = path.dirname(target); dir !== path.dirname(dir); dir = path.dirname(dir)) {
+      if (roots.some((root) => root !== dir && beneath(root, dir))) found.add(dir)
+    }
+  }
+  return [...found]
+}
+
 const CONTROL = new Set(["config", "config.worktree", "commondir", "gitdir", "hooks"])
 
 /** Whether a path is one of the protected places, judged by its name. Used for the file tools. */

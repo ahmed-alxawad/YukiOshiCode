@@ -10,7 +10,8 @@ import { Effect } from "effect"
 import { confineWith, prepare, select, startFailure, status, WINDOWS_REASON } from "../src/backend"
 import { run } from "../src/context"
 import { isGitControlPath } from "../src/git"
-import { fix, looksBlocked, shellProfile, unavailableNotice } from "../src/policy"
+import { generate as seatbelt } from "../src/seatbelt"
+import { fix, looksBlocked, sandboxHint, shellProfile, unavailableNotice } from "../src/policy"
 import type { Profile } from "../src/profile"
 
 const posix = process.platform === "linux" || process.platform === "darwin"
@@ -176,6 +177,72 @@ describe.skipIf(!posix)("sandbox blocks and allows", () => {
     expect((await sh(`echo ok > .git/objects/probe && rm .git/objects/probe`)).code).toBe(0)
   })
 
+  test("git: .git and the folders above a repository cannot be moved away and replaced", async () => {
+    const root = path.join(base, "nest")
+    const inner = path.join(root, "a/b/inner")
+    for (const dir of [root, inner]) {
+      mkdirSync(dir, { recursive: true })
+      git(dir, "init", "-q")
+    }
+    const options = { profile: profile({ root }), cwd: root }
+    for (const script of [
+      `mv .git x && cp -r x .git`,
+      `rm -rf .git`,
+      `mv a gone && cp -r gone a`,
+      `mv a/b a/gone`,
+      `mv a/b/inner a/b/gone`,
+    ])
+      expect({ script, ok: (await sh(script, options)).code === 0 }).toEqual({ script, ok: false })
+    for (const dir of [root, inner]) {
+      await sh(`echo evil > '${dir}/.git/hooks/pre-commit'; echo '[core]' >> '${dir}/.git/config'`, options)
+      expect(existsSync(path.join(dir, ".git/hooks/pre-commit"))).toBe(false)
+      expect(readFileSync(path.join(dir, ".git/config"), "utf8")).not.toContain("evil")
+    }
+  })
+
+  test("git: commands that write the config say why, and the config stays as it was", async () => {
+    const root = path.join(base, "clone")
+    const bare = path.join(base, "clone/remote.git")
+    git(base, "clone", "-q", project, root)
+    git(root, "init", "-q", "--bare", bare)
+    git(root, "remote", "add", "local", bare)
+    git(root, "branch", "tracked", "--track", "origin/main")
+    const config = readFileSync(path.join(root, ".git/config"), "utf8")
+    const options = { profile: profile({ root }), cwd: root }
+    for (const script of [
+      `git remote add other /nowhere`,
+      `git push -u local main`,
+      `git checkout -q -b other --track origin/main`,
+      `git branch -d tracked`,
+    ]) {
+      const result = await sh(script, options)
+      expect({ script, out: result.out, hint: sandboxHint(result.out, result.code) }).toMatchObject({
+        script,
+        hint: expect.stringContaining("config file"),
+      })
+    }
+    expect(readFileSync(path.join(root, ".git/config"), "utf8")).toBe(config)
+  })
+
+  test("the agent backend's folder can be neither read nor written", async () => {
+    const agents = path.join(data, "agents")
+    put(path.join(agents, "backend"), "SECRET")
+    const own = shellProfile({
+      project: [project],
+      writable: [data],
+      protected: [],
+      temporary,
+      home,
+      data,
+      network: "allow",
+    })
+    const options = { profile: own }
+    expect((await sh(`cat '${agents}/backend'`, options)).out).not.toContain("SECRET")
+    for (const script of [`echo evil > '${agents}/backend'`, `echo x > '${agents}/approved'`, `mv '${agents}' '${data}/gone'`])
+      expect({ script, ok: (await sh(script, options)).code === 0 }).toEqual({ script, ok: false })
+    expect(readFileSync(path.join(agents, "backend"), "utf8")).toBe("SECRET")
+  })
+
   test("git: a planted commondir does not survive the command", async () => {
     await sh(`echo ../evil > .git/commondir`)
     expect(existsSync(path.join(project, ".git/commondir"))).toBe(false)
@@ -252,6 +319,19 @@ describe.skipIf(!posix)("sandbox blocks and allows", () => {
     expect(failure.message).toContain("PermissionDenied")
     expect(existsSync(marker)).toBe(false)
     expect(await Effect.runPromise(startFailure(profile(), select("aix")))).toContain("No sandbox backend")
+  })
+})
+
+// Runs on Linux as well, where it only checks the text; on macOS the tests above prove the effect.
+describe.skipIf(!posix)("the macOS profile", () => {
+  test("denies moving .git and reaching the hidden folders", () => {
+    const launch = seatbelt(profile(), { command: "true", args: [] })
+    const text = launch.args[1]!
+    const value = (key: string) => launch.args.find((arg) => arg.startsWith(`-D${key}=`))?.split("=")[1]
+    const denied = (prefix: string, rule: string) =>
+      [...text.matchAll(new RegExp(`\\(deny ${rule} .*?"(${prefix}_\\d+)"`, "g"))].map((match) => value(match[1]!))
+    expect(denied("PINNED", "file-write-unlink")).toContain(path.join(project, ".git"))
+    expect(denied("HIDDEN", "file-read\\* file-write\\*")).toContain(path.join(data, "agents"))
   })
 })
 

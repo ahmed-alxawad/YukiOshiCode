@@ -90,6 +90,10 @@ export function hiddenReads(home: string, data: string | undefined, platform: No
   const fixed = [".ssh", ".aws", ".gnupg", ...(platform === "darwin" ? BROWSERS.darwin : BROWSERS.linux)].map((name) =>
     path.join(home, name),
   )
+  // Where the agent backend keeps its program, socket and job table. It is created, so that a command
+  // can neither read it nor put its own folder there.
+  const agents = data ? path.join(data, "agents") : undefined
+  if (agents) mkdirSync(agents, { recursive: true })
   const own = (() => {
     if (!data) return []
     try {
@@ -100,7 +104,7 @@ export function hiddenReads(home: string, data: string | undefined, platform: No
       return []
     }
   })()
-  return [...fixed, ...own].filter((target) => existsSync(target))
+  return [...fixed, ...own, ...(agents ? [agents] : [])].filter((target) => existsSync(target))
 }
 
 export interface PolicyInput {
@@ -191,6 +195,20 @@ const BLOCKED = [
   /gpg failed to sign|no secret key/i,
   /cannot connect to the docker daemon|docker\.sock/i,
 ]
+
+const HINT =
+  "The command ran inside the sandbox, which may be why it failed: only the project, $TMPDIR and package download caches are writable, private keys and sign-in data (~/.ssh, ~/.aws, ~/.gnupg) are hidden, and git config and hooks are read-only."
+
+const CONFIG_HINT =
+  "git could not write its config file: the sandbox keeps it read-only, because settings in it can start programs. Commands such as git remote add, git push -u, git checkout --track and git branch -d write it. Parts of the command may already have happened (a push or a new branch), so check before repeating."
+
+/** What to tell the model after a sandboxed command, if the sandbox seems to have been in its way. */
+export function sandboxHint(output: string, code: number | null, platform: NodeJS.Platform = process.platform) {
+  // Some of these git commands report success although the config was not written.
+  if (/could not (write|lock) config file|unable to write upstream branch configuration/i.test(output))
+    return CONFIG_HINT
+  return code !== null && code !== 0 && looksBlocked(output, platform) ? HINT : undefined
+}
 
 /** Whether the output of a failed command looks as if the sandbox stopped it. */
 export function looksBlocked(output: string, platform: NodeJS.Platform = process.platform) {

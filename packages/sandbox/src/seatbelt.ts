@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs"
 import { Effect } from "effect"
 import type { Backend, Launch, Support } from "./backend"
-import { gitProtection } from "./git"
+import { ancestors, gitProtection } from "./git"
 import type { PathRule, Profile } from "./profile"
 import { base } from "./seatbelt-base"
 import { networkPolicy } from "./seatbelt-network"
@@ -62,8 +62,11 @@ function policy(profile: Profile, proxy?: ProxyRuntime) {
       ? ""
       : `(allow file-write*\n  (require-all\n    (require-any ${allow.join(" ")})\n    ${[...deny, ...names].join("\n    ")}\n  )\n)`
   // Later rules win, so these close what the rules above opened.
+  const roots = writable.filter((rule) => rule.kind === "subtree").map((rule) => rule.path)
+  const guarded = [...git.pinned, ...git.readonly, ...profile.filesystem.denyWrite.map((rule) => rule.path), ...(profile.filesystem.denyRead ?? [])]
   const last = [
-    ...git.pinned.map((value, index) => {
+    // Renaming or removing a folder above a protected path would let a copy take its place.
+    ...[...new Set([...git.pinned, ...ancestors(guarded, roots)])].map((value, index) => {
       params.push({ key: `PINNED_${index}`, value })
       return `(deny file-write-unlink ${filter(literal(value), `PINNED_${index}`)})`
     }),

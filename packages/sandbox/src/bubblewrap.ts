@@ -5,7 +5,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { Effect, PlatformError } from "effect"
 import type { Backend, Launch, Support } from "./backend"
-import { gitProtection, type GitProtection } from "./git"
+import { ancestors, gitProtection, type GitProtection } from "./git"
 import type { PathRule, Profile } from "./profile"
 import type { ProxyRuntime } from "./proxy"
 
@@ -279,11 +279,15 @@ export function generate(
   ]
 
   for (const rule of allow) args.push("--bind", rule.path, rule.path)
+  const readonly = [...protectedPaths(profile, required), ...git.readonly]
+  const masked = profile.filesystem.denyRead ?? []
+  const roots = allow.filter((rule) => rule.kind === "subtree").map((rule) => rule.path)
   // A folder that is a mount point cannot be renamed or removed, and so not replaced.
-  for (const target of [...git.pinned].sort((a, b) => a.length - b.length)) {
-    if (allow.some((rule) => beneath(rule.path, target))) args.push("--bind", target, target)
+  const pinned = new Set([...git.pinned, ...ancestors([...git.pinned, ...readonly, ...masked], roots)])
+  for (const target of [...pinned].sort((a, b) => a.length - b.length)) {
+    if (existsSync(target) && roots.some((root) => beneath(root, target))) args.push("--bind", target, target)
   }
-  for (const target of [...protectedPaths(profile, required), ...git.readonly]) args.push("--ro-bind", target, target)
+  for (const target of readonly) args.push("--ro-bind", target, target)
   const masks = hostSocketMasks(allow, profile.network.mode, launch.environment)
   for (const dir of masks.dirs) args.push("--tmpfs", dir)
   for (const file of masks.files) args.push("--ro-bind", "/dev/null", file)
