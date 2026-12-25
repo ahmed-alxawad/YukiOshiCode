@@ -146,6 +146,7 @@ function upgrade(oldTag, newTag) {
   const [result, ...report] = merged.stdout.split("\n")
   run("git", ["-C", root, "read-tree", "--reset", "-u", result])
   console.log(report.join("\n"))
+  console.log(`${newTag} rendered as tree ${theirs}`)
   if (merged.status === 1) console.log("Conflicts are marked in the files. Fix them, then git add them.")
 }
 

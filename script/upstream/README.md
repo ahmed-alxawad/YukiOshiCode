@@ -16,7 +16,8 @@ are never touched.
 1. Fetch the tags into the OpenCode clone (`OPENCODE_CLONE`).
 2. In a clean checkout: `node script/upstream/import.mjs upgrade v2.6.7 vX.Y.Z`. Both releases are
    renamed the same way and merged into `HEAD` with the old one as the base.
-3. Fix conflicts. For `bun.lock` take the new release's file and run `bun install`.
+3. Fix conflicts. For `bun.lock` take the new release's file with `git show <printed tree>:bun.lock > bun.lock`
+   and run `bun install`.
 4. Run `bun install`, `bun run typecheck` and the tests, then commit.
 
 Change a renaming rule only together with the files it affects, or the next merge reports the
