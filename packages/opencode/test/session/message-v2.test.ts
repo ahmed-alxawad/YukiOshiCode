@@ -1604,6 +1604,17 @@ describe("session.message-v2.toModelMessage", () => {
   })
 })
 
+describe("session.message-v2.pictureRejection", () => {
+  const xai = { ...model, api: { ...model.api, npm: "@ai-sdk/xai" } } as Provider.Model
+
+  test("gives the reason for an xai picture outside PNG, JPEG and WebP", () => {
+    expect(MessageV2.pictureRejection(xai, "image/gif")).toContain("PNG, JPEG and WebP")
+    expect(MessageV2.pictureRejection(xai, "image/png")).toBeUndefined()
+    expect(MessageV2.pictureRejection(xai, "application/pdf")).toBeUndefined()
+    expect(MessageV2.pictureRejection(model, "image/gif")).toBeUndefined()
+  })
+})
+
 describe("session.message-v2.boundImages", () => {
   const image = (mib: number, filename: string): ModelMessage => ({
     role: "user",

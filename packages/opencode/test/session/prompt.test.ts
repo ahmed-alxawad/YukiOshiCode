@@ -727,6 +727,67 @@ it.instance("legacy prompt emits message events without session.next events", ()
   }),
 )
 
+it.instance("a picture the model cannot take is reported to the user once", () =>
+  Effect.gen(function* () {
+    yield* useServerConfig((url) => ({
+      ...cfg,
+      provider: {
+        xai: {
+          name: "xAI",
+          id: "xai",
+          env: [],
+          npm: "@ai-sdk/xai",
+          models: {
+            "grok-test": {
+              id: "grok-test",
+              name: "Grok Test",
+              attachment: true,
+              reasoning: false,
+              temperature: false,
+              tool_call: true,
+              release_date: "2025-01-01",
+              limit: { context: 100000, output: 10000 },
+              cost: { input: 0, output: 0 },
+              options: {},
+            },
+          },
+          options: { apiKey: "test-key", baseURL: url },
+        },
+      },
+    }))
+    const events = yield* EventV2Bridge.Service
+    const prompt = yield* SessionPrompt.Service
+    const sessions = yield* Session.Service
+    const chat = yield* sessions.create({ title: "Pictures" })
+    const toasts: string[] = []
+    const off = yield* events.listen((event) => {
+      if (event.type === "tui.toast.show") toasts.push(String((event.data as { message: string }).message))
+      return Effect.void
+    })
+    const model = { providerID: ProviderV2.ID.make("xai"), modelID: ModelV2.ID.make("grok-test") }
+
+    yield* prompt.prompt({
+      sessionID: chat.id,
+      agent: "build",
+      model,
+      noReply: true,
+      parts: [{ type: "file", mime: "image/gif", filename: "anim.gif", url: "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" }],
+    })
+    yield* prompt.prompt({
+      sessionID: chat.id,
+      agent: "build",
+      model,
+      noReply: true,
+      parts: [{ type: "text", text: "again" }],
+    })
+    yield* off
+
+    expect(toasts).toEqual([
+      "The picture anim.gif was not sent: this model accepts only PNG, JPEG and WebP pictures",
+    ])
+  }),
+)
+
 it.instance("loop surfaces content-filter finishes as session errors", () =>
   Effect.gen(function* () {
     const { llm } = yield* useServerConfig(providerCfg)

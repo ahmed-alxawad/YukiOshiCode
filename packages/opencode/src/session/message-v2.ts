@@ -170,11 +170,7 @@ export const toModelMessagesEffect = Effect.fnUntraced(function* (
     return false
   }
 
-  // xAI rejects any other image format (e.g. GIF) with invalid_image, failing the whole request.
-  const rejectedByProvider = (attachment: { mime: string }) =>
-    model.api.npm === "@ai-sdk/xai" &&
-    attachment.mime.startsWith("image/") &&
-    !["image/png", "image/jpeg", "image/webp"].includes(attachment.mime)
+  const rejectedByProvider = (attachment: { mime: string }) => pictureRejection(model, attachment.mime) !== undefined
 
   const toModelOutput = (options: { toolCallId: string; input: unknown; output: unknown }) => {
     const output = options.output
@@ -228,15 +224,16 @@ export const toModelMessagesEffect = Effect.fnUntraced(function* (
           })
         // text/plain and directory files are converted into text parts, ignore them
         if (part.type === "file" && part.mime !== "text/plain" && part.mime !== "application/x-directory") {
+          const rejection = pictureRejection(model, part.mime)
           if (options?.stripMedia && isMedia(part.mime)) {
             userMessage.parts.push({
               type: "text",
               text: `[Attached ${part.mime}: ${part.filename ?? "file"}]`,
             })
-          } else if (rejectedByProvider({ mime: part.mime })) {
+          } else if (rejection) {
             userMessage.parts.push({
               type: "text",
-              text: `[Picture "${part.filename ?? "file"}" was left out: this model accepts only PNG, JPEG and WebP pictures. Ask the user to attach it in one of those formats.]`,
+              text: `[Picture "${part.filename ?? "file"}" was left out: ${rejection}. Ask the user to attach it in one of those formats.]`,
             })
           } else {
             userMessage.parts.push({
@@ -455,6 +452,16 @@ export function toModelMessages(
  * them. Once the inline images pass the trigger, the oldest are replaced with a placeholder until the rest fit the
  * target.
  */
+/**
+ * Why a model cannot take this picture type, or undefined when it can. xAI fails the whole request on any other
+ * picture format (e.g. GIF) with invalid_image.
+ */
+export function pictureRejection(model: Provider.Model, mime: string) {
+  if (model.api.npm !== "@ai-sdk/xai" || !mime.startsWith("image/")) return undefined
+  if (["image/png", "image/jpeg", "image/webp"].includes(mime)) return undefined
+  return "this model accepts only PNG, JPEG and WebP pictures"
+}
+
 export function boundImages(messages: ModelMessage[]) {
   const sizes: number[] = []
   replaceImages(messages, (bytes) => {

@@ -1161,6 +1161,28 @@ const layer = Layer.effect(
           : Effect.succeed(part),
       )
 
+      // A picture the model cannot take is left out of its request, so the user is told. The user message is
+      // written once, so each picture is reported once.
+      const hasPicture = parts.some((part) => part.type === "file" && part.mime.startsWith("image/"))
+      const resolved = hasPicture
+        ? yield* provider
+            .getModel(model.providerID, model.modelID)
+            .pipe(Effect.catchIf(Provider.ModelNotFoundError.isInstance, () => Effect.succeed(undefined)))
+        : undefined
+      for (const part of parts) {
+        if (part.type !== "file" || !resolved) continue
+        const reason = MessageV2.pictureRejection(resolved, part.mime)
+        if (!reason) continue
+        yield* events
+          .publish(TuiEvent.ToastShow, {
+            title: "Picture not sent",
+            message: `The picture ${part.filename ?? "file"} was not sent: ${reason}`,
+            variant: "warning",
+            duration: 8000,
+          })
+          .pipe(Effect.ignore)
+      }
+
       const parsed = decodeMessageInfo(info, { errors: "all", propertyOrder: "original" })
       if (Exit.isFailure(parsed)) {
         yield* Effect.logError("invalid user message before save", {
