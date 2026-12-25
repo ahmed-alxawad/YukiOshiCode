@@ -38,7 +38,7 @@ export interface Backend {
 }
 
 /** Said wherever the Windows sandbox is described, so that nobody takes it for the one on Linux or macOS. */
-export const WINDOWS_GAPS =
+const WINDOWS_GAPS =
   "it limits writing only: private keys and sign-in data are not hidden, the network is not blocked, and git hooks and config are not protected"
 
 function unavailable(reason: string): Backend {
