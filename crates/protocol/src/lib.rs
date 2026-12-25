@@ -1,5 +1,6 @@
 //! The contract between the parts of the agent backend. Every other crate builds against this one.
 
+mod browser;
 mod data;
 mod locate;
 #[cfg(target_os = "macos")]
@@ -11,6 +12,7 @@ mod rules;
 #[cfg(feature = "testing")]
 pub mod testing;
 
+pub use browser::*;
 pub use data::*;
 pub use locate::{named_path, named_target, project_root};
 pub use membership::{Membership, ProcessId};
