@@ -1,3 +1,6 @@
+// Follows the design of herdr-core (https://github.com/herdrdev/herdr, Apache-2.0), and a few lines come from it.
+// Changed for YukiOshi Code.
+
 //! The client side: starts holders, and talks to them over their sockets.
 
 use std::{

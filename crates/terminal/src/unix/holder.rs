@@ -1,3 +1,6 @@
+// Follows the design of herdr-core (https://github.com/herdrdev/herdr, Apache-2.0), and a few lines come from it.
+// Changed for YukiOshi Code.
+
 //! The holder of one terminal: owns the pseudo-terminal, keeps its last output, and serves
 //! attached clients until the program has ended and nobody has looked at it for a while.
 

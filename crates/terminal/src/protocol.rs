@@ -1,3 +1,6 @@
+// Follows the design of herdr-core (https://github.com/herdrdev/herdr, Apache-2.0), and a few lines come from it.
+// Changed for YukiOshi Code.
+
 //! Frames and messages between a client and a holder.
 //!
 //! A frame is `[kind u8][length u32 LE][payload]`. Control frames carry JSON; output and input
