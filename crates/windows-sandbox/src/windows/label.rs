@@ -43,6 +43,7 @@ use windows_sys::Win32::Security::INHERITED_ACE;
 use windows_sys::Win32::Security::LABEL_SECURITY_INFORMATION;
 use windows_sys::Win32::Security::SYSTEM_MANDATORY_LABEL_ACE;
 use windows_sys::Win32::Storage::FileSystem::FILE_FLAG_BACKUP_SEMANTICS;
+use windows_sys::Win32::Storage::FileSystem::FILE_FLAG_OPEN_REPARSE_POINT;
 use windows_sys::Win32::Storage::FileSystem::READ_CONTROL;
 use windows_sys::Win32::Storage::FileSystem::WRITE_OWNER;
 
@@ -102,12 +103,17 @@ fn set(handle: HANDLE, kind: SE_OBJECT_TYPE, sddl: &str) -> Result<()> {
     result
 }
 
-fn set_folder(folder: &Path, sddl: &str) -> Result<()> {
-    let handle = OpenOptions::new()
-        .access_mode(READ_CONTROL | WRITE_OWNER)
-        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+/// Opens the folder itself, never what a junction put in its place points to.
+fn open_folder(folder: &Path, access: u32) -> Result<File> {
+    OpenOptions::new()
+        .access_mode(access)
+        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT)
         .open(folder)
-        .context("open the folder")?;
+        .context("open the folder")
+}
+
+fn set_folder(folder: &Path, sddl: &str) -> Result<()> {
+    let handle = open_folder(folder, READ_CONTROL | WRITE_OWNER)?;
     // Windows applies the change to everything below the folder; large trees take a while.
     set(handle.as_raw_handle(), SE_FILE_OBJECT, sddl)
 }
@@ -173,11 +179,7 @@ fn ensure_labelled(note: &mut File, folder: &Path) -> Result<()> {
 
 /// Whether the folder itself carries the label, not one inherited from a parent.
 fn is_labelled(folder: &Path) -> Result<bool> {
-    let handle = OpenOptions::new()
-        .access_mode(READ_CONTROL)
-        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
-        .open(folder)
-        .context("open the folder")?;
+    let handle = open_folder(folder, READ_CONTROL)?;
     let mut sacl: *mut ACL = std::ptr::null_mut();
     let mut descriptor = std::ptr::null_mut();
     // SAFETY: the handle is open and the out pointers are valid; `descriptor` is freed below.
