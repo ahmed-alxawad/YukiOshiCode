@@ -84,8 +84,22 @@ pub fn relative_to(root: &str, path: &str, ignore_case: bool) -> Option<String> 
     (same && !rest.is_empty()).then(|| rest.to_string())
 }
 
-/// The prefix that makes a path absolute (`/`, or a drive such as `C:/`), and the rest of it.
+/// A path that names a drive but no folder on it, such as `C:x`. Its place depends on a working
+/// folder of that drive that the backend does not know, so it has no known place.
+pub fn is_drive_relative(path: &str) -> bool {
+    let bytes = path.as_bytes();
+    bytes.len() >= 2
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && !matches!(bytes.get(2), Some(b'/' | b'\\'))
+}
+
+/// The prefix that makes a path absolute (`/`, a network share `//`, or a drive such as `C:/`), and
+/// the rest of it.
 fn split_prefix(path: &str) -> (&str, &str) {
+    if let Some(rest) = path.strip_prefix("//") {
+        return ("//", rest);
+    }
     if let Some(rest) = path.strip_prefix('/') {
         return ("/", rest);
     }
@@ -125,5 +139,21 @@ mod tests {
         assert_eq!(relative_to("/", "/etc/x", false), Some("etc/x".into()));
         assert_eq!(relative_to("/w/p", "/W/P/a.rs", false), None);
         assert_eq!(relative_to("/w/p", "/W/P/a.rs", true), Some("a.rs".into()));
+    }
+
+    #[test]
+    fn a_windows_network_path_keeps_its_leading_double_slash() {
+        assert_eq!(normalize("\\\\server\\share\\x"), "//server/share/x");
+        assert_eq!(normalize("//server/share/../x"), "//server/x");
+        assert_eq!(absolute_in("/w/p", "\\\\server\\share\\x"), "//server/share/x");
+    }
+
+    #[test]
+    fn a_drive_relative_path_is_recognised() {
+        assert!(is_drive_relative("C:x"));
+        assert!(is_drive_relative("C:"));
+        assert!(!is_drive_relative("C:/x"));
+        assert!(!is_drive_relative("C:\\x"));
+        assert!(!is_drive_relative("x"));
     }
 }

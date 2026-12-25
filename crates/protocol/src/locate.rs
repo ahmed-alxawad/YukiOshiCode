@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::Action;
-use crate::paths::{NamedPath, ProjectRoot};
+use crate::paths::{NamedPath, ProjectRoot, is_drive_relative};
 
 /// The project root of a job: the nearest folder that holds a `.git` entry, the folder itself
 /// included, or the folder when there is no git above it. A git worktree has the `.git` file at
@@ -19,9 +19,13 @@ pub fn project_root(folder: &Path) -> ProjectRoot {
 
 /// A path the request names, with the place it leads to once links are followed.
 pub fn named_path(root: &ProjectRoot, written: &str) -> NamedPath {
-    // Not normalized: `link/../x` must follow the link before the `..` climbs, as the OS does.
-    let joined = Path::new(root.folder()).join(written.replace('\\', "/"));
-    let real = real_location(&joined).map(|path| text(&path));
+    let real = if is_drive_relative(written) {
+        None
+    } else {
+        // Not normalized: `link/../x` must follow the link before the `..` climbs, as the OS does.
+        let joined = Path::new(root.folder()).join(written.replace('\\', "/"));
+        real_location(&joined).map(|path| text(&path))
+    };
     NamedPath { text: written.to_string(), real }
 }
 
@@ -49,8 +53,15 @@ fn real_location(path: &Path) -> Option<PathBuf> {
 /// The path as text. Windows writes canonical paths with a `\\?\` prefix, which is dropped so that
 /// they compare with the paths the agents write.
 fn text(path: &Path) -> String {
-    let text = path.to_string_lossy();
-    text.strip_prefix(r"\\?\").unwrap_or(&text).to_string()
+    plain_text(&path.to_string_lossy())
+}
+
+/// A verbatim path as the plain form the agents write: `\\?\UNC\s\x` becomes `\\s\x`.
+fn plain_text(text: &str) -> String {
+    if let Some(unc) = text.strip_prefix(r"\\?\UNC\") {
+        return format!(r"\\{unc}");
+    }
+    text.strip_prefix(r"\\?\").unwrap_or(text).to_string()
 }
 
 #[cfg(test)]
@@ -133,5 +144,19 @@ mod tests {
         };
         let decided = decide_permission(&policy, &root, Action::Edit, &[named]);
         assert_eq!(decided, None);
+    }
+
+    #[test]
+    fn a_verbatim_windows_path_is_written_as_a_plain_one() {
+        assert_eq!(plain_text(r"\\?\C:\w\p"), r"C:\w\p");
+        assert_eq!(plain_text(r"\\?\UNC\server\share\x"), r"\\server\share\x");
+        assert_eq!(plain_text(r"C:\w"), r"C:\w");
+    }
+
+    #[test]
+    fn a_drive_relative_name_has_no_known_place() {
+        let folder = tempfile::tempdir().expect("a temporary folder");
+        let root = project_root(folder.path());
+        assert_eq!(named_path(&root, "C:x").real, None);
     }
 }
