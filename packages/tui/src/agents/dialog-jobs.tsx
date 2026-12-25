@@ -23,9 +23,7 @@ export function DialogAgentJobs(props: { session: AgentSession; onOpen(job: JobI
       title="Agent jobs"
       options={options()}
       onSelect={(option) =>
-        dialog.replace(() => (
-          <DialogAgentJob session={props.session} job={option.value} onOpen={props.onOpen} />
-        ))
+        dialog.replace(() => <DialogAgentJob session={props.session} job={option.value} onOpen={props.onOpen} />)
       }
     />
   )
@@ -97,7 +95,9 @@ function DialogSendMessage(props: { session: AgentSession; job: JobInfo }) {
         if (text.trim() === "") return
         void (async () => {
           try {
-            await (await props.session.client()).call("job.send", {
+            await (
+              await props.session.client()
+            ).call("job.send", {
               job: props.job.id,
               text,
               mode: sendModeFor(props.job.state),

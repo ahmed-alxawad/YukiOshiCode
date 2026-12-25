@@ -16,9 +16,12 @@ describe("agent formatting", () => {
   })
 
   test("a usage window says what is left, and for which model", () => {
-    expect(formatWindow({ name: "5 hours", percent_left: 62.4, resets_at: NOW + 60 * MINUTE, minutes: 300, model: null }, NOW)).toBe(
-      "5 hours: 62% left, resets in 1h 0m",
-    )
+    expect(
+      formatWindow(
+        { name: "5 hours", percent_left: 62.4, resets_at: NOW + 60 * MINUTE, minutes: 300, model: null },
+        NOW,
+      ),
+    ).toBe("5 hours: 62% left, resets in 1h 0m")
     expect(
       formatWindow({ name: "week", percent_left: 0, resets_at: null, minutes: 10080, model: "Gemini Pro" }, NOW),
     ).toBe("week (Gemini Pro): 0% left, reset time unknown")

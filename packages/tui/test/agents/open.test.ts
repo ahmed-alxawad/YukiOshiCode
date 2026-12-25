@@ -31,13 +31,21 @@ describe("open plan", () => {
   test("resumes a Codex job with its own subcommand", () => {
     const codex = [{ kind: "codex", program: "/usr/bin/codex" }] as any[]
     const plan = planOpen({ target: "j1", jobs: [job({ agent: "codex" })], agents: codex, directory: "/d" })
-    expect(plan).toMatchObject({ ok: true, program: "/usr/bin/codex", args: ["resume", "sess-1"], cwd: "/work/project" })
+    expect(plan).toMatchObject({
+      ok: true,
+      program: "/usr/bin/codex",
+      args: ["resume", "sess-1"],
+      cwd: "/work/project",
+    })
   })
 
   test("refuses while a turn is running, so one session has one driver", () => {
     for (const state of ["starting", "working", "waiting"]) {
       const plan = planOpen({ target: "j1", jobs: [job({ state })], agents, directory: "/d" })
-      expect(plan).toEqual({ ok: false, message: `Claude Code job j1 is ${state === "waiting" ? "waiting for an answer" : state}. Stop it or wait, then open it.` })
+      expect(plan).toEqual({
+        ok: false,
+        message: `Claude Code job j1 is ${state === "waiting" ? "waiting for an answer" : state}. Stop it or wait, then open it.`,
+      })
     }
   })
 
@@ -55,7 +63,7 @@ describe("open plan", () => {
   test("refuses when the program is missing and says why", () => {
     expect(planOpen({ target: "%codex", jobs: [], agents, directory: "/d" })).toEqual({
       ok: false,
-      message: "No job or agent called \"%codex\". Open %jobs to see the jobs.",
+      message: 'No job or agent called "%codex". Open %jobs to see the jobs.',
     })
     expect(planOpen({ target: "codex", jobs: [], agents, directory: "/d" })).toEqual({
       ok: false,

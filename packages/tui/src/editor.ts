@@ -34,7 +34,8 @@ export async function openEditor(input: { value: string; renderer: CliRenderer; 
       cwd: input.cwd && existsSync(input.cwd) ? input.cwd : process.cwd(),
       stdin: input.stdin,
     })
-    if (exit.code !== 0) throw new Error(`Editor exited with ${exit.signal ? `signal ${exit.signal}` : `code ${exit.code}`}`)
+    if (exit.code !== 0)
+      throw new Error(`Editor exited with ${exit.signal ? `signal ${exit.signal}` : `code ${exit.code}`}`)
     return (await readFile(file, "utf8")) || undefined
   } finally {
     await rm(file, { force: true }).catch(() => {})

@@ -1,9 +1,7 @@
 import type { AgentInfo, AgentKind, JobInfo } from "@yukioshi/agents/types"
 import { agentName, jobStateLabel } from "./format"
 
-export type OpenPlan =
-  | { ok: true; program: string; args: string[]; cwd: string }
-  | { ok: false; message: string }
+export type OpenPlan = { ok: true; program: string; args: string[]; cwd: string } | { ok: false; message: string }
 
 const WORDS: Record<string, AgentKind> = {
   claude: "claude",
@@ -20,12 +18,7 @@ const ACTIVE = new Set(["starting", "working", "waiting"])
  * where the agent supports that, and only when no turn is running, since two
  * processes must not drive one session.
  */
-export function planOpen(input: {
-  target: string
-  jobs: JobInfo[]
-  agents: AgentInfo[]
-  directory: string
-}): OpenPlan {
+export function planOpen(input: { target: string; jobs: JobInfo[]; agents: AgentInfo[]; directory: string }): OpenPlan {
   const job = input.jobs.find((item) => item.id === input.target)
   if (job) return planJob(job, input.agents)
 
@@ -59,7 +52,10 @@ function planAgent(agent: AgentInfo, directory: string): OpenPlan {
   return { ok: true, program: program.program, args: [], cwd: directory }
 }
 
-function programFor(kind: AgentKind, agents: AgentInfo[]): { ok: true; program: string } | { ok: false; message: string } {
+function programFor(
+  kind: AgentKind,
+  agents: AgentInfo[],
+): { ok: true; program: string } | { ok: false; message: string } {
   const agent = agents.find((item) => item.kind === kind)
   if (agent?.program) return { ok: true, program: agent.program }
   const reason = agent?.problem ?? "it is not installed"

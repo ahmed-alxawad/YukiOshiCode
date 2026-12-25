@@ -29,7 +29,12 @@ test("gives the terminal to the program and takes it back with its exit code", a
 test("restores the screen when the program cannot start", async () => {
   const { renderer, calls } = fakeRenderer()
   await expect(
-    runInTerminal({ renderer: renderer as never, command: "yukioshi-program-that-does-not-exist", args: [], cwd: process.cwd() }),
+    runInTerminal({
+      renderer: renderer as never,
+      command: "yukioshi-program-that-does-not-exist",
+      args: [],
+      cwd: process.cwd(),
+    }),
   ).rejects.toThrow()
   expect(calls.at(-2)).toBe("resume")
   expect(calls.at(-1)).toBe("render")

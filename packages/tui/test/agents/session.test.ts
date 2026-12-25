@@ -63,7 +63,11 @@ describe("agent session", () => {
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(client.calls.find((call) => call.method === "job.list")?.params).toEqual({ all: true })
     expect(notices).toEqual([
-      { variant: "warning", title: "Agent needs an answer", message: "Claude Code job j1 is waiting. Open %jobs to answer." },
+      {
+        variant: "warning",
+        title: "Agent needs an answer",
+        message: "Claude Code job j1 is waiting. Open %jobs to answer.",
+      },
     ])
     await session.close()
   })

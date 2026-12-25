@@ -4,7 +4,10 @@ type Handler = (params: any) => unknown
 
 export type FakeClient = ReturnType<typeof fakeClient>
 
-export function fakeClient(handlers: Record<string, Handler> = {}, events: (Record<string, unknown> & { seq: number })[] = []) {
+export function fakeClient(
+  handlers: Record<string, Handler> = {},
+  events: (Record<string, unknown> & { seq: number })[] = [],
+) {
   const calls: { method: string; params: unknown }[] = []
   let closed = false
   let eventsEnded = false
