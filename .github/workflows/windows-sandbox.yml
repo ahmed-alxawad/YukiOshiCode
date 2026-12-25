@@ -3,7 +3,6 @@ name: Windows Sandbox
 on:
   workflow_dispatch:
   push:
-    branches: [main]
     paths:
       - crates/windows-sandbox/**
       - .github/workflows/windows-sandbox.yml
