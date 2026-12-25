@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 
 use serde_json::{Value, json};
-use yukioshi_agent_protocol::{Action, AgentError, Answer, Decision, Request, RequestKind, Scope};
+use yukioshi_agent_protocol::{Action, AgentError, Answer, Decision, Request, RequestKind};
 
 /// Builds the request for a command approval. The target is the command itself, without a
 /// `bash -lc '...'` wrapper, so that a rule such as `git *` matches what the user reads.
@@ -81,18 +81,18 @@ fn permission(
         title,
         detail: Some(detail),
         action: Some(action),
-        target,
+        target: target.filter(|target| !target.trim().is_empty()),
         options: Vec::new(),
     }
 }
 
-/// The JSON-RPC result that answers a permission request.
+/// The JSON-RPC result that answers a permission request. An allow is always a one-time accept:
+/// Codex must not keep it, and the engine keeps the session approvals itself.
 pub fn decision_result(answer: &Answer) -> Result<Value, AgentError> {
-    let decision = match (answer.decision, answer.scope) {
-        (Decision::Allow, Scope::Once) => "accept",
-        (Decision::Allow, Scope::Session) => "acceptForSession",
-        (Decision::Deny, _) => "decline",
-        (Decision::Reply, _) => {
+    let decision = match answer.decision {
+        Decision::Allow => "accept",
+        Decision::Deny => "decline",
+        Decision::Reply => {
             return Err(AgentError::Unsupported("replies to permission requests"));
         }
     };
@@ -134,6 +134,8 @@ fn reason_detail(params: &Value, body: String) -> String {
 
 #[cfg(test)]
 mod tests {
+    use yukioshi_agent_protocol::Scope;
+
     use super::*;
 
     #[test]
@@ -143,6 +145,12 @@ mod tests {
         assert_eq!(shell_inner("touch a.txt"), "touch a.txt");
         assert_eq!(shell_inner("my shell -lc 'x'"), "my shell -lc 'x'");
         assert_eq!(shell_inner("/bin/bash -lc 'unclosed"), "/bin/bash -lc 'unclosed");
+    }
+
+    #[test]
+    fn an_empty_command_names_no_target() {
+        let p = command_approval("1", &json!({ "command": "" }));
+        assert_eq!(p.target, None);
     }
 
     #[test]
@@ -191,7 +199,7 @@ mod tests {
         assert_eq!(decision_result(&allow).ok(), Some(json!({"decision": "accept"})));
         let session =
             Answer { decision: Decision::Allow, scope: Scope::Session, option: None, text: None };
-        assert_eq!(decision_result(&session).ok(), Some(json!({"decision": "acceptForSession"})));
+        assert_eq!(decision_result(&session).ok(), Some(json!({"decision": "accept"})));
         let deny =
             Answer { decision: Decision::Deny, scope: Scope::Once, option: None, text: None };
         assert_eq!(decision_result(&deny).ok(), Some(json!({"decision": "decline"})));
