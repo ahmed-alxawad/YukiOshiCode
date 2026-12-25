@@ -13,7 +13,7 @@ const QUEUED_WRITES: usize = 1024;
 type Reply<T> = oneshot::Sender<Result<T, StoreError>>;
 
 enum Op {
-    Save(Box<JobRecord>, Option<Reply<()>>),
+    Save(Box<JobRecord>, Reply<()>),
     Append(Arc<Event>),
     Events { job: JobId, after: u64, limit: usize, reply: Reply<Vec<Event>> },
     Sweep(Millis, Reply<Vec<JobId>>),
@@ -52,15 +52,10 @@ impl Journal {
         }
     }
 
-    /// Writes a record without waiting. A failure is logged.
-    pub async fn save(&self, record: &JobRecord) {
-        self.send(Op::Save(Box::new(record.clone()), None)).await;
-    }
-
-    /// Writes a record and reports whether it is on disk.
-    pub async fn save_now(&self, record: &JobRecord) -> Result<(), StoreError> {
+    /// Returns once the record is on disk. Whatever depends on it may only happen afterwards.
+    pub async fn save(&self, record: &JobRecord) -> Result<(), StoreError> {
         let (reply, done) = oneshot::channel();
-        self.send(Op::Save(Box::new(record.clone()), Some(reply))).await;
+        self.send(Op::Save(Box::new(record.clone()), reply)).await;
         done.await.map_err(|_| closed())?
     }
 
@@ -94,17 +89,7 @@ impl Journal {
 
 fn run(store: &dyn Store, op: Op, bus: &broadcast::Sender<Arc<Event>>) {
     match op {
-        Op::Save(record, reply) => {
-            let result = store.save(&record);
-            match reply {
-                Some(reply) => drop(reply.send(result)),
-                None => {
-                    if let Err(error) = result {
-                        tracing::error!(job = %record.info.id, %error, "cannot save the job");
-                    }
-                }
-            }
-        }
+        Op::Save(record, reply) => drop(reply.send(store.save(&record))),
         Op::Append(event) => {
             if let Err(error) = store.append(&event) {
                 tracing::error!(job = %event.job, %error, "cannot store an event");

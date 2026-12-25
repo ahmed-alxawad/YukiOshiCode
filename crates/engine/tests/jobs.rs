@@ -195,7 +195,7 @@ async fn limits_end_a_job() {
         h.pass(1).await;
     }
     h.until(&job.id, JobState::Stopped).await;
-    assert!(h.get(&job.id).await.error.unwrap().contains("3 minutes"));
+    assert!(h.get(&job.id).await.error.unwrap().contains("time limit"));
 
     let mut spec = h.spec("cost");
     spec["limits"] = json!({"cost_usd": 1.0});
@@ -319,4 +319,35 @@ async fn finishing_waits_for_running_turns_and_takes_no_new_jobs() {
     assert!(!*drained.borrow());
     agent.turn_end(Outcome::Done, None).await;
     soon(drained.wait_for(|done| *done)).await.unwrap();
+}
+
+#[tokio::test]
+async fn a_restart_does_not_depend_on_the_last_events() {
+    let mut h = Harness::new().await;
+    let mut spec = h.spec("work");
+    spec["limits"] = json!({"minutes": 5});
+    let (waiting, agent) = h.working(spec).await;
+    h.pass(3).await;
+    agent.ask("1", "make").await;
+    h.until(&waiting.id, JobState::Waiting).await;
+    let spec = h.spec("big");
+    let (held, agent_two) = h.working(spec).await;
+    let reset = h.now() + 60 * MINUTE;
+    agent_two.turn_end(Outcome::Limit, Some(reset)).await;
+    h.until(&held.id, JobState::Held).await;
+    let last = h.get(&held.id).await.last_seq;
+
+    h.lose_events_after(1);
+    assert_eq!(h.event_count(), 1);
+    let mut h = h.restart().await;
+    let mut resumed = h.agent().await;
+    assert_eq!(resumed.spec.resume.as_deref(), Some("native-1"));
+    assert!(resumed.told().await.contains("Continue"));
+    assert!(h.get(&waiting.id).await.requests.is_empty());
+    assert_eq!(h.get(&held.id).await.held_until, Some(reset));
+    assert!(h.get(&waiting.id).await.last_seq > last, "event numbers are not used twice");
+    // Three of its five minutes were used before the restart.
+    h.until(&waiting.id, JobState::Working).await;
+    h.pass(2).await;
+    h.until(&waiting.id, JobState::Stopped).await;
 }

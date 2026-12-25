@@ -1,7 +1,7 @@
 //! What a job did, read back from its events.
 
 use yukioshi_agent_protocol::{
-    ChangeKind, Event, EventBody, FileChange, JobInfo, JobResult, JobState, Millis, StoreError,
+    ChangeKind, Event, EventBody, FileChange, JobInfo, JobResult, StoreError,
 };
 
 use crate::journal::Journal;
@@ -13,10 +13,7 @@ pub struct History {
     text: Option<String>,
     structured: Option<serde_json::Value>,
     files: Vec<FileChange>,
-    /// Time the job spent working, which counts against its limit.
-    pub active: Millis,
     pub last_seq: u64,
-    working_since: Option<Millis>,
 }
 
 impl History {
@@ -35,14 +32,6 @@ impl History {
     fn add(&mut self, event: Event) {
         let own = event.parent_tool.is_none();
         match event.body {
-            EventBody::State { state } => {
-                if let Some(since) = self.working_since.take() {
-                    self.active += event.time.saturating_sub(since);
-                }
-                if state == JobState::Working {
-                    self.working_since = Some(event.time);
-                }
-            }
             EventBody::Message { text } if own => self.text = Some(text),
             EventBody::TurnEnd(end) if own => self.structured = end.structured,
             EventBody::FileChange(change) => self.add_file(change),

@@ -371,6 +371,15 @@ impl Harness {
         events.iter().map(|event| serde_json::to_value(event).unwrap()).collect()
     }
 
+    /// What a power cut can do: the records are on disk, the last events are not.
+    pub fn lose_events_after(&self, keep: usize) {
+        self.store.events.lock().unwrap().truncate(keep);
+    }
+
+    pub fn event_count(&self) -> usize {
+        self.store.events.lock().unwrap().len()
+    }
+
     pub async fn settle(&self) {
         let mut busy = self.engine.busy();
         soon(busy.wait_for(|busy| !busy)).await.unwrap();

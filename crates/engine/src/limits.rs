@@ -32,10 +32,20 @@ pub fn may_restart(restarts: &mut VecDeque<Millis>, fruitless: u32, now: Millis)
     restarts.len() < MAX_RESTARTS && (fruitless as usize) < MAX_RESTARTS
 }
 
+/// Takes whole minutes of work off what is left of the time limit. True when that changed.
+pub fn count(worked: &mut Millis, passed: Millis, left: &mut Option<u32>) -> bool {
+    let Some(left) = left else { return false };
+    *worked += passed;
+    let minutes = u32::try_from(*worked / MINUTE).unwrap_or(u32::MAX);
+    *worked %= MINUTE;
+    *left = left.saturating_sub(minutes);
+    minutes > 0
+}
+
 /// Why the job is over one of its limits, if it is. The turn limit is checked at the end of a turn.
-pub fn exceeded(limits: Limits, active: Millis, cost: Option<f64>) -> Option<String> {
-    if let Some(minutes) = limits.minutes.filter(|limit| active >= Millis::from(*limit) * MINUTE) {
-        return Some(format!("the time limit of {minutes} minutes is reached"));
+pub fn exceeded(limits: Limits, cost: Option<f64>) -> Option<String> {
+    if limits.minutes == Some(0) {
+        return Some("the time limit is reached".into());
     }
     let limit = limits.cost_usd?;
     let cost = cost.filter(|cost| *cost >= limit)?;

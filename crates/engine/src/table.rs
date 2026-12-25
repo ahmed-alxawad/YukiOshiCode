@@ -156,7 +156,8 @@ struct Job {
     generation: u64,
     live: Option<Live>,
     closing: Option<JoinHandle<()>>,
-    active: Millis,
+    /// Working time not yet taken off the minutes that are left, which the record holds.
+    worked: Millis,
     restarts: VecDeque<Millis>,
     /// Restarts since the agent last got anything done.
     fruitless: u32,
@@ -169,7 +170,7 @@ impl Job {
             generation: 0,
             live: None,
             closing: None,
-            active: 0,
+            worked: 0,
             restarts: VecDeque::new(),
             fruitless: 0,
         }
@@ -261,6 +262,8 @@ impl Actor {
     /// Takes over the jobs of the last run. Unfinished ones are resumed.
     async fn restore(&mut self, mut records: Vec<JobRecord>) -> Result<(), StoreError> {
         records.sort_by_key(|record| (record.info.created, record.info.id.clone()));
+        let saved = records.iter().map(|record| record.info.last_seq).max();
+        self.seq = self.seq.max(saved.unwrap_or(0));
         for record in records {
             let id = record.info.id.clone();
             if let Some(client) = &record.info.client_id {
@@ -270,7 +273,6 @@ impl Actor {
             let state = job.state();
             if !state.is_final() {
                 let history = History::read(&self.journal, &id).await?;
-                job.active = history.active;
                 job.record.info.last_seq = job.record.info.last_seq.max(history.last_seq);
             }
             self.jobs.insert(id.clone(), job);
@@ -430,9 +432,12 @@ impl Actor {
         self.emit(id, EventBody::Notice { level, text: text.into() }).await;
     }
 
+    /// The record decides what happens after a crash, so it is on disk before this returns.
     async fn save(&self, id: &str) {
-        if let Some(job) = self.jobs.get(id) {
-            self.journal.save(&job.record).await;
+        if let Some(job) = self.jobs.get(id)
+            && let Err(error) = self.journal.save(&job.record).await
+        {
+            tracing::error!(job = %id, %error, "cannot save the job");
         }
     }
 
@@ -445,8 +450,10 @@ impl Actor {
         if state != JobState::Held {
             job.record.info.held_until = None;
         }
-        self.emit(id, EventBody::State { state }).await;
+        // Saved with the number of the event below, which follows the record.
+        job.record.info.last_seq = self.seq + 1;
         self.save(id).await;
+        self.emit(id, EventBody::State { state }).await;
         self.changed.send_modify(|version| *version += 1);
     }
 
@@ -914,8 +921,7 @@ impl Actor {
             return;
         }
         let limits = job.record.spec.limits;
-        if let Some(reason) = limits::exceeded(limits, job.active, job.record.info.tokens.cost_usd)
-        {
+        if let Some(reason) = limits::exceeded(limits, job.record.info.tokens.cost_usd) {
             // The session is asked to end its turn before it is closed.
             let _ = job.command(Command::Interrupt);
             self.finish(id, JobState::Stopped, Some(reason)).await;
@@ -929,14 +935,15 @@ impl Actor {
         let decided = policy::decide(&job.record.spec.policy, &request);
         job.record.info.requests.retain(|open| open.id != request.id);
         let request_id = request.id.clone();
-        self.emit_from(id, parent_tool, EventBody::Request(request.clone())).await;
+        if !matches!(decided, Some(Effect::Allow | Effect::Deny)) {
+            job.record.info.requests.push(request.clone());
+            self.save(id).await;
+        }
+        self.emit_from(id, parent_tool, EventBody::Request(request)).await;
         let decision = match decided {
             Some(Effect::Allow) => Decision::Allow,
             Some(Effect::Deny) => Decision::Deny,
             Some(Effect::Ask) | None => {
-                if let Some(job) = self.jobs.get_mut(id) {
-                    job.record.info.requests.push(request);
-                }
                 self.set_state(id, JobState::Waiting).await;
                 return self.save(id).await;
             }
@@ -1033,15 +1040,17 @@ impl Actor {
             error: None,
         };
         let record = JobRecord { info, spec };
-        self.journal.save_now(&record).await.map_err(|error| {
+        self.journal.save(&record).await.map_err(|error| {
             RpcError::new(RpcError::INTERNAL, format!("cannot store the job: {error}"))
         })?;
         if let Some(client) = &record.info.client_id {
             self.clients.insert(client.clone(), id.clone());
         }
-        self.jobs.insert(id.clone(), Job::new(record));
-        self.emit(&id, EventBody::State { state: JobState::Queued }).await;
+        let mut job = Job::new(record);
+        job.record.info.last_seq = self.seq + 1;
+        self.jobs.insert(id.clone(), job);
         self.save(&id).await;
+        self.emit(&id, EventBody::State { state: JobState::Queued }).await;
         self.queue.push_back(id.clone());
         self.info(&id)
     }
@@ -1059,9 +1068,13 @@ impl Actor {
             }
             JobState::Queued | JobState::Held => job.hold_text(&text),
             JobState::Idle if job.has_session() && running < MAX_RUNNING && !self.draining => {
-                job.command(Command::Send(text, mode))?;
                 self.working(id).await;
-                return Ok(());
+                let job = self.jobs.get_mut(id).ok_or_else(|| not_found(id))?;
+                let sent = job.command(Command::Send(text, mode));
+                if sent.is_err() {
+                    self.turn_over(id).await;
+                }
+                return sent;
             }
             JobState::Idle | JobState::Done => {
                 self.can_continue(id)?;
@@ -1084,7 +1097,7 @@ impl Actor {
         if let Some(limit) = limits.turns.filter(|limit| info.turns >= *limit) {
             return Err(wrong_state(format!("the job has used its {limit} turns")));
         }
-        if let Some(reason) = limits::exceeded(limits, job.active, info.tokens.cost_usd) {
+        if let Some(reason) = limits::exceeded(limits, info.tokens.cost_usd) {
             return Err(wrong_state(reason));
         }
         let has_session = job.has_session() || info.native_session_id.is_some();
@@ -1171,9 +1184,15 @@ impl Actor {
             }
             JobState::Working | JobState::Starting => {
                 let working = job.state() == JobState::Working;
-                if working && !slept {
-                    job.active += passed;
+                let counted = working
+                    && !slept
+                    && limits::count(&mut job.worked, passed, {
+                        &mut job.record.spec.limits.minutes
+                    });
+                if counted {
+                    self.save(id).await;
                 }
+                let Some(job) = self.jobs.get_mut(id) else { return };
                 let Some(live) = job.live.as_mut() else { return };
                 if slept {
                     live.alive = now;
