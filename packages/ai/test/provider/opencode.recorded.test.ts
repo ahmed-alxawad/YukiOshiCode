@@ -5,7 +5,7 @@ import { opencode } from "../../src/providers/opencode.js"
 import { recordedTests } from "../recorded-test.js"
 import { generateResponse } from "../lib/response.js"
 
-const provider = yukioshi({ apiKey: process.env.OPENCODE_API_KEY ?? "fixture" })
+const provider = opencode({ apiKey: process.env.OPENCODE_API_KEY ?? "fixture" })
 const recorded = recordedTests({ prefix: "opencode", provider: "opencode", requires: ["OPENCODE_API_KEY"] })
 
 // The cheapest model YukiOshi serves in each language format.

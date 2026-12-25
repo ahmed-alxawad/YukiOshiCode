@@ -1073,7 +1073,7 @@ Earlier work
           id: id("assistant-opencode-reasoning"),
           type: "assistant",
           agent: build,
-          model: yukioshi,
+          model: opencode,
           content: [
             SessionMessage.AssistantReasoning.make({
               type: "reasoning",

@@ -197,12 +197,12 @@ test("re-registered commands keep their yukioshi object until its data changes",
     </ConfigProvider>
   ))
   try {
-    const first = yukioshi()
+    const first = opencode()
     setVersion(1)
-    expect(yukioshi()).toBe(first)
+    expect(opencode()).toBe(first)
 
     setTitle("Renamed")
-    expect(yukioshi()).not.toBe(first)
+    expect(opencode()).not.toBe(first)
     expect(command()?.title).toBe("Renamed")
 
     setDescription(undefined)

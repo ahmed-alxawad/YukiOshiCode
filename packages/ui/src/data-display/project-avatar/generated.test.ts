@@ -40,7 +40,7 @@ describe("getProjectAvatarGenerated", () => {
     expect(getProjectAvatarGenerated({ id: "abc", icon: { url: "data:auto" } })).toBeUndefined()
     expect(getProjectAvatarGenerated({ id: "abc", icon: { color: "blue" } })).toBeUndefined()
     const opencode = createHash("sha1").update("git-remote:github.com/ahmed-alxawad/YukiOshiCode").digest("hex")
-    expect(getProjectAvatarGenerated({ id: yukioshi, worktree: "/repo" })).toBeUndefined()
+    expect(getProjectAvatarGenerated({ id: opencode, worktree: "/repo" })).toBeUndefined()
   })
 
   test("seeds by project ID or, for unidentified projects, by directory", () => {

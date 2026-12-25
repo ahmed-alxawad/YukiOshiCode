@@ -840,7 +840,7 @@ describe("Config", () => {
               Effect.succeed(
                 new Credential.Info({
                   id,
-                  integrationID: yukioshi,
+                  integrationID: opencode,
                   label: "Console",
                   value: Credential.Key.make({ type: "key", key: "secret", metadata: { orgID: org } }),
                 }),
@@ -894,7 +894,7 @@ describe("Config", () => {
                 config.integration!(
                   opencode,
                   ConfigIntegration.make({
-                    integrationID: yukioshi,
+                    integrationID: opencode,
                     connection: { type: "credential", id: credentialID, label: "Console", method: "key" },
                     organization: org,
                     info: decodeInfo({

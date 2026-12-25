@@ -7,7 +7,7 @@ import { OpenCode, opencode } from "../../src/providers/opencode.js"
 import { it } from "../lib/effect.js"
 import { dynamicResponse, observe, type Call } from "../lib/http.js"
 
-const provider = yukioshi({ apiKey: "opencode-key" })
+const provider = opencode({ apiKey: "opencode-key" })
 const text = (model: ReturnType<typeof provider.model>) => ai.generate({ model, prompt: "Say hello." })
 
 describe("YukiOshi", () => {
@@ -45,7 +45,7 @@ describe("YukiOshi", () => {
       "new-model",
     ] as const) {
       const fromPath = OpenCode.model(id, settings)
-      const fromProvider = yukioshi(settings).model(id)
+      const fromProvider = opencode(settings).model(id)
       expect(fromPath.api.name).toBe(fromProvider.api.name)
       expect(fromPath.api.baseURL).toBe(fromProvider.api.baseURL)
       expect(fromPath.api.metadataKey).toBe(fromProvider.api.metadataKey)

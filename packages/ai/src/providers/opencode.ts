@@ -86,18 +86,18 @@ export const opencode = Provider.make({
   },
 })
 
-export type Settings = Provider.SettingsOf<typeof yukioshi>
+export type Settings = Provider.SettingsOf<typeof opencode>
 
 /**
  * Resolves `modelID` through `yukioshi(settings).model(modelID)` so bundled YukiOshi models select their API,
  * endpoint, and auth header from the bundled catalog; any other ID defaults to Chat Completions.
  */
-type Built = ReturnType<typeof yukioshi>
+type Built = ReturnType<typeof opencode>
 
 export const model = <const ID extends Built["models"][number] | (string & {})>(
   modelID: ID,
   settings?: Settings & ProviderPackage.Settings,
 ): Built extends { readonly model: (id: ID) => infer M } ? M : never =>
-  yukioshi(settings as Settings).model(modelID) as never
+  opencode(settings as Settings).model(modelID) as never
 
 export * as OpenCode from "./opencode.js"
