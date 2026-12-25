@@ -68,6 +68,11 @@ function lower(pre, post, line, ext) {
   if (/namespace: "$/.test(pre) && next === ".") return null
   if (/^-local\.log/.test(post)) return "yukioshi"
 
+  // The yukioshi:// scheme, and the project id file that is read in one place and written in another.
+  if (/^:\/\//.test(post)) return "yukioshi"
+  if (/path\.join\(dir, "$/.test(pre) && next === '"') return "yukioshi"
+  if (/"win32" \? "yukioshi\.exe" : "$|\.exe" : "$/.test(pre) && /process\.platform/.test(pre)) return "yukioshi"
+
   // Identifiers and compound names.
   if ((IDENT.test(prev) && prev !== "$") || IDENT.test(next)) return null
 
@@ -173,6 +178,8 @@ function pascal(pre, post, line, ext) {
   const next = post[0] ?? ""
   if (IDENT.test(prev) || IDENT.test(next)) return null
   if (PRODUCT.test(post)) return null
+  // Signed into every push notification, so it is part of the wire format.
+  if (/context = "$/.test(pre) && /^ mobile notifications/.test(post)) return null
   // A name alone on its line is an item of a multi-line import or export of the client's OpenCode namespace.
   if (!PROSE_EXT.has(ext) && /^\s*$/.test(pre) && /^,\s*$/.test(post)) return null
   if (/x-$/i.test(pre) && next === "-") return SERVICE_HEADER.test(post.toLowerCase()) ? null : "YukiOshi"

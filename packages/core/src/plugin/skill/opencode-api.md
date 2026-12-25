@@ -3,7 +3,7 @@
 YukiOshi exposes an HTTP API from its server.
 
 Use your built-in tools first (including `tools.yukioshi.*` and other Code Mode
-namespaces in `search(...)`). Only fall back to `fetch("YukiOshi:///api/...")`
+namespaces in `search(...)`). Only fall back to `fetch("yukioshi:///api/...")`
 for things they do not cover. It reaches this YukiOshi server,
 already signed in, and uses the session's directory. The `sessionID` global
 holds the calling session's ID:

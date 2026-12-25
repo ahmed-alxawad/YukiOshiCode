@@ -1,6 +1,6 @@
 # YukiOshi HTTP API
 
-Call any endpoint below from Code Mode with `fetch("YukiOshi:///api/...")`. Each group's file lists its parameters, bodies and responses.
+Call any endpoint below from Code Mode with `fetch("yukioshi:///api/...")`. Each group's file lists its parameters, bodies and responses.
 
 - Use the `sessionID` global for the calling session's ID in paths and request bodies.
 - Requests use the session's directory unless the `location[directory]` query or `x-yukioshi-directory` header sets one.

@@ -231,7 +231,7 @@ const make = Effect.gen(function* () {
     global.home,
     ".opencode",
     "bin",
-    process.platform === "win32" ? "yukioshi.exe" : "opencode",
+    process.platform === "win32" ? "yukioshi.exe" : "yukioshi",
   )
   const curlBinary = yield* fs.realPath(curlPath).pipe(Effect.orElseSucceed(() => curlPath))
 
@@ -605,8 +605,7 @@ const make = Effect.gen(function* () {
   })
 
   const inspect = Effect.fnUntraced(function* () {
-    // The release endpoint below is OpenCode's, so nothing checks it until YukiOshi has its own.
-    if (YUKIOSHI_LOCAL || process.env.YUKIOSHI_ENABLE_AUTOUPDATE !== "1") {
+    if (YUKIOSHI_LOCAL || ["1", "true"].includes(process.env.YUKIOSHI_DISABLE_AUTOUPDATE?.toLowerCase() ?? "")) {
       yield* Effect.logInfo("update check skipped", {
         reason: YUKIOSHI_LOCAL ? "local-install" : "disabled",
         version: YUKIOSHI_VERSION,
