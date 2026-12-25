@@ -25,7 +25,7 @@ use yukioshi_agent_protocol::{
 use crate::{
     files,
     lines::{self, Line},
-    map::{self, Tools},
+    map::{self, Reply, Tools},
     permission::{self, Choice},
     wire::clip,
     wire::{self, Caps},
@@ -58,6 +58,7 @@ pub(crate) struct Route {
     pub(crate) cwd: PathBuf,
     pub(crate) project: ProjectRoot,
     pub(crate) tools: Tools,
+    pub(crate) reply: Reply,
 }
 
 impl Route {
@@ -67,7 +68,7 @@ impl Route {
         cwd: PathBuf,
         project: ProjectRoot,
     ) -> Self {
-        Self { events, policy, cwd, project, tools: Tools::default() }
+        Self { events, policy, cwd, project, tools: Tools::default(), reply: Reply::default() }
     }
 }
 
@@ -251,6 +252,14 @@ impl Process {
         self.shared.cancel_open(session).await;
     }
 
+    /// The agent's text for the session's turn so far, and whether it was cut. Starts it again.
+    pub(crate) fn take_reply(&self, session: &str) -> (String, bool) {
+        locked(&self.shared.routes)
+            .get_mut(session)
+            .map(|route| route.reply.take())
+            .unwrap_or_default()
+    }
+
     pub(crate) async fn stop(&self, grace: Duration) {
         self.control.stop(grace).await;
     }
@@ -391,7 +400,9 @@ impl Shared {
             let Some(route) = routes.get_mut(session) else {
                 return;
             };
-            (route.events.clone(), map::session_update(update, &mut route.tools))
+            let events = map::session_update(update, &mut route.tools);
+            route.reply.add(&events);
+            (route.events.clone(), events)
         };
         send_all(&sink, events).await;
     }

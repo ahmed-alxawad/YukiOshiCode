@@ -19,7 +19,7 @@ use tokio::{
 };
 use yukioshi_agent_protocol::{
     AdapterEvent, AgentError, Answer, EventBody, Level, Outcome, ProjectRoot, SendMode, Session,
-    SessionSpec, TurnEnd, project_root,
+    SessionSpec, Tokens, TurnEnd, project_root,
 };
 
 use crate::{
@@ -41,6 +41,8 @@ pub(crate) struct Core {
     project: ProjectRoot,
     events: mpsc::Sender<AdapterEvent>,
     native: StdMutex<Option<String>>,
+    /// What the turns of this session used so far, reported as a running total.
+    used: StdMutex<Tokens>,
     /// The process the session is bound to, and its route.
     bound: Mutex<Option<Arc<Process>>>,
     closed: AtomicBool,
@@ -68,6 +70,7 @@ pub(crate) async fn open(
         project,
         events,
         native: StdMutex::new(spec.resume),
+        used: StdMutex::new(Tokens::default()),
         bound: Mutex::new(None),
         closed: AtomicBool::new(false),
     });
@@ -195,11 +198,43 @@ impl Core {
         let Some(id) = self.native_id() else {
             return failed("the session has no id");
         };
+        // Text that came before this turn, such as a replayed history, is not part of its reply.
+        process.take_reply(&id);
         let params = json!({ "sessionId": id, "prompt": [{ "type": "text", "text": text }] });
-        match process.call("session/prompt", params, None).await {
-            Ok(result) => turn_end_of(result.get("stopReason").and_then(Value::as_str)),
+        let answer = process.call("session/prompt", params, None).await;
+        self.send_reply(&process, &id).await;
+        match answer {
+            Ok(result) => {
+                self.count_usage(&result).await;
+                turn_end_of(result.get("stopReason").and_then(Value::as_str))
+            }
             Err(err) => turn_error(&to_agent_error(err, "the turn").to_string()),
         }
+    }
+
+    /// Sends the turn's text as one complete message, which is what the job's result shows.
+    async fn send_reply(&self, process: &Process, id: &str) {
+        let (text, cut) = process.take_reply(id);
+        if cut {
+            note(&self.events, "the reply is longer than 1 MiB, so the end of it is not kept")
+                .await;
+        }
+        if !text.is_empty() {
+            self.emit(EventBody::Message { text }).await;
+        }
+    }
+
+    /// Adds what the turn used to the session's total. An answer without counts adds nothing.
+    async fn count_usage(&self, result: &Value) {
+        let Some(turn) = turn_usage(result) else {
+            return;
+        };
+        let total = {
+            let mut used = self.used.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+            *used = *used + turn;
+            *used
+        };
+        self.emit(EventBody::Tokens(total)).await;
     }
 
     /// Lets go of the process: the open request is answered as cancelled, and the route is removed.
@@ -221,6 +256,17 @@ fn session_id_of(value: &Value) -> Result<String, AgentError> {
         .and_then(Value::as_str)
         .map(str::to_string)
         .ok_or_else(|| AgentError::Protocol("the agent created a session without an id".into()))
+}
+
+/// The input and output counts of a prompt answer. ACP gives no cost, and the cache counts are not
+/// read, so those stay at zero.
+fn turn_usage(result: &Value) -> Option<Tokens> {
+    let usage = result.get("usage")?;
+    Some(Tokens {
+        input: usage.get("inputTokens")?.as_u64()?,
+        output: usage.get("outputTokens")?.as_u64()?,
+        ..Tokens::default()
+    })
 }
 
 fn turn_end_of(stop: Option<&str>) -> TurnEnd {

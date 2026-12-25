@@ -25,6 +25,45 @@ struct Edit {
     paths: Vec<PathBuf>,
 }
 
+/// The most text one turn keeps for its complete message. Longer replies are cut.
+const REPLY_LIMIT: usize = 1024 * 1024;
+
+/// The agent's text of the running turn, for the one complete message that ends the turn.
+#[derive(Default)]
+pub(crate) struct Reply {
+    text: String,
+    cut: bool,
+}
+
+impl Reply {
+    pub(crate) fn add(&mut self, events: &[AdapterEvent]) {
+        for event in events {
+            if let EventBody::Text { delta } = &event.body {
+                self.push(delta);
+            }
+        }
+    }
+
+    fn push(&mut self, delta: &str) {
+        let room = REPLY_LIMIT - self.text.len();
+        if delta.len() <= room {
+            self.text.push_str(delta);
+            return;
+        }
+        let mut end = room;
+        while !delta.is_char_boundary(end) {
+            end -= 1;
+        }
+        self.text.push_str(&delta[..end]);
+        self.cut = true;
+    }
+
+    /// The text so far and whether it was cut. The reply starts again empty.
+    pub(crate) fn take(&mut self) -> (String, bool) {
+        (std::mem::take(&mut self.text), std::mem::take(&mut self.cut))
+    }
+}
+
 pub(crate) fn session_update(update: &Value, tools: &mut Tools) -> Vec<AdapterEvent> {
     let Some(kind) = update.get("sessionUpdate").and_then(Value::as_str) else {
         return vec![notice(Level::Warning, "an update without a type was ignored")];

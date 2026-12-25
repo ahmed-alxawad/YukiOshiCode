@@ -37,6 +37,27 @@
 - Timing. Each wait has a 5-second limit. One test waits 300 ms to show that an open request does
   not end by itself.
 
+## What the backend reads from the answers
+
+- Job text: the text of a turn is sent once, as one complete message, when the turn ends. It is
+  the `agent_message_chunk` text since the turn began, cut at 1 MiB with a notice. Thoughts are not
+  part of it.
+- Tokens: a prompt answer may carry `usage` with `inputTokens` and `outputTokens` (the OpenCode
+  recording has it, with zeros). Those are added to a running total for the session, which the
+  engine expects. Cost and cache counts are not read and stay at zero.
+- Antigravity: no answer was recorded, so it is not known whether `agy acp` sends `usage`. If it
+  does not, its jobs show zero tokens. Not verified.
+- Quota of Antigravity: `agy usage` is read with a 30-second limit in the adapter. The engine gives
+  up after 10 seconds and lists the agent with `not read: ...` when it has no earlier number.
+
+## Antigravity needs full access until a real run proves that it asks
+
+- `Launch::asks_before_actions` is false for Antigravity, through `ANTIGRAVITY_ASKS` in `launch.rs`.
+  While it is false, a job is refused unless its policy has full access, network on, and an
+  allow-everything rule (`*`, and no other rule) for commands, edits and network.
+- Setting `ANTIGRAVITY_ASKS` to true is the only change needed once the real run has shown that
+  `agy acp` sends `session/request_permission` before each command, file change and network access.
+
 ## Still to record with the real Antigravity (`agy acp`)
 
 Nothing below was recorded, because Antigravity has no quota right now and must not be started.

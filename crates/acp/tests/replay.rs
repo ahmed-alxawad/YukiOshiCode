@@ -10,8 +10,9 @@ use serde_json::json;
 use tokio::sync::mpsc;
 use yukioshi_agent_acp::{AcpAdapter, Launch};
 use yukioshi_agent_protocol::{
-    Action, Adapter, AdapterEvent, AgentError, Answer, Decision, Effect, EventBody, Level, Outcome,
-    Policy, PolicyRule, Request, RequestKind, Scope, SendMode, SessionSpec, ToolStatus,
+    Access, Action, Adapter, AdapterEvent, AgentError, Answer, Decision, Effect, EventBody, Level,
+    Outcome, Policy, PolicyRule, Request, RequestKind, Scope, SendMode, SessionSpec, Tokens,
+    ToolStatus,
 };
 
 use fake_agent::{FakeSpawner, Record, Step, position_of, recorded_session_id, steps};
@@ -120,6 +121,36 @@ fn with_steps_after_prompt(records: &[Record], extra: Vec<Step>) -> Vec<Step> {
     let at = position_of(&script, "session/prompt") + 1;
     for (offset, step) in extra.into_iter().enumerate() {
         script.insert(at + offset, step);
+    }
+    script
+}
+
+fn antigravity(asks: bool, processes: Vec<Vec<Step>>) -> (AcpAdapter, Arc<FakeSpawner>) {
+    let spawner = FakeSpawner::new(processes, None);
+    let program = std::env::current_exe().expect("the test binary");
+    let mut launch = Launch::antigravity(program, Vec::new());
+    launch.asks_before_actions = asks;
+    (AcpAdapter::new(launch, spawner.clone()), spawner)
+}
+
+/// Full access, network on, and an allow-everything rule for commands, edits and network.
+fn allow_everything() -> Policy {
+    let rules = [Action::Command, Action::Edit, Action::Network]
+        .into_iter()
+        .map(|action| PolicyRule { action, pattern: "*".into(), effect: Effect::Allow })
+        .collect();
+    Policy { access: Access::Full, network: true, rules }
+}
+
+/// The recorded turns, with the usage of each prompt answer set to the given numbers.
+fn with_prompt_usage(records: &[Record], input: u64, output: u64) -> Vec<Step> {
+    let mut script = steps(records, "start", "permission");
+    for step in &mut script {
+        if let Step::Emit(msg) = step
+            && msg.pointer("/result/stopReason").is_some()
+        {
+            msg["result"]["usage"] = json!({ "inputTokens": input, "outputTokens": output });
+        }
     }
     script
 }
@@ -454,6 +485,108 @@ async fn a_read_the_policy_asks_about_waits_for_the_user() {
     events.extend(until_turn_end(&mut rx).await);
     assert_script_kept(&spawner);
     assert_eq!(outcome_of(&events), Some(Outcome::Done));
+}
+
+#[tokio::test]
+async fn a_turn_ends_with_its_whole_reply_as_one_message() {
+    let setup = setup();
+    let (adapter, _spawner) = adapter(vec![steps(&setup.records, "start", "permission")], None);
+    let (tx, mut rx) = mpsc::channel(64);
+    let session = adapter.open(spec(&setup.root, Policy::default()), tx).await.expect("open");
+    assert!(matches!(next(&mut rx).await, EventBody::Started { .. }));
+
+    session.send("hello", SendMode::default()).await.expect("send");
+    let events = until_turn_end(&mut rx).await;
+    let streamed: String = events
+        .iter()
+        .filter_map(|body| match body {
+            EventBody::Text { delta } => Some(delta.as_str()),
+            _ => None,
+        })
+        .collect();
+    let messages: Vec<(usize, &String)> = events
+        .iter()
+        .enumerate()
+        .filter_map(|(at, body)| match body {
+            EventBody::Message { text } => Some((at, text)),
+            _ => None,
+        })
+        .collect();
+    assert!(streamed.contains("Hello"), "text was {streamed:?}");
+    assert_eq!(messages.len(), 1, "{events:?}");
+    assert_eq!(messages[0].1, &streamed);
+    let last_text = events.iter().rposition(|body| matches!(body, EventBody::Text { .. }));
+    let end = events.len() - 1;
+    assert!(last_text.is_some_and(|at| at < messages[0].0) && messages[0].0 < end, "{events:?}");
+}
+
+#[tokio::test]
+async fn the_usage_of_a_prompt_answer_is_sent_as_the_session_total() {
+    let setup = setup();
+    let (adapter, _spawner) = adapter(vec![with_prompt_usage(&setup.records, 12, 5)], None);
+    let (tx, mut rx) = mpsc::channel(64);
+    let session = adapter.open(spec(&setup.root, Policy::default()), tx).await.expect("open");
+    assert!(matches!(next(&mut rx).await, EventBody::Started { .. }));
+
+    session.send("hello", SendMode::default()).await.expect("send");
+    let events = until_turn_end(&mut rx).await;
+    let totals: Vec<&Tokens> = events
+        .iter()
+        .filter_map(|body| match body {
+            EventBody::Tokens(tokens) => Some(tokens),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(totals.len(), 1, "{events:?}");
+    assert_eq!((totals[0].input, totals[0].output), (12, 5));
+    assert_eq!(totals[0].cache_read + totals[0].cache_write, 0);
+    assert!(totals[0].cost_usd.is_none());
+}
+
+#[tokio::test]
+async fn antigravity_is_refused_when_nothing_asks_and_the_policy_does_not_allow_everything() {
+    let setup = setup();
+    let (adapter, spawner) = antigravity(false, vec![steps(&setup.records, "start", "permission")]);
+    let (tx, _rx) = mpsc::channel(4);
+    let error = adapter.open(spec(&setup.root, Policy::default()), tx).await.err();
+    let refused = matches!(
+        error,
+        Some(AgentError::Unsupported(why)) if why.contains("full access") && why.contains("Antigravity")
+    );
+    assert!(refused, "the job must be refused with the reason: {error:?}");
+    assert_eq!(spawner.scripts_left(), 1, "no process may start for a refused job");
+}
+
+#[tokio::test]
+async fn antigravity_starts_when_its_policy_allows_everything() {
+    let setup = setup();
+    let (adapter, spawner) = antigravity(false, vec![steps(&setup.records, "start", "permission")]);
+    let (tx, mut rx) = mpsc::channel(64);
+    let _session = adapter.open(spec(&setup.root, allow_everything()), tx).await.expect("open");
+    assert!(matches!(next(&mut rx).await, EventBody::Started { .. }));
+    assert_eq!(spawner.scripts_left(), 0);
+}
+
+#[tokio::test]
+async fn a_policy_that_leaves_one_action_to_rules_is_refused() {
+    let setup = setup();
+    let (adapter, _spawner) =
+        antigravity(false, vec![steps(&setup.records, "start", "permission")]);
+    let (tx, _rx) = mpsc::channel(4);
+    let mut policy = allow_everything();
+    policy.rules.retain(|rule| rule.action != Action::Network);
+    let refused = adapter.open(spec(&setup.root, policy), tx).await.err();
+    assert!(matches!(refused, Some(AgentError::Unsupported(_))), "{refused:?}");
+}
+
+#[tokio::test]
+async fn antigravity_starts_without_full_access_once_it_is_known_to_ask() {
+    let setup = setup();
+    let (adapter, spawner) = antigravity(true, vec![steps(&setup.records, "start", "permission")]);
+    let (tx, mut rx) = mpsc::channel(64);
+    let _session = adapter.open(spec(&setup.root, Policy::default()), tx).await.expect("open");
+    assert!(matches!(next(&mut rx).await, EventBody::Started { .. }));
+    assert_eq!(spawner.scripts_left(), 0);
 }
 
 #[tokio::test]

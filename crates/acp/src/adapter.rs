@@ -9,8 +9,8 @@ use std::{
 use async_trait::async_trait;
 use tokio::{io::AsyncReadExt, sync::mpsc};
 use yukioshi_agent_protocol::{
-    Abilities, Adapter, AdapterEvent, AgentError, AgentInfo, AgentKind, ChildIo, Millis,
-    ProcessSpec, Session, SessionSpec, Spawner, UsageReport,
+    Abilities, Access, Action, Adapter, AdapterEvent, AgentError, AgentInfo, AgentKind, ChildIo,
+    Effect, Millis, Policy, ProcessSpec, Session, SessionSpec, Spawner, UsageReport,
 };
 
 use crate::{
@@ -23,6 +23,10 @@ use crate::{
 const VERSION_LIMIT: Duration = Duration::from_secs(15);
 const USAGE_LIMIT: Duration = Duration::from_secs(30);
 const OUTPUT_LIMIT: u64 = 1024 * 1024;
+/// The end of the refusal: "this agent does not support ...". Says why and what the user can do.
+const UNASKED: &str = "asking before each command, file change and network access: Antigravity \
+    cannot do that yet, so give the job full access, network and an allow-everything rule for all \
+    three, or use Claude Code or Codex";
 
 pub struct AcpAdapter {
     launch: Launch,
@@ -105,6 +109,9 @@ impl Adapter for AcpAdapter {
         if spec.output_schema.is_some() {
             return Err(AgentError::Unsupported("an output schema"));
         }
+        if !self.launch.asks_before_actions && !allows_everything(&spec.policy) {
+            return Err(AgentError::Unsupported(UNASKED));
+        }
         if spec.effort.is_some() {
             session::note(&events, "the effort setting is not sent over ACP, so it is ignored")
                 .await;
@@ -145,6 +152,22 @@ impl Adapter for AcpAdapter {
     async fn shutdown(&self) {
         self.host.shutdown().await;
     }
+}
+
+/// Whether the policy already lets every command, file change and network access through without
+/// a question. Needed when the program does not ask, because then no request reaches the backend.
+fn allows_everything(policy: &Policy) -> bool {
+    policy.access == Access::Full
+        && policy.network
+        && [Action::Command, Action::Edit, Action::Network]
+            .into_iter()
+            .all(|action| allows_all_of(policy, action))
+}
+
+/// Every rule for the action is an allow, and one of them allows any text.
+fn allows_all_of(policy: &Policy, action: Action) -> bool {
+    let rules = || policy.rules.iter().filter(move |rule| rule.action == action);
+    rules().all(|rule| rule.effect == Effect::Allow) && rules().any(|rule| rule.pattern == "*")
 }
 
 fn version_arg() -> std::ffi::OsString {
