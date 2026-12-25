@@ -85,8 +85,38 @@ const BROWSERS = {
 // Sign-in data YukiOshi keeps in its data folder: provider and MCP keys, and the database with account tokens.
 const CREDENTIALS = /^(auth\.json|mcp-auth\.json|secrets)$|\.db(-wal|-shm)?$/
 
+// Files in the home folder that hold sign-in tokens or passwords. The user can allow one by name.
+const SIGN_IN_FILES = [
+  ".netrc",
+  ".git-credentials",
+  ".config/git/credentials",
+  ".config/gh/hosts.yml",
+  ".docker/config.json",
+  ".kube/config",
+  ".pypirc",
+  ".npmrc",
+]
+
+// .npmrc often holds only harmless settings. A value taken from a variable is not a secret in the file.
+const NPM_SECRET = /^[^#;\n]*(_authToken|_auth|_password)\s*=\s*(?!\s|"?\$\{)\S/m
+
+function holdsSecret(file: string) {
+  if (path.basename(file) !== ".npmrc") return true
+  try {
+    return NPM_SECRET.test(readFileSync(file, "utf8"))
+  } catch {
+    // What cannot be read here cannot be judged, so it stays hidden.
+    return true
+  }
+}
+
 /** Private keys and sign-in data that commands may not read. Only those that exist are listed. */
-export function hiddenReads(home: string, data: string | undefined, platform: NodeJS.Platform = process.platform) {
+export function hiddenReads(
+  home: string,
+  data: string | undefined,
+  platform: NodeJS.Platform = process.platform,
+  readable: ReadonlyArray<string> = [],
+) {
   const fixed = [".ssh", ".aws", ".gnupg", ...(platform === "darwin" ? BROWSERS.darwin : BROWSERS.linux)].map((name) =>
     path.join(home, name),
   )
@@ -104,7 +134,10 @@ export function hiddenReads(home: string, data: string | undefined, platform: No
       return []
     }
   })()
-  return [...fixed, ...own, ...(agents ? [agents] : [])].filter((target) => existsSync(target))
+  const signIns = SIGN_IN_FILES.map((name) => path.join(home, name)).filter(
+    (file) => !readable.includes(file) && existsSync(file) && holdsSecret(file),
+  )
+  return [...[...fixed, ...own, ...(agents ? [agents] : [])].filter((target) => existsSync(target)), ...signIns]
 }
 
 export interface PolicyInput {
@@ -117,6 +150,8 @@ export interface PolicyInput {
   readonly protected: ReadonlyArray<string>
   /** Writable folders that stay so inside a protected one. */
   readonly reopen?: ReadonlyArray<string> | undefined
+  /** Sign-in files the user allows commands to read. */
+  readonly readable?: ReadonlyArray<string> | undefined
   readonly temporary: string
   readonly home: string
   /** The folder that holds the application's credential files. */
@@ -159,7 +194,7 @@ export function shellProfile(input: PolicyInput): Profile {
       allowWrite: [...input.project, ...input.writable, input.temporary, ...(sandboxCache ? [sandboxCache] : [])].map(subtree),
       optionalWrite: cacheWrites(input.home, platform),
       denyWrite: input.protected.map(subtree),
-      denyRead: hiddenReads(input.home, input.data, platform),
+      denyRead: hiddenReads(input.home, input.data, platform, input.readable),
       denyNames: [],
       reopen: [...(input.reopen ?? []), ...(sandboxCache ? [sandboxCache] : [])].map(subtree),
       git: { roots: [...input.project, ...(input.checkouts ?? [])], home: input.home },
@@ -227,6 +262,17 @@ const BLOCKED = [
   /cannot connect to the docker daemon|docker\.sock/i,
 ]
 
+const SIGN_IN_FAILED = [
+  /could not read (username|password)/i,
+  /\bE401\b|\bENEEDAUTH\b/,
+  /authentication (required|failed)|you must be logged in/i,
+  /gh auth login/i,
+  /(\.netrc|git-credentials|hosts\.yml|docker\/config\.json|\.kube\/config|\.pypirc|\.npmrc)[^\n]*permission denied/i,
+]
+
+const SIGN_IN_HINT =
+  "The sandbox hides sign-in files (~/.netrc, ~/.git-credentials, gh's hosts.yml, Docker's and kube config, ~/.pypirc, and ~/.npmrc if it holds a token), which may be why the command failed. A command that needs one has to run outside the sandbox."
+
 const HINT =
   "The command ran inside the sandbox, which may be why it failed: only the project, $TMPDIR and package download caches are writable, private keys and sign-in data (~/.ssh, ~/.aws, ~/.gnupg) are hidden, and git config and hooks are read-only."
 
@@ -238,6 +284,7 @@ export function sandboxHint(output: string, code: number | null, platform: NodeJ
   // Some of these git commands report success although the config was not written.
   if (/could not (write|lock) config file|unable to write upstream branch configuration/i.test(output))
     return CONFIG_HINT
+  if (code !== null && code !== 0 && SIGN_IN_FAILED.some((pattern) => pattern.test(output))) return SIGN_IN_HINT
   return code !== null && code !== 0 && looksBlocked(output, platform) ? HINT : undefined
 }
 

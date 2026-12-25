@@ -44,7 +44,7 @@ describe("shell commands of the second shell tool", () => {
 
 describe("sandbox settings of the config files", () => {
   test("a project file can only make the sandbox stricter", () => {
-    const loose = document("/work/yukioshi.json", { enabled: false, network: "allow", writablePaths: ["/"] })
+    const loose = document("/work/yukioshi.json", { enabled: false, network: "allow", writablePaths: ["/"], readablePaths: ["~/.netrc"] })
     expect(Config.sandbox([loose], "/home/u/.config/yukioshi")).toBeUndefined()
     const strict = document("/work/yukioshi.json", { enabled: true, network: "deny" })
     const own = document("/home/u/.config/yukioshi/yukioshi.json", { enabled: false, writablePaths: ["/x"] })

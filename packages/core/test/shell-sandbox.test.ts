@@ -17,7 +17,11 @@ function sh(directory: string, script: string) {
     Sandbox.run(
       profile,
       Effect.gen(function* () {
-        const launch = yield* Sandbox.prepareCommand(ChildProcess.make(script, [], { cwd: directory, shell: "/bin/sh" }))
+        const launch = yield* Sandbox.prepareCommand(
+          ChildProcess.make(script, [], { cwd: directory, shell: "/bin/sh" }),
+          directory,
+          process.env,
+        )
         if (launch._tag !== "StandardCommand") return yield* Effect.die("expected one command")
         return spawnSync(launch.command, [...launch.args], { cwd: directory, encoding: "utf8" }).status
       }).pipe(Effect.scoped),

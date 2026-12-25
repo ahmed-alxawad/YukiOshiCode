@@ -151,7 +151,7 @@ describe("untrusted project redaction and sandbox", () => {
     Effect.gen(function* () {
       const config = yield* resolve({
         global: { sandbox: { enabled: true, network: "deny" } },
-        project: { sandbox: { enabled: true, network: "allow", writablePaths: ["/"] } },
+        project: { sandbox: { enabled: true, network: "allow", writablePaths: ["/"], readablePaths: ["~/.netrc"] } },
       })
       expect(config.sandbox).toEqual({ enabled: true, network: "deny" })
     }),

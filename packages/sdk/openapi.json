@@ -21734,6 +21734,12 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "readablePaths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             },
             "additionalProperties": false

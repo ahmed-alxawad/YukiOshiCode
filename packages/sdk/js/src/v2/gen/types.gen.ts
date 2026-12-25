@@ -2041,6 +2041,7 @@ export type Config = {
     enabled?: boolean
     network?: "allow" | "deny"
     writablePaths?: Array<string>
+    readablePaths?: Array<string>
   }
   fallback?: {
     enabled?: boolean

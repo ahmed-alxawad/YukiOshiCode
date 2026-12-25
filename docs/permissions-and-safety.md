@@ -188,6 +188,13 @@ Inside the sandbox:
 - **Hidden, for reading and writing:** `~/.ssh`, `~/.aws`, `~/.gnupg`, browser
   profiles, YukiOshi's credential files and database, and the `agents` folder
   in its data folder.
+- **Sign-in files, hidden too:** `~/.netrc`, `~/.git-credentials`,
+  `~/.config/git/credentials`, gh's `hosts.yml`, `~/.docker/config.json`,
+  `~/.kube/config`, `~/.pypirc`, and `~/.npmrc` if it holds a token or password.
+  A command that needs one fails; the model is told that it has to run outside
+  the sandbox, which asks you. To let sandboxed commands read a file, list it in
+  your global config: `"sandbox": { "readablePaths": ["~/.netrc"] }`. A project's
+  config cannot do this.
 - **Read-only although they are YukiOshi's:** its configuration, state (project
   trust, audit log, schedules), data and cache folders as a whole, so also names
   that do not exist yet, and `~/.yukioshi` and `~/.opencode`. A command cannot

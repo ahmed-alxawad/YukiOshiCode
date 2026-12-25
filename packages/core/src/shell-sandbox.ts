@@ -34,7 +34,7 @@ export function profile(
       ? [instance.directory]
       : [instance.worktree, instance.directory]
 
-  const extra = (cfg?.writablePaths ?? []).map((entry) => resolveWritablePath(entry, project[0]))
+  const extra = (cfg?.writablePaths ?? []).map((entry) => resolvePath(entry, project[0]))
   // The folders inside YukiOshi's own that commands and tools do write into. They are not read at start.
   const open = [Global.Path.log, Global.Path.repos, ...["worktree", "plans"].map((name) => path.join(Global.Path.data, name))]
   for (const folder of open) mkdirSync(folder, { recursive: true })
@@ -76,6 +76,7 @@ export function profile(
     home: Global.Path.home,
     data: Global.Path.data,
     cache: Global.Path.cache,
+    readable: (cfg?.readablePaths ?? []).map((entry) => resolvePath(entry, project[0])),
     network: cfg?.network ?? "allow",
   })
 }
@@ -120,7 +121,7 @@ export function state(
 }
 
 /** Expands a leading `~` to the home directory and resolves relative entries against the project root. */
-function resolveWritablePath(entry: string, root: string) {
+function resolvePath(entry: string, root: string) {
   if (entry === "~") return Global.Path.home
   if (entry.startsWith("~/") || entry.startsWith("~\\")) return path.join(Global.Path.home, entry.slice(2))
   return path.resolve(root, entry)
