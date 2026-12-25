@@ -501,6 +501,31 @@ fn a_report_dated_after_now_does_not_hide_the_newest_readable_one() {
 }
 
 #[test]
+fn equal_report_times_give_the_same_answer_in_any_order() {
+    // Two reports at the same time: the one with less quota left is the more careful one, and
+    // it wins whichever comes first in the list.
+    let agents = [agent(AgentKind::Claude), agent(AgentKind::Codex)];
+    let high = five_hours(AgentKind::Claude, 90.0, 4);
+    let low = five_hours(AgentKind::Claude, 15.0, 4);
+    let codex = five_hours(AgentKind::Codex, 40.0, 4);
+    let request = request(AgentChoice::Auto);
+    let forward = plan(&request, &agents, &[high.clone(), low.clone(), codex.clone()]);
+    let backward = plan(&request, &agents, &[codex, low, high]);
+    assert_eq!(forward.as_ref().map(|plan| plan.agent), Ok(AgentKind::Codex));
+    assert_eq!(format!("{forward:?}"), format!("{backward:?}"));
+}
+
+#[test]
+fn a_pick_below_its_reserve_says_what_the_reserve_is() {
+    let agents = [with_models(agent(AgentKind::Claude), claude_models())];
+    let usage = [five_hours(AgentKind::Claude, 5.0, 2)];
+    let request = PlanRequest { model: Some("opus".into()), ..request(AgentChoice::Auto) };
+    let plan = plan(&request, &agents, &usage).expect("the named model is used below reserve");
+    assert_eq!(plan.agent, AgentKind::Claude);
+    assert!(plan.reason.contains("below its 10% reserve"), "{}", plan.reason);
+}
+
+#[test]
 fn the_order_of_the_inputs_does_not_change_the_answer() {
     for case in cases() {
         let forward = plan(&case.request, &case.agents, &case.usage);

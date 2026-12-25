@@ -65,3 +65,20 @@ pub fn preferred_effort(size: ModelSize) -> &'static str {
 pub fn effort_rank(effort: &str) -> Option<usize> {
     EFFORT_SCALE.iter().position(|step| step.eq_ignore_ascii_case(effort))
 }
+
+/// Percent of quota one running job is assumed to use until a fresh report shows it. A new job
+/// starts only when it still leaves this much above the reserve.
+pub const JOB_SHARE: f32 = 5.0;
+
+/// Jobs that may run at once while the quota of an agent is unknown.
+pub const UNKNOWN_JOBS: usize = 2;
+
+/// Percent left at which the user is warned, lowest first. Each level is warned once.
+pub const WARN_LEVELS: [f32; 3] = [5.0, 10.0, 25.0];
+
+/// How often the quota is read again, in milliseconds: rarely when idle, often when many jobs
+/// run or little is left.
+pub const CHECK_IDLE: Millis = 300_000;
+pub const CHECK_BUSY: Millis = 60_000;
+pub const CHECK_LOW: Millis = 30_000;
+pub const CHECK_LOW_BUSY: Millis = 15_000;

@@ -1,5 +1,8 @@
 //! Chooses the agent, model and effort of a job. Pure: the clock and the usage arrive as values.
 
+mod budget;
+#[cfg(test)]
+mod budget_tests;
 mod quota;
 mod rules;
 mod task;
@@ -7,6 +10,7 @@ mod task;
 mod tests;
 mod text;
 
+use std::cmp::Ordering;
 use std::collections::BTreeMap;
 
 use yukioshi_agent_protocol::{
@@ -14,6 +18,7 @@ use yukioshi_agent_protocol::{
     PlanRequest, Planner, UsageReport,
 };
 
+pub use budget::{Admission, admit, check_every, warning, warning_due};
 use quota::Quota;
 
 /// Every agent, in the fixed order that decides near ties.
@@ -38,6 +43,29 @@ impl Planner for QuotaPlanner {
             None => choose_auto(&ctx),
         }
     }
+}
+
+/// The quota left of an agent for `model`, and when that window resets. None when unknown.
+pub fn quota_left(
+    report: Option<&UsageReport>,
+    model: Option<&ModelInfo>,
+    now: Millis,
+) -> Option<(f32, Option<Millis>)> {
+    let quota = quota::evaluate(report, model, 0.0, now);
+    quota.scarcest.known.then_some((quota.scarcest.left, quota.scarcest.resets_at))
+}
+
+/// Which of two reports of one agent to trust: the newer one, then the one with less quota
+/// left, then the source. The answer must not depend on the order of the list.
+fn trusts_more(a: &UsageReport, b: &UsageReport) -> Ordering {
+    a.fetched
+        .cmp(&b.fetched)
+        .then_with(|| lowest_percent(b).total_cmp(&lowest_percent(a)))
+        .then_with(|| a.source.cmp(&b.source))
+}
+
+fn lowest_percent(report: &UsageReport) -> f32 {
+    report.windows.iter().map(|window| window.percent_left).fold(f32::INFINITY, f32::min)
 }
 
 fn named_agent(choice: AgentChoice) -> Option<AgentKind> {
@@ -76,7 +104,7 @@ impl<'a> Ctx<'a> {
         // A report dated after now (the clock was set back) is unusable, so it must not hide
         // an older report that can still be read.
         for report in usage.iter().filter(|report| report.fetched <= now) {
-            if reports.get(&report.agent).is_none_or(|old| report.fetched > old.fetched) {
+            if reports.get(&report.agent).is_none_or(|old| trusts_more(report, old).is_gt()) {
                 reports.insert(report.agent, report);
             }
         }
@@ -279,8 +307,16 @@ fn auto_plan(
     chosen: &Choice,
 ) -> Plan {
     let model_note = model_note(ctx, kind, chosen);
+    let reserve_note = if chosen.quota.blocked {
+        format!(
+            " It is below its {}% reserve, used only because no agent is above its reserve and the request names a model.",
+            text::percent(ctx.reserve(kind)),
+        )
+    } else {
+        String::new()
+    };
     let reason = format!(
-        "{} has the most quota that would otherwise go unused: {}.{model_note}",
+        "{} has the most quota that would otherwise go unused: {}.{reserve_note}{model_note}",
         text::agent_name(kind),
         text::quota_sentence(&chosen.quota, ctx.now),
     );
