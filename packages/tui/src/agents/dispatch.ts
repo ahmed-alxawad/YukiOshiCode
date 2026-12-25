@@ -1,4 +1,5 @@
 import type { JobSpec, JobInfo, Plan, Policy, UsageReport } from "@yukioshi/agents/types"
+import type { PermissionMode } from "../context/permission"
 import type { AgentSession } from "./session"
 import type { AgentNotice } from "./notices"
 import type { AgentName, AgentPrompt } from "./prefix"
@@ -32,6 +33,8 @@ export type AgentCommandContext = {
   directory: string
   /** The session the prompt was typed in, when there is one. Jobs need its permission rules. */
   sessionID: string | undefined
+  /** The permission mode the prompt shows. A new conversation has no mode of its own, see startTask. */
+  mode: PermissionMode
   /** Whether the prompt carries attachments, which an agent task cannot take. */
   attachments: boolean
   /** Reads the setup from the server. Throws when it cannot be read, so no job starts blind. */
@@ -80,11 +83,13 @@ async function startTask(agent: AgentName, task: string, setup: JobSetup, contex
     })
     return false
   }
-  if (context.sessionID === undefined) {
+  // Without a session the job gets the default mode of the server, which is stricter than every mode
+  // but plan. Plan mode must hold for the job too, so it waits for a message in the session.
+  if (context.sessionID === undefined && context.mode === "plan") {
     context.ui.notify({
       variant: "warning",
-      title: "No session yet",
-      message: "Send a message in this session first, so that its permission rules are known to the job.",
+      title: "Plan mode needs a message first",
+      message: "Send a message in this session first, so that the job is held to plan mode.",
     })
     return false
   }

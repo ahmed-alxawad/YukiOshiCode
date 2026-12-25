@@ -3,6 +3,7 @@ import type { AgentsClient, Connect } from "@yukioshi/agents/api"
 import { useRenderer } from "@opentui/solid"
 import { onCleanup } from "solid-js"
 import { useLocal } from "../context/local"
+import { usePermission } from "../context/permission"
 import { useProject } from "../context/project"
 import { useTuiPaths } from "../context/runtime"
 import { createSimpleContext } from "../context/helper"
@@ -44,6 +45,7 @@ export function useAgentPrompt(sessionID: () => string | undefined) {
   const toast = useToast()
   const dialog = useDialog()
   const local = useLocal()
+  const permission = usePermission()
   const project = useProject()
   const paths = useTuiPaths()
   const renderer = useRenderer()
@@ -93,6 +95,7 @@ export function useAgentPrompt(sessionID: () => string | undefined) {
         ui,
         directory: directory(),
         sessionID: sessionID(),
+        mode: permission.mode,
         attachments,
         setup: readSetup,
         newId: () => crypto.randomUUID(),

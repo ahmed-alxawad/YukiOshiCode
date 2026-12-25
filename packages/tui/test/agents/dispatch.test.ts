@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { runAgentPrompt, type AgentCommandContext, type JobSetup } from "../../src/agents/dispatch"
 import type { AgentNotice } from "../../src/agents/notices"
+import type { PermissionMode } from "../../src/context/permission"
 import { fakeClient } from "./fake-client"
 
 const started = { id: "j7", agent: "claude", state: "working" }
@@ -14,7 +15,7 @@ const allowed: JobSetup = {
 
 function setup(
   handlers: Record<string, (params: any) => unknown> = {},
-  options: { setup?: JobSetup | Error; sessionID?: string; attachments?: boolean } = {},
+  options: { setup?: JobSetup | Error; sessionID?: string; attachments?: boolean; mode?: PermissionMode } = {},
 ) {
   const client = fakeClient(handlers)
   const notices: AgentNotice[] = []
@@ -32,6 +33,7 @@ function setup(
     directory: "/work/project",
     sessionID: "sessionID" in options ? options.sessionID : "s1",
     attachments: options.attachments ?? false,
+    mode: options.mode ?? "manual",
     setup: async () => {
       if (options.setup instanceof Error) throw options.setup
       return options.setup ?? allowed
@@ -110,11 +112,20 @@ describe("agent prompt dispatch", () => {
     expect(client.calls).toEqual([])
   })
 
-  test("a task needs the session its rules come from", async () => {
-    const { client, notices, context } = setup({ "job.start": () => started }, { sessionID: undefined })
+  test("a task in a new conversation starts with the rules of the agent and the shown mode", async () => {
+    const { client, context } = setup({ "job.start": () => started }, { sessionID: undefined, mode: "auto" })
+    expect(await runAgentPrompt({ kind: "task", agent: "claude", task: "x" }, context)).toBe("used")
+    expect(client.calls.map((call) => call.method)).toEqual(["job.start"])
+  })
+
+  test("in plan mode a task in a new conversation is kept, never run with looser rules", async () => {
+    const { client, notices, context } = setup(
+      { "job.start": () => started },
+      { sessionID: undefined, mode: "plan" },
+    )
     expect(await runAgentPrompt({ kind: "task", agent: "claude", task: "x" }, context)).toBe("kept")
     expect(client.calls).toEqual([])
-    expect(notices[0]?.title).toBe("No session yet")
+    expect(notices[0]?.title).toBe("Plan mode needs a message first")
   })
 
   test("a task with attachments keeps the text and says so", async () => {
