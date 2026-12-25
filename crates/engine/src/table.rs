@@ -322,14 +322,22 @@ impl Actor {
             let mut job = Job::new(record);
             let state = job.state();
             if !state.is_final() {
-                let history = History::read(&self.journal, &id).await?;
-                job.record.info.last_seq = job.record.info.last_seq.max(history.last_seq);
+                // The record's number stands in for a log that cannot be read.
+                match History::read(&self.journal, &id).await {
+                    Ok(history) => {
+                        job.record.info.last_seq = job.record.info.last_seq.max(history.last_seq);
+                    }
+                    Err(error) => tracing::warn!(job = %id, %error, "cannot read the event log"),
+                }
             }
             let masked = job.record.spec.prompt.contains(MASK_MARK);
             if masked {
                 job.record.spec.prompt.clear();
             }
-            let lost = masked && job.record.info.native_session_id.is_none();
+            let info = &job.record.info;
+            // A session that was only named to be continued has not seen the task yet.
+            let untold = info.turns == 0 && info.native_session_id == job.record.spec.resume;
+            let lost = masked && (info.native_session_id.is_none() || untold);
             self.jobs.insert(id.clone(), job);
             if masked && !state.is_final() {
                 if lost {
@@ -1157,6 +1165,8 @@ impl Actor {
         if answer.decision == Decision::Allow
             && answer.scope == Scope::Session
             && job.approved.len() < MAX_APPROVED
+            // A blank target would stand for everything the agent cannot name.
+            && what.as_ref().is_some_and(|(_, target)| !target.trim().is_empty())
         {
             job.approved.extend(what);
         }

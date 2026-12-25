@@ -15,7 +15,7 @@ mod worktree;
 use std::{
     collections::HashMap,
     path::PathBuf,
-    sync::{Arc, Mutex},
+    sync::{Arc, Mutex, Weak},
     time::Duration,
 };
 
@@ -32,8 +32,11 @@ use table::{Call, Table};
 const TICK: Duration = Duration::from_secs(1);
 /// How long closing all sessions may take at the end.
 const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(30);
-/// Planning uses what is known if it is not older than this.
+/// Planning takes probes this old and looks again behind the caller's back.
 const PROBE_AGE: Millis = 60_000;
+const PROBE_KEEP: Millis = 60 * 60_000;
+/// How long planning waits for a usage number, since the caller of `job.start` waits too.
+const PLAN_WAIT: Duration = Duration::from_secs(3);
 const USAGE_AGE: Millis = 5 * 60_000;
 
 /// What the engine is made of.
@@ -73,6 +76,8 @@ impl Parts {
 pub struct Engine {
     parts: Arc<Parts>,
     table: Table,
+    /// Itself, for work that goes on after a call.
+    this: Weak<Engine>,
 }
 
 impl Engine {
@@ -80,7 +85,7 @@ impl Engine {
     pub async fn open(parts: Parts) -> Result<Arc<Self>, StoreError> {
         let parts = Arc::new(parts);
         let table = Table::open(parts.clone()).await?;
-        Ok(Arc::new(Self { parts, table }))
+        Ok(Arc::new_cyclic(|this| Self { parts, table, this: this.clone() }))
     }
 
     /// Looks at all deadlines once.
@@ -89,8 +94,15 @@ impl Engine {
         let _ = self.table.ask(Call::Tick).await;
     }
 
-    /// Ticks until the engine is dropped.
+    /// Ticks until the engine is dropped, and finds out about the agents so that the first
+    /// planned job does not wait for that.
     pub fn keep_time(self: &Arc<Self>) {
+        let first = self.clone();
+        tokio::spawn(async move {
+            first.agents(0).await;
+            // A missing number is not an error: planning asks again.
+            let _ = first.usage(None, true, limits::PROBE_TIMEOUT).await;
+        });
         let engine = Arc::downgrade(self);
         tokio::spawn(async move {
             let mut interval = tokio::time::interval(TICK);
@@ -167,39 +179,64 @@ impl Engine {
         &self,
         only: Option<AgentKind>,
         fresh: bool,
+        wait: Duration,
     ) -> Result<Vec<UsageReport>, RpcError> {
+        let now = self.parts.clock.now();
+        let recent = |report: &UsageReport| now.saturating_sub(report.fetched) < USAGE_AGE;
+        // All at once: one agent that does not answer must not add to the others.
+        let reads: Vec<_> = self
+            .parts
+            .adapters
+            .iter()
+            .filter(|adapter| only.is_none_or(|only| only == adapter.kind()))
+            .map(|adapter| {
+                let kind = adapter.kind();
+                let cached = self.parts.known.usage.lock().ok().and_then(|u| u.get(&kind).cloned());
+                let known = cached.clone().filter(|report| !fresh && recent(report));
+                let adapter = adapter.clone();
+                let read = tokio::spawn(async move {
+                    match known {
+                        Some(report) => Ok(report),
+                        None => tokio::time::timeout(wait, adapter.usage())
+                            .await
+                            .unwrap_or(Err(AgentError::Timeout(wait))),
+                    }
+                });
+                (cached, read)
+            })
+            .collect();
         let mut reports = Vec::new();
-        for adapter in &self.parts.adapters {
-            let kind = adapter.kind();
-            if only.is_some_and(|only| only != kind) {
-                continue;
-            }
-            let cached = self.parts.known.usage.lock().ok().and_then(|u| u.get(&kind).cloned());
-            let now = self.parts.clock.now();
-            let recent = |report: &&UsageReport| now.saturating_sub(report.fetched) < USAGE_AGE;
-            if let Some(report) = cached.as_ref().filter(|_| !fresh).filter(recent) {
-                reports.push(report.clone());
-                continue;
-            }
-            let read = tokio::time::timeout(limits::PROBE_TIMEOUT, adapter.usage()).await;
-            match read.unwrap_or(Err(AgentError::Timeout(limits::PROBE_TIMEOUT))) {
-                Ok(report) => {
+        for (cached, read) in reads {
+            match read.await {
+                Ok(Ok(report)) => {
                     self.parts.remember_usage(report.clone());
                     reports.push(report);
                 }
-                Err(error) if only.is_some() => {
+                Ok(Err(error)) if only.is_some() => {
                     return Err(RpcError::new(RpcError::INTERNAL, error.to_string()));
                 }
                 // An old number says more than none. Its age is in the report.
-                Err(_) => reports.extend(cached),
+                _ => reports.extend(cached),
             }
         }
         Ok(reports)
     }
 
     async fn plan(&self, request: &PlanRequest) -> Result<Plan, RpcError> {
-        let agents = self.agents(PROBE_AGE).await;
-        let usage = self.usage(None, false).await?;
+        let now = self.parts.clock.now();
+        let known = self.parts.known.agents.lock().ok().and_then(|known| known.clone());
+        let agents = match known {
+            Some((at, agents)) if now.saturating_sub(at) < PROBE_KEEP => {
+                if now.saturating_sub(at) >= PROBE_AGE
+                    && let Some(engine) = self.this.upgrade()
+                {
+                    tokio::spawn(async move { engine.agents(0).await });
+                }
+                agents
+            }
+            _ => self.agents(0).await,
+        };
+        let usage = self.usage(None, false, PLAN_WAIT).await?;
         self.parts
             .planner
             .plan(request, &agents, &usage, self.parts.clock.now())
@@ -396,7 +433,9 @@ impl Handler for Engine {
             }
             "usage.get" => {
                 let p: params::Usage = params::read(params)?;
-                params::value(self.usage(params::named(p.agent), p.fresh).await?)?
+                params::value(
+                    self.usage(params::named(p.agent), p.fresh, limits::PROBE_TIMEOUT).await?,
+                )?
             }
             "plan.preview" => params::value(self.plan(&params::read(params)?).await?)?,
             "events.subscribe" => {

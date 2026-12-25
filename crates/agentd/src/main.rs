@@ -1,6 +1,7 @@
 //! `yukioshi-agentd`: the agent backend of YukiOshi Code.
 
 mod idle;
+mod installed;
 mod log;
 mod mask;
 mod options;

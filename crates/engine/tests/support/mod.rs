@@ -39,6 +39,8 @@ pub struct MemStore {
     jobs: Mutex<Vec<JobRecord>>,
     events: Mutex<Vec<Event>>,
     pub fail_saves: Mutex<bool>,
+    /// The job whose log cannot be read.
+    pub damaged: Mutex<Option<JobId>>,
 }
 
 impl Store for MemStore {
@@ -65,6 +67,9 @@ impl Store for MemStore {
     }
 
     fn events(&self, job: &str, after: u64, limit: usize) -> Result<Vec<Event>, StoreError> {
+        if self.damaged.lock().unwrap().as_deref() == Some(job) {
+            return Err(StoreError::Io(std::io::Error::other("damaged")));
+        }
         let events = self.events.lock().unwrap();
         let found = events.iter().filter(|event| event.job == job && event.seq > after);
         Ok(found.take(limit).cloned().collect())
@@ -148,6 +153,8 @@ pub struct FakeAdapter {
     pub usage: Mutex<Option<UsageReport>>,
     /// Makes new sessions refuse approvals for the whole session.
     pub once_only: AtomicBool,
+    /// Makes `usage` never return.
+    pub silent_usage: AtomicBool,
     /// Holds the next `open` back until the sender is used or dropped.
     pub slow_open: Mutex<Option<oneshot::Receiver<()>>>,
     native: AtomicU64,
@@ -202,6 +209,9 @@ impl Adapter for FakeAdapter {
     }
 
     async fn usage(&self) -> Result<UsageReport, AgentError> {
+        if self.silent_usage.load(Ordering::SeqCst) {
+            std::future::pending::<()>().await;
+        }
         self.usage.lock().unwrap().clone().ok_or(AgentError::Unsupported("usage"))
     }
 
@@ -283,6 +293,7 @@ impl Harness {
             fail_open: Mutex::default(),
             usage: Mutex::default(),
             once_only: AtomicBool::new(false),
+            silent_usage: AtomicBool::new(false),
             slow_open: Mutex::default(),
             native: AtomicU64::new(1),
         });
@@ -307,6 +318,7 @@ impl Harness {
             jobs: Mutex::new(self.store.jobs.lock().unwrap().clone()),
             events: Mutex::new(self.store.events.lock().unwrap().clone()),
             fail_saves: Mutex::default(),
+            damaged: Mutex::new(self.store.damaged.lock().unwrap().clone()),
         });
         Self::with(store, self.clock, self.folder).await
     }

@@ -6,7 +6,7 @@ use yukioshi_agent_acp::{AcpAdapter, Launch};
 use yukioshi_agent_claude::ClaudeAdapter;
 use yukioshi_agent_codex::CodexAdapter;
 use yukioshi_agent_engine::{Clock, Engine, Parts, SystemClock};
-use yukioshi_agent_protocol::{Adapter, Spawner};
+use yukioshi_agent_protocol::{Adapter, AgentKind, Spawner};
 use yukioshi_agent_router::QuotaPlanner;
 use yukioshi_agent_store::FileStore;
 use yukioshi_agent_supervisor::{Supervisor, find_program};
@@ -14,6 +14,7 @@ use yukioshi_agent_transport::{Endpoint, Server, serve_checked};
 
 use crate::{
     idle::Idle,
+    installed::Installed,
     log::{self, Log},
     mask::{Masker, MaskingStore},
     options::Options,
@@ -24,25 +25,28 @@ use crate::{
 /// How often it is checked whether the backend is still needed.
 const LOOK: Duration = Duration::from_millis(200);
 
-/// The agents that are installed. `scratch` is a folder for processes that belong to no project.
+/// All agents the backend can drive. `scratch` is a folder for processes that belong to no
+/// project.
 fn adapters(spawner: &Arc<dyn Spawner>, scratch: &Path) -> Vec<Arc<dyn Adapter>> {
-    let mut adapters: Vec<Arc<dyn Adapter>> = Vec::new();
-    if let Ok(program) = find_program("claude") {
-        let claude = ClaudeAdapter::new(spawner.clone(), program, scratch.to_path_buf());
-        adapters.push(Arc::new(claude));
-    }
-    if let Ok(program) = find_program("codex") {
-        adapters.push(Arc::new(CodexAdapter::new(spawner.clone(), program)));
-    }
-    if let Ok(program) = find_program("agy") {
-        let launch = Launch::antigravity(program, Vec::new());
-        adapters.push(Arc::new(AcpAdapter::new(launch, spawner.clone())));
-    }
-    if let Ok(program) = find_program("opencode") {
-        let launch = Launch::opencode(program, Vec::new());
-        adapters.push(Arc::new(AcpAdapter::new(launch, spawner.clone())));
-    }
-    adapters
+    let (claude, codex, agy, opencode) =
+        (spawner.clone(), spawner.clone(), spawner.clone(), spawner.clone());
+    let scratch = scratch.to_path_buf();
+    vec![
+        Installed::adapter(AgentKind::Claude, "claude", move |program| {
+            Arc::new(ClaudeAdapter::new(claude.clone(), program, scratch.clone()))
+        }),
+        Installed::adapter(AgentKind::Codex, "codex", move |program| {
+            Arc::new(CodexAdapter::new(codex.clone(), program))
+        }),
+        Installed::adapter(AgentKind::Antigravity, "agy", move |program| {
+            let launch = Launch::antigravity(program, Vec::new());
+            Arc::new(AcpAdapter::new(launch, agy.clone()))
+        }),
+        Installed::adapter(AgentKind::Opencode, "opencode", move |program| {
+            let launch = Launch::opencode(program, Vec::new());
+            Arc::new(AcpAdapter::new(launch, opencode.clone()))
+        }),
+    ]
 }
 
 fn socket(folder: &Path) -> Endpoint {

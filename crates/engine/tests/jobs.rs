@@ -440,3 +440,48 @@ async fn an_agent_without_session_approvals_is_answered_once_and_the_job_remembe
     agent.ask("3", "make all -B").await;
     h.until(&job.id, JobState::Waiting).await;
 }
+
+#[tokio::test]
+async fn a_log_that_cannot_be_read_does_not_stop_the_backend() {
+    let mut h = Harness::new().await;
+    let spec = h.spec("work");
+    let (job, _agent) = h.working(spec).await;
+    *h.store.damaged.lock().unwrap() = Some(job.id.clone());
+    let mut h = h.crash().await;
+    assert!(h.agent().await.told().await.contains("Continue"));
+}
+
+#[tokio::test]
+async fn an_agent_that_does_not_report_usage_does_not_hold_up_a_planned_start() {
+    let h = Harness::new().await;
+    h.adapter.silent_usage.store(true, std::sync::atomic::Ordering::SeqCst);
+    let mut spec = h.spec("x");
+    spec["agent"] = json!("auto");
+    h.job("job.start", spec).await;
+}
+
+#[tokio::test]
+async fn a_masked_task_for_an_existing_session_is_not_replaced_by_continue() {
+    let h = Harness::new().await;
+    h.adapter.fail_open.lock().unwrap().push(AgentError::Limit { resets_at: None });
+    let mut spec = h.spec("use [REDACTED:token]");
+    spec["resume"] = json!("mine");
+    let job = h.job("job.start", spec).await;
+    h.until(&job.id, JobState::Held).await;
+    let h = h.crash().await;
+    assert_eq!(h.get(&job.id).await.state, JobState::Failed);
+}
+
+#[tokio::test]
+async fn an_approval_without_a_target_is_not_remembered() {
+    let mut h = Harness::new().await;
+    let spec = h.spec("build");
+    let (job, mut agent) = h.working(spec).await;
+    agent.ask("1", "").await;
+    h.until(&job.id, JobState::Waiting).await;
+    let answer = json!({"decision": "allow", "scope": "session"});
+    h.call("job.answer", json!({"job": job.id, "request": "1", "answer": answer})).await.unwrap();
+    agent.said().await;
+    agent.ask("2", "").await;
+    h.until(&job.id, JobState::Waiting).await;
+}
