@@ -7,6 +7,14 @@
 //! See README.md for the design and what is not done yet.
 
 mod error;
+#[cfg_attr(not(unix), allow(dead_code))]
+mod protocol;
+#[cfg_attr(not(unix), allow(dead_code))]
+mod ring;
+#[cfg(unix)]
+mod unix;
+#[cfg(not(unix))]
+mod unsupported;
 
 use std::{
     collections::BTreeMap,
@@ -15,6 +23,13 @@ use std::{
 
 pub use error::{Result, TerminalError};
 use serde::{Deserialize, Serialize};
+
+#[cfg(unix)]
+use unix as platform;
+#[cfg(not(unix))]
+use unsupported as platform;
+
+pub use platform::{AttachInput, AttachOutput, Attachment};
 
 /// The first argument that makes the holder program run `run_holder`.
 pub const HOLDER_ARG: &str = "terminal-holder";
@@ -44,6 +59,11 @@ impl Holder {
         }
         Ok(Self { dir, program })
     }
+
+    #[cfg(unix)]
+    fn socket_path(&self, id: &str) -> PathBuf {
+        self.dir.join(format!("{id}.sock"))
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -52,7 +72,7 @@ pub struct Size {
     pub rows: u16,
 }
 
-/// How a program ended. Both fields are empty while it runs.
+/// How a program ended. Both fields are empty when the status could not be read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Exit {
     pub code: Option<i32>,
@@ -88,45 +108,6 @@ pub struct AttachOptions {
     pub control: bool,
 }
 
-/// An open attachment. Split it to read and write from different threads.
-pub struct Attachment {
-    _private: (),
-}
-
-impl Attachment {
-    /// Bytes at the start of the output that replay the kept tail. Terminal replies to queries in
-    /// them must not be sent back to the program.
-    pub fn replay_len(&self) -> u64 {
-        0
-    }
-
-    /// Whether this attachment may type.
-    pub fn controls(&self) -> bool {
-        false
-    }
-
-    pub fn split(self) -> Result<(AttachOutput, AttachInput)> {
-        let _ = self;
-        Err(TerminalError::Unsupported("split is not written yet"))
-    }
-}
-
-pub struct AttachOutput {
-    _private: (),
-}
-
-pub struct AttachInput {
-    _private: (),
-}
-
-impl AttachInput {
-    /// Sends typed bytes to the program. Fails with `ReadOnly` for a watcher.
-    pub fn send(&mut self, bytes: &[u8]) -> Result<()> {
-        let _ = bytes;
-        Err(TerminalError::Unsupported("send is not written yet"))
-    }
-}
-
 /// One thing the program or the holder says to an attached client.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Output {
@@ -139,36 +120,30 @@ pub enum Output {
 /// Starts a terminal. Starts its holder when needed. Returns once the program is running, or
 /// with the reason it could not start.
 pub fn open(holder: &Holder, spec: &OpenSpec) -> Result<TerminalInfo> {
-    let _ = (holder, spec);
-    Err(TerminalError::Unsupported("open is not written yet"))
+    platform::open(holder, spec)
 }
 
 /// Every terminal whose holder still answers, with its state.
 pub fn list(holder: &Holder) -> Result<Vec<TerminalInfo>> {
-    let _ = holder;
-    Err(TerminalError::Unsupported("list is not written yet"))
+    platform::list(holder)
 }
 
 pub fn resize(holder: &Holder, id: &str, size: Size) -> Result<()> {
-    let _ = (holder, id, size);
-    Err(TerminalError::Unsupported("resize is not written yet"))
+    platform::resize(holder, id, size)
 }
 
 /// Ends the program (hang-up, then kill after a grace period), and removes the terminal once its
-/// exit is known.
+/// exit is known. Afterwards the terminal is no longer listed.
 pub fn close(holder: &Holder, id: &str) -> Result<()> {
-    let _ = (holder, id);
-    Err(TerminalError::Unsupported("close is not written yet"))
+    platform::close(holder, id)
 }
 
 pub fn attach(holder: &Holder, id: &str, options: AttachOptions) -> Result<Attachment> {
-    let _ = (holder, id, options);
-    Err(TerminalError::Unsupported("attach is not written yet"))
+    platform::attach(holder, id, options)
 }
 
-/// Runs the holder of terminal `id` in `dir` until its program has ended and its exit has been
-/// reported, or until it is closed. Blocks. Called by the holder binary.
+/// Runs the holder of terminal `id` in `dir` until it is closed, or until it has ended and has
+/// been left alone for a while. Blocks. Called by the holder binary.
 pub fn run_holder(dir: &Path, id: &str) -> Result<()> {
-    let _ = (dir, id);
-    Err(TerminalError::Unsupported("run_holder is not written yet"))
+    platform::run_holder(dir, id)
 }
