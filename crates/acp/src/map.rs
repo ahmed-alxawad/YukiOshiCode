@@ -1,0 +1,288 @@
+//! Maps one `session/update` of ACP to the events of the contract. Updates the contract has no
+//! event for become notices, so nothing the agent sends is lost silently.
+
+use std::{collections::HashMap, path::PathBuf};
+
+use serde_json::Value;
+use yukioshi_agent_protocol::{
+    AdapterEvent, ChangeKind, EventBody, FileChange, Level, ToolCall, ToolStatus,
+};
+
+use crate::wire::clip;
+
+const EDIT_LIMIT: usize = 256;
+const OUTPUT_LIMIT: usize = 8 * 1024;
+const NAME_LIMIT: usize = 80;
+
+/// Edits seen as tool calls that have not finished yet, by tool call id.
+#[derive(Default)]
+pub(crate) struct Tools {
+    edits: HashMap<String, Edit>,
+}
+
+struct Edit {
+    change: ChangeKind,
+    paths: Vec<PathBuf>,
+}
+
+pub(crate) fn session_update(update: &Value, tools: &mut Tools) -> Vec<AdapterEvent> {
+    let Some(kind) = update.get("sessionUpdate").and_then(Value::as_str) else {
+        return vec![notice(Level::Warning, "an update without a type was ignored")];
+    };
+    match kind {
+        "agent_message_chunk" => text_chunk(update, |delta| EventBody::Text { delta }),
+        "agent_thought_chunk" => text_chunk(update, |delta| EventBody::Thinking { delta }),
+        "tool_call" => tool_event(update, tools, false),
+        "tool_call_update" => tool_event(update, tools, true),
+        "usage_update" => vec![notice(Level::Info, &context_text(update))],
+        "notice" => vec![notice(level_of(update), &notice_text(update))],
+        // The user's own message comes back when a session is loaded, and config and command
+        // lists are not shown: config changes are read by the caller, command lists are noise.
+        "user_message_chunk" | "config_option_update" | "available_commands_update" => Vec::new(),
+        "plan"
+        | "plan_update"
+        | "current_mode_update"
+        | "session_info_update"
+        | "compaction_update"
+        | "subagent_update" => {
+            vec![notice(Level::Info, &format!("the agent sent {kind}, which is not shown"))]
+        }
+        other => vec![notice(
+            Level::Warning,
+            &format!(
+                "the agent sent an update the backend does not know: {}",
+                clip(other, NAME_LIMIT)
+            ),
+        )],
+    }
+}
+
+fn text_chunk(update: &Value, make: impl FnOnce(String) -> EventBody) -> Vec<AdapterEvent> {
+    let content = update.get("content");
+    match content.and_then(|c| c.get("type")).and_then(Value::as_str) {
+        Some("text") => {
+            let text =
+                content.and_then(|c| c.get("text")).and_then(Value::as_str).unwrap_or_default();
+            vec![AdapterEvent::from(make(text.to_string()))]
+        }
+        _ => vec![notice(Level::Info, "a part of the agent's reply that is not text is not shown")],
+    }
+}
+
+fn tool_event(update: &Value, tools: &mut Tools, is_update: bool) -> Vec<AdapterEvent> {
+    let Some(id) = update.get("toolCallId").and_then(Value::as_str) else {
+        return vec![notice(Level::Warning, "a tool update without an id was ignored")];
+    };
+    let status = status_of(update.get("status").and_then(Value::as_str));
+    let kind = update.get("kind").and_then(Value::as_str);
+    let call = ToolCall {
+        id: id.to_string(),
+        name: kind.unwrap_or("other").to_string(),
+        title: update.get("title").and_then(Value::as_str).map(str::to_string),
+        status,
+        input: update.get("rawInput").filter(|input| !input.is_null()).cloned(),
+        output: output_text(update.get("content")),
+    };
+    let mut events = vec![AdapterEvent::from(EventBody::Tool(call))];
+    if !is_update {
+        if let Some(change) = change_of(kind) {
+            remember_edit(tools, id, change, update);
+        }
+        return events;
+    }
+    if let Some(edit) = tools.edits.get_mut(id)
+        && edit.paths.is_empty()
+    {
+        edit.paths = paths_of(update);
+    }
+    if status == ToolStatus::Running {
+        return events;
+    }
+    let edit = tools.edits.remove(id);
+    if status != ToolStatus::Done {
+        return events;
+    }
+    let (change, paths) = match edit {
+        Some(edit) => (edit.change, edit.paths),
+        None => match change_of(kind) {
+            Some(change) => (change, paths_of(update)),
+            None => return events,
+        },
+    };
+    let change = if added_by_diff(update.get("content")) { ChangeKind::Added } else { change };
+    events.extend(paths.into_iter().map(|path| file_change(path, change)));
+    events
+}
+
+fn remember_edit(tools: &mut Tools, id: &str, change: ChangeKind, update: &Value) {
+    if tools.edits.len() >= EDIT_LIMIT {
+        tools.edits.clear();
+    }
+    tools.edits.insert(id.to_string(), Edit { change, paths: paths_of(update) });
+}
+
+fn change_of(kind: Option<&str>) -> Option<ChangeKind> {
+    match kind? {
+        "edit" | "move" => Some(ChangeKind::Changed),
+        "delete" => Some(ChangeKind::Deleted),
+        _ => None,
+    }
+}
+
+fn file_change(path: PathBuf, kind: ChangeKind) -> AdapterEvent {
+    AdapterEvent::from(EventBody::FileChange(FileChange { path, kind }))
+}
+
+fn paths_of(update: &Value) -> Vec<PathBuf> {
+    update
+        .get("locations")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|location| location.get("path")?.as_str())
+        .map(PathBuf::from)
+        .collect()
+}
+
+fn status_of(status: Option<&str>) -> ToolStatus {
+    match status {
+        Some("completed") => ToolStatus::Done,
+        Some("failed") => ToolStatus::Failed,
+        _ => ToolStatus::Running,
+    }
+}
+
+/// A diff with no old text is a new file.
+fn added_by_diff(content: Option<&Value>) -> bool {
+    content.and_then(Value::as_array).into_iter().flatten().any(|item| {
+        item.get("type").and_then(Value::as_str) == Some("diff")
+            && item.get("oldText").is_some_and(Value::is_null)
+    })
+}
+
+fn output_text(content: Option<&Value>) -> Option<String> {
+    let mut text = String::new();
+    for item in content.and_then(Value::as_array).into_iter().flatten() {
+        match item.get("type").and_then(Value::as_str) {
+            Some("content") => {
+                if let Some(part) =
+                    item.get("content").and_then(|c| c.get("text")).and_then(Value::as_str)
+                {
+                    text.push_str(part);
+                    text.push('\n');
+                }
+            }
+            Some("diff") => {
+                if let Some(path) = item.get("path").and_then(Value::as_str) {
+                    text.push_str(&format!("changed {path}\n"));
+                }
+            }
+            _ => {}
+        }
+    }
+    (!text.is_empty()).then(|| clip(text.trim_end(), OUTPUT_LIMIT))
+}
+
+fn context_text(update: &Value) -> String {
+    match (update.get("used").and_then(Value::as_u64), update.get("size").and_then(Value::as_u64)) {
+        (Some(used), Some(size)) => format!("context: {used} of {size} tokens in use"),
+        _ => "context use was updated".to_string(),
+    }
+}
+
+fn level_of(update: &Value) -> Level {
+    match update.get("level").and_then(Value::as_str) {
+        Some("error") => Level::Error,
+        Some("warning") => Level::Warning,
+        _ => Level::Info,
+    }
+}
+
+fn notice_text(update: &Value) -> String {
+    update
+        .get("text")
+        .or_else(|| update.get("message"))
+        .and_then(Value::as_str)
+        .map_or_else(|| "the agent sent a notice".to_string(), |text| clip(text, OUTPUT_LIMIT))
+}
+
+fn notice(level: Level, text: &str) -> AdapterEvent {
+    AdapterEvent::from(EventBody::Notice { level, text: text.to_string() })
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    fn bodies(events: Vec<AdapterEvent>) -> Vec<EventBody> {
+        events.into_iter().map(|event| event.body).collect()
+    }
+
+    #[test]
+    fn text_chunks_become_text_and_thinking() {
+        let mut tools = Tools::default();
+        let text = json!({ "sessionUpdate": "agent_message_chunk", "content": { "type": "text", "text": "hi" } });
+        let thought = json!({ "sessionUpdate": "agent_thought_chunk", "content": { "type": "text", "text": "hm" } });
+        assert!(
+            matches!(bodies(session_update(&text, &mut tools))[0], EventBody::Text { ref delta } if delta == "hi")
+        );
+        assert!(
+            matches!(bodies(session_update(&thought, &mut tools))[0], EventBody::Thinking { ref delta } if delta == "hm")
+        );
+    }
+
+    #[test]
+    fn a_finished_edit_becomes_a_file_change_once() {
+        let mut tools = Tools::default();
+        let call = json!({ "sessionUpdate": "tool_call", "toolCallId": "c1", "title": "write", "kind": "edit",
+            "status": "pending", "locations": [{ "path": "/work/hello.txt" }], "rawInput": {} });
+        let done = json!({ "sessionUpdate": "tool_call_update", "toolCallId": "c1", "status": "completed",
+            "content": [{ "type": "content", "content": { "type": "text", "text": "ok" } }] });
+        assert_eq!(session_update(&call, &mut tools).len(), 1);
+        let events = bodies(session_update(&done, &mut tools));
+        assert!(matches!(events[0], EventBody::Tool(ref t) if t.status == ToolStatus::Done));
+        assert!(matches!(events[1], EventBody::FileChange(ref f) if f.kind == ChangeKind::Changed));
+        let again = bodies(session_update(&done, &mut tools));
+        assert_eq!(again.len(), 1, "the edit is reported once");
+    }
+
+    #[test]
+    fn a_failed_tool_is_reported_without_a_file_change() {
+        let mut tools = Tools::default();
+        let call = json!({ "sessionUpdate": "tool_call", "toolCallId": "c2", "kind": "delete", "status": "pending", "locations": [{ "path": "x" }] });
+        let failed =
+            json!({ "sessionUpdate": "tool_call_update", "toolCallId": "c2", "status": "failed" });
+        session_update(&call, &mut tools);
+        let events = bodies(session_update(&failed, &mut tools));
+        assert_eq!(events.len(), 1);
+        assert!(matches!(events[0], EventBody::Tool(ref t) if t.status == ToolStatus::Failed));
+    }
+
+    #[test]
+    fn unknown_updates_become_warnings_and_known_extras_become_notes() {
+        let mut tools = Tools::default();
+        let unknown = json!({ "sessionUpdate": "something_new" });
+        let plan = json!({ "sessionUpdate": "plan", "entries": [] });
+        assert!(matches!(
+            bodies(session_update(&unknown, &mut tools))[0],
+            EventBody::Notice { level: Level::Warning, .. }
+        ));
+        assert!(matches!(
+            bodies(session_update(&plan, &mut tools))[0],
+            EventBody::Notice { level: Level::Info, .. }
+        ));
+        assert!(session_update(&json!({ "not": "an update" }), &mut tools).len() == 1);
+    }
+
+    #[test]
+    fn replayed_user_messages_and_command_lists_are_silent() {
+        let mut tools = Tools::default();
+        let replay = json!({ "sessionUpdate": "user_message_chunk", "content": { "type": "text", "text": "x" } });
+        let commands =
+            json!({ "sessionUpdate": "available_commands_update", "availableCommands": [] });
+        assert!(session_update(&replay, &mut tools).is_empty());
+        assert!(session_update(&commands, &mut tools).is_empty());
+    }
+}

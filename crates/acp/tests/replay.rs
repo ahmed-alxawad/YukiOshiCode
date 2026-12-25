@@ -1,0 +1,507 @@
+//! Replays the recorded sessions of `opencode acp` (fixtures/opencode/session.jsonl) through the
+//! adapter, with the fake agent in `fake_agent`. The recording has these parts, in order:
+//! start, normal, permission, cancel, load, after_load.
+
+mod fake_agent;
+
+use std::{path::Path, path::PathBuf, sync::Arc, time::Duration};
+
+use serde_json::json;
+use tokio::sync::mpsc;
+use yukioshi_agent_acp::{AcpAdapter, Launch};
+use yukioshi_agent_protocol::{
+    Action, Adapter, AdapterEvent, AgentError, Answer, Decision, Effect, EventBody, Level, Outcome,
+    Policy, PolicyRule, Request, RequestKind, Scope, SendMode, SessionSpec, ToolStatus,
+};
+
+use fake_agent::{FakeSpawner, Record, Step, position_of, recorded_session_id, steps};
+
+const WAIT: Duration = Duration::from_secs(5);
+
+/// A temporary working folder, and the recording placed in it.
+struct Setup {
+    _dir: tempfile::TempDir,
+    root: PathBuf,
+    records: Vec<Record>,
+}
+
+fn setup() -> Setup {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let root = std::fs::canonicalize(dir.path()).expect("canonical");
+    let path =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/opencode/session.jsonl");
+    let records = fake_agent::load(&path, &root.to_string_lossy());
+    Setup { _dir: dir, root, records }
+}
+
+fn adapter(processes: Vec<Vec<Step>>, usage: Option<String>) -> (AcpAdapter, Arc<FakeSpawner>) {
+    let spawner = FakeSpawner::new(processes, usage);
+    let program = std::env::current_exe().expect("the test binary");
+    let adapter = AcpAdapter::new(Launch::opencode(program, Vec::new()), spawner.clone());
+    (adapter, spawner)
+}
+
+fn spec(cwd: &Path, policy: Policy) -> SessionSpec {
+    SessionSpec {
+        cwd: cwd.to_path_buf(),
+        model: None,
+        effort: None,
+        policy,
+        output_schema: None,
+        resume: None,
+        instructions: None,
+    }
+}
+
+async fn next(rx: &mut mpsc::Receiver<AdapterEvent>) -> EventBody {
+    tokio::time::timeout(WAIT, rx.recv())
+        .await
+        .expect("an event within 5 seconds")
+        .expect("the event stream is open")
+        .body
+}
+
+/// Collects events up to and including the end of the turn.
+async fn until_turn_end(rx: &mut mpsc::Receiver<AdapterEvent>) -> Vec<EventBody> {
+    let mut seen = Vec::new();
+    loop {
+        let body = next(rx).await;
+        let done = matches!(body, EventBody::TurnEnd(_));
+        seen.push(body);
+        if done {
+            return seen;
+        }
+    }
+}
+
+/// Collects events up to and including the first request.
+async fn until_request(rx: &mut mpsc::Receiver<AdapterEvent>) -> (Vec<EventBody>, Request) {
+    let mut seen = Vec::new();
+    loop {
+        let body = next(rx).await;
+        if let EventBody::Request(request) = &body {
+            let request = request.clone();
+            seen.push(body);
+            return (seen, request);
+        }
+        seen.push(body);
+    }
+}
+
+fn outcome_of(events: &[EventBody]) -> Option<Outcome> {
+    events.iter().find_map(|body| match body {
+        EventBody::TurnEnd(end) => Some(end.outcome),
+        _ => None,
+    })
+}
+
+fn assert_script_kept(spawner: &FakeSpawner) {
+    assert!(
+        spawner.problems().is_empty(),
+        "the backend broke the script: {:?}",
+        spawner.problems()
+    );
+}
+
+fn allow_once() -> Answer {
+    Answer { decision: Decision::Allow, scope: Scope::Once, option: None, text: None }
+}
+
+/// The recorded normal turn, then the recorded permission turn.
+fn normal_then_permission(records: &[Record]) -> Vec<Step> {
+    let mut script = steps(records, "start", "permission");
+    script.extend(steps(records, "permission", "cancel"));
+    script
+}
+
+/// The recorded turns with extra steps put right after the first prompt.
+fn with_steps_after_prompt(records: &[Record], extra: Vec<Step>) -> Vec<Step> {
+    let mut script = steps(records, "start", "permission");
+    let at = position_of(&script, "session/prompt") + 1;
+    for (offset, step) in extra.into_iter().enumerate() {
+        script.insert(at + offset, step);
+    }
+    script
+}
+
+#[tokio::test]
+async fn a_normal_turn_streams_text_and_ends_done() {
+    let setup = setup();
+    let (adapter, spawner) = adapter(vec![steps(&setup.records, "start", "permission")], None);
+    let (tx, mut rx) = mpsc::channel(64);
+    let session = adapter.open(spec(&setup.root, Policy::default()), tx).await.expect("open");
+    assert!(matches!(next(&mut rx).await, EventBody::Started { native_session_id: Some(_), .. }));
+
+    session.send("hello", SendMode::default()).await.expect("send");
+    let events = until_turn_end(&mut rx).await;
+    let text: String = events
+        .iter()
+        .filter_map(|body| match body {
+            EventBody::Text { delta } => Some(delta.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert!(text.contains("Hello"), "text was {text:?}");
+    assert_eq!(outcome_of(&events), Some(Outcome::Done));
+    assert!(session.native_session_id().is_some());
+    assert_script_kept(&spawner);
+}
+
+#[tokio::test]
+async fn the_agent_is_asked_for_its_abilities() {
+    let setup = setup();
+    let (adapter, _spawner) = adapter(vec![steps(&setup.records, "start", "permission")], None);
+    let (tx, _rx) = mpsc::channel(64);
+    let _session = adapter.open(spec(&setup.root, Policy::default()), tx).await.expect("open");
+    let info = adapter.probe().await.expect("probe");
+    assert!(info.problem.is_none(), "{:?}", info.problem);
+    assert!(info.abilities.resume, "the recording's initialize offers loadSession");
+    assert!(!info.abilities.steer, "ACP has no steering the backend can rely on");
+    assert!(!info.abilities.output_schema);
+    assert!(!info.abilities.usage, "OpenCode reports no quota");
+    assert!(info.models.iter().any(|model| model.id == "fake/fake-model"));
+}
+
+#[tokio::test]
+async fn a_permission_request_is_answered_by_the_user() {
+    let setup = setup();
+    let (adapter, spawner) = adapter(vec![normal_then_permission(&setup.records)], None);
+    let (tx, mut rx) = mpsc::channel(64);
+    let session = adapter.open(spec(&setup.root, Policy::default()), tx).await.expect("open");
+    let _ = next(&mut rx).await;
+    session.send("hello", SendMode::default()).await.expect("send");
+    until_turn_end(&mut rx).await;
+
+    session.send("write hello.txt", SendMode::default()).await.expect("send");
+    let (mut events, request) = until_request(&mut rx).await;
+    assert_eq!(request.kind, RequestKind::Permission);
+    assert_eq!(request.action, Some(Action::Edit));
+    assert!(
+        request.target.as_deref().is_some_and(|target| target.ends_with("hello.txt")),
+        "{:?}",
+        request.target
+    );
+    session.answer(&request.id, allow_once()).await.expect("answer");
+
+    events.extend(until_turn_end(&mut rx).await);
+    assert!(events.iter().any(|body| matches!(body, EventBody::RequestClosed { .. })));
+    assert!(
+        events
+            .iter()
+            .any(|body| matches!(body, EventBody::Tool(tool) if tool.status == ToolStatus::Done))
+    );
+    let changed: Vec<String> = events
+        .iter()
+        .filter_map(|body| match body {
+            EventBody::FileChange(change) => Some(change.path.to_string_lossy().into_owned()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(changed, vec!["hello.txt".to_string()]);
+    assert_eq!(outcome_of(&events), Some(Outcome::Done));
+    assert_script_kept(&spawner);
+}
+
+#[tokio::test]
+async fn a_rule_answers_the_permission_without_asking() {
+    let setup = setup();
+    let (adapter, spawner) = adapter(vec![normal_then_permission(&setup.records)], None);
+    let policy = Policy {
+        rules: vec![PolicyRule {
+            action: Action::Edit,
+            pattern: "*".into(),
+            effect: Effect::Allow,
+        }],
+        ..Policy::default()
+    };
+    let (tx, mut rx) = mpsc::channel(64);
+    let session = adapter.open(spec(&setup.root, policy), tx).await.expect("open");
+    let _ = next(&mut rx).await;
+    session.send("hello", SendMode::default()).await.expect("send");
+    until_turn_end(&mut rx).await;
+
+    session.send("write hello.txt", SendMode::default()).await.expect("send");
+    let events = until_turn_end(&mut rx).await;
+    let request = events
+        .iter()
+        .find_map(|body| match body {
+            EventBody::Request(request) => Some(request.clone()),
+            _ => None,
+        })
+        .expect("the request is still reported");
+    let closed = events
+        .iter()
+        .any(|body| matches!(body, EventBody::RequestClosed { id, answer: Some(_) } if *id == request.id));
+    assert!(closed, "the policy closed the request");
+    assert_eq!(outcome_of(&events), Some(Outcome::Done));
+    assert_script_kept(&spawner);
+}
+
+#[tokio::test]
+async fn cancel_ends_the_running_turn() {
+    let setup = setup();
+    let mut script = steps(&setup.records, "start", "permission");
+    script.extend(steps(&setup.records, "cancel", "load"));
+    let (adapter, spawner) = adapter(vec![script], None);
+    let (tx, mut rx) = mpsc::channel(64);
+    let session = adapter.open(spec(&setup.root, Policy::default()), tx).await.expect("open");
+    let _ = next(&mut rx).await;
+    session.send("hello", SendMode::default()).await.expect("send");
+    until_turn_end(&mut rx).await;
+
+    session.send("slow", SendMode::default()).await.expect("send");
+    assert!(matches!(next(&mut rx).await, EventBody::Text { .. }));
+    session.interrupt().await.expect("interrupt");
+    let events = until_turn_end(&mut rx).await;
+    assert_eq!(outcome_of(&events), Some(Outcome::Interrupted));
+    assert_script_kept(&spawner);
+}
+
+#[tokio::test]
+async fn a_request_nobody_answers_stays_open_until_cancel() {
+    let setup = setup();
+    let mut script = steps(&setup.records, "start", "permission");
+    let turn = steps(&setup.records, "permission", "cancel");
+    let until = position_of(&turn, "session/request_permission");
+    script.extend(turn[..=until].iter().cloned());
+    script.push(Step::Expect {
+        msg: json!({ "jsonrpc": "2.0", "method": "session/cancel", "params": { "sessionId": session_of(&setup) } }),
+        strict: false,
+    });
+    script.push(Step::Expect {
+        msg: json!({ "jsonrpc": "2.0", "id": 0, "result": { "outcome": { "outcome": "cancelled" } } }),
+        strict: true,
+    });
+    script.push(Step::Emit(
+        json!({ "jsonrpc": "2.0", "id": 3, "result": { "stopReason": "cancelled" } }),
+    ));
+    let (adapter, spawner) = adapter(vec![script], None);
+    let (tx, mut rx) = mpsc::channel(64);
+    let session = adapter.open(spec(&setup.root, Policy::default()), tx).await.expect("open");
+    let _ = next(&mut rx).await;
+    session.send("hello", SendMode::default()).await.expect("send");
+    until_turn_end(&mut rx).await;
+
+    session.send("write hello.txt", SendMode::default()).await.expect("send");
+    let (mut events, _request) = until_request(&mut rx).await;
+    let quiet = tokio::time::timeout(Duration::from_millis(300), rx.recv()).await;
+    assert!(quiet.is_err(), "nothing happens while the request is open");
+
+    session.interrupt().await.expect("interrupt");
+    events.extend(until_turn_end(&mut rx).await);
+    assert_eq!(outcome_of(&events), Some(Outcome::Interrupted));
+    assert_script_kept(&spawner);
+}
+
+#[tokio::test]
+async fn a_sudden_end_is_reported_and_the_session_loads_again() {
+    let setup = setup();
+    let mut first = steps(&setup.records, "start", "permission");
+    first.push(Step::Close);
+    let mut second: Vec<Step> = steps(&setup.records, "start", "normal")[..2].to_vec();
+    second.extend(steps(&setup.records, "load", "after_load"));
+    second.extend(steps(&setup.records, "after_load", "end"));
+    let (adapter, spawner) = adapter(vec![first, second], None);
+    let (tx, mut rx) = mpsc::channel(64);
+    let session = adapter.open(spec(&setup.root, Policy::default()), tx).await.expect("open");
+    let _ = next(&mut rx).await;
+    session.send("hello", SendMode::default()).await.expect("send");
+    // The end can come before the turn's end event, because the reader sees the close first.
+    let mut seen = until_turn_end(&mut rx).await;
+    while !seen.iter().any(|body| matches!(body, EventBody::Exit { .. })) {
+        seen.push(next(&mut rx).await);
+    }
+    session.send("hello", SendMode::default()).await.expect("send after the end");
+    let events = until_turn_end(&mut rx).await;
+    assert!(
+        events
+            .iter()
+            .any(|body| matches!(body, EventBody::Started { native_session_id: Some(_), .. }))
+    );
+    assert_eq!(outcome_of(&events), Some(Outcome::Done));
+    assert_eq!(spawner.scripts_left(), 0, "a second process was started");
+    assert_script_kept(&spawner);
+}
+
+#[tokio::test]
+async fn opening_with_a_resume_id_loads_the_recorded_session() {
+    let setup = setup();
+    let id = recorded_session_id(&setup.records);
+    let mut script: Vec<Step> = steps(&setup.records, "start", "normal")[..2].to_vec();
+    script.extend(steps(&setup.records, "load", "after_load"));
+    script.extend(steps(&setup.records, "after_load", "end"));
+    let (adapter, spawner) = adapter(vec![script], None);
+    let (tx, mut rx) = mpsc::channel(64);
+    let mut resumed = spec(&setup.root, Policy::default());
+    resumed.resume = Some(id.clone());
+    let session = adapter.open(resumed, tx).await.expect("open");
+    // The history that the agent replays comes first, then the started event.
+    let mut replayed = Vec::new();
+    let started = loop {
+        match next(&mut rx).await {
+            EventBody::Started { native_session_id, .. } => break native_session_id,
+            other => replayed.push(other),
+        }
+    };
+    assert_eq!(started.as_deref(), Some(id.as_str()));
+    assert!(!replayed.is_empty(), "the history was replayed");
+    session.send("hello", SendMode::default()).await.expect("send");
+    assert_eq!(outcome_of(&until_turn_end(&mut rx).await), Some(Outcome::Done));
+    assert_script_kept(&spawner);
+}
+
+#[tokio::test]
+async fn garbage_and_unknown_messages_become_notices() {
+    let setup = setup();
+    let session_id = session_of(&setup);
+    let extra = vec![
+        Step::Raw("this is not json".into()),
+        Step::Raw("[1, 2, 3]".into()),
+        Step::Emit(json!({ "jsonrpc": "2.0", "method": "session/update", "params": {
+            "sessionId": session_id, "update": { "sessionUpdate": "mystery_kind" } } })),
+        Step::Emit(
+            json!({ "jsonrpc": "2.0", "id": 90, "method": "some/unknown", "params": { "sessionId": session_id } }),
+        ),
+        Step::Expect {
+            msg: json!({ "jsonrpc": "2.0", "id": 90, "error": { "code": -32601, "message": "method not supported" } }),
+            strict: false,
+        },
+    ];
+    let (adapter, spawner) = adapter(vec![with_steps_after_prompt(&setup.records, extra)], None);
+    let (tx, mut rx) = mpsc::channel(64);
+    let session = adapter.open(spec(&setup.root, Policy::default()), tx).await.expect("open");
+    let _ = next(&mut rx).await;
+    session.send("hello", SendMode::default()).await.expect("send");
+    let events = until_turn_end(&mut rx).await;
+    let warnings: Vec<String> = events
+        .iter()
+        .filter_map(|body| match body {
+            EventBody::Notice { level: Level::Warning, text } => Some(text.clone()),
+            _ => None,
+        })
+        .collect();
+    assert!(warnings.iter().any(|text| text.contains("unreadable")), "{warnings:?}");
+    assert!(warnings.iter().any(|text| text.contains("mystery_kind")), "{warnings:?}");
+    assert!(warnings.iter().any(|text| text.contains("some/unknown")), "{warnings:?}");
+    assert_script_kept(&spawner);
+    assert_eq!(outcome_of(&events), Some(Outcome::Done));
+}
+
+fn read_request(id: u64, session: &str, path: &str) -> Step {
+    Step::Emit(json!({ "jsonrpc": "2.0", "id": id, "method": "fs/read_text_file",
+        "params": { "sessionId": session, "path": path } }))
+}
+
+#[tokio::test]
+async fn files_are_read_inside_the_folder_only() {
+    let setup = setup();
+    let session_id = session_of(&setup);
+    std::fs::write(setup.root.join("notes.txt"), "one\ntwo\n").expect("write");
+    let inside = setup.root.join("notes.txt").to_string_lossy().into_owned();
+    let outside =
+        std::env::temp_dir().join("outside-the-folder.txt").to_string_lossy().into_owned();
+    let extra = vec![
+        read_request(91, &session_id, &inside),
+        Step::Expect {
+            msg: json!({ "jsonrpc": "2.0", "id": 91, "result": { "content": "one\ntwo" } }),
+            strict: true,
+        },
+        read_request(92, &session_id, &outside),
+        Step::Expect {
+            msg: json!({ "jsonrpc": "2.0", "id": 92, "error": { "code": -32602, "message": "x" } }),
+            strict: false,
+        },
+    ];
+    let (adapter, spawner) = adapter(vec![with_steps_after_prompt(&setup.records, extra)], None);
+    let (tx, mut rx) = mpsc::channel(64);
+    let session = adapter.open(spec(&setup.root, Policy::default()), tx).await.expect("open");
+    let _ = next(&mut rx).await;
+    session.send("hello", SendMode::default()).await.expect("send");
+    let events = until_turn_end(&mut rx).await;
+    assert_script_kept(&spawner);
+    assert_eq!(outcome_of(&events), Some(Outcome::Done));
+}
+
+#[tokio::test]
+async fn a_read_the_policy_asks_about_waits_for_the_user() {
+    let setup = setup();
+    let session_id = session_of(&setup);
+    std::fs::write(setup.root.join("notes.txt"), "secret\n").expect("write");
+    let inside = setup.root.join("notes.txt").to_string_lossy().into_owned();
+    let extra = vec![
+        read_request(93, &session_id, &inside),
+        Step::Expect {
+            msg: json!({ "jsonrpc": "2.0", "id": 93, "result": { "content": "secret" } }),
+            strict: true,
+        },
+    ];
+    let (adapter, spawner) = adapter(vec![with_steps_after_prompt(&setup.records, extra)], None);
+    let policy = Policy {
+        rules: vec![PolicyRule {
+            action: Action::Read,
+            pattern: "*.txt".into(),
+            effect: Effect::Ask,
+        }],
+        ..Policy::default()
+    };
+    let (tx, mut rx) = mpsc::channel(64);
+    let session = adapter.open(spec(&setup.root, policy), tx).await.expect("open");
+    let _ = next(&mut rx).await;
+    session.send("hello", SendMode::default()).await.expect("send");
+    let (mut events, request) = until_request(&mut rx).await;
+    assert_eq!(request.action, Some(Action::Read));
+    session.answer(&request.id, allow_once()).await.expect("answer");
+    events.extend(until_turn_end(&mut rx).await);
+    assert_script_kept(&spawner);
+    assert_eq!(outcome_of(&events), Some(Outcome::Done));
+}
+
+#[tokio::test]
+async fn an_output_schema_is_refused_before_anything_starts() {
+    let setup = setup();
+    let (adapter, spawner) = adapter(Vec::new(), None);
+    let (tx, _rx) = mpsc::channel(4);
+    let mut with_schema = spec(&setup.root, Policy::default());
+    with_schema.output_schema = Some(json!({ "type": "object" }));
+    let refused = adapter.open(with_schema, tx).await;
+    assert!(matches!(refused, Err(AgentError::Unsupported(_))));
+    assert_eq!(spawner.scripts_left(), 0);
+}
+
+#[tokio::test]
+async fn a_missing_program_is_reported_as_not_installed() {
+    let spawner = FakeSpawner::new(Vec::new(), None);
+    let missing = PathBuf::from("/definitely/not/installed/opencode");
+    let adapter = AcpAdapter::new(Launch::opencode(missing, Vec::new()), spawner);
+    let info = adapter.probe().await.expect("probe");
+    assert!(info.program.is_none());
+    assert!(info.problem.as_deref().is_some_and(|text| text.contains("not installed")));
+}
+
+#[tokio::test]
+async fn antigravity_usage_comes_from_agy_usage() {
+    let usage = include_str!("fixtures/agy/usage.tsv").to_string();
+    let spawner = FakeSpawner::new(Vec::new(), Some(usage));
+    let program = std::env::current_exe().expect("the test binary");
+    let adapter = AcpAdapter::new(Launch::antigravity(program, Vec::new()), spawner);
+    let report = adapter.usage().await.expect("usage");
+    assert_eq!(report.source, "agy usage");
+    assert_eq!(report.windows.len(), 4);
+    assert!(report.windows.iter().all(|window| window.model.is_none()), "no models are known yet");
+    assert_eq!(report.windows[0].percent_left, 74.0);
+    assert!(report.note.is_none());
+}
+
+#[tokio::test]
+async fn opencode_usage_is_unknown() {
+    let setup = setup();
+    let (adapter, _spawner) = adapter(Vec::new(), None);
+    let report = adapter.usage().await.expect("usage");
+    assert!(report.windows.is_empty());
+    assert!(report.note.as_deref().is_some_and(|note| note.starts_with("unknown")));
+    drop(setup);
+}
+
+fn session_of(setup: &Setup) -> String {
+    recorded_session_id(&setup.records)
+}

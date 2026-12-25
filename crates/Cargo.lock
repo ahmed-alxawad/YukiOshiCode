@@ -447,6 +447,7 @@ dependencies = [
  "async-trait",
  "serde",
  "serde_json",
+ "tempfile",
  "tokio",
  "yukioshi-agent-protocol",
 ]
@@ -544,6 +545,9 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+ "yukioshi-agent-acp",
+ "yukioshi-agent-claude",
+ "yukioshi-agent-codex",
  "yukioshi-agent-engine",
  "yukioshi-agent-protocol",
  "yukioshi-agent-router",
