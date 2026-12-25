@@ -91,7 +91,8 @@ describe.skipIf(process.platform !== "win32" || !process.env.YUKIOSHI_SANDBOX_WI
 
   // A known limit of the sandbox. The probe has to find it, or every command would fail.
   test("finds that Git Bash does not start while another one runs", async () => {
-    const bash = path.join(path.dirname(Bun.which("git")!), "..", "bin", "bash.exe")
+    // Not found from `git` on the PATH: the runner has that one in a folder of its own.
+    const bash = path.join(process.env.ProgramFiles!, "Git", "bin", "bash.exe")
     const project = root()
     const outside = Bun.spawn([bash, "-c", "sleep 60"], { stdout: "ignore", stderr: "ignore" })
     await Bun.sleep(2000)
