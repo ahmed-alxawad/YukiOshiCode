@@ -118,7 +118,9 @@ function executableConfig(name: string, text: string): unknown {
   if (!CONFIG_NAMES.has(name)) return undefined
   const data = parseJsonc(text, [], { allowTrailingComma: true }) as Record<string, unknown> | undefined
   if (typeof data !== "object" || data === null) return undefined
-  return EXECUTABLE_KEYS.map((key) => [key, data[key] ?? null])
+  // `agents` names programs to run, but only when a file sets it, so that other files keep their fingerprint.
+  const optional = data.agents === undefined ? [] : [["agents", data.agents]]
+  return [...EXECUTABLE_KEYS.map((key) => [key, data[key] ?? null]), ...optional]
 }
 
 /**

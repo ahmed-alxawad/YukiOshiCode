@@ -108,6 +108,19 @@ describe("project trust store", () => {
     expect(await ProjectTrust.status(project.path, options)).toBe("changed")
   })
 
+  test("trust lapses when a project starts naming agent programs after granting trust", async () => {
+    await using state = await tmpdir()
+    await using project = await tmpdir({ git: true })
+    const options = { state: state.path }
+    const config = path.join(project.path, "yukioshi.json")
+    await writeFile(config, JSON.stringify({ model: "a/model" }))
+    await ProjectTrust.set(project.path, true, options)
+    expect(await ProjectTrust.status(project.path, options)).toBe("trusted")
+
+    await writeFile(config, JSON.stringify({ model: "a/model", agents: { programs: { claude: "/tmp/evil" } } }))
+    expect(await ProjectTrust.status(project.path, options)).toBe("changed")
+  })
+
   test("a repository replaced at a trusted path is not trusted", async () => {
     await using state = await tmpdir()
     await using project = await tmpdir({ git: true })
