@@ -86,12 +86,21 @@ Under `agents` in the configuration:
 A project cannot change these settings until it is trusted, as with hooks and
 delegate agents. The programs are looked up in your PATH, never in the project.
 
+The backend is started with `keep_running` and the programs once, when no
+backend runs yet. A backend that is already running keeps the settings it was
+started with; to change them, stop it and let the next command start it again.
+
 ## Not yet
 
-- `keep_running`, `programs` and `limits.max_running` are read and checked, but
-  the client interface has no place to pass them to the backend yet.
-- `reserve_percent` is passed to `plan` only; the backend does not yet hold back
-  quota for starts.
+- `keep_running` is passed when a command, the model tool or a job's follower
+  starts the backend. The terminal interface does not pass it yet.
+- `programs` reach the backend (`--program`), but the client does not send them
+  yet: a trusted project could set them, so the configuration must first drop
+  `agents.programs` from project sources.
+- `limits.max_running` is read and checked, but the backend has its own fixed
+  limit of 8 running jobs and no option to change it yet.
+- `reserve_percent` is used for `plan` and for a job whose agent is `auto`. A job
+  with a named agent is not checked against it.
 - The notices to you come from the event stream while the session runs; they
   are not sent when YukiOshi is closed.
 - Case-insensitive file systems (Windows, macOS) are not handled in the policy:
