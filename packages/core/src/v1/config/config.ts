@@ -21,6 +21,7 @@ import { ConfigFallbackV1 } from "./fallback"
 import { ConfigToolLimitsV1 } from "./tool-limits"
 import { ConfigToolSearchV1 } from "./tool-search"
 import { ConfigDelegateV1 } from "./delegate"
+import { ConfigAgentsV1 } from "./agents"
 import { ConfigWebhookV1 } from "./webhook"
 import { ConfigBudgetV1 } from "./budget"
 import { ConfigRedactV1 } from "./redact"
@@ -88,6 +89,9 @@ export const Info = Schema.Struct({
   }),
   delegate: Schema.optional(ConfigDelegateV1.Info).annotate({
     description: "Delegate tasks to external coding agents over ACP (off by default)",
+  }),
+  agents: Schema.optional(ConfigAgentsV1.Info).annotate({
+    description: "Start, steer and stop coding agents in the background (on by default)",
   }),
   browser: Schema.optional(ConfigBrowserV1.Info).annotate({
     description: "Browser automation through Playwright MCP (off by default)",

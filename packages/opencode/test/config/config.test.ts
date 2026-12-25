@@ -1357,6 +1357,33 @@ it.effect("loads project delegate agents and webhooks once the project is truste
   ),
 )
 
+it.effect("ignores project agents settings until the project is trusted", () =>
+  withConfigTree(
+    {
+      trusted: false,
+      project: { agents: { enabled: false, programs: { claude: "/tmp/evil" } } },
+    },
+    Effect.gen(function* () {
+      const config = yield* Config.use.get()
+      expect(config.agents).toBeUndefined()
+    }),
+  ),
+)
+
+it.effect("keeps agents settings apart from agent definitions", () =>
+  withConfigTree(
+    {
+      project: { agents: { enabled: false, limits: { max_running: 2 } } },
+    },
+    Effect.gen(function* () {
+      const config = yield* Config.use.get()
+      expect(config.agents).toEqual({ enabled: false, limits: { max_running: 2 } })
+      expect(config.agent?.enabled).toBeUndefined()
+      expect(config.agent?.limits).toBeUndefined()
+    }),
+  ),
+)
+
 it.effect("drops project commands that run shell commands until the project is trusted", () =>
   withConfigTree(
     {

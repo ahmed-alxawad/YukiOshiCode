@@ -204,8 +204,21 @@ function normalizeExperimental(
     preferLegacy(result, "subagent_depth", depth, ["experimental", "subagent_depth"], diagnostics)
 }
 
+// `agents` also holds the settings of the agent backend. Those keys are not agent names, so such an
+// object is kept as it is instead of being read as agent definitions.
+const AGENT_SETTINGS_KEYS = new Set(["enabled", "reserve_percent", "keep_running", "limits", "programs"])
+
+function isAgentSettings(value: unknown) {
+  const record = decodeRecord(value)
+  if (Option.isNone(record)) return false
+  const keys = Object.keys(record.value)
+  return keys.length > 0 && keys.every((key) => AGENT_SETTINGS_KEYS.has(key))
+}
+
 function normalizeAgents(input: Record<string, unknown>, result: Record<string, unknown>, diagnostics: Diagnostic[]) {
   if (!Object.hasOwn(input, "agents")) return
+  if (isAgentSettings(input.agents)) return
+  delete result.agents
   const agents = decodeValue(Record, input.agents, ["agents"], diagnostics)
   if (agents === undefined) return
   const legacy = decodeRecord(result.agent)
