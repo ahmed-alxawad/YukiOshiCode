@@ -13,6 +13,7 @@ pub fn decide(policy: &Policy, project: &ProjectRoot, request: &Request) -> Opti
     let targets: Vec<NamedPath> = request
         .target
         .as_deref()
+        .filter(|target| !target.trim().is_empty())
         .map(|target| named_target(project, action, target))
         .into_iter()
         .collect();
@@ -52,6 +53,15 @@ mod tests {
         let policy = allow_git();
         assert_eq!(decide(&policy, &project(), &command(Some("git status"))), Some(Effect::Allow));
         assert_eq!(decide(&policy, &project(), &command(Some("git status && rm -rf x"))), None);
+    }
+
+    #[test]
+    fn a_blank_target_names_nothing_and_is_never_allowed_by_a_wildcard() {
+        let rule =
+            PolicyRule { action: Action::Command, pattern: "*".into(), effect: Effect::Allow };
+        let policy = Policy { rules: vec![rule], ..Policy::default() };
+        assert_eq!(decide(&policy, &project(), &command(Some(""))), None);
+        assert_eq!(decide(&policy, &project(), &command(Some("  "))), None);
     }
 
     #[test]
