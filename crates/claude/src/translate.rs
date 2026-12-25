@@ -269,16 +269,18 @@ fn result(message: &Value, state: &mut State, out: &mut Translation) {
     }
     let subtype = text(message, "subtype").unwrap_or("unknown");
     let is_error = child(message, "is_error").as_bool() == Some(true);
-    let (outcome, error, resets_at) =
-        if text(message, "terminal_reason") == Some("aborted_streaming") {
-            (Outcome::Interrupted, None, None)
-        } else if subtype == "success" && !is_error {
-            (Outcome::Done, None, None)
-        } else if child(message, "api_error_status").as_u64() == Some(429) {
-            (Outcome::Limit, Some(result_error(message)), state.limit_reset)
-        } else {
-            (Outcome::Failed, Some(result_error(message)), None)
-        };
+    let (outcome, error, resets_at) = if matches!(
+        text(message, "terminal_reason"),
+        Some("aborted_streaming" | "aborted_tools")
+    ) {
+        (Outcome::Interrupted, None, None)
+    } else if subtype == "success" && !is_error {
+        (Outcome::Done, None, None)
+    } else if child(message, "api_error_status").as_u64() == Some(429) {
+        (Outcome::Limit, Some(result_error(message)), state.limit_reset)
+    } else {
+        (Outcome::Failed, Some(result_error(message)), None)
+    };
     let structured = child(message, "structured_output").clone();
     state.turn_open = false;
     out.event(
@@ -485,11 +487,14 @@ fn rate_limit(message: &Value, state: &mut State, out: &mut Translation) {
         out.event(None, EventBody::Usage(report));
     }
     let status = text(info, "status").unwrap_or("unknown");
+    // Only a rejected plan limit has a reset time for the next failed turn to report. Any other
+    // report replaces an earlier one, so that an old reset time is never reused.
+    state.limit_reset = match (status, child(info, "resetsAt").as_u64()) {
+        ("rejected", Some(seconds)) => Some(seconds.saturating_mul(1000)),
+        _ => None,
+    };
     if status == "allowed" {
         return;
-    }
-    if let Some(seconds) = child(info, "resetsAt").as_u64() {
-        state.limit_reset = Some(seconds.saturating_mul(1000));
     }
     let window = text(info, "rateLimitType").unwrap_or("plan");
     out.notice(Level::Warning, format!("usage limit {status} for the {window} window"));
@@ -535,10 +540,13 @@ pub(crate) fn classify(tool: &str, input: &Value) -> (Action, String) {
         "Edit" | "Write" | "MultiEdit" | "NotebookEdit" => {
             (Action::Edit, path_field(input).unwrap_or_default())
         }
-        "Read" | "Glob" | "Grep" => {
+        "Read" | "Glob" => {
             let target = path_field(input).or_else(|| text(input, "pattern").map(str::to_string));
             (Action::Read, target.unwrap_or_default())
         }
+        // The pattern of a search is a regular expression, not a place. The search is judged by
+        // the folder it reads, which is the working folder when no path is given.
+        "Grep" => (Action::Read, path_field(input).unwrap_or_else(|| ".".to_string())),
         "WebFetch" => (Action::Network, field("url")),
         "WebSearch" => (Action::Network, field("query")),
         other => (Action::Tool, other.to_string()),
@@ -687,6 +695,68 @@ mod tests {
             .expect("a turn end");
         assert_eq!(end.outcome, Outcome::Limit);
         assert_eq!(end.resets_at, Some(1_798_203_600_000));
+    }
+
+    fn turn_end_of(lines: &[&str]) -> TurnEnd {
+        let mut state = State::default();
+        lines
+            .iter()
+            .flat_map(|line| {
+                translate_line(line, &mut state, &Policy::default(), &project()).events
+            })
+            .find_map(|event| match event.body {
+                EventBody::TurnEnd(end) => Some(end),
+                _ => None,
+            })
+            .expect("a turn end")
+    }
+
+    #[test]
+    fn a_limit_that_is_no_longer_rejected_gives_no_old_reset_time() {
+        let turn_end = turn_end_of(&[
+            r#"{"type":"rate_limit_event","rate_limit_info":{"status":"rejected","resetsAt":1798203600,"rateLimitType":"five_hour"}}"#,
+            r#"{"type":"rate_limit_event","rate_limit_info":{"status":"allowed","rateLimitType":"five_hour"}}"#,
+            r#"{"type":"result","subtype":"error_during_execution","is_error":true,"api_error_status":429,"errors":["rate limited"]}"#,
+        ]);
+        assert_eq!(turn_end.outcome, Outcome::Limit);
+        assert_eq!(turn_end.resets_at, None);
+    }
+
+    #[test]
+    fn a_warning_does_not_set_the_reset_time_of_a_limit() {
+        let turn_end = turn_end_of(&[
+            r#"{"type":"rate_limit_event","rate_limit_info":{"status":"allowed_warning","resetsAt":1798203600,"rateLimitType":"seven_day"}}"#,
+            r#"{"type":"result","subtype":"error_during_execution","is_error":true,"api_error_status":429,"errors":["rate limited"]}"#,
+        ]);
+        assert_eq!(turn_end.resets_at, None);
+    }
+
+    #[test]
+    fn a_grep_without_a_path_is_not_allowed_by_its_regex_text() {
+        let folder = tempfile::tempdir().expect("a temporary folder");
+        std::fs::create_dir(folder.path().join("src")).expect("a src folder");
+        let root = folder.path().to_string_lossy().into_owned();
+        let project = ProjectRoot::new(&root, &root);
+        let policy = Policy {
+            rules: vec![PolicyRule {
+                action: Action::Read,
+                pattern: "src/*".into(),
+                effect: Effect::Allow,
+            }],
+            ..Policy::default()
+        };
+        let line = r#"{"type":"control_request","request_id":"G1","request":{"subtype":"can_use_tool","tool_name":"Grep","input":{"pattern":"src/|API_KEY"}}}"#;
+        let mut state = State::default();
+        let out = translate_line(line, &mut state, &policy, &project);
+        assert!(out.replies.is_empty(), "the search must be left to the user");
+        assert!(state.open.contains_key("G1"));
+    }
+
+    #[test]
+    fn a_turn_stopped_during_a_tool_call_is_interrupted() {
+        let line = r#"{"type":"result","subtype":"error_during_execution","is_error":true,"terminal_reason":"aborted_tools"}"#;
+        let out = translate_line(line, &mut State::default(), &Policy::default(), &project());
+        assert_eq!(outcomes(&out.events), vec![Outcome::Interrupted]);
     }
 
     #[test]
