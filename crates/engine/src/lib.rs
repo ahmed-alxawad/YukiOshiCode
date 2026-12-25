@@ -82,6 +82,17 @@ impl Parts {
     }
 }
 
+/// What is shown for an agent whose quota could not be read: no numbers, and the reason.
+fn unread(kind: AgentKind, now: Millis, reason: String) -> UsageReport {
+    UsageReport {
+        agent: kind,
+        windows: Vec::new(),
+        fetched: now,
+        source: "none".into(),
+        note: Some(format!("not read: {reason}")),
+    }
+}
+
 pub struct Engine {
     parts: Arc<Parts>,
     table: Table,
@@ -211,11 +222,11 @@ impl Engine {
                             .unwrap_or(Err(AgentError::Timeout(wait))),
                     }
                 });
-                (cached, read)
+                (kind, cached, read)
             })
             .collect();
         let mut reports = Vec::new();
-        for (cached, read) in reads {
+        for (kind, cached, read) in reads {
             match read.await {
                 Ok(Ok(report)) => {
                     self.parts.remember_usage(report.clone());
@@ -225,7 +236,12 @@ impl Engine {
                     return Err(RpcError::new(RpcError::INTERNAL, error.to_string()));
                 }
                 // An old number says more than none. Its age is in the report.
-                _ => reports.extend(cached),
+                Ok(Err(error)) => {
+                    reports.push(cached.unwrap_or_else(|| unread(kind, now, error.to_string())));
+                }
+                Err(stopped) => {
+                    reports.push(cached.unwrap_or_else(|| unread(kind, now, stopped.to_string())));
+                }
             }
         }
         Ok(reports)
