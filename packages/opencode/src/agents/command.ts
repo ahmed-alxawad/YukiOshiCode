@@ -100,7 +100,7 @@ export const AgentsCommand = effectCmd({
       .example("$0 agents --stdin", "read JSON requests from stdin"),
   handler: Effect.fn("Cli.agents")(function* (args) {
     if (process.env.YUKIOSHI_MODEL_SHELL === "1" && (args.stdin || MODEL_REFUSED.has(args.action as Action))) {
-      return yield* fail("Agent jobs cannot be answered, started or resumed from a model shell. Ask the user to run it.")
+      return yield* fail("Agent jobs cannot be started, messaged, answered or resumed from a model shell. Ask the user to run it.")
     }
     const cfg = yield* Config.use.get()
     const settings = parseSettings(cfg.agents)

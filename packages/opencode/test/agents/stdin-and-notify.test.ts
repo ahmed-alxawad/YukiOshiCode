@@ -132,7 +132,7 @@ describe("agents model shell", () => {
     try {
       const [stderr, code] = await Promise.all([new Response(proc.stderr).text(), proc.exited])
       expect(code).not.toBe(0)
-      expect(stderr).toContain("cannot be answered")
+      expect(stderr).toContain("cannot be started, messaged, answered or resumed")
     } finally {
       proc.kill()
     }
