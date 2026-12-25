@@ -12,11 +12,67 @@ use thiserror::Error;
 /// Longest name or value kept on one line. Longer text is cut and ends with an ellipsis.
 const TEXT_LIMIT: usize = 200;
 
-/// Text fields hold what the user types, so their values are never shown.
-const TEXT_FIELD_ROLES: &[&str] = &["textbox", "searchbox"];
+/// Roles of controls whose value the user types or picks. Their value is shown only when the
+/// DOM tells us the field is a plain one (see `field_kind`).
+const EDITABLE_ROLES: &[&str] = &["textbox", "searchbox", "combobox", "spinbutton"];
+
+/// Input types whose value is an ordinary, visible text. Every other input type is hidden.
+const PLAIN_INPUT_TYPES: &[&str] = &["text", "search", "email", "url", "tel", "number"];
 
 /// Roles that only group other content. They are shown through their children.
 const WRAPPER_ROLES: &[&str] = &["none", "generic"];
+
+/// Whether the value of a field may be written into the outline.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FieldKind {
+    Plain,
+    Hidden,
+}
+
+/// Decides the kind of a field from its DOM node, as `DOM.describeNode` returns it.
+/// Passwords, one-time codes, card fields and fields of unknown kind are hidden.
+pub fn field_kind(node: &Value) -> FieldKind {
+    let name = node.get("nodeName").and_then(Value::as_str).unwrap_or_default();
+    let attributes = attribute_pairs(node);
+    match name {
+        "TEXTAREA" | "SELECT" => FieldKind::Plain,
+        "INPUT" if input_is_plain(&attributes) => FieldKind::Plain,
+        _ => FieldKind::Hidden,
+    }
+}
+
+/// Reads the `[name, value, name, value, ...]` list that `DOM.describeNode` sends.
+fn attribute_pairs(node: &Value) -> Vec<(String, String)> {
+    let Some(flat) = node.get("attributes").and_then(Value::as_array) else {
+        return Vec::new();
+    };
+    let (pairs, _rest) = flat.as_chunks::<2>();
+    pairs
+        .iter()
+        .filter_map(|[name, value]| {
+            Some((name.as_str()?.to_ascii_lowercase(), value.as_str()?.to_string()))
+        })
+        .collect()
+}
+
+fn attribute<'a>(attributes: &'a [(String, String)], key: &str) -> Option<&'a str> {
+    attributes.iter().find(|(name, _)| name == key).map(|(_, value)| value.as_str())
+}
+
+/// An input without a type is a text input. Autofill hints for secrets win over the type.
+fn input_is_plain(attributes: &[(String, String)]) -> bool {
+    let input_type = attribute(attributes, "type").unwrap_or("text").to_ascii_lowercase();
+    if !PLAIN_INPUT_TYPES.contains(&input_type.as_str()) {
+        return false;
+    }
+    let hints = attribute(attributes, "autocomplete").unwrap_or_default();
+    !hints.split_whitespace().any(is_secret_hint)
+}
+
+fn is_secret_hint(token: &str) -> bool {
+    matches!(token, "one-time-code" | "current-password" | "new-password")
+        || token.starts_with("cc-")
+}
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum OutlineError {
@@ -49,7 +105,13 @@ pub struct Changes {
 }
 
 /// Builds the outline of a tree and stops before its text would pass `max_chars`.
-pub fn build(tree: &Value, max_chars: usize) -> Result<Outline, OutlineError> {
+/// `fields` maps a reference to the kind of its DOM field. Editable controls missing from it are
+/// hidden.
+pub fn build(
+    tree: &Value,
+    fields: &HashMap<u64, FieldKind>,
+    max_chars: usize,
+) -> Result<Outline, OutlineError> {
     let nodes = tree.get("nodes").and_then(Value::as_array).ok_or(OutlineError::MissingNodes)?;
     let Some(root) = nodes.first() else {
         return Ok(Outline::default());
@@ -65,7 +127,7 @@ pub fn build(tree: &Value, max_chars: usize) -> Result<Outline, OutlineError> {
         if node_id(node).is_some_and(|id| !visited.insert(id)) {
             continue;
         }
-        let child_depth = match entry_for(node, depth) {
+        let child_depth = match entry_for(node, depth, fields) {
             Some(entry) => {
                 let width = render_entry(&entry).chars().count() + 1;
                 if used + width > max_chars {
@@ -123,7 +185,7 @@ fn node_id(node: &Value) -> Option<&str> {
 
 /// Returns the line for a node, or None when the node is hidden, a plain wrapper or has no
 /// DOM id to refer to. Hidden nodes and wrappers still pass their children on.
-fn entry_for(node: &Value, depth: usize) -> Option<Entry> {
+fn entry_for(node: &Value, depth: usize, fields: &HashMap<u64, FieldKind>) -> Option<Entry> {
     if node.get("ignored").and_then(Value::as_bool) == Some(true) {
         return None;
     }
@@ -133,12 +195,18 @@ fn entry_for(node: &Value, depth: usize) -> Option<Entry> {
     if WRAPPER_ROLES.contains(&role.as_str()) && name.is_empty() {
         return None;
     }
-    let value = value_for(node, &role);
+    let value = value_for(node, &role, reference, fields);
     Some(Entry { reference, depth, role, name, value })
 }
 
-fn value_for(node: &Value, role: &str) -> Option<String> {
-    if TEXT_FIELD_ROLES.contains(&role) {
+fn value_for(
+    node: &Value,
+    role: &str,
+    reference: u64,
+    fields: &HashMap<u64, FieldKind>,
+) -> Option<String> {
+    let editable = EDITABLE_ROLES.contains(&role);
+    if editable && fields.get(&reference) != Some(&FieldKind::Plain) {
         return None;
     }
     let value = clean(&text_at(node, "value"));
@@ -213,17 +281,38 @@ mod tests {
         role: &'static str,
         name: String,
         value: Option<String>,
+        field: Option<FieldKind>,
         ignored: bool,
         children: Vec<usize>,
     }
 
     fn spec(role: &'static str, name: impl Into<String>) -> Spec {
-        Spec { role, name: name.into(), value: None, ignored: false, children: Vec::new() }
+        Spec {
+            role,
+            name: name.into(),
+            value: None,
+            field: None,
+            ignored: false,
+            children: Vec::new(),
+        }
     }
 
     fn with_value(mut node: Spec, value: &str) -> Spec {
         node.value = Some(value.to_string());
         node
+    }
+
+    fn with_field(mut node: Spec, kind: FieldKind) -> Spec {
+        node.field = Some(kind);
+        node
+    }
+
+    /// The DOM kinds of a made-up page, keyed by the reference that `tree` gives each node.
+    fn fields_of(page: &[Spec]) -> HashMap<u64, FieldKind> {
+        page.iter()
+            .enumerate()
+            .filter_map(|(index, node)| Some(((100 + index) as u64, node.field?)))
+            .collect()
     }
 
     fn ignored(mut node: Spec) -> Spec {
@@ -271,7 +360,7 @@ mod tests {
     }
 
     fn outline_of(page: &[Spec]) -> Outline {
-        build(&tree(page), LIMIT).expect("made-up page has a nodes list")
+        build(&tree(page), &fields_of(page), LIMIT).expect("made-up page has a nodes list")
     }
 
     fn article_page() -> Vec<Spec> {
@@ -294,9 +383,11 @@ mod tests {
         let form = add(&mut page, 0, spec("form", "Account"));
         for field in 0..12 {
             add(&mut page, form, spec("StaticText", format!("Field {field} label")));
-            add(&mut page, form, with_value(spec("textbox", format!("Field {field}")), "typed"));
+            let input = with_value(spec("textbox", format!("Field {field}")), "typed");
+            add(&mut page, form, with_field(input, FieldKind::Plain));
         }
-        add(&mut page, form, with_value(spec("textbox", "Password"), "hunter2"));
+        let password = with_value(spec("textbox", "Password"), "hunter2");
+        add(&mut page, form, with_field(password, FieldKind::Hidden));
         add(&mut page, form, spec("checkbox", "Remember me"));
         add(&mut page, form, spec("button", "Create account"));
         add(&mut page, form, spec("button", "Cancel"));
@@ -338,7 +429,7 @@ mod tests {
     fn values_of_other_controls_are_kept() {
         let page = flat(vec![
             spec("RootWebArea", "Settings"),
-            with_value(spec("combobox", "Theme"), "Dark"),
+            with_field(with_value(spec("combobox", "Theme"), "Dark"), FieldKind::Plain),
         ]);
         assert!(outline_of(&page).render().contains("combobox \"Theme\" = \"Dark\""));
     }
@@ -383,7 +474,8 @@ mod tests {
     #[test]
     fn output_stops_at_the_character_limit() {
         let page = article_page();
-        let outline = build(&tree(&page), 300).expect("made-up page has a nodes list");
+        let outline =
+            build(&tree(&page), &fields_of(&page), 300).expect("made-up page has a nodes list");
         assert!(outline.truncated);
         assert!(outline.render().chars().count() <= 300);
     }
@@ -396,13 +488,14 @@ mod tests {
 
     #[test]
     fn missing_nodes_list_is_an_error() {
-        let result = build(&json!({"result": []}), LIMIT);
+        let result = build(&json!({"result": []}), &HashMap::new(), LIMIT);
         assert_eq!(result, Err(OutlineError::MissingNodes));
     }
 
     #[test]
     fn empty_tree_gives_empty_outline() {
-        let outline = build(&json!({"nodes": []}), LIMIT).expect("empty list is valid");
+        let outline =
+            build(&json!({"nodes": []}), &HashMap::new(), LIMIT).expect("empty list is valid");
         assert_eq!(outline, Outline::default());
     }
 
@@ -414,7 +507,7 @@ mod tests {
             {"nodeId": "2", "role": {"value": "group"}, "name": {"value": "Back"},
              "backendDOMNodeId": 2, "childIds": ["1", "2"]},
         ]});
-        let outline = build(&tree, LIMIT).expect("cycle is still a tree");
+        let outline = build(&tree, &HashMap::new(), LIMIT).expect("cycle is still a tree");
         assert_eq!(outline.entries.len(), 2);
     }
 
@@ -467,20 +560,78 @@ mod tests {
     fn tree_from(nodes: &str) -> Outline {
         let value: Value =
             serde_json::from_str(&format!("{{\"nodes\": {nodes}}}")).expect("valid JSON");
-        build(&value, LIMIT).expect("nodes list is present")
+        build(&value, &HashMap::new(), LIMIT).expect("nodes list is present")
     }
 
     #[test]
     fn changed_value_is_a_change() {
         let before = outline_of(&flat(vec![
             spec("RootWebArea", "Page"),
-            with_value(spec("combobox", "Size"), "S"),
+            with_field(with_value(spec("combobox", "Size"), "S"), FieldKind::Plain),
         ]));
         let after = outline_of(&flat(vec![
             spec("RootWebArea", "Page"),
-            with_value(spec("combobox", "Size"), "L"),
+            with_field(with_value(spec("combobox", "Size"), "L"), FieldKind::Plain),
         ]));
         assert_eq!(changes(&before, &after).changed.len(), 1);
+    }
+
+    #[test]
+    fn plain_field_value_is_shown() {
+        let page = flat(vec![
+            spec("RootWebArea", "Sign up"),
+            with_field(with_value(spec("textbox", "Name"), "Ada"), FieldKind::Plain),
+        ]);
+        assert!(outline_of(&page).render().contains("textbox \"Name\" = \"Ada\""));
+    }
+
+    #[test]
+    fn editable_control_without_dom_kind_hides_its_value() {
+        let page = flat(vec![
+            spec("RootWebArea", "Sign up"),
+            with_value(spec("textbox", "Mystery"), "secret-ish"),
+        ]);
+        let rendered = outline_of(&page).render();
+        assert!(rendered.contains("textbox \"Mystery\""), "{rendered}");
+        assert!(!rendered.contains("secret-ish"), "{rendered}");
+    }
+
+    fn node_json(name: &str, attributes: &[&str]) -> Value {
+        json!({"nodeName": name, "attributes": attributes})
+    }
+
+    #[test]
+    fn plain_inputs_and_selects_are_plain() {
+        let plain = [
+            node_json("INPUT", &["type", "text"]),
+            node_json("INPUT", &["type", "email", "name", "email"]),
+            node_json("INPUT", &["name", "no-type-means-text"]),
+            node_json("INPUT", &["type", "TEXT"]),
+            node_json("INPUT", &["type", "text", "autocomplete", "name"]),
+            node_json("TEXTAREA", &[]),
+            node_json("SELECT", &["id", "size"]),
+        ];
+        for node in plain {
+            assert_eq!(field_kind(&node), FieldKind::Plain, "{node}");
+        }
+    }
+
+    #[test]
+    fn secret_unknown_and_unlisted_fields_are_hidden() {
+        let hidden = [
+            node_json("INPUT", &["type", "password"]),
+            node_json("INPUT", &["type", "text", "autocomplete", "one-time-code"]),
+            node_json("INPUT", &["type", "text", "autocomplete", "cc-number"]),
+            node_json("INPUT", &["type", "text", "autocomplete", "cc-csc"]),
+            node_json("INPUT", &["type", "text", "autocomplete", "section-x cc-exp"]),
+            node_json("INPUT", &["type", "text", "autocomplete", "current-password"]),
+            node_json("INPUT", &["type", "weird"]),
+            node_json("INPUT", &["type", "checkbox"]),
+            node_json("DIV", &["contenteditable", "true", "role", "textbox"]),
+        ];
+        for node in hidden {
+            assert_eq!(field_kind(&node), FieldKind::Hidden, "{node}");
+        }
     }
 
     #[test]
