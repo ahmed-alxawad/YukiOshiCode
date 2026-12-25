@@ -344,19 +344,20 @@ async fn close(shared: &Shared, reason: String) {
     state.closed = Some(reason);
 }
 
+/// A browser on the other end of a pipe, for tests of the modules that send requests.
 #[cfg(test)]
-mod tests {
+pub(crate) mod fake {
     use super::*;
     use tokio::io::{DuplexStream, duplex};
 
     /// The browser's side of the pipe: it reads the client's requests and writes its answers.
-    struct FakeBrowser {
+    pub(crate) struct FakeBrowser {
         requests: BufReader<DuplexStream>,
-        answers: DuplexStream,
+        pub(crate) answers: DuplexStream,
     }
 
     impl FakeBrowser {
-        async fn next_request(&mut self) -> Value {
+        pub(crate) async fn next_request(&mut self) -> Value {
             let frame = read_frame(&mut self.requests, MAX_MESSAGE)
                 .await
                 .expect("the request is readable")
@@ -364,20 +365,27 @@ mod tests {
             serde_json::from_slice(&frame).expect("the request is JSON")
         }
 
-        async fn send(&mut self, message: Value) {
+        pub(crate) async fn send(&mut self, message: Value) {
             let mut frame = serde_json::to_vec(&message).expect("the message encodes");
             frame.push(NUL);
             self.answers.write_all(&frame).await.expect("the answer is written");
         }
     }
 
-    fn fake_browser(limit: Duration) -> (Client, FakeBrowser) {
+    pub(crate) fn fake_browser(limit: Duration) -> (Client, FakeBrowser) {
         let (to_browser, from_client) = duplex(64 * 1024);
         let (to_client, from_browser) = duplex(64 * 1024);
         let client = Client::with_limit(from_browser, to_browser, limit);
         let browser = FakeBrowser { requests: BufReader::new(from_client), answers: to_client };
         (client, browser)
     }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::fake::{FakeBrowser, fake_browser};
+    use super::*;
+    use tokio::io::duplex;
 
     #[tokio::test]
     async fn answer_returns_to_the_request_with_its_number() {
