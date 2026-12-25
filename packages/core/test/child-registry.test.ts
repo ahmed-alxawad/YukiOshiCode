@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test"
 import { spawn } from "node:child_process"
+import fs from "node:fs"
+import os from "node:os"
 import path from "node:path"
 import { ChildRegistry } from "../src/child-registry"
 
@@ -72,19 +74,28 @@ test("SIGTERM also stops a child that a worker thread started", async () => {
   expect(alive(pid)).toBe(false)
 })
 
-test.skipIf(process.platform === "win32")("SIGINT still stops the process when a signal-exit hook listens too", async () => {
+test.skipIf(process.platform === "win32")("SIGINT still stops the process when a real signal-exit hook listens too", async () => {
+  // gitlab-ai-provider locks files through proper-lockfile, which installs a SIGINT listener via signal-exit 3.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "child-registry-"))
+  const target = path.join(dir, "locked")
+  fs.writeFileSync(target, "")
   const script = `
+    import { createRequire } from "node:module"
     import { ChildRegistry } from ${JSON.stringify(path.join(import.meta.dir, "../src/child-registry"))}
+    const lockfile = createRequire(${JSON.stringify(require.resolve("gitlab-ai-provider"))})("proper-lockfile")
     ChildRegistry.stopOnSignals(["SIGINT"])
-    process.__signal_exit_emitter__ = { count: 1 }
-    process.on("SIGINT", () => {})
+    await lockfile.lock(${JSON.stringify(target)}, { realpath: false })
     console.log("ready")
     setInterval(() => {}, 1000)
   `
-  const proc = Bun.spawn([process.execPath, "-e", script], { stdout: "pipe", stderr: "inherit" })
-  await proc.stdout.getReader().read()
-  proc.kill("SIGINT")
-  const code = await Promise.race([proc.exited, Bun.sleep(8_000).then(() => "still running")])
-  proc.kill("SIGKILL")
-  expect(code).toBe(130)
+  try {
+    const proc = Bun.spawn([process.execPath, "-e", script], { stdout: "pipe", stderr: "inherit" })
+    await proc.stdout.getReader().read()
+    proc.kill("SIGINT")
+    const code = await Promise.race([proc.exited, Bun.sleep(8_000).then(() => "still running")])
+    proc.kill("SIGKILL")
+    expect(code).toBe(130)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
 }, 15_000)
