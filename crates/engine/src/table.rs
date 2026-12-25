@@ -545,12 +545,8 @@ impl Actor {
     }
 
     async fn retry_stores(&mut self) {
-        let wanted: Vec<JobId> = self
-            .jobs
-            .iter()
-            .filter(|(_, job)| job.stop_wanted)
-            .map(|(id, _)| id.clone())
-            .collect();
+        let wanted: Vec<JobId> =
+            self.jobs.iter().filter(|(_, job)| job.stop_wanted).map(|(id, _)| id.clone()).collect();
         for id in wanted {
             // The refusal was logged when it happened; the stop stays wanted until it is stored.
             let _ = self.stop(&id).await;
