@@ -10,18 +10,21 @@ use tokio::process::Command;
 
 use yukioshi_agent_protocol::AGENT_MARK_ENV;
 
-/// Processes whose environment holds exactly `AGENT_MARK_ENV=token`. Processes that
-/// cannot be read (other users, or gone already) do not count.
-pub(super) fn marked_pids(token: &str) -> Vec<i32> {
-    let needle = format!("{AGENT_MARK_ENV}={token}").into_bytes();
+/// Processes whose environment holds exactly `AGENT_MARK_ENV=token` for one of `tokens`.
+/// Processes that cannot be read (other users, or gone already) do not count.
+pub(super) fn marked_pids(tokens: &[&str]) -> Vec<i32> {
+    let needles: Vec<Vec<u8>> =
+        tokens.iter().map(|token| format!("{AGENT_MARK_ENV}={token}").into_bytes()).collect();
     // /proc is always there on Linux; without it there is nothing to scan.
     let Ok(entries) = std::fs::read_dir("/proc") else { return Vec::new() };
     entries
         .flatten()
         .filter_map(|entry| entry.file_name().to_str()?.parse::<i32>().ok())
         .filter(|&pid| {
-            environ(pid)
-                .is_some_and(|env| env.split(|byte| *byte == 0).any(|var| var == needle.as_slice()))
+            environ(pid).is_some_and(|env| {
+                env.split(|byte| *byte == 0)
+                    .any(|var| needles.iter().any(|needle| var == needle.as_slice()))
+            })
         })
         .collect()
 }

@@ -7,13 +7,16 @@ use yukioshi_agent_protocol::AGENT_MARK_ENV;
 use yukioshi_agent_protocol::macos_env::environment;
 
 /// Processes whose environment holds exactly `AGENT_MARK_ENV=token`.
-pub(super) fn marked_pids(token: &str) -> Vec<i32> {
-    let needle = format!("{AGENT_MARK_ENV}={token}").into_bytes();
+pub(super) fn marked_pids(tokens: &[&str]) -> Vec<i32> {
+    let needles: Vec<Vec<u8>> =
+        tokens.iter().map(|token| format!("{AGENT_MARK_ENV}={token}").into_bytes()).collect();
     all_pids()
         .into_iter()
         .filter(|&pid| {
-            environment(pid)
-                .is_some_and(|env| env.split(|byte| *byte == 0).any(|var| var == needle.as_slice()))
+            environment(pid).is_some_and(|env| {
+                env.split(|byte| *byte == 0)
+                    .any(|var| needles.iter().any(|needle| var == needle.as_slice()))
+            })
         })
         .collect()
 }

@@ -72,7 +72,7 @@ impl Group {
             }
         }
         // Processes that left the group still carry the mark, so they are ended too.
-        for pid in marked_pids(&self.token) {
+        for pid in marked_pids(&[self.token.as_str()]) {
             signal_pid(pid, signal);
         }
     }
@@ -126,11 +126,12 @@ pub(crate) fn exit_info(status: &ExitStatus) -> ExitInfo {
     ExitInfo { code: status.code(), signal: status.signal() }
 }
 
-/// Ends the marked processes of a leftover tree: SIGTERM, a grace period, then SIGKILL.
-pub(crate) fn end_marked(token: &str) {
-    signal_all(&marked_pids(token), libc::SIGTERM);
+/// Ends the marked processes of leftover trees: SIGTERM, one grace period for all of them, then
+/// SIGKILL.
+pub(crate) fn end_marked(tokens: &[&str]) {
+    signal_all(&marked_pids(tokens), libc::SIGTERM);
     std::thread::sleep(TREE_GRACE);
-    signal_all(&marked_pids(token), libc::SIGKILL);
+    signal_all(&marked_pids(tokens), libc::SIGKILL);
 }
 
 fn signal_all(pids: &[i32], signal: i32) {

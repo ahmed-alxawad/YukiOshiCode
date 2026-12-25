@@ -158,7 +158,7 @@ pub(crate) fn exit_info(status: &ExitStatus) -> ExitInfo {
 
 /// Leftovers of a backend cannot exist here: their job closed with the backend.
 /// Processes that broke out of their job are not found yet.
-pub(crate) fn end_marked(_token: &str) {}
+pub(crate) fn end_marked(_tokens: &[&str]) {}
 
 unsafe fn join_job(process: HANDLE) -> Option<OwnedHandle> {
     unsafe {
