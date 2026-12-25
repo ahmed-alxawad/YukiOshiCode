@@ -4,77 +4,15 @@
 //! command which fails for another reason cannot pass for a block.
 #![cfg(windows)]
 
+mod common;
+
+use common::*;
 use std::io::Write;
-use std::os::windows::process::CommandExt;
 use std::path::Path;
 use std::path::PathBuf;
 use std::process::Command;
-use std::process::Output;
 use std::process::Stdio;
 use std::time::Duration;
-use tempfile::TempDir;
-
-/// `inside` may be granted to the sandbox, `outside` never is. Both are below the user profile,
-/// where the signed-in user may write without the sandbox.
-struct Fixture {
-    _root: TempDir,
-    inside: PathBuf,
-    outside: PathBuf,
-    settings: PathBuf,
-}
-
-impl Fixture {
-    fn new() -> Self {
-        let profile = std::env::var_os("USERPROFILE").expect("USERPROFILE");
-        let root = tempfile::tempdir_in(profile).expect("temporary folder");
-        let inside = root.path().join("inside");
-        let outside = root.path().join("outside");
-        std::fs::create_dir(&inside).unwrap();
-        std::fs::create_dir(&outside).unwrap();
-        let settings = root.path().join("settings.json");
-        Self { _root: root, inside, outside, settings }
-    }
-
-    fn sandbox(&self, writable: &[&Path], hidden: &[&Path], network: &str) -> Command {
-        let settings =
-            serde_json::json!({ "writable": writable, "hidden": hidden, "network": network });
-        std::fs::write(&self.settings, settings.to_string()).unwrap();
-        let mut command = Command::new(env!("CARGO_BIN_EXE_yukioshi-sandbox-windows"));
-        command.arg("--settings").arg(&self.settings).arg("--").current_dir(&self.inside);
-        // The caller's temporary folder is not writable inside the sandbox.
-        command.env("TEMP", &self.inside).env("TMP", &self.inside);
-        command
-    }
-
-    /// Runs a cmd.exe script that may write in `inside`.
-    fn script(&self, script: &str) -> Output {
-        self.sandbox(&[&self.inside], &[], "allow")
-            .args(["cmd.exe", "/c", script])
-            .output()
-            .unwrap()
-    }
-}
-
-/// The same script without the sandbox. `raw_arg`, because cmd.exe does not understand the
-/// quote escaping Rust would add.
-fn unsandboxed(script: &str, folder: &Path) -> Command {
-    let mut command = Command::new("cmd.exe");
-    command.raw_arg(format!("/s /c \"{script}\"")).current_dir(folder);
-    command
-}
-
-fn write_to(file: &Path) -> String {
-    format!("echo x> \"{}\"", file.display())
-}
-
-fn text(bytes: &[u8]) -> String {
-    String::from_utf8_lossy(bytes).into_owned()
-}
-
-#[track_caller]
-fn assert_success(output: &Output) {
-    assert!(output.status.success(), "{}: {}", output.status, text(&output.stderr));
-}
 
 #[test]
 fn writes_inside_and_nowhere_else() {
@@ -218,7 +156,15 @@ fn cannot_have_the_task_scheduler_write_for_it() {
 #[test]
 fn does_not_write_through_a_network_share() {
     let fixture = Fixture::new();
+    // The administrative share of the drive is closed to other accounts, so CI names a share
+    // of the user profile instead.
+    let share = std::env::var("YUKIOSHI_TEST_SHARE").ok();
     let through_share = |file: &Path| {
+        if let Some(share) = &share {
+            let profile = std::env::var_os("USERPROFILE").expect("USERPROFILE");
+            let rest = file.strip_prefix(profile).expect("a file in the user profile");
+            return PathBuf::from(format!("\\\\localhost\\{share}")).join(rest);
+        }
         let path = file.to_str().unwrap();
         let (drive, rest) = path.split_once(":\\").expect("a path with a drive letter");
         PathBuf::from(format!("\\\\localhost\\{drive}$\\{rest}"))
@@ -250,6 +196,50 @@ fn keeps_normal_tools_working() {
         .unwrap();
     assert_success(&powershell);
     assert!(text(&powershell.stdout).contains("a b"));
+}
+
+/// MSYS programs share objects with each other, so one also runs outside while the hook runs.
+#[test]
+fn commits_with_git_and_its_hook() {
+    let fixture = Fixture::new();
+    let program_files = std::env::var_os("ProgramFiles").expect("ProgramFiles");
+    let sh = Path::new(&program_files).join("Git\\bin\\sh.exe");
+    let mut other_shell = Command::new(sh).args(["-c", "sleep 30"]).spawn().unwrap();
+
+    assert_success(&fixture.script("git init -q . && echo content> file && git add file"));
+    let hook = fixture.inside.join(".git\\hooks\\pre-commit");
+    std::fs::write(hook, "#!/bin/sh\necho piped | grep piped > hooked\n").unwrap();
+    let commit = fixture.script(
+        "git -c user.name=test -c user.email=test@example.invalid commit -q -m message \
+         && git log --oneline",
+    );
+    other_shell.kill().unwrap();
+    other_shell.wait().unwrap();
+    assert_success(&commit);
+    assert!(text(&commit.stdout).contains("message"));
+    assert!(fixture.inside.join("hooked").exists(), "{}", text(&commit.stderr));
+}
+
+#[test]
+fn runs_node_and_npm() {
+    let fixture = Fixture::new();
+    // Node talks to its child processes through named pipes.
+    let node = "node -e \"const {execSync} = require('child_process'); \
+                require('fs').writeFileSync('node', execSync('cmd /c echo child'))\"";
+    assert_success(&fixture.script(node));
+    assert!(std::fs::read_to_string(fixture.inside.join("node")).unwrap().contains("child"));
+
+    let package =
+        r#"{"name":"t","version":"1.0.0","scripts":{"t":"node -e 0 && echo ran> npm-ran"}}"#;
+    std::fs::write(fixture.inside.join("package.json"), package).unwrap();
+    let output = fixture
+        .sandbox(&[&fixture.inside], &[], "allow")
+        .env("npm_config_cache", fixture.inside.join("npm-cache"))
+        .args(["cmd.exe", "/c", "npm install --offline --no-audit --no-fund && npm run t"])
+        .output()
+        .unwrap();
+    assert_success(&output);
+    assert!(fixture.inside.join("npm-ran").exists());
 }
 
 #[test]
