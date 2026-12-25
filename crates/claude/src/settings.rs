@@ -1,0 +1,171 @@
+//! Turns the policy of a job into Claude Code's own permission and sandbox settings.
+//!
+//! Claude Code checks deny rules first, then ask rules, then allow rules, and the settings from
+//! the user's own files are merged in. The categories in `ask` therefore make Claude Code ask
+//! for every such call, so that an allow rule elsewhere cannot skip the backend's answer.
+
+use serde_json::{Value, json};
+use yukioshi_agent_protocol::{Access, Action, Effect, Policy};
+
+/// Categories that always get a permission request, whatever the user's own settings allow.
+const ASK_TOOLS: [&str; 4] = ["Bash", "Edit", "WebFetch", "WebSearch"];
+
+pub(crate) fn settings_for(policy: &Policy) -> Result<Value, String> {
+    let mut allow = Vec::new();
+    let mut deny = Vec::new();
+    let mut ask: Vec<String> = ASK_TOOLS.iter().map(|tool| tool.to_string()).collect();
+    for rule in &policy.rules {
+        let text = rule_text(rule.action, &rule.pattern)?;
+        match rule.effect {
+            Effect::Allow => allow.push(text),
+            Effect::Deny => deny.push(text),
+            Effect::Ask => ask.push(text),
+        }
+    }
+    if policy.access == Access::ReadOnly {
+        deny.push("Edit".to_string());
+    }
+    if !policy.network {
+        deny.push("WebFetch".to_string());
+        deny.push("WebSearch".to_string());
+    }
+    Ok(json!({
+        "permissions": {
+            "allow": allow,
+            "deny": deny,
+            "ask": ask,
+            "disableBypassPermissionsMode": "disable",
+        },
+        "sandbox": sandbox_for(policy),
+    }))
+}
+
+fn sandbox_for(policy: &Policy) -> Value {
+    if policy.access == Access::Full {
+        return json!({ "enabled": false });
+    }
+    let mut sandbox = json!({
+        "enabled": true,
+        "failIfUnavailable": true,
+        "autoAllowBashIfSandboxed": false,
+        "allowUnsandboxedCommands": false,
+    });
+    if policy.access == Access::ReadOnly {
+        sandbox["filesystem"] = json!({ "allowWrite": [] });
+    }
+    if !policy.network {
+        sandbox["network"] = json!({ "allowedDomains": [] });
+    }
+    sandbox
+}
+
+/// The text of one rule in Claude Code's own rule syntax, for example `Bash(npm test *)`.
+fn rule_text(action: Action, pattern: &str) -> Result<String, String> {
+    if pattern.is_empty() {
+        return Err("a policy rule has an empty pattern".to_string());
+    }
+    if pattern.contains(['(', ')']) {
+        return Err(format!("policy pattern `{pattern}` may not contain parentheses"));
+    }
+    let tool = match action {
+        Action::Command => "Bash",
+        Action::Edit => "Edit",
+        Action::Read => "Read",
+        Action::Network => "WebFetch",
+        Action::Tool => return Ok(pattern.to_string()),
+    };
+    if pattern == "*" {
+        return Ok(tool.to_string());
+    }
+    Ok(format!("{tool}({pattern})"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use yukioshi_agent_protocol::PolicyRule;
+
+    fn rule(action: Action, pattern: &str, effect: Effect) -> PolicyRule {
+        PolicyRule { action, pattern: pattern.to_string(), effect }
+    }
+
+    #[test]
+    fn default_policy_asks_for_commands_and_writes() {
+        let settings = settings_for(&Policy::default()).expect("valid");
+        assert_eq!(
+            settings["permissions"]["ask"],
+            json!(["Bash", "Edit", "WebFetch", "WebSearch"])
+        );
+        assert_eq!(settings["permissions"]["allow"], json!([]));
+        assert_eq!(settings["sandbox"]["enabled"], json!(true));
+        assert_eq!(settings["sandbox"]["autoAllowBashIfSandboxed"], json!(false));
+        assert_eq!(settings["sandbox"]["allowUnsandboxedCommands"], json!(false));
+        assert!(settings["sandbox"].get("filesystem").is_none());
+    }
+
+    #[test]
+    fn read_only_denies_edits_and_empties_the_write_list() {
+        let policy = Policy { access: Access::ReadOnly, ..Policy::default() };
+        let settings = settings_for(&policy).expect("valid");
+        assert_eq!(settings["permissions"]["deny"], json!(["Edit", "WebFetch", "WebSearch"]));
+        assert_eq!(settings["sandbox"]["filesystem"]["allowWrite"], json!([]));
+    }
+
+    #[test]
+    fn no_network_denies_web_tools_and_closes_domains() {
+        let policy = Policy { network: false, ..Policy::default() };
+        let settings = settings_for(&policy).expect("valid");
+        assert_eq!(settings["permissions"]["deny"], json!(["WebFetch", "WebSearch"]));
+        assert_eq!(settings["sandbox"]["network"]["allowedDomains"], json!([]));
+    }
+
+    #[test]
+    fn full_access_turns_the_sandbox_off_but_keeps_the_prompts() {
+        let policy = Policy { access: Access::Full, ..Policy::default() };
+        let settings = settings_for(&policy).expect("valid");
+        assert_eq!(settings["sandbox"], json!({ "enabled": false }));
+        assert_eq!(
+            settings["permissions"]["ask"],
+            json!(["Bash", "Edit", "WebFetch", "WebSearch"])
+        );
+    }
+
+    #[test]
+    fn rules_are_written_in_claude_code_syntax() {
+        // The default policy has no network, so the web tools are denied in it.
+        let policy = Policy {
+            network: true,
+            rules: vec![
+                rule(Action::Command, "npm test *", Effect::Allow),
+                rule(Action::Edit, "src/*", Effect::Deny),
+                rule(Action::Read, "*", Effect::Ask),
+                rule(Action::Network, "domain:example.com", Effect::Allow),
+                rule(Action::Tool, "mcp__docs__*", Effect::Allow),
+            ],
+            ..Policy::default()
+        };
+        let settings = settings_for(&policy).expect("valid");
+        assert_eq!(
+            settings["permissions"]["allow"],
+            json!(["Bash(npm test *)", "WebFetch(domain:example.com)", "mcp__docs__*"])
+        );
+        assert_eq!(settings["permissions"]["deny"], json!(["Edit(src/*)"]));
+        assert_eq!(settings["permissions"]["ask"][4], json!("Read"));
+    }
+
+    #[test]
+    fn a_pattern_with_parentheses_is_refused() {
+        let policy = Policy {
+            rules: vec![rule(Action::Command, "echo (hi)", Effect::Allow)],
+            ..Policy::default()
+        };
+        assert!(settings_for(&policy).is_err());
+    }
+
+    #[test]
+    fn an_empty_pattern_is_refused() {
+        let policy =
+            Policy { rules: vec![rule(Action::Command, "", Effect::Deny)], ..Policy::default() };
+        assert!(settings_for(&policy).is_err());
+    }
+}
