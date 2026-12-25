@@ -65,6 +65,7 @@ export function profile(
     temporary: Global.Path.tmp,
     home: Global.Path.home,
     data: Global.Path.data,
+    cache: Global.Path.cache,
     network: cfg?.network ?? "allow",
   })
 }

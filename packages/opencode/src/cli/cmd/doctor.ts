@@ -177,7 +177,8 @@ export async function runDoctor(input: DoctorInput = {}): Promise<DoctorReport> 
   const notice = state?.kind === "unavailable" ? state.notice : undefined
   add(
     "sandbox",
-    notice || !sandbox.available ? "problem" : "ok",
+    // A sandbox the user switched off is a choice, not a problem.
+    notice || (state?.kind !== "off" && !sandbox.available) ? "problem" : "ok",
     `${sandbox.summary}; ${sandboxEffect(sandbox.available, state?.kind === "on", platform, notice)}`,
   )
 

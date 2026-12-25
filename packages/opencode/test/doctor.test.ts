@@ -22,6 +22,26 @@ describe("doctor", () => {
     expect(JSON.stringify(report)).not.toContain("secret-value")
   })
 
+  it("does not report a sandbox the user switched off as a problem", async () => {
+    const previous = process.env.YUKIOSHI_SANDBOX_BWRAP_PATH
+    process.env.YUKIOSHI_SANDBOX_BWRAP_PATH = path.join(os.tmpdir(), "no-such-bwrap")
+    try {
+      const report = await runDoctor({
+        platform: "linux",
+        sandbox: { enabled: false },
+        paths: {
+          config: path.join(os.tmpdir(), "missing-config"),
+          state: path.join(os.tmpdir(), "missing-state"),
+        },
+        command: () => null,
+      })
+      expect(report.checks.find((check) => check.name === "sandbox")?.status).toBe("ok")
+    } finally {
+      if (previous === undefined) delete process.env.YUKIOSHI_SANDBOX_BWRAP_PATH
+      else process.env.YUKIOSHI_SANDBOX_BWRAP_PATH = previous
+    }
+  })
+
   it("supports optional network checks and marks failures", async () => {
     const report = await runDoctor({
       env: { OPENAI_API_KEY: "present" },

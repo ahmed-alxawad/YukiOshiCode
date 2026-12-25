@@ -176,6 +176,15 @@ Inside the sandbox:
   for submodules and worktrees, and `.git` cannot be renamed or replaced.
   Commands that write the config (`git remote add`, `git push -u`,
   `git checkout --track`, `git branch -d`) need to run outside the sandbox.
+- **Tool caches:** unless you set them yourself, `UV_CACHE_DIR`, `CCACHE_DIR`,
+  `npm_config_devdir` (node-gyp headers) and `GRADLE_USER_HOME` point into a
+  `sandbox` folder inside YukiOshi's cache folder. Those folders are the only
+  ones a sandboxed command writes for these tools, because a program in a
+  shared folder can be run later outside the sandbox. Gradle then does not read
+  `~/.gradle/gradle.properties`; set `GRADLE_USER_HOME` yourself to keep using it.
+- **Read-only on purpose:** `~/.npm/_npx`, where `npx` installs a package that
+  is not in the project. Run such tools from the project's `node_modules`, or
+  ask with `outside_sandbox`.
 - **Hidden, for reading and writing:** `~/.ssh`, `~/.aws`, `~/.gnupg`, browser
   profiles, YukiOshi's credential files and database, and the `agents` folder
   in its data folder.

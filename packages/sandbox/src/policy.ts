@@ -119,17 +119,42 @@ export interface PolicyInput {
   readonly home: string
   /** The folder that holds the application's credential files. */
   readonly data?: string | undefined
+  /** YukiOshi's cache folder. Tools in sandboxed commands get their caches inside it, see `toolCaches`. */
+  readonly cache?: string | undefined
+  /** The environment the caches are chosen from: a variable the user has set keeps its value. */
+  readonly env?: Readonly<Record<string, string | undefined>> | undefined
   readonly network: "allow" | "deny"
   readonly platform?: NodeJS.Platform
+}
+
+// Tools that read their cache folder from a variable. Their folders for sandboxed commands are their own,
+// inside YukiOshi's cache folder: a shared folder of the user would let a sandboxed command plant files
+// that a later command outside the sandbox runs (gradle wrapper, node headers, built wheels).
+const TOOL_CACHES = {
+  UV_CACHE_DIR: "uv",
+  CCACHE_DIR: "ccache",
+  npm_config_devdir: "node-gyp",
+  GRADLE_USER_HOME: "gradle",
+} as const
+
+/** The variables that point the tools at their own cache folders, except those the user has set. */
+export function toolCaches(cache: string, env: Readonly<Record<string, string | undefined>>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(TOOL_CACHES)
+      .filter(([name]) => env[name] === undefined)
+      .map(([name, folder]) => [name, path.join(cache, "sandbox", folder)]),
+  )
 }
 
 export function shellProfile(input: PolicyInput): Profile {
   const platform = input.platform ?? process.platform
   const subtree = (value: string) => ({ path: value, kind: "subtree" as const })
   mkdirSync(input.temporary, { recursive: true })
+  const sandboxCache = input.cache ? path.join(input.cache, "sandbox") : undefined
+  if (sandboxCache) mkdirSync(sandboxCache, { recursive: true })
   return {
     filesystem: {
-      allowWrite: [...input.project, ...input.writable, input.temporary].map(subtree),
+      allowWrite: [...input.project, ...input.writable, input.temporary, ...(sandboxCache ? [sandboxCache] : [])].map(subtree),
       optionalWrite: cacheWrites(input.home, platform),
       denyWrite: input.protected.map(subtree),
       denyRead: hiddenReads(input.home, input.data, platform),
@@ -139,7 +164,15 @@ export function shellProfile(input: PolicyInput): Profile {
     },
     network: { mode: input.network, allowedHosts: [] },
     // The system temporary folder is read-only inside, so tools are pointed at the writable one.
-    environment: { deny: [], set: { TMPDIR: input.temporary, TMP: input.temporary, TEMP: input.temporary } },
+    environment: {
+      deny: [],
+      set: {
+        TMPDIR: input.temporary,
+        TMP: input.temporary,
+        TEMP: input.temporary,
+        ...(input.cache ? toolCaches(input.cache, input.env ?? process.env) : {}),
+      },
+    },
   }
 }
 
