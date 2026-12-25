@@ -584,3 +584,34 @@ async fn a_job_that_ends_while_the_disk_is_full_is_stored_once_the_disk_has_room
     let h = h.crash().await;
     assert_eq!(h.get(&job.id).await.state, JobState::Failed);
 }
+
+/// Stands in for the store's masking: marks whether the stored task was masked.
+async fn mark_task(h: &Harness, job: &str, masked: bool) {
+    let (records, _) = h.store.load().unwrap();
+    let mut record = records.into_iter().find(|record| record.info.id == job).unwrap();
+    record.prompt_masked = Some(masked);
+    h.store.save(&record).unwrap();
+}
+
+#[tokio::test]
+async fn a_task_with_marker_text_that_the_store_did_not_mask_is_kept() {
+    let h = Harness::new().await;
+    h.adapter.fail_open.lock().unwrap().push(AgentError::Limit { resets_at: None });
+    let job = h.start("see [REDACTED:token] in the log").await;
+    h.until(&job.id, JobState::Held).await;
+    mark_task(&h, &job.id, false).await;
+    let mut h = h.crash().await;
+    h.sleep(300).await;
+    assert_eq!(h.agent().await.told().await, "see [REDACTED:token] in the log");
+}
+
+#[tokio::test]
+async fn a_task_the_store_masked_is_never_sent_even_without_the_marker() {
+    let h = Harness::new().await;
+    h.adapter.fail_open.lock().unwrap().push(AgentError::Limit { resets_at: None });
+    let job = h.start("use my token").await;
+    h.until(&job.id, JobState::Held).await;
+    mark_task(&h, &job.id, true).await;
+    let h = h.crash().await;
+    assert_eq!(h.get(&job.id).await.state, JobState::Failed);
+}

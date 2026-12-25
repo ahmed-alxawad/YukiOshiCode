@@ -340,9 +340,14 @@ impl Actor {
                     Err(error) => tracing::warn!(job = %id, %error, "cannot read the event log"),
                 }
             }
-            let masked = job.record.spec.prompt.contains(MASK_MARK);
+            // Records from before the store set the flag can only be told by their marker.
+            let masked = job
+                .record
+                .prompt_masked
+                .unwrap_or_else(|| job.record.spec.prompt.contains(MASK_MARK));
             if masked {
                 job.record.spec.prompt.clear();
+                job.record.prompt_masked = Some(false);
             }
             let info = &job.record.info;
             // A session that was only named to be continued has not seen the task yet.
@@ -1300,7 +1305,7 @@ impl Actor {
             held_until: None,
             error: None,
         };
-        let record = JobRecord { info, spec };
+        let record = JobRecord { info, spec, prompt_masked: None };
         self.journal.save(&record).await.map_err(|error| {
             RpcError::new(RpcError::INTERNAL, format!("cannot store the job: {error}"))
         })?;

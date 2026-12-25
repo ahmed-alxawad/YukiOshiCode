@@ -216,6 +216,11 @@ pub struct JobInfo {
 pub struct JobRecord {
     pub info: JobInfo,
     pub spec: JobSpec,
+    /// Whether the store replaced a secret in the task (`spec.prompt`) when it wrote this record.
+    /// Records written before this field existed have none; the engine then looks for the
+    /// replacement marker, as it always did.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prompt_masked: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
