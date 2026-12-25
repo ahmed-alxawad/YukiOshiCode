@@ -87,8 +87,30 @@ fn decide_text(policy: &Policy, action: Action, text: &str, ignore_case: bool) -
     if matching.any(|rule| rule.effect == Effect::Deny) {
         return Some(Effect::Deny);
     }
-    let allowed = first.effect == Effect::Allow && !stretches(first, action, text);
+    let allowed = first.effect == Effect::Allow
+        && !stretches(first, action, text)
+        && read_only_allows(policy, action, first, text);
     allowed.then_some(Effect::Allow)
+}
+
+/// Under read-only access a command is allowed only when its rule names a program, so that a
+/// general allow cannot reach anything, and when it writes no file, by a redirection or `tee`.
+fn read_only_allows(policy: &Policy, action: Action, rule: &PolicyRule, text: &str) -> bool {
+    if policy.access != Access::ReadOnly || action != Action::Command {
+        return true;
+    }
+    names_program(&rule.pattern) && !writes_to_a_file(text)
+}
+
+fn names_program(pattern: &str) -> bool {
+    pattern.split_whitespace().next().is_some_and(|word| !word.contains('*'))
+}
+
+fn writes_to_a_file(text: &str) -> bool {
+    text.contains('>')
+        || text
+            .split(|c: char| c.is_whitespace() || matches!(c, ';' | '&' | '|' | '(' | ')'))
+            .any(|word| word == "tee")
 }
 
 /// A file is denied when a deny matches any form of it. It is allowed only when it leads inside
@@ -538,6 +560,32 @@ mod tests {
             rules: vec![rule(Edit, "*", Allow), rule(Edit, "/etc/*", Deny)],
         };
         assert_eq!(decide_in(&deny_etc, Edit, &["/etc/hosts"], false), Some(Deny));
+    }
+
+    #[test]
+    fn read_only_commands_need_a_named_program_and_no_file_writes() {
+        use Action::Command;
+        use Effect::{Allow, Deny};
+        let read_only = |rules| Policy { access: Access::ReadOnly, network: true, rules };
+        let general = read_only(vec![rule(Command, "*", Allow)]);
+        assert_eq!(decide_in(&general, Command, &["ls"], false), None);
+        let diff = read_only(vec![rule(Command, "git diff *", Allow)]);
+        assert_eq!(decide_in(&diff, Command, &["git diff HEAD"], false), Some(Allow));
+        let writes = read_only(vec![
+            rule(Command, "echo hi > out.txt", Allow),
+            rule(Command, "cat a | tee b", Allow),
+        ]);
+        assert_eq!(decide_in(&writes, Command, &["echo hi > out.txt"], false), None);
+        assert_eq!(decide_in(&writes, Command, &["cat a | tee b"], false), None);
+        let denied =
+            read_only(vec![rule(Command, "git diff *", Allow), rule(Command, "git diff*", Deny)]);
+        assert_eq!(decide_in(&denied, Command, &["git diff HEAD"], false), Some(Deny));
+        let project = Policy {
+            access: Access::Project,
+            network: true,
+            rules: vec![rule(Command, "echo hi > out.txt", Allow)],
+        };
+        assert_eq!(decide_in(&project, Command, &["echo hi > out.txt"], false), Some(Allow));
     }
 
     #[test]
