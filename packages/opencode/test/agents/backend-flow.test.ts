@@ -47,6 +47,8 @@ async function start(handlers: Record<string, (params: unknown) => unknown>) {
       "job.get": () => job({ cwd: directory, last_seq: 0 }),
       "job.result": () => ({ job: "job-1", state: "done", text: "fixed", structured: null, files: [], tokens: {}, error: null }),
       "job.answer": () => job({ cwd: directory }),
+      // The start below has no agent, so the backend plans it first, with the reserve of the settings.
+      "plan.preview": () => ({ agent: "claude", model: null, effort: null, reason: "the only agent", others: [] }),
       ...handlers,
     },
   })
