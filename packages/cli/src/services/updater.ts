@@ -605,7 +605,8 @@ const make = Effect.gen(function* () {
   })
 
   const inspect = Effect.fnUntraced(function* () {
-    if (YUKIOSHI_LOCAL || ["1", "true"].includes(process.env.YUKIOSHI_DISABLE_AUTOUPDATE?.toLowerCase() ?? "")) {
+    // The release endpoint below is OpenCode's, so nothing checks it until YukiOshi has its own.
+    if (YUKIOSHI_LOCAL || process.env.YUKIOSHI_ENABLE_AUTOUPDATE !== "1") {
       yield* Effect.logInfo("update check skipped", {
         reason: YUKIOSHI_LOCAL ? "local-install" : "disabled",
         version: YUKIOSHI_VERSION,
