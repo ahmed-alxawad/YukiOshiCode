@@ -480,6 +480,8 @@ pub struct PlanRequest {
     pub model: Option<String>,
     pub prompt: Option<String>,
     pub output_schema: bool,
+    /// The job's policy allows every action, so an agent that cannot ask for permission may run it.
+    pub allow_all: bool,
     /// Percent of each quota that automatic choices leave untouched, by agent.
     pub reserve: BTreeMap<AgentKind, f32>,
 }

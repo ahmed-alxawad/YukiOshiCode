@@ -18,7 +18,8 @@ use yukioshi_agent_protocol::{
     PlanRequest, Planner, UsageReport,
 };
 
-pub use budget::{Admission, admit, check_every, warning, warning_due};
+pub use budget::{Admission, admit, check_every, warning, warning_due, warning_level};
+pub use rules::DEFAULT_RESERVE;
 use quota::Quota;
 
 /// Every agent, in the fixed order that decides near ties.
@@ -45,13 +46,20 @@ impl Planner for QuotaPlanner {
     }
 }
 
-/// The quota left of an agent for `model`, and when that window resets. None when unknown.
+/// The quota left of an agent for the model with this id, and when that window resets. None when
+/// it is unknown. Only the id of the model decides which windows count.
 pub fn quota_left(
     report: Option<&UsageReport>,
-    model: Option<&ModelInfo>,
+    model: Option<&str>,
     now: Millis,
 ) -> Option<(f32, Option<Millis>)> {
-    let quota = quota::evaluate(report, model, 0.0, now);
+    let model = model.map(|id| ModelInfo {
+        id: id.to_string(),
+        name: None,
+        size: ModelSize::Medium,
+        efforts: Vec::new(),
+    });
+    let quota = quota::evaluate(report, model.as_ref(), 0.0, now);
     quota.scarcest.known.then_some((quota.scarcest.left, quota.scarcest.resets_at))
 }
 
@@ -246,6 +254,13 @@ fn verdict(ctx: &Ctx, kind: AgentKind, agent_named: bool) -> Verdict {
         Ok(info) => info,
         Err(reason) => return Verdict::Out(reason),
     };
+    // Automatic choice leaves out an agent that cannot ask, unless the job may do anything.
+    if !agent_named && !ctx.request.allow_all && !info.abilities.permission_requests {
+        return Verdict::Out(format!(
+            "{} cannot ask for permission, so it is not chosen automatically for this job.",
+            text::agent_name(kind),
+        ));
+    }
     let options = match ctx.model_options(kind, info, agent_named) {
         Ok(options) => options,
         Err(reason) => return Verdict::Out(reason),

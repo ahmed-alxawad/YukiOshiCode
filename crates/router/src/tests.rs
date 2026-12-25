@@ -22,7 +22,11 @@ fn agent(kind: AgentKind) -> AgentInfo {
         program: Some(PathBuf::from("/usr/bin/agent")),
         version: Some("1.0".to_string()),
         models: Vec::new(),
-        abilities: Abilities { output_schema: true, ..Abilities::default() },
+        abilities: Abilities {
+            output_schema: true,
+            permission_requests: true,
+            ..Abilities::default()
+        },
         problem: None,
     }
 }
@@ -500,6 +504,50 @@ fn a_report_dated_after_now_does_not_hide_the_newest_readable_one() {
     assert_eq!(plan.agent, AgentKind::Codex, "Claude is below its reserve");
 }
 
+fn cannot_ask(kind: AgentKind) -> AgentInfo {
+    AgentInfo {
+        abilities: Abilities { permission_requests: false, ..Abilities::default() },
+        ..agent(kind)
+    }
+}
+
+#[test]
+fn an_agent_that_cannot_ask_for_permission_is_not_chosen_automatically() {
+    // Antigravity has more quota, but it refuses jobs that must ask, so Codex is chosen.
+    let agents = [cannot_ask(AgentKind::Antigravity), agent(AgentKind::Codex)];
+    let usage = [five_hours(AgentKind::Antigravity, 90.0, 2), five_hours(AgentKind::Codex, 30.0, 2)];
+    let plan = plan(&request(AgentChoice::Auto), &agents, &usage).expect("a plan");
+    assert_eq!(plan.agent, AgentKind::Codex);
+    let antigravity = plan.others.iter().find(|other| other.agent == AgentKind::Antigravity);
+    let why = &antigravity.expect("listed").why_not;
+    assert!(why.contains("cannot ask for permission"), "{why}");
+}
+
+#[test]
+fn with_no_agent_left_the_refusal_says_why_an_agent_cannot_ask() {
+    let agents = [cannot_ask(AgentKind::Antigravity)];
+    let usage = [five_hours(AgentKind::Antigravity, 90.0, 2)];
+    let error = plan(&request(AgentChoice::Auto), &agents, &usage).expect_err("refused");
+    assert!(error.contains("Antigravity cannot ask for permission"), "{error}");
+}
+
+#[test]
+fn a_job_whose_policy_allows_everything_may_use_an_agent_that_cannot_ask() {
+    let agents = [cannot_ask(AgentKind::Antigravity)];
+    let usage = [five_hours(AgentKind::Antigravity, 90.0, 2)];
+    let request = PlanRequest { allow_all: true, ..request(AgentChoice::Auto) };
+    let plan = plan(&request, &agents, &usage).expect("a plan");
+    assert_eq!(plan.agent, AgentKind::Antigravity);
+}
+
+#[test]
+fn a_named_agent_that_cannot_ask_is_still_used_as_named() {
+    let agents = [cannot_ask(AgentKind::Antigravity)];
+    let usage = [five_hours(AgentKind::Antigravity, 90.0, 2)];
+    let plan = plan(&request(AgentChoice::Antigravity), &agents, &usage).expect("a plan");
+    assert_eq!(plan.agent, AgentKind::Antigravity);
+}
+
 #[test]
 fn equal_report_times_give_the_same_answer_in_any_order() {
     // Two reports at the same time: the one with less quota left is the more careful one, and
@@ -748,7 +796,11 @@ fn random_agent(rng: &mut Rng, kind: AgentKind, ids: &[&str]) -> AgentInfo {
         program: rng.chance(85).then(|| PathBuf::from("/usr/bin/agent")),
         version: None,
         models,
-        abilities: Abilities { output_schema: rng.chance(70), ..Abilities::default() },
+        abilities: Abilities {
+            output_schema: rng.chance(70),
+            permission_requests: true,
+            ..Abilities::default()
+        },
         problem: rng.chance(10).then(|| "Not signed in".to_string()),
     }
 }
