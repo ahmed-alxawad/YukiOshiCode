@@ -274,7 +274,7 @@ fn cases() -> Vec<Case> {
                 AgentKind::Claude,
                 None,
                 None,
-                "quota is unknown, counted as 50% left",
+                "quota that is unknown, counted as 50% left",
             ),
         },
         Case {
@@ -318,7 +318,7 @@ fn cases() -> Vec<Case> {
                 report(AgentKind::Claude, NOW, vec![window("5 hours", f32::NAN, None, Some(300))]),
                 report(AgentKind::Codex, NOW, vec![window("5 hours", 30.0, None, Some(300))]),
             ],
-            expect: Expect::Chose(AgentKind::Claude, None, None, "quota is unknown"),
+            expect: Expect::Chose(AgentKind::Claude, None, None, "quota that is unknown"),
         },
         Case {
             name: "a reserve that is not a number falls back to the default",
@@ -424,6 +424,30 @@ fn table_of_cases() {
             (Expect::Refused(_), Ok(plan)) => panic!("{}: chose {plan:?}", case.name),
         }
     }
+}
+
+#[test]
+fn an_alternative_with_unknown_quota_reads_as_a_sentence() {
+    let agents = [agent(AgentKind::Claude), agent(AgentKind::Codex)];
+    let usage = [
+        report(
+            AgentKind::Claude,
+            NOW - 2 * HOUR,
+            vec![window("5 hours", 0.0, Some(NOW - HOUR), Some(300))],
+        ),
+        five_hours(AgentKind::Codex, 80.0, 2),
+    ];
+    let plan = plan(&request(AgentChoice::Auto), &agents, &usage).expect("codex is usable");
+    let claude = plan
+        .others
+        .iter()
+        .find(|other| other.agent == AgentKind::Claude)
+        .expect("claude is listed");
+    assert!(
+        claude.why_not.starts_with("Has quota that is unknown, counted as 50% left,"),
+        "why not was {:?}",
+        claude.why_not
+    );
 }
 
 #[test]

@@ -53,7 +53,7 @@ pub fn until(now: Millis, at: Millis) -> String {
 pub fn quota_sentence(quota: &Quota, now: Millis) -> String {
     let state = &quota.scarcest;
     if !state.known {
-        return format!("its quota is unknown, counted as {}% left", percent(rules::MIDDLING));
+        return format!("quota that is unknown, counted as {}% left", percent(rules::MIDDLING));
     }
     let window =
         state.name.as_deref().map(|name| format!(" on its {name} window")).unwrap_or_default();
