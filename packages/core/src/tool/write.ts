@@ -11,6 +11,7 @@ import { Effect, Layer, Schema } from "effect"
 import { makeLocationNode } from "../effect/app-node"
 import { FileMutation } from "../file-mutation"
 import { LocationMutation } from "../location-mutation"
+import { GitWriteGuard } from "../git-write-guard"
 import { PermissionV2 } from "../permission"
 import { ToolRegistry } from "./registry"
 import { Tool } from "./tool"
@@ -68,6 +69,8 @@ const layer = Layer.effectDiscard(
                   callID: context.toolCallID,
                 }
                 const target = yield* mutation.resolve({ path: input.path, kind: "file" })
+                const refused = GitWriteGuard.refusal(target.canonical)
+                if (refused) return yield* new ToolFailure({ message: refused })
                 const external = target.externalDirectory
                 if (external)
                   yield* permission.assert({
@@ -85,7 +88,11 @@ const layer = Layer.effectDiscard(
                   source,
                 })
                 return yield* files.writeTextPreservingBom({ target, content: input.content })
-              }).pipe(Effect.mapError(() => new ToolFailure({ message: `Unable to write ${input.path}` }))),
+              }).pipe(
+                Effect.mapError((error) =>
+                  error instanceof ToolFailure ? error : new ToolFailure({ message: `Unable to write ${input.path}` }),
+                ),
+              ),
           }),
           "edit",
         ),

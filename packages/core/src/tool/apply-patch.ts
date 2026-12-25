@@ -9,6 +9,7 @@ import { FileMutation } from "../file-mutation"
 import { FSUtil } from "../fs-util"
 import { LocationMutation } from "../location-mutation"
 import { Patch } from "../patch"
+import { GitWriteGuard } from "../git-write-guard"
 import { PermissionV2 } from "../permission"
 import { ToolRegistry } from "./registry"
 import { Tool } from "./tool"
@@ -98,8 +99,12 @@ const layer = Layer.effectDiscard(
                 if (move) return yield* new ToolFailure({ message: "apply_patch moves are not supported yet" })
 
                 const targets: Array<{ readonly hunk: Patch.Hunk; readonly target: LocationMutation.Target }> = []
-                for (const hunk of hunks)
-                  targets.push({ hunk, target: yield* mutation.resolve({ path: hunk.path, kind: "file" }) })
+                for (const hunk of hunks) {
+                  const target = yield* mutation.resolve({ path: hunk.path, kind: "file" })
+                  const refused = GitWriteGuard.refusal(target.canonical)
+                  if (refused) return yield* new ToolFailure({ message: refused })
+                  targets.push({ hunk, target })
+                }
                 const externalDirectories = new Map<string, LocationMutation.ExternalDirectoryAuthorization>()
                 for (const { target } of targets) {
                   const external = target.externalDirectory

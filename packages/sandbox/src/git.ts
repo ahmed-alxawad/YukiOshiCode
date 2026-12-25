@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs"
 import path from "node:path"
+import { matches, resolve } from "./path"
 
 /**
  * A sandboxed command may write inside `.git`, so that committing, stashing and branching work. What
@@ -206,4 +207,53 @@ export function isGitControlPath(target: string) {
   if (rest.length === 0) return true
   if (rest[0] === "modules" || rest[0] === "worktrees") return rest.slice(2).some((part) => CONTROL.has(part))
   return CONTROL.has(rest[0]!)
+}
+
+/** The folders from a path up to the root of the file system, the path itself left out. */
+function parents(target: string) {
+  const found: Array<string> = []
+  for (let dir = path.dirname(target); dir !== found.at(-1); dir = path.dirname(dir)) found.push(dir)
+  return found
+}
+
+/** A git folder that is not called `.git`: a bare repository, or one that `.git` only links to. */
+function inGitFolder(target: string) {
+  return parents(target).some(
+    (dir) =>
+      CONTROL.has(path.relative(dir, target).split(path.sep)[0]!.toLowerCase()) &&
+      kind(path.join(dir, "HEAD")) === "file" &&
+      kind(path.join(dir, "objects")) === "directory",
+  )
+}
+
+/** Whether the target is, or lies in, a hooks folder or included file that a config names. */
+function namedByConfig(target: string, home: string) {
+  const globals = [path.join(home, ".gitconfig"), path.join(home, ".config", "git", "config")]
+  if (globals.some((file) => resolve(file) === target)) return true
+  const globalHooks = globals.flatMap((file) => values(read(file) ?? "", "hooksPath"))
+  return parents(target).some((checkout) => {
+    const entry = path.join(checkout, ".git")
+    const type = kind(entry)
+    if (!type) return false
+    const pointer = type === "file" ? read(entry)?.match(/^gitdir:\s*(.+?)\s*$/m)?.[1] : undefined
+    const dir = pointer ? path.resolve(checkout, pointer) : entry
+    const common = path.resolve(dir, read(path.join(dir, "commondir"))?.trim() ?? ".")
+    const config = read(path.join(common, "config")) ?? ""
+    const named = [
+      ...[...values(config, "hooksPath"), ...globalHooks].map((value) => expand(value, checkout, home)),
+      ...values(config, "path").map((value) => expand(value, common, home)),
+    ]
+    return named.some((place) => matches({ path: resolve(place), kind: "subtree" }, target))
+  })
+}
+
+/**
+ * Whether git runs programs named at this path: its config files, hooks and the files that lead to them.
+ * Both the path as written and where it really leads are judged, so a link does not get around it.
+ */
+export function gitRunsFrom(target: string, home: string) {
+  const real = resolve(target)
+  return (
+    isGitControlPath(path.resolve(target)) || isGitControlPath(real) || inGitFolder(real) || namedByConfig(real, home)
+  )
 }

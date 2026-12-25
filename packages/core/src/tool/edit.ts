@@ -14,6 +14,7 @@ import { makeLocationNode } from "../effect/app-node"
 import { FileMutation } from "../file-mutation"
 import { FSUtil } from "../fs-util"
 import { LocationMutation } from "../location-mutation"
+import { GitWriteGuard } from "../git-write-guard"
 import { PermissionV2 } from "../permission"
 import { ToolRegistry } from "./registry"
 import { Tool } from "./tool"
@@ -136,6 +137,8 @@ const layer = Layer.effectDiscard(
                 }
 
                 const target = yield* unableToEdit(mutation.resolve({ path: input.path, kind: "file" }))
+                const refused = GitWriteGuard.refusal(target.canonical)
+                if (refused) return yield* new ToolFailure({ message: refused })
                 const external = target.externalDirectory
                 if (external) {
                   yield* unableToEdit(

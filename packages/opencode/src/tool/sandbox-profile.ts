@@ -5,6 +5,7 @@
 import type { InstanceContext } from "../project/instance-context"
 import type { ConfigSandboxV1 } from "@yukioshi/core/v1/config/sandbox"
 import { ShellSandbox } from "@yukioshi/core/shell-sandbox"
+import { GitWriteGuard } from "@yukioshi/core/git-write-guard"
 import * as Sandbox from "@yukioshi/sandbox"
 import { Effect } from "effect"
 
@@ -18,21 +19,26 @@ export const sandboxState: (
 ) => Effect.Effect<State> = ShellSandbox.state
 
 /**
- * Validates that `filepath` is permitted by the active sandbox policy.
- *
- * If sandbox is not enabled in `cfg`, this is a no-op.
- * If sandbox is enabled, checks `filepath` against `profile.filesystem.allowWrite`
- * (and denyWrite / denyNames) using `Sandbox.assertWrite()`.
- * Fails with an Error if the path is outside the allowed sandbox write paths.
+ * Fails if a file tool may not write `filepath`. The places git runs programs from are refused under every
+ * setting. With `enabled: true` the tools are also held to the write boundary of shell commands. A sandbox
+ * that is only on by default leaves them to the permission rules, which the user answered for this write.
  */
 export function assertSandboxWrite(
   filepath: string,
   instance: InstanceContext,
   cfg: ConfigSandboxV1.Info | undefined,
 ): Effect.Effect<void> {
-  if (!cfg?.enabled) return Effect.void
-  // The file tools have no reason to write into `.git` at all. Shell commands may, so that git works.
-  const shell = sandboxProfile(instance, cfg)
+  return Effect.gen(function* () {
+    const state = yield* sandboxState(instance, cfg)
+    if (state.kind === "on" && state.required) yield* assertBoundary(filepath, state.profile)
+
+    const refusal = GitWriteGuard.refusal(filepath)
+    if (refusal) return yield* Effect.die(new Error(refusal))
+  })
+}
+
+function assertBoundary(filepath: string, shell: Sandbox.Profile) {
+  // Under the required sandbox the file tools have no reason to write into `.git` at all.
   const profile = { ...shell, filesystem: { ...shell.filesystem, denyNames: [".git"] } }
   return Sandbox.run(profile, Sandbox.assertWrite(filepath)).pipe(
     Effect.mapError((err) => {

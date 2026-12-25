@@ -435,4 +435,28 @@ describe("ApplyPatchTool", () => {
       (tmp) => Effect.promise(() => tmp[Symbol.asyncDispose]()),
     ),
   )
+
+  it.live("never writes where git runs programs from", () =>
+    Effect.acquireUseRelease(
+      Effect.promise(() => tmpdir()),
+      (tmp) => {
+        reset()
+        const config = path.join(tmp.path, ".git", "config")
+        return Effect.promise(async () => {
+          await fs.mkdir(path.dirname(config))
+          await fs.writeFile(config, "before\n")
+        }).pipe(
+          Effect.andThen(withTool(tmp.path, (registry) => settleTool(registry, call("*** Begin Patch\n*** Delete File: .git/config\n*** End Patch")))),
+          Effect.andThen((settled) =>
+            Effect.gen(function* () {
+              expect(JSON.stringify(settled.result)).toContain("git runs programs")
+              expect(yield* Effect.promise(() => fs.readFile(config, "utf8"))).toBe("before\n")
+              expect(assertions).toEqual([])
+            }),
+          ),
+        )
+      },
+      (tmp) => Effect.promise(() => tmp[Symbol.asyncDispose]()),
+    ),
+  )
 })

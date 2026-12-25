@@ -8,7 +8,8 @@ function code(cause: unknown) {
   return typeof cause.code === "string" ? cause.code : undefined
 }
 
-function resolve(input: string, seen = new Set<string>()) {
+/** The real path of something that may not exist yet. */
+export function resolve(input: string, seen = new Set<string>()): string {
   const target = path.resolve(input)
   if (seen.has(target)) throw Object.assign(new Error("Symlink cycle"), { code: "ELOOP" })
   seen.add(target)

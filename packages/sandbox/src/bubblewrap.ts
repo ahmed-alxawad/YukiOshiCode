@@ -161,10 +161,12 @@ function protectedPaths(profile: Profile, allow: ReadonlyArray<PathRule>) {
   return [...found].sort((a, b) => a.length - b.length)
 }
 
-// Unix sockets reach the host no matter which network namespace the command runs in, because they
-// are addressed through the filesystem. A command that can connect to the session bus, the systemd
-// user manager, the Docker socket, an SSH agent or tmux can have the host run anything outside the
-// sandbox, and a host resolver socket is a way out when the network is denied. These are hidden.
+// Unix sockets with a path reach the host no matter which network namespace the command runs in,
+// because they are addressed through the filesystem. A command that can connect to the session bus,
+// the systemd user manager, the Docker socket, an SSH agent or tmux can have the host run anything
+// outside the sandbox, and a host resolver socket is a way out when the network is denied. These are
+// hidden. Abstract sockets have no path: they belong to the network namespace, so hiding does not
+// reach them, and with the network allowed they stay open.
 const runDirectories = ["/run/user", "/run/dbus", "/run/podman", "/run/containerd", "/run/libvirt", "/run/nscd"]
 const runSockets = ["/run/docker.sock", "/run/containerd/containerd.sock", "/run/snapd.socket", "/run/snapd-snap.socket"]
 const tmpDirectories = /^(\.X11-unix|\.ICE-unix|ssh-.*|tmux-.*|dbus-.*|gpg-.*|\.dbus.*)$/
