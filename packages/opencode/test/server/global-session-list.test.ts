@@ -1,7 +1,7 @@
 import { describe, expect } from "bun:test"
 import { LayerNode } from "@yukioshi/core/effect/layer-node"
 import { SessionProjector } from "@yukioshi/core/session/projector"
-import { Deferred, Effect, Layer } from "effect"
+import { Deferred, Effect } from "effect"
 import { Project } from "@/project/project"
 import { Session as SessionNs } from "@/session/session"
 import { CrossSpawnSpawner } from "@yukioshi/core/cross-spawn-spawner"
