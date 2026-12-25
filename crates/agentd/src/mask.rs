@@ -141,12 +141,14 @@ impl<S: Store> MaskingStore<S> {
     fn inside_key(&self, job: &str, line: &str) -> bool {
         let Ok(mut open) = self.in_key.lock() else { return true };
         let was_open = open.contains(job);
-        let begin = line.rfind("-----BEGIN ").filter(|at| line[*at..].contains("PRIVATE KEY"));
-        let end = line.rfind("-----END ");
-        if begin > end {
-            open.insert(job.to_owned());
-        } else if end.is_some() {
-            open.remove(job);
+        // A header counts only at the start of a row: prose that quotes one must not hide the
+        // rest of the job.
+        for row in line.lines().map(str::trim_start) {
+            if row.starts_with("-----BEGIN ") && row.contains("PRIVATE KEY") {
+                open.insert(job.to_owned());
+            } else if row.starts_with("-----END ") {
+                open.remove(job);
+            }
         }
         was_open
     }
@@ -281,6 +283,41 @@ mod tests {
         }
         let written = kept.0.lock().unwrap().join("\n");
         assert!(!written.contains("c2VjcmV0") && written.contains("after"), "{written}");
+    }
+
+    fn append_chunks(store: &MaskingStore<Kept>, job: &str, chunks: &[&str]) {
+        for (seq, chunk) in chunks.iter().enumerate() {
+            let body = EventBody::Text { delta: (*chunk).into() };
+            let event =
+                Event { seq: seq as u64, job: job.into(), time: 0, parent_tool: None, body };
+            store.append(&event).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_key_body_in_the_header_chunk_never_reaches_the_store() {
+        let kept = Kept::default();
+        let store = MaskingStore::new(kept.clone(), Arc::new(Masker::new().unwrap()));
+        append_chunks(
+            &store,
+            "j",
+            &["-----BEGIN PRIVATE KEY-----\nc2VjcmV0\n", "-----END PRIVATE KEY-----\n"],
+        );
+        let written = kept.0.lock().unwrap().join("\n");
+        assert!(!written.contains("c2VjcmV0"), "{written}");
+    }
+
+    #[test]
+    fn a_header_mentioned_in_prose_does_not_hide_the_rest_of_the_job() {
+        let kept = Kept::default();
+        let store = MaskingStore::new(kept.clone(), Arc::new(Masker::new().unwrap()));
+        append_chunks(
+            &store,
+            "j",
+            &["Use the -----BEGIN PRIVATE KEY----- header.\n", "The next answer stays.\n"],
+        );
+        let written = kept.0.lock().unwrap().join("\n");
+        assert!(written.contains("The next answer stays."), "{written}");
     }
 
     #[test]

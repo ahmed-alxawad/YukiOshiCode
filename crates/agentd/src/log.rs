@@ -23,7 +23,17 @@ struct LogFile {
 
 impl LogFile {
     fn open(path: PathBuf, limit: u64) -> io::Result<Self> {
-        let file = OpenOptions::new().create(true).append(true).open(&path)?;
+        let mut options = OpenOptions::new();
+        options.create(true).append(true);
+        // Windows renames a file only when every open handle allows it, and this one is renamed
+        // while it is open.
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            const READ_WRITE_DELETE: u32 = 0x1 | 0x2 | 0x4;
+            options.share_mode(READ_WRITE_DELETE);
+        }
+        let file = options.open(&path)?;
         let size = file.metadata()?.len();
         Ok(Self { path, file, size, limit })
     }
