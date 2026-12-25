@@ -2048,15 +2048,14 @@ const layer = Layer.effect(
         if (existing) return existing
 
         const customFetch = options["fetch"]
-        delete options["chunkTimeout"]
-        delete options["headerTimeout"]
-
         const rotation =
           s.rotateKeys && apiKeys.length > 1 && options["apiKey"] === apiKeys[0]
             ? KeyRotation.rotate(apiKeys, (input, init) => (customFetch ?? fetch)(input, init))
             : undefined
 
         options["fetch"] = timeoutFetch(options, model.providerID, rotation?.fetch)
+        delete options["chunkTimeout"]
+        delete options["headerTimeout"]
 
         const bundledLoader = BUNDLED_PROVIDERS[model.api.npm]
         if (bundledLoader) {
