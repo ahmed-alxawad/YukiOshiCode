@@ -40,7 +40,8 @@ export const Request = Schema.Union([
   }),
   Schema.Struct({ action: Schema.Literal("stop"), job: Job }),
   Schema.Struct({ action: Schema.Literal("resume"), job: Job, text: Schema.optional(Text) }),
-  Schema.Struct({ action: Schema.Literal("status"), job: Job }),
+  // Without a job, the jobs of this project.
+  Schema.Struct({ action: Schema.Literal("status"), job: Schema.optional(Job) }),
   Schema.Struct({ action: Schema.Literal("result"), job: Job }),
   Schema.Struct({
     action: Schema.Literal("wait"),

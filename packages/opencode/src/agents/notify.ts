@@ -7,6 +7,9 @@ export interface Notice {
   readonly variant: "info" | "warning"
 }
 
+const RETRY_MS = 2_000
+const MAX_FAILURES = 5
+
 /** What the user is told about one event of a job, or nothing when the event is routine. */
 export function noticeFor(job: string, event: Event): Notice | undefined {
   if (event.type === "request") {
@@ -14,6 +17,13 @@ export function noticeFor(job: string, event: Event): Notice | undefined {
       title: "Agent needs an answer",
       message: `Job ${job}: ${event.title}. Answer with: yukioshi agents answer ${job} ${event.id} allow|deny|reply`,
       variant: "warning",
+    }
+  }
+  if (event.type === "state" && event.state === "idle") {
+    return {
+      title: "Agent finished its turn",
+      message: `Job ${job} waits for your next message. See the result with: yukioshi agents result ${job}`,
+      variant: "info",
     }
   }
   if (event.type === "state" && isFinal(event.state)) {
@@ -30,22 +40,32 @@ function isFinal(state: string) {
   return state === "done" || state === "failed" || state === "stopped"
 }
 
-/** Follows one job until it ends, telling the user about each notice. Ends when the signal aborts. */
+/**
+ * Follows one job from `after` until it ends. Returns the number of the last event it saw, and whether
+ * the job ended. The stream may stop early when the backend restarts, so the caller asks again.
+ */
 export async function followJob(options: {
   readonly client: AgentsClient
   readonly job: string
   readonly after: number
   readonly signal: AbortSignal
   readonly notify: (notice: Notice) => void
-}): Promise<void> {
-  for await (const event of options.client.events({ after: options.after, jobs: [options.job], signal: options.signal })) {
+}): Promise<{ readonly after: number; readonly ended: boolean }> {
+  let after = options.after
+  const events = options.client.events({ after, jobs: [options.job], signal: options.signal })
+  for await (const event of events) {
+    after = Math.max(after, event.seq)
     const notice = noticeFor(options.job, event)
     if (notice) options.notify(notice)
-    if (event.type === "state" && isFinal(event.state)) return
+    if (event.type === "state" && isFinal(event.state)) return { after, ended: true }
   }
+  return { after, ended: false }
 }
 
-/** Starts following a job in the background, with its own connection. Errors go to `onError`. */
+/**
+ * Follows a job in the background until it ends, with a connection of its own. A lost connection is
+ * opened again from the last event seen; after several failures in a row, `onError` gets the last one.
+ */
 export function followInBackground(options: {
   readonly job: string
   readonly after: number
@@ -53,12 +73,42 @@ export function followInBackground(options: {
   readonly onError: (error: unknown) => void
 }): AbortController {
   const controller = new AbortController()
-  openClient({ signal: controller.signal })
-    .then((client) =>
-      followJob({ ...options, client, signal: controller.signal }).finally(() => client.close()),
-    )
-    .catch((error: unknown) => {
-      if (!controller.signal.aborted) options.onError(error)
-    })
+  void follow({ ...options, signal: controller.signal })
   return controller
+}
+
+async function follow(options: {
+  readonly job: string
+  readonly after: number
+  readonly signal: AbortSignal
+  readonly notify: (notice: Notice) => void
+  readonly onError: (error: unknown) => void
+}): Promise<void> {
+  let after = options.after
+  let failures = 0
+  while (!options.signal.aborted) {
+    try {
+      const client = await openClient({ signal: options.signal })
+      const progress = await followJob({ ...options, client, after }).finally(() => client.close())
+      after = progress.after
+      if (progress.ended) return
+      failures = 0
+      await sleep(RETRY_MS, options.signal)
+    } catch (error) {
+      if (options.signal.aborted) return
+      failures += 1
+      if (failures >= MAX_FAILURES) return options.onError(error)
+      await sleep(RETRY_MS, options.signal)
+    }
+  }
+}
+
+function sleep(ms: number, signal: AbortSignal) {
+  return new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, ms)
+    signal.addEventListener("abort", () => {
+      clearTimeout(timer)
+      resolve()
+    }, { once: true })
+  })
 }

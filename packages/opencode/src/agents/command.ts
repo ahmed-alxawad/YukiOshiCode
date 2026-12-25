@@ -4,8 +4,7 @@ import type { AgentInfo, JobInfo, JobResult, Plan, UsageReport } from "@yukioshi
 import { Agent } from "@/agent/agent"
 import { Config } from "@/config/config"
 import { InstanceState } from "@/effect/instance-state"
-import { effectCmd, fail } from "../cli/effect-cmd"
-import { UI } from "../cli/ui"
+import { CliError, effectCmd, fail } from "../cli/effect-cmd"
 import { openClient } from "./client"
 import * as Format from "./format"
 import { policyFor } from "./policy"
@@ -110,22 +109,14 @@ export const AgentsCommand = effectCmd({
 
     const agent = yield* Agent.Service
     const directory = yield* InstanceState.directory
-    const client = yield* Effect.promise(() => openClient())
-    const context: RunContext = { client, directory, settings: settings.value, policyFor: () => cliPolicy(agent) }
-    try {
-      if (args.stdin) return yield* Effect.promise(() => runStdin(context))
-      const action = args.action as Action | undefined
-      if (!action || !ACTIONS.includes(action)) {
-        return yield* fail(`Name one action: ${ACTIONS.join(", ")}.`)
-      }
-      const request = yield* parseRequest(toRequest(action, (args.args ?? []).map(String), args)).pipe(
-        Effect.catch((error) => fail(error.message)),
-      )
-      const result = yield* run(context, request).pipe(Effect.catch((error) => fail(error.message)))
-      UI.println(args.json ? JSON.stringify(result, null, 2) : render(request.action, result))
-    } finally {
-      yield* Effect.promise(() => client.close())
-    }
+    return yield* Effect.acquireUseRelease(
+      connect(),
+      (client) => {
+        const context: RunContext = { client, directory, settings: settings.value, policyFor: () => cliPolicy(agent) }
+        return args.stdin ? Effect.promise(() => runStdin(context)) : runAction(context, args)
+      },
+      (client) => Effect.promise(() => client.close()).pipe(Effect.ignore),
+    )
   }),
 })
 
@@ -136,6 +127,25 @@ function cliPolicy(agent: Agent.Interface) {
     const info = yield* agent.get(yield* agent.defaultAgent())
     return policyFor(info.permission, "manual")
   }).pipe(Effect.mapError((error) => new Error(String(error))))
+}
+
+function connect() {
+  return Effect.tryPromise({
+    try: () => openClient(),
+    catch: (error) => new CliError({ message: `Could not reach the agent backend: ${error instanceof Error ? error.message : String(error)}` }),
+  })
+}
+
+function runAction(context: RunContext, args: { readonly action?: string; readonly args?: readonly (string | number)[]; readonly json: boolean } & Flags) {
+  return Effect.gen(function* () {
+    const action = args.action as Action | undefined
+    if (!action || !ACTIONS.includes(action)) return yield* fail(`Name one action: ${ACTIONS.join(", ")}.`)
+    const request = yield* parseRequest(toRequest(action, (args.args ?? []).map(String), args)).pipe(
+      Effect.catch((error) => fail(error.message)),
+    )
+    const result = yield* run(context, request).pipe(Effect.catch((error) => fail(error.message)))
+    process.stdout.write(`${args.json ? JSON.stringify(result, null, 2) : render(request.action, result)}\n`)
+  })
 }
 
 function render(action: string, result: unknown): string {

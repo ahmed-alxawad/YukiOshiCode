@@ -1,5 +1,5 @@
 import { Effect } from "effect"
-import type { AgentsClient, Answer, PlanRequest, Policy } from "@yukioshi/agents"
+import type { AgentsClient, Answer, JobInfo, PlanRequest, Policy } from "@yukioshi/agents"
 import * as Actions from "./actions"
 import { inProject, startSpec } from "./job"
 import type { Request } from "./request"
@@ -43,6 +43,7 @@ export function run(context: RunContext, request: Request): Effect.Effect<unknow
       case "resume":
         return yield* promise(Actions.resume(context.client, yield* ownJob(context, request.job), request.text))
       case "status":
+        if (request.job === undefined) return yield* projectJobs(context)
         return yield* promise(Actions.status(context.client, yield* ownJob(context, request.job)))
       case "result":
         return yield* promise(Actions.result(context.client, yield* ownJob(context, request.job)))
@@ -72,6 +73,12 @@ function ownJob(context: RunContext, job: string): Effect.Effect<string, Error> 
         ? Effect.succeed(job)
         : Effect.fail(new Error(`No job ${job} in this project.`)),
     ),
+  )
+}
+
+function projectJobs(context: RunContext): Effect.Effect<JobInfo[], Error> {
+  return promise(Actions.jobs(context.client)).pipe(
+    Effect.map((jobs) => jobs.filter((job) => inProject(job, context.directory))),
   )
 }
 

@@ -36,6 +36,10 @@ export function status(client: AgentsClient, job: string): Promise<JobInfo> {
   return client.call("job.get", { job })
 }
 
+export function jobs(client: AgentsClient): Promise<JobInfo[]> {
+  return client.call("job.list", {})
+}
+
 export function result(client: AgentsClient, job: string) {
   return client.call("job.result", { job })
 }

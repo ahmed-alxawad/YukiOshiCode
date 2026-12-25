@@ -1,5 +1,5 @@
 import { Effect, Schema } from "effect"
-import type { Policy } from "@yukioshi/agents"
+import type { AgentsClient, Policy } from "@yukioshi/agents"
 import { Agent } from "@/agent/agent"
 import { Config } from "@/config/config"
 import { EffectBridge } from "@/effect/bridge"
@@ -13,7 +13,7 @@ import * as Truncate from "@/tool/truncate"
 import { openClient } from "./client"
 import { followInBackground, type Notice } from "./notify"
 import { policyFor } from "./policy"
-import { run as dispatch } from "./run"
+import { run as dispatch, type RunContext } from "./run"
 import { parseRequest, type Request } from "./request"
 import { parseSettings } from "./settings"
 import DESCRIPTION from "./tool.txt"
@@ -21,7 +21,7 @@ import DESCRIPTION from "./tool.txt"
 export const Parameters = Schema.Struct({
   action: Schema.Literals(["start", "send", "wait", "read", "stop"]).annotate({
     description:
-      "start: begin a job and get its id at once. send: give a running job a message. wait: return when a job needs an answer or has ended, or after seconds. read: state and result of a job. stop: end a job.",
+      "start: begin a job and get its id at once. send: give a running job a message. wait: return when a job needs an answer or has ended, or after seconds. read: state, requests and result of a job. stop: end a job.",
   }),
   prompt: Schema.optional(Schema.String).annotate({
     description: "The task for start, or the message for send.",
@@ -53,29 +53,38 @@ function required(value: string | undefined, name: string): Effect.Effect<string
   return Effect.fail(new Error(`The agents tool needs ${name} for this action.`))
 }
 
-/** The request the action stands for. The model cannot give answers, policies or folders. */
-function requestOf(params: Parameters): Effect.Effect<Request, Error> {
+/** The requests the action stands for. The model cannot give answers, policies or folders. */
+function requestsOf(params: Parameters): Effect.Effect<Request[], Error> {
   switch (params.action) {
     case "start":
       return required(params.prompt, "prompt").pipe(
         Effect.flatMap((prompt) =>
           parseRequest({ action: "start", prompt, agent: params.agent, title: params.title, worktree: params.worktree }),
         ),
+        Effect.map((request) => [request]),
       )
     case "send":
       return Effect.all([required(params.job, "job"), required(params.prompt, "prompt")]).pipe(
         Effect.flatMap(([job, text]) => parseRequest({ action: "send", job, text, mode: params.mode })),
+        Effect.map((request) => [request]),
       )
     case "wait":
       return parseRequest({
         action: "wait",
         jobs: params.jobs ?? [],
         seconds: Math.min(params.seconds ?? DEFAULT_WAIT_SECONDS, MAX_WAIT_SECONDS),
-      })
+      }).pipe(Effect.map((request) => [request]))
     case "read":
-      return required(params.job, "job").pipe(Effect.flatMap((job) => parseRequest({ action: "status", job })))
+      return required(params.job, "job").pipe(
+        Effect.flatMap((job) =>
+          Effect.all([parseRequest({ action: "status", job }), parseRequest({ action: "result", job })]),
+        ),
+      )
     case "stop":
-      return required(params.job, "job").pipe(Effect.flatMap((job) => parseRequest({ action: "stop", job })))
+      return required(params.job, "job").pipe(
+        Effect.flatMap((job) => parseRequest({ action: "stop", job })),
+        Effect.map((request) => [request]),
+      )
   }
 }
 
@@ -95,7 +104,15 @@ export const AgentsTool = Tool.define(
     const permission = yield* Permission.Service
     const truncate = yield* Truncate.Service
     const events = yield* EventV2Bridge.Service
-    const bridge = yield* EffectBridge.make()
+
+    // One follower per job this tool started. They end with their job, or with the instance.
+    const followers = new Map<string, AbortController>()
+    yield* Effect.addFinalizer(() =>
+      Effect.sync(() => {
+        for (const follower of followers.values()) follower.abort()
+        followers.clear()
+      }),
+    )
 
     const toast = (notice: Notice) =>
       events
@@ -114,11 +131,17 @@ export const AgentsTool = Tool.define(
         return policyFor(rules, mode)
       })
 
+    const connect = (signal: AbortSignal) =>
+      Effect.tryPromise({
+        try: () => openClient({ signal }),
+        catch: (error) => new Error(`Could not reach the agent backend: ${error instanceof Error ? error.message : String(error)}`),
+      })
+
     const execute = Effect.fn("AgentsTool.execute")(function* (params: Parameters, ctx: Tool.Context) {
       const cfgInfo = yield* config.get()
-      const parsed = parseSettings(cfgInfo.agents)
-      if (!parsed.ok) return yield* Effect.fail(new Error(parsed.message))
-      const request = yield* requestOf(params)
+      const settings = parseSettings(cfgInfo.agents)
+      if (!settings.ok) return yield* Effect.fail(new Error(settings.message))
+      const requests = yield* requestsOf(params)
       const ask = askFor(params)
       if (ask) {
         yield* ctx.ask({
@@ -129,32 +152,33 @@ export const AgentsTool = Tool.define(
         })
       }
       const ins = yield* InstanceState.context
-      const client = yield* Effect.tryPromise({
-        try: () => openClient({ signal: ctx.abort }),
-        catch: (error) => (error instanceof Error ? error : new Error(String(error))),
+      const bridge = yield* EffectBridge.make()
+      const notify = (notice: Notice) => void bridge.promise(toast(notice))
+      const context = (client: AgentsClient): RunContext => ({
+        client,
+        directory: ins.directory,
+        settings: settings.value,
+        signal: ctx.abort,
+        policyFor: () => policyOf(ctx),
+        started: (job, after) => {
+          followers.get(job)?.abort()
+          followers.set(
+            job,
+            followInBackground({
+              job,
+              after,
+              notify,
+              onError: (error) => void bridge.promise(Effect.logWarning("agents: following a job failed", { error })),
+            }),
+          )
+        },
       })
-      try {
-        const output = yield* dispatch(
-          {
-            client,
-            directory: ins.directory,
-            settings: parsed.value,
-            signal: ctx.abort,
-            policyFor: () => policyOf(ctx),
-            started: (job, after) =>
-              followInBackground({
-                job,
-                after,
-                notify: (notice) => void bridge.promise(toast(notice)),
-                onError: (error) => void bridge.promise(Effect.logWarning("agents: following a job failed", { error })),
-              }),
-          },
-          request,
-        )
-        return yield* format(ctx, params, output)
-      } finally {
-        yield* Effect.promise(() => client.close())
-      }
+      const outputs = yield* Effect.acquireUseRelease(
+        connect(ctx.abort),
+        (client) => Effect.forEach(requests, (request) => dispatch(context(client), request)),
+        (client) => Effect.promise(() => client.close()).pipe(Effect.ignore),
+      )
+      return yield* format(ctx, params, outputs.length === 1 ? outputs[0] : outputs)
     })
 
     const format = (ctx: Tool.Context, params: Parameters, value: unknown) =>
