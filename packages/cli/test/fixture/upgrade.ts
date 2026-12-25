@@ -22,17 +22,16 @@ await Effect.runPromise(
           record("method")
           return Updater.methods.find((method) => method === (process.env.UPGRADE_TEST_METHOD ?? "npm"))
         }),
+      // The handler must refuse before either of these runs, so the tests fail if one of them is called.
       latest: (method) =>
         Effect.suspend(() => {
           record({ latest: method })
-          return process.env.UPGRADE_TEST_LATEST_ERROR
-            ? Effect.fail(new Error("Update check failed"))
-            : Effect.succeed("0.0.0-beta-new")
+          return Effect.succeed("0.0.0-beta-new")
         }),
       upgrade: (method, version) =>
         Effect.suspend(() => {
           record({ method, version })
-          return process.env.UPGRADE_TEST_INSTALL_ERROR ? Effect.fail(new Error("Permission denied")) : Effect.void
+          return Effect.void
         }),
     }),
     Effect.provide(NodeServices.layer),

@@ -1,10 +1,9 @@
-import { intro, log, outro, spinner } from "@clack/prompts"
+import { intro, log } from "@clack/prompts"
 import { Effect, Option } from "effect"
 import { Commands } from "../commands"
 import { Runtime } from "../../framework/runtime"
 import { Updater } from "../../services/updater"
 import { handlePromptErrors } from "../../ui/prompt"
-import { YUKIOSHI_VERSION } from "../../version"
 import { stripVTControlCharacters } from "node:util"
 
 export default Runtime.handler(
@@ -21,22 +20,7 @@ export default Runtime.handler(
         )
 
       log.info(`Using method: ${method}`)
-      const target = Option.getOrUndefined(input.target) ?? (yield* updater.latest(method))
-      const version = target.trim().replace(/^v/, "")
-      if (version === YUKIOSHI_VERSION) {
-        log.warn(`YukiOshi upgrade skipped: ${version} is already installed`)
-        outro("Done")
-        return
-      }
-
-      log.info(`From ${YUKIOSHI_VERSION} → ${version}`)
-      const progress = spinner()
-      progress.start("Upgrading...")
-      yield* updater.upgrade(method, target).pipe(
-        Effect.tap(() => Effect.sync(() => progress.stop("Upgrade complete"))),
-        Effect.tapCause(() => Effect.sync(() => progress.stop("Upgrade failed", 1))),
-      )
-      outro("Done")
+      return yield* Effect.fail(Updater.installerUnavailable())
     },
     (effect) =>
       handlePromptErrors(

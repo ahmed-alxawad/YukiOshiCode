@@ -1,6 +1,5 @@
 import { Global } from "@yukioshi/util/global"
 import { AppProcess } from "@yukioshi/util/process"
-import { EffectFlock } from "@yukioshi/util/effect-flock"
 import { YUKIOSHI_ARTIFACT, YUKIOSHI_CHANNEL, YUKIOSHI_LOCAL, YUKIOSHI_VERSION } from "../version"
 import { Context, Duration, Effect, FileSystem, Layer, Option, Ref, Schema } from "effect"
 import { ChildProcess } from "effect/process"
@@ -44,19 +43,14 @@ export class UpgradeError extends Error {
 const decodeVpPackages = Schema.decodeUnknownOption(
   Schema.fromJsonString(Schema.Array(Schema.Struct({ name: Schema.String }))),
 )
-const decodeManifestVersion = Schema.decodeUnknownOption(
-  Schema.fromJsonString(Schema.Struct({ version: Schema.String })),
-)
 
-const installNames: Record<Method, string> = {
-  curl: "The YukiOshi installer",
-  npm: "npm",
-  pnpm: "pnpm",
-  bun: "Bun",
-  yarn: "Yarn",
-  vp: "Vite+",
-  brew: "Homebrew",
-  winget: "WinGet",
+// Installers and packages of OpenCode are never run, so every update is refused for now.
+export function installerUnavailable() {
+  return new UpgradeError({
+    title: "YukiOshi cannot upgrade itself yet",
+    detail: "YukiOshi has no release channel of its own yet, so this copy is not updated.",
+    retry: "Download the new YukiOshi release, replace this copy by hand, then run yukioshi --version.",
+  })
 }
 
 const wingetPackage = "Anomaly.YukiOshi"
@@ -145,7 +139,6 @@ const make = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem
   const global = yield* Global.Service
   const appProcess = yield* AppProcess.Service
-  const flock = yield* EffectFlock.Service
   const installedVersion = yield* Ref.make(YUKIOSHI_VERSION)
   const channel = YUKIOSHI_CHANNEL.replace(/[^a-zA-Z0-9._-]/g, "-")
   const executable = yield* fs.realPath(process.execPath).pipe(Effect.orElseSucceed(() => process.execPath))
@@ -234,22 +227,6 @@ const make = Effect.gen(function* () {
     process.platform === "win32" ? "yukioshi.exe" : "yukioshi",
   )
   const curlBinary = yield* fs.realPath(curlPath).pipe(Effect.orElseSucceed(() => curlPath))
-
-  // On Windows a bare `bash` may be the WSL launcher, which cannot run the installer against Windows paths.
-  const installerBash = Effect.fnUntraced(function* () {
-    if (process.platform !== "win32") return "bash"
-    if (process.env.YUKIOSHI_GIT_BASH_PATH) return process.env.YUKIOSHI_GIT_BASH_PATH
-    const git = yield* exec(["git", "--exec-path"]).pipe(Effect.orElseSucceed(() => undefined))
-    const bash = git?.code === 0 ? path.resolve(git.stdout.trim(), "..", "..", "..", "bin", "bash.exe") : undefined
-    if (bash && (yield* fs.exists(bash).pipe(Effect.orElseSucceed(() => false)))) return bash
-    return yield* Effect.fail(
-      new UpgradeError({
-        title: "Git Bash is required to update YukiOshi",
-        detail: "The YukiOshi installer runs with Git Bash on Windows, and it was not found.",
-        retry: "Install Git for Windows or set YUKIOSHI_GIT_BASH_PATH, then run yukioshi upgrade again.",
-      }),
-    )
-  })
 
   const method = Effect.fnUntraced(function* () {
     if (executable === curlBinary) return "curl"
@@ -423,14 +400,9 @@ const make = Effect.gen(function* () {
     return managedError(installedOwner, `${data.package}@${input?.trim().replace(/^v/, "") ?? data.version}`)
   })
 
-  const temporaryDirectory = (prefix: string) =>
-    Effect.acquireRelease(fs.makeTempDirectory({ directory: global.cache, prefix }), (directory) =>
-      fs.remove(directory, { recursive: true, force: true }).pipe(Effect.ignore),
-    )
-
-  // On Windows the installer must delete or replace the running binary, which only works
-  // while another link to it exists (see RetainedImage). Upgrades keep that link in the
-  // cache; uninstall has already removed the cache, so it uses the temporary directory.
+  // On Windows the package manager must delete or replace the running binary, which only works
+  // while another link to it exists (see RetainedImage). Uninstall has already removed the cache,
+  // so it keeps that link in the temporary directory.
   const retaining = <A, E, R>(method: Method, effect: Effect.Effect<A, E, R>, directory = global.cache) => {
     if (process.platform !== "win32" || method === "brew") return effect
     // Only the installed binary is at stake; source checkouts run inside bun or node.
@@ -446,162 +418,11 @@ const make = Effect.gen(function* () {
     )
   }
 
-  const runUpgrade = (input: {
-    readonly method: Method
-    readonly command: string[]
-    readonly displayCommand?: string[]
-    readonly title?: string
-    readonly retry?: string
-  }) => {
-    const failure = (detail: string, cause?: unknown) =>
-      new UpgradeError(
-        {
-          title: input.title ?? `${installNames[input.method]} could not install YukiOshi`,
-          detail,
-          command: (input.displayCommand ?? input.command).join(" "),
-          retry: input.retry ?? "Fix the issue above, then run yukioshi upgrade again.",
-        },
-        cause === undefined ? undefined : { cause },
-      )
-    return exec(input.command, "5 minutes").pipe(
-      Effect.flatMap((result) =>
-        result.code === 0 ? Effect.succeed(result) : Effect.fail(failure(resultDetail(result))),
-      ),
-      Effect.mapError((cause) =>
-        cause instanceof UpgradeError
-          ? cause
-          : failure(
-              cause instanceof AppProcess.AppProcessError && cause.stderr === undefined && cause.cause === undefined
-                ? `Failed to update with ${input.method}`
-                : errorDetail(cause),
-              cause,
-            ),
-      ),
-    )
-  }
-
-  const upgrade = Effect.fnUntraced(function* (method: Method, input: string) {
+  // Installs take their package and installer from OpenCode's release server, so YukiOshi does not run
+  // them. Until it has a release channel of its own, the version is checked and the install is refused.
+  const upgrade = Effect.fnUntraced(function* (_method: Method, input: string) {
     if (!parseReleaseVersion(input)) return yield* Effect.fail(new Error(`Invalid version: ${input}`))
-    const version = input.trim().replace(/^v/, "")
-    const packageName =
-      method === "winget"
-        ? wingetPackage
-        : method === "brew" && installedFormula === "opencode"
-          ? "opencode"
-          : (yield* release(method)).package
-    const target = `${packageName}@${version}`
-    if (installedPackage && packageName !== installedPackage && (method === "pnpm" || method === "yarn")) {
-      return yield* Effect.fail(new Error(`Reinstall ${target} with ${method} to migrate from ${installedPackage}.`))
-    }
-    const commands: Record<Exclude<Method, "bun" | "curl" | "brew" | "winget">, string[]> = {
-      // Keep the old package: uninstalling it can unlink the replacement command.
-      npm: [
-        npm,
-        "install",
-        "--global",
-        ...npmPrefixArgs,
-        `--allow-scripts=${packageName}`,
-        ...((YUKIOSHI_ARTIFACT === "cli" && !installedPackage?.endsWith("/cli-node")) ||
-        (installedPackage && packageName !== installedPackage)
-          ? ["--force"]
-          : []),
-        target,
-      ],
-      pnpm: ["pnpm", "add", "--global", `--allow-build=${packageName}`, target],
-      yarn: ["yarn", "global", "add", target],
-      vp:
-        installedPackage && packageName !== installedPackage
-          ? ["vp", "install", "-g", "--force", target]
-          : ["vp", "update", "-g", target],
-    }
-    yield* Effect.scoped(
-      Effect.gen(function* () {
-        // Other YukiOshi processes may be installing at the same time. Wait longer than the
-        // slowest install (curl runs two 5-minute commands).
-        yield* flock.acquire("cli-upgrade", undefined, { timeoutMs: Duration.toMillis("15 minutes") })
-        if (method === "bun") {
-          // Bun does not prune old versions from its shared package cache.
-          yield* fs.makeDirectory(global.cache, { recursive: true })
-          const cache = yield* temporaryDirectory("update-")
-          return yield* retaining(
-            method,
-            runUpgrade({
-              method,
-              command: ["bun", "install", "--global", "--trust", "--cache-dir", cache, target],
-              displayCommand: ["bun", "install", "--global", "--trust", target],
-            }),
-          )
-        }
-        if (method === "curl") {
-          const bash = yield* installerBash()
-          yield* fs.makeDirectory(global.cache, { recursive: true })
-          const directory = yield* temporaryDirectory("update-")
-          const installer = path.join(directory, "install")
-          yield* runUpgrade({
-            method,
-            command: ["curl", "-fsSL", "-o", installer, "https://opencode.ai/v2/install"],
-            displayCommand: ["curl", "-fsSL", "https://opencode.ai/v2/install"],
-            title: "Could not download the YukiOshi installer",
-            retry: "Check your network, then run yukioshi upgrade again.",
-          })
-          return yield* retaining(
-            method,
-            runUpgrade({
-              method,
-              command: [bash, installer, "--version", version, "--no-modify-path"],
-              displayCommand: ["opencode", "upgrade", version, "--method", "curl"],
-              title: "The YukiOshi installer failed",
-            }),
-          )
-        }
-        if (method === "brew") return yield* runUpgrade({ method, command: ["brew", "upgrade", packageName] })
-        if (method === "winget")
-          return yield* retaining(
-            method,
-            runUpgrade({
-              method,
-              command: [
-                "winget",
-                "upgrade",
-                ...wingetArgs,
-                "--version",
-                version,
-                "--silent",
-                "--accept-package-agreements",
-              ],
-            }),
-          )
-        return yield* retaining(method, runUpgrade({ method, command: commands[method] }))
-      }),
-    ).pipe(
-      Effect.mapError((cause) =>
-        cause instanceof UpgradeError
-          ? cause
-          : new UpgradeError(
-              {
-                title: "Could not prepare the YukiOshi upgrade",
-                detail: errorDetail(cause),
-                retry: "Fix the issue above, then run yukioshi upgrade again.",
-              },
-              { cause },
-            ),
-      ),
-    )
-    // A package manager can succeed while updating a different copy, for example another prefix. pnpm keeps each
-    // version in its own store directory, so the running copy never changes there.
-    if (installedPackage !== packageName || !(method === "npm" || method === "bun" || method === "yarn")) return
-    const installed = yield* fs.readFileString(path.join(packageDirectory, "package.json")).pipe(
-      Effect.map((text) => Option.getOrUndefined(decodeManifestVersion(text))?.version),
-      Effect.orElseSucceed(() => undefined),
-    )
-    if (installed !== version)
-      return yield* Effect.fail(
-        new UpgradeError({
-          title: `${installNames[method]} did not update this copy of YukiOshi`,
-          detail: `${installNames[method]} reported success, but ${executable} is still version ${installed ?? "unknown"}.`,
-          retry: `Update the copy at ${executable} with the package manager that installed it, then run yukioshi upgrade again.`,
-        }),
-      )
+    return yield* Effect.fail(installerUnavailable())
   })
 
   const inspect = Effect.fnUntraced(function* () {
