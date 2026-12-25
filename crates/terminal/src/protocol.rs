@@ -1,4 +1,4 @@
-// Follows the design of herdr-core (https://github.com/herdrdev/herdr, Apache-2.0), and a few lines come from it.
+// Follows the design of herdr-core (https://github.com/herdrdev/herdr-core at b7a5ad18f4c9, Apache-2.0), and a few lines come from it.
 // Changed for YukiOshi Code.
 
 //! Frames and messages between a client and a holder.

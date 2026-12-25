@@ -1,4 +1,4 @@
-// Adapted from herdr-core (https://github.com/ogulcancelik/herdr, Apache-2.0),
+// Adapted from herdr-core (https://github.com/herdrdev/herdr-core at b7a5ad18f4c9, Apache-2.0),
 // crates/herdr-core/src/platform/windows_exec.rs (`join_job`, `resume`,
 // `ExecGroup`) at commit b7a5ad18f4c9. Changed: the child is started suspended
 // and joins a job that is closed with the backend; the job is the only group,

@@ -1,4 +1,4 @@
-// Adapted from herdr-core (https://github.com/ogulcancelik/herdr, Apache-2.0),
+// Adapted from herdr-core (https://github.com/herdrdev/herdr-core at b7a5ad18f4c9, Apache-2.0),
 // crates/herdr-core/src/foreground.rs (`procargs`) and
 // crates/herdr-core/src/sweep.rs (`environ`) at commit b7a5ad18f4c9.
 // Changed: returns only the environment bytes, and is shared by the supervisor

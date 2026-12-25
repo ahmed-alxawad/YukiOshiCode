@@ -1,4 +1,4 @@
-// Adapted from herdr-core (https://github.com/ogulcancelik/herdr, Apache-2.0),
+// Adapted from herdr-core (https://github.com/herdrdev/herdr-core at b7a5ad18f4c9, Apache-2.0),
 // crates/herdr-core/src/sweep.rs at commit b7a5ad18f4c9. Kept: the token per
 // child, the record file that outlives a crashed owner, and ending by token.
 // Changed: one record per child, no start-time filter and no parent walk

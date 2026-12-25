@@ -1,4 +1,4 @@
-// Adapted from herdr-core (https://github.com/ogulcancelik/herdr, Apache-2.0),
+// Adapted from herdr-core (https://github.com/herdrdev/herdr-core at b7a5ad18f4c9, Apache-2.0),
 // crates/herdr-core/src/sweep.rs (`processes`, `environ`, `members`) at commit
 // b7a5ad18f4c9. Changed: only processes whose environment holds the exact mark
 // are returned; the parent walk is dropped, because a process without the mark

@@ -1,4 +1,4 @@
-// Adapted from herdr-core (https://github.com/ogulcancelik/herdr, Apache-2.0),
+// Adapted from herdr-core (https://github.com/herdrdev/herdr-core at b7a5ad18f4c9, Apache-2.0),
 // crates/herdr-core/src/platform/unix.rs (`exec_group`, `ExecGroup`, `exited`)
 // and crates/herdr-core/src/sweep.rs (the signal steps), at commit b7a5ad18f4c9.
 // Changed: one group per child, a closing step so no signal reaches a reaped

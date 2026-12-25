@@ -1,4 +1,4 @@
-// Adapted from herdr-core (https://github.com/ogulcancelik/herdr, Apache-2.0),
+// Adapted from herdr-core (https://github.com/herdrdev/herdr-core at b7a5ad18f4c9, Apache-2.0),
 // crates/herdr-core/src/sweep.rs (`processes`) at commit b7a5ad18f4c9.
 // Changed: only processes whose environment holds the exact mark are reported.
 // The environment itself is read by the shared reader in the protocol crate.
