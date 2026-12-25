@@ -9,7 +9,7 @@ use std::{
 use serde_json::Value;
 use tokio::sync::mpsc;
 use yukioshi_agent_protocol::{
-    AdapterEvent, AgentError, EventBody, Outcome, Policy, SendMode, Tokens, TurnEnd,
+    AdapterEvent, AgentError, EventBody, Outcome, Policy, ProjectRoot, SendMode, Tokens, TurnEnd,
 };
 
 use crate::{conn::lock, policy::CodexSettings};
@@ -24,6 +24,8 @@ const MAX_REMEMBERED_ITEMS: usize = 256;
 #[derive(Debug, Clone)]
 pub struct SessionConfig {
     pub cwd: PathBuf,
+    /// The project the rules judge paths in, made once when the session opens.
+    pub project: ProjectRoot,
     pub model: Option<String>,
     pub effort: Option<String>,
     pub output_schema: Option<Value>,

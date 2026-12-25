@@ -52,7 +52,7 @@ fn insert_optional(params: &mut Map<String, Value>, key: &str, value: Option<Val
 mod tests {
     use std::path::PathBuf;
 
-    use yukioshi_agent_protocol::Policy;
+    use yukioshi_agent_protocol::{Policy, ProjectRoot};
 
     use super::*;
     use crate::policy::settings_for;
@@ -62,6 +62,7 @@ mod tests {
         let cwd = PathBuf::from("/w");
         SessionConfig {
             settings: settings_for(&policy, &cwd),
+            project: ProjectRoot::new("/w", "/w"),
             cwd,
             model: None,
             effort: Some("low".into()),

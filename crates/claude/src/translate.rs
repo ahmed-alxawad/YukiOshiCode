@@ -6,8 +6,8 @@ use std::path::PathBuf;
 use serde_json::{Value, json};
 use yukioshi_agent_protocol::{
     Action, AdapterEvent, Answer, ChangeKind, Decision, Effect, EventBody, FileChange, Level,
-    Outcome, Policy, Request, RequestKind, RequestOption, Scope, Tokens, ToolCall, ToolStatus,
-    TurnEnd, decide_permission,
+    NamedPath, Outcome, Policy, ProjectRoot, Request, RequestKind, RequestOption, Scope, Tokens,
+    ToolCall, ToolStatus, TurnEnd, decide_permission, named_target,
 };
 
 use crate::state::{OpenRequest, State, ToolUse};
@@ -45,9 +45,14 @@ pub(crate) fn notice_event(level: Level, text: impl Into<String>) -> AdapterEven
     AdapterEvent::from(EventBody::Notice { level, text: text.into() })
 }
 
-pub(crate) fn translate_line(line: &str, state: &mut State, policy: &Policy) -> Translation {
+pub(crate) fn translate_line(
+    line: &str,
+    state: &mut State,
+    policy: &Policy,
+    project: &ProjectRoot,
+) -> Translation {
     match serde_json::from_str::<Value>(line) {
-        Ok(message @ Value::Object(_)) => translate_message(&message, state, policy),
+        Ok(message @ Value::Object(_)) => translate_message(&message, state, policy, project),
         _ => {
             let mut out = Translation::default();
             out.notice(
@@ -59,7 +64,12 @@ pub(crate) fn translate_line(line: &str, state: &mut State, policy: &Policy) -> 
     }
 }
 
-fn translate_message(message: &Value, state: &mut State, policy: &Policy) -> Translation {
+fn translate_message(
+    message: &Value,
+    state: &mut State,
+    policy: &Policy,
+    project: &ProjectRoot,
+) -> Translation {
     let mut out = Translation::default();
     match text(message, "type") {
         Some("system") => system(message, state, &mut out),
@@ -67,7 +77,7 @@ fn translate_message(message: &Value, state: &mut State, policy: &Policy) -> Tra
         Some("user") => user(message, state, &mut out),
         Some("stream_event") => stream_event(message, &mut out),
         Some("result") => result(message, state, &mut out),
-        Some("control_request") => control_request(message, state, policy, &mut out),
+        Some("control_request") => control_request(message, state, policy, project, &mut out),
         Some("control_response") => control_response(message, state, &mut out),
         Some("control_cancel_request") => cancel_request(message, state, &mut out),
         Some("rate_limit_event") => rate_limit(message, state, &mut out),
@@ -296,11 +306,17 @@ fn result_error(message: &Value) -> String {
     }
 }
 
-fn control_request(message: &Value, state: &mut State, policy: &Policy, out: &mut Translation) {
+fn control_request(
+    message: &Value,
+    state: &mut State,
+    policy: &Policy,
+    project: &ProjectRoot,
+    out: &mut Translation,
+) {
     let id = text(message, "request_id").unwrap_or_default();
     let request = child(message, "request");
     match text(request, "subtype") {
-        Some("can_use_tool") => can_use_tool(id, request, state, policy, out),
+        Some("can_use_tool") => can_use_tool(id, request, state, policy, project, out),
         other => {
             let subtype = other.unwrap_or("unknown");
             out.notice(
@@ -343,6 +359,7 @@ fn can_use_tool(
     request: &Value,
     state: &mut State,
     policy: &Policy,
+    project: &ProjectRoot,
     out: &mut Translation,
 ) {
     let tool = text(request, "tool_name").unwrap_or("unknown");
@@ -368,7 +385,8 @@ fn can_use_tool(
             options: Vec::new(),
         }),
     );
-    match decide_permission(policy, action, &named_targets(&target)) {
+    let named = named_targets(project, action, &target);
+    match decide_permission(policy, project, action, &named) {
         Some(effect @ (Effect::Allow | Effect::Deny)) => {
             let decision = if effect == Effect::Allow { Decision::Allow } else { Decision::Deny };
             if decision == Decision::Deny {
@@ -389,9 +407,9 @@ fn can_use_tool(
     }
 }
 
-/// The target a request names, or none when it names nothing.
-fn named_targets(target: &str) -> Vec<&str> {
-    if target.is_empty() { Vec::new() } else { vec![target] }
+/// The target a request names, located in the project, or none when it names nothing.
+fn named_targets(project: &ProjectRoot, action: Action, target: &str) -> Vec<NamedPath> {
+    if target.is_empty() { Vec::new() } else { vec![named_target(project, action, target)] }
 }
 
 fn ask_question(id: &str, input: Value, state: &mut State, out: &mut Translation) {
@@ -611,6 +629,10 @@ fn preview(line: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    fn project() -> ProjectRoot {
+        ProjectRoot::new("/w", "/w")
+    }
+
     use super::*;
     use yukioshi_agent_protocol::PolicyRule;
 
@@ -618,7 +640,7 @@ mod tests {
         recorded
             .lines()
             .filter_map(|line| line.strip_prefix("< "))
-            .flat_map(|line| translate_line(line, state, policy).events)
+            .flat_map(|line| translate_line(line, state, policy, &project()).events)
             .collect()
     }
 
@@ -652,7 +674,9 @@ mod tests {
         let mut state = State::default();
         let events: Vec<AdapterEvent> = limited
             .iter()
-            .flat_map(|line| translate_line(line, &mut state, &Policy::default()).events)
+            .flat_map(|line| {
+                translate_line(line, &mut state, &Policy::default(), &project()).events
+            })
             .collect();
         let end = events
             .iter()
@@ -677,14 +701,14 @@ mod tests {
         };
         let chained = r#"{"type":"control_request","request_id":"R1","request":{"subtype":"can_use_tool","tool_name":"Bash","input":{"command":"git status && rm -rf x"},"tool_use_id":"t1"}}"#;
         let mut state = State::default();
-        let out = translate_line(chained, &mut state, &policy);
+        let out = translate_line(chained, &mut state, &policy, &project());
         assert!(out.events.iter().any(|event| matches!(&event.body,
             EventBody::Request(request) if request.kind == RequestKind::Permission)));
         assert!(out.replies.is_empty());
         assert!(state.open.contains_key("R1"));
 
         let plain = chained.replace("git status && rm -rf x", "git status");
-        let out = translate_line(&plain, &mut State::default(), &policy);
+        let out = translate_line(&plain, &mut State::default(), &policy, &project());
         assert_eq!(out.replies.len(), 1);
     }
 
@@ -739,7 +763,7 @@ mod tests {
     fn a_question_request_with_one_question_lists_its_options() {
         let line = r#"{"type":"control_request","request_id":"R9","request":{"subtype":"can_use_tool","tool_name":"AskUserQuestion","input":{"questions":[{"question":"Pick?","header":"Pick","options":[{"label":"A","description":""},{"label":"B","description":""}],"multiSelect":false}]},"tool_use_id":"t9"}}"#;
         let mut state = State::default();
-        let out = translate_line(line, &mut state, &Policy::default());
+        let out = translate_line(line, &mut state, &Policy::default(), &project());
         let request = out
             .events
             .iter()
@@ -758,7 +782,7 @@ mod tests {
     #[test]
     fn a_rate_limit_report_is_a_usage_event() {
         let line = r#"{"type":"rate_limit_event","rate_limit_info":{"status":"allowed","rateLimitType":"five_hour","unifiedWindows":{"five_hour":{"utilization":0.27,"resetsAt":1798203600}}},"written_at":"2026-12-25T10:16:18.220Z"}"#;
-        let out = translate_line(line, &mut State::default(), &Policy::default());
+        let out = translate_line(line, &mut State::default(), &Policy::default(), &project());
         let usage = out
             .events
             .iter()
@@ -782,7 +806,7 @@ mod tests {
     fn an_unknown_content_block_is_a_notice() {
         let line =
             r#"{"type":"assistant","message":{"content":[{"type":"server_tool_use","id":"s1"}]}}"#;
-        let out = translate_line(line, &mut State::default(), &Policy::default());
+        let out = translate_line(line, &mut State::default(), &Policy::default(), &project());
         assert!(out.events.iter().any(|event| matches!(&event.body, EventBody::Notice { text, .. } if text.contains("server_tool_use") || text.contains("unknown"))));
     }
 }

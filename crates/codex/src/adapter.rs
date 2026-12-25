@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use tokio::{io::AsyncReadExt, sync::mpsc};
 use yukioshi_agent_protocol::{
     Abilities, Adapter, AdapterEvent, AgentError, AgentInfo, AgentKind, EventBody, Level,
-    ModelInfo, ModelSize, ProcessSpec, Session, SessionSpec, Spawner, UsageReport,
+    ModelInfo, ModelSize, ProcessSpec, Session, SessionSpec, Spawner, UsageReport, project_root,
 };
 
 use crate::{
@@ -105,8 +105,10 @@ impl Adapter for CodexAdapter {
     ) -> Result<Box<dyn Session>, AgentError> {
         let conn = self.hub.connection(&spec.cwd).await?;
         let settings = policy::settings_for(&spec.policy, &spec.cwd);
+        let project = project_root(&spec.cwd);
         let config = SessionConfig {
             cwd: spec.cwd.clone(),
+            project,
             model: spec.model.clone(),
             effort: spec.effort.clone(),
             output_schema: spec.output_schema.clone(),

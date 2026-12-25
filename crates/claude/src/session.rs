@@ -11,7 +11,7 @@ use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt, BufReader};
 use tokio::sync::{Mutex as AsyncMutex, mpsc, oneshot};
 use yukioshi_agent_protocol::{
     AdapterEvent, AgentError, Answer, ChildControl, Decision, EventBody, Level, Outcome, Policy,
-    ProcessSpec, Scope, SendMode, Session, Spawner, TurnEnd,
+    ProcessSpec, ProjectRoot, Scope, SendMode, Session, Spawner, TurnEnd,
 };
 
 use crate::lines::{self, Line};
@@ -32,6 +32,7 @@ pub(crate) struct Shared {
     writer: AsyncMutex<Option<Box<dyn AsyncWrite + Send + Unpin>>>,
     events: mpsc::Sender<AdapterEvent>,
     policy: Policy,
+    project: ProjectRoot,
 }
 
 pub(crate) struct ClaudeSession {
@@ -44,6 +45,7 @@ pub(crate) async fn start(
     spawner: &dyn Spawner,
     process: ProcessSpec,
     policy: Policy,
+    project: ProjectRoot,
     events: mpsc::Sender<AdapterEvent>,
 ) -> Result<(ClaudeSession, Value), AgentError> {
     let io = spawner.spawn(process).await?;
@@ -52,6 +54,7 @@ pub(crate) async fn start(
         writer: AsyncMutex::new(Some(io.stdin)),
         events,
         policy,
+        project,
     });
     let session = ClaudeSession { shared: shared.clone(), control: io.control.clone() };
     let stdout = BufReader::new(io.stdout);
@@ -112,7 +115,7 @@ async fn read_output(
             Ok(Line::Text(line)) if line.trim().is_empty() => continue,
             Ok(Line::Text(line)) => {
                 let mut state = shared.lock();
-                translate_line(&line, &mut state, &shared.policy)
+                translate_line(&line, &mut state, &shared.policy, &shared.project)
             }
             Ok(Line::TooLong) => notice_translation(
                 Level::Warning,

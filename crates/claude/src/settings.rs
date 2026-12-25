@@ -7,18 +7,18 @@
 //! wildcards differently, so the backend's check decides those calls.
 
 use serde_json::{Value, json};
-use yukioshi_agent_protocol::{Access, Action, Effect, Policy};
+use yukioshi_agent_protocol::{Access, Action, Effect, Policy, ProjectRoot};
 
 /// Categories that always get a permission request, whatever the user's own settings allow. Read
 /// covers reads and searches of files, which Claude Code would otherwise allow without asking.
 const ASK_TOOLS: [&str; 5] = ["Bash", "Edit", "Read", "WebFetch", "WebSearch"];
 
-pub(crate) fn settings_for(policy: &Policy) -> Result<Value, String> {
+pub(crate) fn settings_for(policy: &Policy, project: &ProjectRoot) -> Result<Value, String> {
     let mut allow = Vec::new();
     let mut deny = Vec::new();
     let mut ask: Vec<String> = ASK_TOOLS.iter().map(|tool| tool.to_string()).collect();
     for rule in &policy.rules {
-        let text = rule_text(rule.action, &rule.pattern)?;
+        let text = rule_text(rule.action, &rule.pattern, project)?;
         match (rule.effect, rule.action) {
             (Effect::Allow, Action::Tool) => allow.push(text),
             (Effect::Allow, _) | (Effect::Ask, _) => ask.push(text),
@@ -63,7 +63,7 @@ fn sandbox_for(policy: &Policy) -> Value {
 }
 
 /// The text of one rule in Claude Code's own rule syntax, for example `Bash(npm test *)`.
-fn rule_text(action: Action, pattern: &str) -> Result<String, String> {
+fn rule_text(action: Action, pattern: &str, project: &ProjectRoot) -> Result<String, String> {
     if pattern.is_empty() {
         return Err("a policy rule has an empty pattern".to_string());
     }
@@ -80,7 +80,17 @@ fn rule_text(action: Action, pattern: &str) -> Result<String, String> {
     if pattern == "*" {
         return Ok(tool.to_string());
     }
-    Ok(format!("{tool}({pattern})"))
+    match action {
+        Action::Edit | Action::Read => Ok(format!("{tool}({})", anchored(project, pattern))),
+        _ => Ok(format!("{tool}({pattern})")),
+    }
+}
+
+/// Claude Code reads a path without a leading slash from the working folder, and a job in a
+/// subfolder or a worktree has a different folder than its project root. The rule is anchored at
+/// the root with `//`, which is an absolute path.
+fn anchored(project: &ProjectRoot, pattern: &str) -> String {
+    format!("/{}/{pattern}", project.root().trim_end_matches('/'))
 }
 
 #[cfg(test)]
@@ -88,13 +98,17 @@ mod tests {
     use super::*;
     use yukioshi_agent_protocol::PolicyRule;
 
+    fn project() -> ProjectRoot {
+        ProjectRoot::new("/w/project", "/w/project")
+    }
+
     fn rule(action: Action, pattern: &str, effect: Effect) -> PolicyRule {
         PolicyRule { action, pattern: pattern.to_string(), effect }
     }
 
     #[test]
     fn default_policy_asks_for_commands_and_writes() {
-        let settings = settings_for(&Policy::default()).expect("valid");
+        let settings = settings_for(&Policy::default(), &project()).expect("valid");
         assert_eq!(
             settings["permissions"]["ask"],
             json!(["Bash", "Edit", "Read", "WebFetch", "WebSearch"])
@@ -109,7 +123,7 @@ mod tests {
     #[test]
     fn read_only_denies_edits_and_empties_the_write_list() {
         let policy = Policy { access: Access::ReadOnly, ..Policy::default() };
-        let settings = settings_for(&policy).expect("valid");
+        let settings = settings_for(&policy, &project()).expect("valid");
         assert_eq!(settings["permissions"]["deny"], json!(["Edit", "WebFetch", "WebSearch"]));
         assert_eq!(settings["sandbox"]["filesystem"]["allowWrite"], json!([]));
     }
@@ -117,7 +131,7 @@ mod tests {
     #[test]
     fn no_network_denies_web_tools_and_closes_domains() {
         let policy = Policy { network: false, ..Policy::default() };
-        let settings = settings_for(&policy).expect("valid");
+        let settings = settings_for(&policy, &project()).expect("valid");
         assert_eq!(settings["permissions"]["deny"], json!(["WebFetch", "WebSearch"]));
         assert_eq!(settings["sandbox"]["network"]["allowedDomains"], json!([]));
     }
@@ -125,7 +139,7 @@ mod tests {
     #[test]
     fn full_access_turns_the_sandbox_off_but_keeps_the_prompts() {
         let policy = Policy { access: Access::Full, ..Policy::default() };
-        let settings = settings_for(&policy).expect("valid");
+        let settings = settings_for(&policy, &project()).expect("valid");
         assert_eq!(settings["sandbox"], json!({ "enabled": false }));
         assert_eq!(
             settings["permissions"]["ask"],
@@ -147,9 +161,9 @@ mod tests {
             ],
             ..Policy::default()
         };
-        let settings = settings_for(&policy).expect("valid");
+        let settings = settings_for(&policy, &project()).expect("valid");
         assert_eq!(settings["permissions"]["allow"], json!(["mcp__docs__*"]));
-        assert_eq!(settings["permissions"]["deny"], json!(["Edit(src/*)"]));
+        assert_eq!(settings["permissions"]["deny"], json!(["Edit(//w/project/src/*)"]));
         assert_eq!(
             settings["permissions"]["ask"],
             json!([
@@ -171,7 +185,7 @@ mod tests {
             rules: vec![rule(Action::Command, "git *", Effect::Allow)],
             ..Policy::default()
         };
-        let settings = settings_for(&policy).expect("valid");
+        let settings = settings_for(&policy, &project()).expect("valid");
         assert_eq!(settings["permissions"]["allow"], json!([]));
         assert!(
             settings["permissions"]["ask"]
@@ -181,18 +195,30 @@ mod tests {
     }
 
     #[test]
+    fn a_path_rule_is_anchored_at_the_project_root_not_the_folder() {
+        let policy = Policy {
+            rules: vec![rule(Action::Edit, "secrets/*", Effect::Deny)],
+            network: true,
+            ..Policy::default()
+        };
+        let project = ProjectRoot::new("/w/project", "/w/project/sub");
+        let settings = settings_for(&policy, &project).expect("valid");
+        assert_eq!(settings["permissions"]["deny"], json!(["Edit(//w/project/secrets/*)"]));
+    }
+
+    #[test]
     fn a_pattern_with_parentheses_is_refused() {
         let policy = Policy {
             rules: vec![rule(Action::Command, "echo (hi)", Effect::Allow)],
             ..Policy::default()
         };
-        assert!(settings_for(&policy).is_err());
+        assert!(settings_for(&policy, &project()).is_err());
     }
 
     #[test]
     fn an_empty_pattern_is_refused() {
         let policy =
             Policy { rules: vec![rule(Action::Command, "", Effect::Deny)], ..Policy::default() };
-        assert!(settings_for(&policy).is_err());
+        assert!(settings_for(&policy, &project()).is_err());
     }
 }

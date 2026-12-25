@@ -1,15 +1,22 @@
 //! Decides a permission request from the rules of the job's policy.
 
-use yukioshi_agent_protocol::{Effect, Policy, Request, RequestKind, decide_permission};
+use yukioshi_agent_protocol::{
+    Effect, NamedPath, Policy, ProjectRoot, Request, RequestKind, decide_permission, named_target,
+};
 
 /// The effect the policy gives a request, or `None` when the user has to answer.
-pub fn decide(policy: &Policy, request: &Request) -> Option<Effect> {
+pub fn decide(policy: &Policy, project: &ProjectRoot, request: &Request) -> Option<Effect> {
     if request.kind != RequestKind::Permission {
         return None;
     }
     let action = request.action?;
-    let targets: Vec<&str> = request.target.as_deref().into_iter().collect();
-    decide_permission(policy, action, &targets)
+    let targets: Vec<NamedPath> = request
+        .target
+        .as_deref()
+        .map(|target| named_target(project, action, target))
+        .into_iter()
+        .collect();
+    decide_permission(policy, project, action, &targets)
 }
 
 #[cfg(test)]
@@ -17,6 +24,10 @@ mod tests {
     use yukioshi_agent_protocol::{Action, PolicyRule};
 
     use super::*;
+
+    fn project() -> ProjectRoot {
+        ProjectRoot::new("/w", "/w")
+    }
 
     fn command(target: Option<&str>) -> Request {
         Request {
@@ -39,12 +50,12 @@ mod tests {
     #[test]
     fn a_chained_command_is_not_allowed_by_a_wildcard() {
         let policy = allow_git();
-        assert_eq!(decide(&policy, &command(Some("git status"))), Some(Effect::Allow));
-        assert_eq!(decide(&policy, &command(Some("git status && rm -rf x"))), None);
+        assert_eq!(decide(&policy, &project(), &command(Some("git status"))), Some(Effect::Allow));
+        assert_eq!(decide(&policy, &project(), &command(Some("git status && rm -rf x"))), None);
     }
 
     #[test]
     fn a_request_without_a_known_target_is_never_allowed() {
-        assert_eq!(decide(&allow_git(), &command(None)), None);
+        assert_eq!(decide(&allow_git(), &project(), &command(None)), None);
     }
 }

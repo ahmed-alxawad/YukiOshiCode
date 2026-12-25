@@ -3,8 +3,11 @@
 
 use std::path::Path;
 
+use crate::route::SessionConfig;
 use serde_json::{Value, json};
-use yukioshi_agent_protocol::{Access, Effect, Policy, Request, decide_permission};
+use yukioshi_agent_protocol::{
+    Access, Effect, NamedPath, Policy, Request, decide_permission, named_target,
+};
 
 /// Codex's settings for one job, in the forms the app-server takes them.
 #[derive(Debug, Clone, PartialEq)]
@@ -110,9 +113,11 @@ fn sandbox_rank(value: &Value) -> Rank {
 
 /// The effect the policy gives a request. `named` holds every path or command the request names;
 /// an empty list means the request names nothing, which only a deny rule can answer.
-pub fn rule_effect(policy: &Policy, request: &Request, named: &[String]) -> Option<Effect> {
-    let named: Vec<&str> = named.iter().map(String::as_str).collect();
-    decide_permission(policy, request.action?, &named)
+pub fn rule_effect(config: &SessionConfig, request: &Request, named: &[String]) -> Option<Effect> {
+    let action = request.action?;
+    let targets: Vec<NamedPath> =
+        named.iter().map(|text| named_target(&config.project, action, text)).collect();
+    decide_permission(&config.policy, &config.project, action, &targets)
 }
 
 #[cfg(test)]
@@ -121,7 +126,20 @@ mod tests {
 
     use super::*;
     use crate::requests;
-    use yukioshi_agent_protocol::{Action, PolicyRule};
+    use yukioshi_agent_protocol::{Action, PolicyRule, ProjectRoot};
+
+    fn config_of(policy: &Policy) -> SessionConfig {
+        let cwd = PathBuf::from("/w");
+        SessionConfig {
+            cwd: cwd.clone(),
+            project: ProjectRoot::new("/w", "/w"),
+            model: None,
+            effort: None,
+            output_schema: None,
+            policy: policy.clone(),
+            settings: settings_for(policy, &cwd),
+        }
+    }
 
     fn policy(access: Access, network: bool) -> Policy {
         Policy { access, network, rules: Vec::new() }
@@ -188,12 +206,18 @@ mod tests {
         let mut p = policy(Access::Project, false);
         p.rules = vec![rule(Action::Command, "git *", Effect::Allow)];
         let plain = requests::command_approval("1", &json!({"command": "git status"}));
-        assert_eq!(rule_effect(&p, &plain, &named(&["git status"])), Some(Effect::Allow));
+        assert_eq!(
+            rule_effect(&config_of(&p), &plain, &named(&["git status"])),
+            Some(Effect::Allow)
+        );
         let chained = requests::command_approval(
             "2",
             &json!({"command": "/bin/bash -lc 'git status && rm -rf x'"}),
         );
-        assert_eq!(rule_effect(&p, &chained, &named(&["git status && rm -rf x"])), None);
+        assert_eq!(
+            rule_effect(&config_of(&p), &chained, &named(&["git status && rm -rf x"])),
+            None
+        );
     }
 
     #[test]
@@ -210,12 +234,12 @@ mod tests {
         );
         let paths =
             requests::named_paths(&json!({}), &[PathBuf::from("/w/a"), PathBuf::from("/w/b.env")]);
-        assert_eq!(rule_effect(&p, &change, &paths), Some(Effect::Deny));
+        assert_eq!(rule_effect(&config_of(&p), &change, &paths), Some(Effect::Deny));
         let moved = requests::named_paths(
             &json!({}),
             &[PathBuf::from("/w/a"), PathBuf::from("/elsewhere/b")],
         );
-        assert_eq!(rule_effect(&p, &change, &moved), None);
+        assert_eq!(rule_effect(&config_of(&p), &change, &moved), None);
     }
 
     #[test]
@@ -225,6 +249,6 @@ mod tests {
         let params = json!({"grantRoot": "/w"});
         let grant = requests::file_change_approval("4", &params, &[PathBuf::from("/w/a")]);
         let paths = requests::named_paths(&params, &[PathBuf::from("/w/a")]);
-        assert_eq!(rule_effect(&p, &grant, &paths), None);
+        assert_eq!(rule_effect(&config_of(&p), &grant, &paths), None);
     }
 }

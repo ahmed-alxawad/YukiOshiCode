@@ -12,7 +12,7 @@ use serde_json::Value;
 use tokio::sync::mpsc;
 use yukioshi_agent_protocol::{
     Abilities, Adapter, AdapterEvent, AgentError, AgentInfo, AgentKind, Millis, ModelInfo,
-    ModelSize, Policy, ProcessSpec, Session, SessionSpec, Spawner, UsageReport,
+    ModelSize, Policy, ProcessSpec, Session, SessionSpec, Spawner, UsageReport, project_root,
 };
 
 use crate::args::{session_args, session_variables};
@@ -59,12 +59,13 @@ impl ClaudeAdapter {
             resume: None,
             instructions: None,
         };
-        let settings = settings_for(&spec.policy).map_err(invalid_input)?;
+        let project = project_root(&spec.cwd);
+        let settings = settings_for(&spec.policy, &project).map_err(invalid_input)?;
         let process = self.process(spec.cwd.clone(), session_args(&spec, &settings));
         let (events, mut received) = mpsc::channel::<AdapterEvent>(EVENT_BUFFER);
         // Nothing reads these events, so they are read here and dropped.
         tokio::spawn(async move { while received.recv().await.is_some() {} });
-        start(self.spawner.as_ref(), process, spec.policy, events).await
+        start(self.spawner.as_ref(), process, spec.policy, project, events).await
     }
 }
 
@@ -92,9 +93,11 @@ impl Adapter for ClaudeAdapter {
         spec: SessionSpec,
         events: mpsc::Sender<AdapterEvent>,
     ) -> Result<Box<dyn Session>, AgentError> {
-        let settings = settings_for(&spec.policy).map_err(invalid_input)?;
+        let project = project_root(&spec.cwd);
+        let settings = settings_for(&spec.policy, &project).map_err(invalid_input)?;
         let process = self.process(spec.cwd.clone(), session_args(&spec, &settings));
-        let (session, _) = start(self.spawner.as_ref(), process, spec.policy, events).await?;
+        let (session, _) =
+            start(self.spawner.as_ref(), process, spec.policy, project, events).await?;
         Ok(Box::new(session))
     }
 

@@ -607,7 +607,7 @@ async fn decide_permission(
     request: Request,
     named: &[String],
 ) {
-    let effect = policy::rule_effect(&target.route.config.policy, &request, named);
+    let effect = policy::rule_effect(&target.route.config, &request, named);
     match effect {
         Some(Effect::Allow) => {
             conn.reply(id, json!({"decision": "accept"}));

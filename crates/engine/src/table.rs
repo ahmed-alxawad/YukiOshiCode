@@ -192,6 +192,8 @@ struct Live {
 
 struct Job {
     record: JobRecord,
+    /// The project of the job, made once its working folder is ready. The rules judge paths by it.
+    project: Option<ProjectRoot>,
     /// Goes up with each new session, so that late reports of an older one are ignored.
     generation: u64,
     live: Option<Live>,
@@ -211,6 +213,7 @@ impl Job {
     fn new(record: JobRecord) -> Self {
         Self {
             record,
+            project: None,
             generation: 0,
             live: None,
             closing: None,
@@ -687,6 +690,7 @@ impl Actor {
             Ok(folder) => folder,
             Err(reason) => return self.finish(id, JobState::Failed, Some(reason)).await,
         };
+        let project = project_root(&folder);
         let adapter = self.jobs.get(id).and_then(|job| self.parts.adapter(job.record.info.agent));
         let Some(adapter) = adapter else {
             let reason = "this backend has no adapter for the agent".to_owned();
@@ -694,6 +698,7 @@ impl Actor {
         };
         let inbox = self.inbox.clone();
         let Some(job) = self.jobs.get_mut(id) else { return };
+        job.project = Some(project);
         let record = &job.record;
         let text = &record.spec.prompt;
         let opening = Opening {
@@ -1097,7 +1102,10 @@ impl Actor {
 
     async fn request(&mut self, id: &str, parent_tool: Option<String>, request: Request) {
         let Some(job) = self.jobs.get_mut(id) else { return };
-        let mut decided = policy::decide(&job.record.spec.policy, &request);
+        let mut decided = job
+            .project
+            .as_ref()
+            .and_then(|project| policy::decide(&job.record.spec.policy, project, &request));
         let approved = job.approved.iter().any(|(action, target)| {
             Some(*action) == request.action && Some(target) == request.target.as_ref()
         });

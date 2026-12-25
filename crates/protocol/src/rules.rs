@@ -1,27 +1,49 @@
 //! The permission rules of a job. Every part of the backend decides a permission request with
 //! `decide_permission`, so one rule gives one answer wherever it is checked.
 
+use crate::paths::{NamedPath, ProjectRoot, absolute_in, normalize, relative_to};
 use crate::{Access, Action, Effect, Policy, PolicyRule};
 
+/// Windows and macOS file systems ignore case, so names are matched that way on them.
+const IGNORE_CASE: bool = cfg!(any(target_os = "windows", target_os = "macos"));
+
 /// Decides a permission request. `targets` are everything the request names: each file of a
-/// change, each command. An empty slice means the request names nothing, which only a deny can
-/// answer.
+/// change, each command. Paths are judged against the project `root`. An empty slice means the
+/// request names nothing, which only a deny can answer.
 ///
 /// `Some(Deny)` when any target is denied, `Some(Allow)` only when every target is allowed, and
 /// `None` when the user has to answer.
-pub fn decide_permission(policy: &Policy, action: Action, targets: &[&str]) -> Option<Effect> {
+pub fn decide_permission(
+    policy: &Policy,
+    root: &ProjectRoot,
+    action: Action,
+    targets: &[NamedPath],
+) -> Option<Effect> {
+    decide_with_case(policy, root, action, targets, IGNORE_CASE)
+}
+
+/// The check with the case rule given, so that both behaviours can be tested on any system.
+fn decide_with_case(
+    policy: &Policy,
+    root: &ProjectRoot,
+    action: Action,
+    targets: &[NamedPath],
+    ignore_case: bool,
+) -> Option<Effect> {
     if is_hard_limit(policy, action) {
         return Some(Effect::Deny);
     }
     if targets.is_empty() {
         let denied = policy.rules.iter().any(|rule| {
-            rule.action == action && rule.effect == Effect::Deny && glob(&rule.pattern, "")
+            rule.action == action
+                && rule.effect == Effect::Deny
+                && matches(&rule.pattern, "", action, ignore_case)
         });
         return denied.then_some(Effect::Deny);
     }
     let mut every_allowed = true;
     for target in targets {
-        match decide_target(policy, action, target) {
+        match decide_target(policy, root, action, target, ignore_case) {
             Some(Effect::Deny) => return Some(Effect::Deny),
             Some(_) => {}
             None => every_allowed = false,
@@ -39,17 +61,94 @@ fn is_hard_limit(policy: &Policy, action: Action) -> bool {
     }
 }
 
+fn decide_target(
+    policy: &Policy,
+    root: &ProjectRoot,
+    action: Action,
+    target: &NamedPath,
+    ignore_case: bool,
+) -> Option<Effect> {
+    match action {
+        Action::Edit | Action::Read => decide_file(policy, root, action, target, ignore_case),
+        Action::Command | Action::Network | Action::Tool => {
+            decide_text(policy, action, &target.text, ignore_case)
+        }
+    }
+}
+
 /// Any matching deny wins. Otherwise the first matching rule decides, and an allow counts only
 /// where its `*` cannot stretch over more than it was written for.
-fn decide_target(policy: &Policy, action: Action, target: &str) -> Option<Effect> {
-    let mut matching =
-        policy.rules.iter().filter(|rule| rule.action == action && glob(&rule.pattern, target));
+fn decide_text(policy: &Policy, action: Action, text: &str, ignore_case: bool) -> Option<Effect> {
+    let mut matching = policy
+        .rules
+        .iter()
+        .filter(|rule| rule.action == action && matches(&rule.pattern, text, action, ignore_case));
     let first = matching.clone().next()?;
     if matching.any(|rule| rule.effect == Effect::Deny) {
         return Some(Effect::Deny);
     }
-    let allowed = first.effect == Effect::Allow && !stretches(first, action, target);
+    let allowed = first.effect == Effect::Allow && !stretches(first, action, text);
     allowed.then_some(Effect::Allow)
+}
+
+/// A file is denied when a deny matches any form of it. It is allowed only when it leads inside
+/// the project root and the rules allow its relative form, or when a rule without `*` names its
+/// absolute place exactly. A file whose place is unknown is never allowed.
+fn decide_file(
+    policy: &Policy,
+    root: &ProjectRoot,
+    action: Action,
+    target: &NamedPath,
+    ignore_case: bool,
+) -> Option<Effect> {
+    let forms = file_forms(root, target, ignore_case);
+    let denied = policy.rules.iter().any(|rule| {
+        rule.action == action
+            && rule.effect == Effect::Deny
+            && forms.iter().any(|form| matches(&rule.pattern, form, action, ignore_case))
+    });
+    if denied {
+        return Some(Effect::Deny);
+    }
+    let real = normalize(target.real.as_deref()?);
+    if let Some(relative) = relative_to(root.root(), &real, ignore_case)
+        && first_rule_allows(&policy.rules, action, &relative, &target.text, ignore_case, false)
+    {
+        return Some(Effect::Allow);
+    }
+    let named = first_rule_allows(&policy.rules, action, &real, &target.text, ignore_case, true);
+    named.then_some(Effect::Allow)
+}
+
+/// Every form a file deny must match: as written, absolute from the working folder, relative to
+/// the root, and the place it leads to with links followed, in both absolute and relative form.
+fn file_forms(root: &ProjectRoot, target: &NamedPath, ignore_case: bool) -> Vec<String> {
+    let lexical = absolute_in(root.folder(), &target.text);
+    let mut forms = vec![normalize(&target.text), lexical.clone()];
+    forms.extend(relative_to(root.root(), &lexical, ignore_case));
+    if let Some(real) = target.real.as_deref() {
+        let real = normalize(real);
+        forms.extend(relative_to(root.root(), &real, ignore_case));
+        forms.push(real);
+    }
+    forms
+}
+
+/// The first rule that matches `form` decides, and an allow counts only where its `*` cannot
+/// stretch over what the agent wrote. `exact_only` leaves out the rules with `*`.
+fn first_rule_allows(
+    rules: &[PolicyRule],
+    action: Action,
+    form: &str,
+    written: &str,
+    ignore_case: bool,
+    exact_only: bool,
+) -> bool {
+    rules
+        .iter()
+        .filter(|rule| rule.action == action && !(exact_only && rule.pattern.contains('*')))
+        .find(|rule| matches(&rule.pattern, form, action, ignore_case))
+        .is_some_and(|rule| rule.effect == Effect::Allow && !stretches(rule, action, written))
 }
 
 /// An allow with `*` must not reach a command that chains, redirects or substitutes, or a path
@@ -64,6 +163,22 @@ fn stretches(rule: &PolicyRule, action: Action, target: &str) -> bool {
         }
         Action::Edit | Action::Read => target.split(['/', '\\']).any(|part| part == ".."),
         Action::Network | Action::Tool => false,
+    }
+}
+
+/// Whether a rule pattern matches a text. Commands and paths treat `\` as `/`, and on a system that
+/// ignores case they ignore case too, as YukiOshi's own matching does. Hosts and tool names match
+/// as written.
+fn matches(pattern: &str, text: &str, action: Action, ignore_case: bool) -> bool {
+    match action {
+        Action::Network | Action::Tool => glob(pattern, text),
+        Action::Command | Action::Edit | Action::Read => {
+            let fold = |part: &str| {
+                let part = part.replace('\\', "/");
+                if ignore_case { part.to_ascii_lowercase() } else { part }
+            };
+            glob(&fold(pattern), &fold(text))
+        }
     }
 }
 
@@ -90,6 +205,21 @@ fn glob(pattern: &str, text: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const ROOT: &str = "/w/project";
+
+    /// Decides as a job whose folder is the root, with the case rule given.
+    fn decide_in(
+        policy: &Policy,
+        action: Action,
+        targets: &[&str],
+        ignore_case: bool,
+    ) -> Option<Effect> {
+        let root = ProjectRoot::new(ROOT, ROOT);
+        let named: Vec<NamedPath> =
+            targets.iter().map(|text| NamedPath::without_links(ROOT, text)).collect();
+        decide_with_case(policy, &root, action, &named, ignore_case)
+    }
 
     struct Case {
         name: &'static str,
@@ -296,7 +426,7 @@ mod tests {
             },
         ];
         for case in cases {
-            let got = decide_permission(&case.policy, case.action, case.targets);
+            let got = decide_in(&case.policy, case.action, case.targets, false);
             assert_eq!(got, case.expected, "{}", case.name);
         }
     }
@@ -309,5 +439,113 @@ mod tests {
         assert!(!glob("a*a", "a"));
         assert!(!glob("ab*", "a"));
         assert!(glob("*", ""));
+    }
+
+    #[test]
+    fn an_absolute_path_is_judged_by_its_relative_form_too() {
+        use Action::Edit;
+        use Effect::{Allow, Deny};
+        let policy = with_rules(vec![rule(Edit, "*", Allow), rule(Edit, "secrets/*", Deny)]);
+        assert_eq!(decide_in(&policy, Edit, &["/w/project/secrets/x"], false), Some(Deny));
+    }
+
+    #[test]
+    fn a_backslash_separates_the_parts_of_a_path_rule() {
+        use Action::Edit;
+        use Effect::{Allow, Deny};
+        let policy = with_rules(vec![rule(Edit, "*", Allow), rule(Edit, "secrets/*", Deny)]);
+        assert_eq!(decide_in(&policy, Edit, &["secrets\\x"], false), Some(Deny));
+    }
+
+    #[test]
+    fn a_backslash_separates_the_parts_of_a_command_rule() {
+        use Action::Command;
+        use Effect::{Allow, Deny};
+        let policy = with_rules(vec![rule(Command, "*", Allow), rule(Command, "tools/*", Deny)]);
+        assert_eq!(decide_in(&policy, Command, &["tools\\run"], false), Some(Deny));
+    }
+
+    #[test]
+    fn a_wildcard_allow_does_not_reach_outside_the_root() {
+        use Action::{Edit, Read};
+        use Effect::Allow;
+        let policy = with_rules(vec![rule(Edit, "*", Allow), rule(Read, "*", Allow)]);
+        assert_eq!(decide_in(&policy, Edit, &["/etc/passwd"], false), None);
+        assert_eq!(decide_in(&policy, Read, &["../other/x"], false), None);
+    }
+
+    #[test]
+    fn a_relative_file_is_judged_from_the_folder_of_the_job() {
+        use Action::Edit;
+        use Effect::{Allow, Deny};
+        let root = ProjectRoot::new(ROOT, "/w/project/sub");
+        let policy = with_rules(vec![rule(Edit, "sub/*", Allow), rule(Edit, "x", Deny)]);
+        let inside = NamedPath::without_links("/w/project/sub", "a.rs");
+        let climbs = NamedPath::without_links("/w/project/sub", "../x");
+        assert_eq!(decide_with_case(&policy, &root, Edit, &[inside], false), Some(Allow));
+        assert_eq!(decide_with_case(&policy, &root, Edit, &[climbs], false), Some(Deny));
+    }
+
+    #[test]
+    fn a_deny_on_the_place_a_link_leads_to_denies_the_link() {
+        use Action::Edit;
+        use Effect::{Allow, Deny};
+        let root = ProjectRoot::new(ROOT, ROOT);
+        let policy = with_rules(vec![rule(Edit, "*", Allow), rule(Edit, "/etc/*", Deny)]);
+        let link = NamedPath { text: "link.txt".into(), real: Some("/etc/hosts".into()) };
+        assert_eq!(decide_with_case(&policy, &root, Edit, &[link], false), Some(Deny));
+    }
+
+    #[test]
+    fn a_link_out_of_the_root_is_not_allowed_by_a_wildcard() {
+        use Action::Edit;
+        use Effect::Allow;
+        let root = ProjectRoot::new(ROOT, ROOT);
+        let policy = with_rules(vec![rule(Edit, "*", Allow)]);
+        let link = NamedPath { text: "link.txt".into(), real: Some("/etc/hosts".into()) };
+        assert_eq!(decide_with_case(&policy, &root, Edit, &[link], false), None);
+    }
+
+    #[test]
+    fn an_absolute_name_without_wildcard_allows_exactly_that_place() {
+        use Action::Edit;
+        use Effect::Allow;
+        let policy = with_rules(vec![rule(Edit, "/etc/hosts", Allow)]);
+        assert_eq!(decide_in(&policy, Edit, &["/etc/hosts"], false), Some(Allow));
+        assert_eq!(decide_in(&policy, Edit, &["/etc/passwd"], false), None);
+    }
+
+    #[test]
+    fn a_file_whose_place_is_unknown_is_never_allowed() {
+        use Action::Edit;
+        use Effect::Allow;
+        let root = ProjectRoot::new(ROOT, ROOT);
+        let policy = with_rules(vec![rule(Edit, "*", Allow)]);
+        let unknown = NamedPath::text("a.rs");
+        assert_eq!(decide_with_case(&policy, &root, Edit, &[unknown], false), None);
+    }
+
+    #[test]
+    fn case_is_ignored_only_where_the_system_ignores_it() {
+        use Action::{Command, Edit};
+        use Effect::{Allow, Deny};
+        let policy = with_rules(vec![
+            rule(Edit, "*", Allow),
+            rule(Edit, "secrets/*", Deny),
+            rule(Command, "*", Allow),
+            rule(Command, "tools/*", Deny),
+        ]);
+        assert_eq!(decide_in(&policy, Edit, &["Secrets/x"], true), Some(Deny));
+        assert_eq!(decide_in(&policy, Edit, &["Secrets/x"], false), Some(Allow));
+        assert_eq!(decide_in(&policy, Command, &["TOOLS/run"], true), Some(Deny));
+        assert_eq!(decide_in(&policy, Command, &["TOOLS/run"], false), Some(Allow));
+    }
+
+    #[test]
+    fn hosts_and_tools_keep_their_case() {
+        use Action::Tool;
+        use Effect::{Allow, Deny};
+        let policy = with_rules(vec![rule(Tool, "*", Allow), rule(Tool, "mcp__Docs__*", Deny)]);
+        assert_eq!(decide_in(&policy, Tool, &["mcp__docs__search"], true), Some(Allow));
     }
 }
