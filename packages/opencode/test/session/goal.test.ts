@@ -31,4 +31,24 @@ describe("SessionGoal", () => {
     expect(SessionGoal.status(undefined)).toContain("No goal is set")
     expect(SessionGoal.continuation(goal, "tests fail")).toContain("round 4 of 20")
   })
+
+  test("takes a round limit from the start of the goal text", () => {
+    expect(SessionGoal.parseArgs("--max-rounds 5 ship it")).toEqual({ objective: "ship it", maxRounds: 5 })
+    expect(SessionGoal.parseArgs("ship it --max-rounds 5")).toEqual({ objective: "ship it --max-rounds 5" })
+    expect(SessionGoal.parseArgs("--max-roundsy 5 ship it")).toEqual({ objective: "--max-roundsy 5 ship it" })
+    expect(SessionGoal.parseArgs("  ship it  ")).toEqual({ objective: "  ship it  " })
+  })
+
+  test("rejects a round limit that is not a whole number above zero", () => {
+    for (const args of ["--max-rounds 0 ship it", "--max-rounds -2 ship it", "--max-rounds 2.5 ship it", "--max-rounds ship it", "--max-rounds", "--max-rounds 5"]) {
+      expect(SessionGoal.parseArgs(args)).toEqual({ error: expect.stringContaining("Usage: /goal --max-rounds <n> <goal>") })
+    }
+  })
+
+  test("keeps a per-goal round limit on resume", () => {
+    const goal = { objective: "ship it", status: "paused" as const, rounds: 3, maxRounds: 8, roundLimit: 3, updated: 0 }
+    expect(SessionGoal.status(goal)).toContain("Rounds used: 3 of 8")
+    expect(SessionGoal.roundLimitNote(goal)).toBe("It used all 3 rounds (--max-rounds 3).")
+    expect(SessionGoal.roundLimitNote({ ...goal, roundLimit: undefined })).toBe("It used all 3 rounds (goal.max_rounds).")
+  })
 })

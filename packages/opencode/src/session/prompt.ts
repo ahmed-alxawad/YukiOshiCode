@@ -2019,7 +2019,7 @@ const layer = Layer.effect(
             return result
           }
           if (goal.rounds >= goal.maxRounds) {
-            yield* pauseGoal(sessionID, `It used all ${goal.rounds} rounds (goal.max_rounds).`, "rounds")
+            yield* pauseGoal(sessionID, SessionGoal.roundLimitNote(goal), "rounds")
             return result
           }
 
@@ -2133,6 +2133,8 @@ const layer = Layer.effect(
       }
 
       const model = input.model ? Provider.parseModel(input.model) : undefined
+      const parsed = SessionGoal.parseArgs(args)
+      if ("error" in parsed) return yield* goalReply(input, parsed.error)
       const maxRounds = cfg.goal?.max_rounds ?? SessionGoal.DEFAULT_MAX_ROUNDS
       if (sub === "resume") {
         if (!current) return yield* goalReply(input, SessionGoal.status(undefined))
@@ -2144,7 +2146,7 @@ const layer = Layer.effect(
             status: "active",
             note: undefined,
             paused: undefined,
-            maxRounds: current.rounds + maxRounds,
+            maxRounds: current.rounds + (current.roundLimit ?? maxRounds),
           }),
         )
         return yield* prompt({
@@ -2156,7 +2158,14 @@ const layer = Layer.effect(
         })
       }
 
-      yield* Effect.promise(() => SessionGoal.set(sessionID, { objective: args, status: "active", rounds: 0, maxRounds }))
+      const goalSet = {
+        objective: parsed.objective,
+        status: "active" as const,
+        rounds: 0,
+        maxRounds: parsed.maxRounds ?? maxRounds,
+        roundLimit: parsed.maxRounds,
+      }
+      yield* Effect.promise(() => SessionGoal.set(sessionID, goalSet))
       return yield* prompt({
         sessionID,
         agent: input.agent,
@@ -2165,7 +2174,7 @@ const layer = Layer.effect(
         parts: [
           {
             type: "text",
-            text: `Goal: ${args}\n\nWork toward this goal until it is fully done and verified. Keep going step by step; ask me only if you are truly blocked.`,
+            text: `Goal: ${parsed.objective}\n\nWork toward this goal until it is fully done and verified. Keep going step by step; ask me only if you are truly blocked.`,
           },
         ],
       })

@@ -127,7 +127,7 @@ const layer = Layer.effect(
       if (cfg.goal?.enabled !== false) {
         commands[Default.GOAL] = {
           name: Default.GOAL,
-          description: "keep working on a goal until it is done [<goal> | status | pause | resume | clear]",
+          description: "keep working on a goal until it is done [--max-rounds <n>] [<goal> | status | pause | resume | clear]",
           source: "command",
           template: "$ARGUMENTS",
           hints: ["$ARGUMENTS"],

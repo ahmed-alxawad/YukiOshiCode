@@ -19,6 +19,8 @@ export interface Goal {
   /** Automatic continuation rounds used so far. */
   readonly rounds: number
   readonly maxRounds: number
+  /** The limit set with /goal --max-rounds; absent means goal.max_rounds from the config. */
+  readonly roundLimit?: number
   /** Why the goal last paused or finished, or the judge's last note. */
   readonly note?: string
   /** What kind of pause it is, while the goal is paused. */
@@ -93,6 +95,26 @@ export function judgeInput(goal: Goal, lastReply: string, toolSummary: string) {
     "The assistant's latest reply:",
     lastReply.length > 6000 ? lastReply.slice(-6000) : lastReply || "(empty)",
   ].join("\n")
+}
+
+const ROUNDS_FLAG = /^--max-rounds(?=\s|$)\s*(\S*)\s*/
+
+/** Reads an optional leading `--max-rounds <n>` from the /goal text; the rest is the objective. */
+export function parseArgs(args: string): { objective: string; maxRounds?: number } | { error: string } {
+  const flag = ROUNDS_FLAG.exec(args)
+  if (!flag) return { objective: args }
+  const usage = "Usage: /goal --max-rounds <n> <goal>, where n is a whole number above 0."
+  const maxRounds = Number(flag[1])
+  if (!Number.isInteger(maxRounds) || maxRounds <= 0) return { error: usage }
+  const objective = args.slice(flag[0].length)
+  if (!objective.trim()) return { error: usage }
+  return { objective, maxRounds }
+}
+
+/** The reason a goal paused after its last round, naming the limit that was used. */
+export function roundLimitNote(goal: Goal) {
+  const source = goal.roundLimit !== undefined ? `--max-rounds ${goal.roundLimit}` : "goal.max_rounds"
+  return `It used all ${goal.rounds} rounds (${source}).`
 }
 
 export function status(goal: Goal | undefined) {
