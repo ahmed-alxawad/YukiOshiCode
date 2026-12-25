@@ -5,6 +5,7 @@
 //! A desktop of its own. Processes on the same desktop can send each other keystrokes and
 //! window messages, so on the user's desktop the command could drive unsandboxed programs.
 
+use super::label;
 use super::token::LogonSid;
 use super::token::allow;
 use super::token::check;
@@ -84,7 +85,8 @@ impl PrivateDesktop {
         // SAFETY: allocated by SetEntriesInAclW.
         unsafe { LocalFree(dacl.cast()) };
         ensure!(code == 0, "cannot set the desktop permissions: error {code}");
-        Ok(())
+        // The command's processes could not connect to a desktop above their level.
+        label::allow(self.handle as HANDLE, SE_WINDOW_OBJECT, "")
     }
 }
 
