@@ -685,6 +685,56 @@ describe("session.message-v2.toModelMessage", () => {
     expect(JSON.stringify(bodies[0])).not.toContain("image/gif")
   })
 
+  test("replaces user pictures xai rejects with a text note and keeps png", async () => {
+    const xaiModel: Provider.Model = {
+      ...model,
+      id: ModelV2.ID.make("grok-4.7"),
+      providerID: ProviderV2.ID.make("xai"),
+      api: {
+        id: "grok-4.7",
+        url: "https://api.x.ai/v1",
+        npm: "@ai-sdk/xai",
+      },
+      capabilities: {
+        ...model.capabilities,
+        attachment: true,
+        input: {
+          ...model.capabilities.input,
+          image: true,
+        },
+      },
+    }
+    const messageID = "m-user-xai-picture"
+    const input: SessionV1.WithParts[] = [
+      {
+        info: userInfo(messageID),
+        parts: [
+          {
+            ...basePart(messageID, "p-gif"),
+            type: "file",
+            mime: "image/gif",
+            filename: "anim.gif",
+            url: "data:image/gif;base64,R0lGODlhAQABAAAAACw=",
+          },
+          {
+            ...basePart(messageID, "p-png"),
+            type: "file",
+            mime: "image/png",
+            filename: "shot.png",
+            url: "data:image/png;base64,iVBORw0KGgo=",
+          },
+        ] as SessionV1.Part[],
+      },
+    ]
+
+    const messages = await MessageV2.toModelMessages(input, xaiModel)
+    const sent = JSON.stringify(messages)
+
+    expect(sent).not.toContain("image/gif")
+    expect(sent).toContain('"text":"[Picture \\"anim.gif\\" was left out')
+    expect(sent).toContain("data:image/png;base64,iVBORw0KGgo=")
+  })
+
   test("moves bedrock pdf tool-result media into a separate user message", async () => {
     const bedrockModel: Provider.Model = {
       ...model,
@@ -1588,6 +1638,13 @@ describe("session.message-v2.boundImages", () => {
     expect(removed(MessageV2.boundImages([...history, image(3, "9.png")]))).toBe(4)
     expect(removed(MessageV2.boundImages([...history, ...[9, 10, 11].map((i) => image(3, `${i}.png`))]))).toBe(4)
     expect(removed(MessageV2.boundImages([...history, ...[9, 10, 11, 12].map((i) => image(3, `${i}.png`))]))).toBe(8)
+  })
+
+  test("says the newest image was left out for its size when it alone is over the target", () => {
+    const result = MessageV2.boundImages([image(9, "older.png"), image(17, "newest.png")])
+
+    expect(result[0]?.content).toEqual([{ type: "text", text: expect.stringContaining("image was removed") }])
+    expect(result[1]?.content).toEqual([{ type: "text", text: expect.stringContaining("too large") }])
   })
 
   test("replaces images nested in tool results", () => {

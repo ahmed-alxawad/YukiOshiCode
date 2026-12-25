@@ -51,6 +51,8 @@ const IMAGE_BYTES_TRIGGER = 25 * 1024 * 1024 // 25 MiB
 const IMAGE_BYTES_TARGET = 15 * 1024 * 1024 // 15 MiB
 const IMAGE_REMOVED =
   "[This image was removed to reduce the request size and is no longer visible. Do not make claims about its contents from memory. If needed, retrieve it again with an available tool or ask the user to attach it again.]"
+const IMAGE_TOO_LARGE =
+  "[This image was left out because it is too large: on its own it is over the 15 MiB limit for images in one request, so it was not sent. Do not make claims about its contents from memory. Tell the user it was left out and ask them to attach a smaller version.]"
 
 function truncateToolOutput(text: string, maxChars?: number) {
   if (!maxChars || text.length <= maxChars) return text
@@ -230,6 +232,11 @@ export const toModelMessagesEffect = Effect.fnUntraced(function* (
             userMessage.parts.push({
               type: "text",
               text: `[Attached ${part.mime}: ${part.filename ?? "file"}]`,
+            })
+          } else if (rejectedByProvider({ mime: part.mime })) {
+            userMessage.parts.push({
+              type: "text",
+              text: `[Picture "${part.filename ?? "file"}" was left out: this model accepts only PNG, JPEG and WebP pictures. Ask the user to attach it in one of those formats.]`,
             })
           } else {
             userMessage.parts.push({
@@ -452,7 +459,7 @@ export function boundImages(messages: ModelMessage[]) {
   const sizes: number[] = []
   replaceImages(messages, (bytes) => {
     sizes.push(bytes)
-    return false
+    return undefined
   })
   // Replay the images in order, dropping the oldest down to the target whenever the kept payload passes the trigger.
   // A new image then moves the cut only every (trigger - target) bytes instead of on every request, so the replaced
@@ -466,25 +473,38 @@ export function boundImages(messages: ModelMessage[]) {
   }
   if (cut === 0) return messages
 
+  // The newest image is only cut when it is over the target on its own, so say why it is missing.
   let index = 0
-  return replaceImages(messages, () => index++ < cut)
+  return replaceImages(messages, () => {
+    const i = index++
+    if (i >= cut) return undefined
+    return cut === sizes.length && i === sizes.length - 1 ? IMAGE_TOO_LARGE : IMAGE_REMOVED
+  })
 }
 
-/** Visits inline images in send order and replaces the ones `remove` selects; unchanged messages keep their identity. */
-function replaceImages(messages: ModelMessage[], remove: (bytes: number) => boolean) {
+/**
+ * Visits inline images in send order. `replacement` returns the text that takes an image's place, or undefined to keep
+ * it; unchanged messages keep their identity.
+ */
+function replaceImages(messages: ModelMessage[], replacement: (bytes: number) => string | undefined) {
   const isImage = (mime: string | undefined) => mime?.toLowerCase().startsWith("image/") ?? false
-  const placeholder = () => ({ type: "text" as const, text: IMAGE_REMOVED })
+  const placeholder = (text: string) => ({ type: "text" as const, text })
+  const swap = <T>(text: string | undefined, original: T) => (text === undefined ? original : placeholder(text))
   return messages.map((message) => {
     if (typeof message.content === "string") return message
     const parts: Exclude<ModelMessage["content"], string>[number][] = message.content
     const content = parts.map((part) => {
-      if (part.type === "image") return remove(inlineBytes(part.image)) ? placeholder() : part
-      if (part.type === "file") return isImage(part.mediaType) && remove(inlineBytes(part.data)) ? placeholder() : part
+      if (part.type === "image") return swap(replacement(inlineBytes(part.image)), part)
+      if (part.type === "file") {
+        if (!isImage(part.mediaType)) return part
+        return swap(replacement(inlineBytes(part.data)), part)
+      }
       if (part.type !== "tool-result" || part.output.type !== "content") return part
       const output = part.output
-      const value = output.value.map((item) =>
-        "data" in item && isImage(item.mediaType) && remove(item.data.length) ? placeholder() : item,
-      )
+      const value = output.value.map((item) => {
+        if (!("data" in item) || !isImage(item.mediaType)) return item
+        return swap(replacement(item.data.length), item)
+      })
       return value.every((item, i) => item === output.value[i]) ? part : { ...part, output: { ...output, value } }
     })
     return content.every((part, i) => part === parts[i]) ? message : ({ ...message, content } as ModelMessage)
