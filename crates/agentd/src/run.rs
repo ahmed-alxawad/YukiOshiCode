@@ -14,7 +14,7 @@ use crate::{
     log::{self, Log},
     mask::{Masker, MaskingStore},
     options::Options,
-    signals,
+    signals::Signals,
 };
 
 /// How often it is checked whether the backend is still needed.
@@ -64,10 +64,11 @@ pub async fn run(options: Options) -> Result<(), String> {
     .map_err(|e| at("cannot load the jobs", &e))?;
     engine.keep_time();
 
+    let mut signals = Signals::listen().map_err(|e| at("cannot listen for signals", &e))?;
     let endpoint = if options.stdio { Endpoint::Stdio } else { socket(&folder) };
     let server = serve(endpoint, engine.clone()).await.map_err(|e| at("cannot listen", &e))?;
     tracing::info!(version = env!("CARGO_PKG_VERSION"), "ready");
-    let reason = wait_for_end(&options, &engine, &server).await;
+    let reason = wait_for_end(&options, &engine, &server, &mut signals).await;
     tracing::info!(reason, "ending");
     if let Err(error) = server.stop().await {
         tracing::warn!(%error, "the server did not stop cleanly");
@@ -76,22 +77,20 @@ pub async fn run(options: Options) -> Result<(), String> {
     Ok(())
 }
 
-async fn wait_for_end(options: &Options, engine: &Engine, server: &Server) -> &'static str {
+async fn wait_for_end(
+    options: &Options,
+    engine: &Engine,
+    server: &Server,
+    signals: &mut Signals,
+) -> &'static str {
     let mut drained = engine.drained();
     let busy = engine.busy();
     let mut idle = Idle::default();
     let mut had_client = false;
-    let signal = signals::ended();
-    tokio::pin!(signal);
     let mut look = tokio::time::interval(LOOK);
     loop {
         tokio::select! {
-            ended = &mut signal => {
-                if let Err(error) = ended {
-                    tracing::error!(%error, "cannot wait for signals");
-                }
-                return "told to end";
-            }
+            () = signals.ended() => return "told to end",
             _ = drained.wait_for(|drained| *drained) => return "replaced by a newer backend",
             _ = look.tick() => {}
         }

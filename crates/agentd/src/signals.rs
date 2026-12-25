@@ -1,31 +1,51 @@
-//! Waits to be told to end.
+//! Waits to be told to end. Listening starts before the first client is let in, so that no signal
+//! can end the program unprepared.
 
 use std::io;
 
 #[cfg(unix)]
-pub async fn ended() -> io::Result<()> {
-    use tokio::signal::unix::{SignalKind, signal};
-    let mut term = signal(SignalKind::terminate())?;
-    let mut interrupt = signal(SignalKind::interrupt())?;
-    let mut hangup = signal(SignalKind::hangup())?;
-    tokio::select! {
-        _ = term.recv() => {}
-        _ = interrupt.recv() => {}
-        _ = hangup.recv() => {}
+use tokio::signal::unix::{Signal, SignalKind, signal};
+
+#[cfg(unix)]
+pub struct Signals([Signal; 3]);
+
+#[cfg(unix)]
+impl Signals {
+    pub fn listen() -> io::Result<Self> {
+        Ok(Self([
+            signal(SignalKind::terminate())?,
+            signal(SignalKind::interrupt())?,
+            signal(SignalKind::hangup())?,
+        ]))
     }
-    Ok(())
+
+    pub async fn ended(&mut self) {
+        let [terminate, interrupt, hangup] = &mut self.0;
+        tokio::select! {
+            _ = terminate.recv() => {}
+            _ = interrupt.recv() => {}
+            _ = hangup.recv() => {}
+        }
+    }
 }
 
 #[cfg(windows)]
-pub async fn ended() -> io::Result<()> {
-    use tokio::signal::windows;
-    let mut interrupt = windows::ctrl_c()?;
-    let mut close = windows::ctrl_close()?;
-    let mut shutdown = windows::ctrl_shutdown()?;
-    tokio::select! {
-        _ = interrupt.recv() => {}
-        _ = close.recv() => {}
-        _ = shutdown.recv() => {}
+use tokio::signal::windows::{self, CtrlC, CtrlClose, CtrlShutdown};
+
+#[cfg(windows)]
+pub struct Signals(CtrlC, CtrlClose, CtrlShutdown);
+
+#[cfg(windows)]
+impl Signals {
+    pub fn listen() -> io::Result<Self> {
+        Ok(Self(windows::ctrl_c()?, windows::ctrl_close()?, windows::ctrl_shutdown()?))
     }
-    Ok(())
+
+    pub async fn ended(&mut self) {
+        tokio::select! {
+            _ = self.0.recv() => {}
+            _ = self.1.recv() => {}
+            _ = self.2.recv() => {}
+        }
+    }
 }
