@@ -45,11 +45,12 @@ function session(root: string, mode: "once" | "stay") {
 
 async function ran(child: ReturnType<typeof session>) {
   let output = ""
-  for await (const chunk of child.stdout) {
-    output += new TextDecoder().decode(chunk)
-    if (output.includes("ran")) return
+  const reader = child.stdout.getReader()
+  while (!output.includes("ran")) {
+    const chunk = await reader.read()
+    if (chunk.done) throw new Error(`the session ran nothing: ${output}`)
+    output += new TextDecoder().decode(chunk.value)
   }
-  throw new Error(`the session ran nothing: ${output}`)
 }
 
 describe.skipIf(!onWindows)("the launcher on Windows", () => {
