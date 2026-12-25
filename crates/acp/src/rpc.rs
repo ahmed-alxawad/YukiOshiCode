@@ -19,7 +19,7 @@ use tokio::{
 };
 use yukioshi_agent_protocol::{
     Action, AdapterEvent, AgentError, Answer, ChildControl, ChildIo, Decision, EventBody, Level,
-    Policy, Request, RequestKind,
+    Policy, ProjectRoot, Request, RequestKind,
 };
 
 use crate::{
@@ -56,12 +56,18 @@ pub(crate) struct Route {
     pub(crate) events: mpsc::Sender<AdapterEvent>,
     pub(crate) policy: Policy,
     pub(crate) cwd: PathBuf,
+    pub(crate) project: ProjectRoot,
     pub(crate) tools: Tools,
 }
 
 impl Route {
-    pub(crate) fn new(events: mpsc::Sender<AdapterEvent>, policy: Policy, cwd: PathBuf) -> Self {
-        Self { events, policy, cwd, tools: Tools::default() }
+    pub(crate) fn new(
+        events: mpsc::Sender<AdapterEvent>,
+        policy: Policy,
+        cwd: PathBuf,
+        project: ProjectRoot,
+    ) -> Self {
+        Self { events, policy, cwd, project, tools: Tools::default() }
     }
 }
 
@@ -79,6 +85,7 @@ struct RouteView {
     sink: mpsc::Sender<AdapterEvent>,
     policy: Policy,
     cwd: PathBuf,
+    project: ProjectRoot,
 }
 
 /// A request from the agent that waits for the user.
@@ -424,13 +431,13 @@ impl Shared {
     }
 
     async fn permission(&self, session: &str, rpc_id: Value, params: &Value) {
-        let Some(RouteView { sink, policy, cwd }) = self.snapshot(session) else {
+        let Some(RouteView { sink, policy, cwd, project }) = self.snapshot(session) else {
             return self.reply_error(rpc_id, INVALID_PARAMS, "unknown session").await;
         };
         let key = request_key("permission", &rpc_id);
-        let ask = permission::ask_from_permission(key.clone(), params);
+        let ask = permission::ask_from_permission(key.clone(), params, &cwd);
         let action = ask.request.action.unwrap_or(Action::Tool);
-        let verdict = permission::verdict(&policy, action, &ask.named, &cwd);
+        let verdict = permission::verdict(&policy, &project, action, &ask.named, &cwd);
         let automatic = permission::automatic_answer(verdict).and_then(|answer| {
             permission::permission_outcome(&ask.choices, &answer).map(|outcome| (answer, outcome))
         });
@@ -503,7 +510,7 @@ impl Shared {
         let target = view.cwd.join(&read.path);
         let (line, limit) = (read.line, read.limit);
         let named = std::slice::from_ref(&read.path);
-        match permission::verdict(&view.policy, Action::Read, named, &view.cwd) {
+        match permission::verdict(&view.policy, &view.project, Action::Read, named, &view.cwd) {
             permission::Verdict::Deny => Err("the policy does not allow reading this path".into()),
             permission::Verdict::Allow => files::read_text(&target, line, limit).await,
             permission::Verdict::Ask => {
@@ -579,6 +586,7 @@ impl Shared {
             sink: route.events.clone(),
             policy: route.policy.clone(),
             cwd: route.cwd.clone(),
+            project: route.project.clone(),
         })
     }
 

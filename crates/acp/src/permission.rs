@@ -5,8 +5,8 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 use yukioshi_agent_protocol::{
-    Action, Answer, Decision, Effect, Policy, Request, RequestKind, RequestOption, Scope,
-    decide_permission,
+    Action, Answer, Decision, Effect, NamedPath, Policy, ProjectRoot, Request, RequestKind,
+    RequestOption, Scope, absolute_in, decide_permission, named_target,
 };
 
 use crate::{files, wire::clip};
@@ -38,12 +38,12 @@ pub enum Verdict {
 }
 
 /// Reads a `session/request_permission` request. `id` is the request id the backend keeps.
-pub fn ask_from_permission(id: String, params: &Value) -> Ask {
+pub fn ask_from_permission(id: String, params: &Value, cwd: &Path) -> Ask {
     let tool_call = params.get("toolCall").unwrap_or(&Value::Null);
     let kind = tool_call.get("kind").and_then(Value::as_str).unwrap_or("other");
     let action = action_for_kind(kind);
     let title = text_or(tool_call.get("title"), "Permission requested", TITLE_LIMIT);
-    let named = named_targets(tool_call, action);
+    let named = named_targets(tool_call, action, cwd);
     let target = request_target(&named);
     let choices: Vec<Choice> = params
         .get("options")
@@ -141,15 +141,22 @@ pub fn automatic_answer(verdict: Verdict) -> Option<Answer> {
 /// Decides one action on what it names against the policy. Editing or reading outside the working
 /// folder is refused first. Then the shared permission check decides, and what it leaves open
 /// goes to the user.
-pub fn verdict(policy: &Policy, action: Action, named: &[String], cwd: &Path) -> Verdict {
+pub fn verdict(
+    policy: &Policy,
+    project: &ProjectRoot,
+    action: Action,
+    named: &[String],
+    cwd: &Path,
+) -> Verdict {
     let is_path = matches!(action, Action::Edit | Action::Read);
     let outside = is_path
         && named.iter().any(|path| !path.is_empty() && !files::inside(cwd, Path::new(path)));
     if outside {
         return Verdict::Deny;
     }
-    let texts: Vec<&str> = named.iter().map(String::as_str).collect();
-    match decide_permission(policy, action, &texts) {
+    let targets: Vec<NamedPath> =
+        named.iter().map(|text| named_target(project, action, text)).collect();
+    match decide_permission(policy, project, action, &targets) {
         Some(Effect::Deny) => Verdict::Deny,
         Some(_) => Verdict::Allow,
         None if reads_inside_by_default(policy, action, named) => Verdict::Allow,
@@ -177,7 +184,7 @@ fn action_for_kind(kind: &str) -> Action {
 
 /// Every path or command a request names. A file change lists its paths in `locations` unless the
 /// raw input names one. A tool has no target of its own, so its title stands in for its name.
-fn named_targets(tool_call: &Value, action: Action) -> Vec<String> {
+fn named_targets(tool_call: &Value, action: Action, cwd: &Path) -> Vec<String> {
     let input = tool_call.get("rawInput");
     let from_input =
         |keys: &[&str]| keys.iter().find_map(|key| input?.get(*key)?.as_str().map(str::to_string));
@@ -194,15 +201,26 @@ fn named_targets(tool_call: &Value, action: Action) -> Vec<String> {
         Action::Command => from_input(&["command", "cmd"]).into_iter().collect(),
         Action::Network => from_input(&["url"]).into_iter().collect(),
         Action::Edit | Action::Read => {
-            match from_input(&["filePath", "filepath", "path", "file_path"]) {
-                Some(path) => vec![path],
-                None => from_locations(),
+            let mut paths: Vec<String> =
+                from_input(&["filePath", "filepath", "path", "file_path"]).into_iter().collect();
+            for location in from_locations() {
+                let known = paths.iter().any(|path| same_place(cwd, path, &location));
+                if !known {
+                    paths.push(location);
+                }
             }
+            paths
         }
         Action::Tool => {
             tool_call.get("title").and_then(Value::as_str).map(str::to_string).into_iter().collect()
         }
     }
+}
+
+/// Whether two paths of one call name the same place, judged from the working folder. A move
+/// names its source and its destination, which are different places.
+fn same_place(cwd: &Path, first: &str, second: &str) -> bool {
+    absolute_in(&cwd.to_string_lossy(), first) == absolute_in(&cwd.to_string_lossy(), second)
 }
 
 /// The target the user and the engine see. A target too long to show whole is left out, because a
@@ -227,6 +245,12 @@ mod tests {
 
     use super::*;
 
+    /// A project whose root and working folder are both `cwd`.
+    fn root_at(cwd: &Path) -> ProjectRoot {
+        let text = cwd.to_string_lossy();
+        ProjectRoot::new(&text, &text)
+    }
+
     fn policy(access: Access, network: bool, rules: Vec<PolicyRule>) -> Policy {
         Policy { access, network, rules }
     }
@@ -246,10 +270,25 @@ mod tests {
                 "rawInput": { "command": "git status && rm -rf x" } },
             "options": []
         });
-        let ask = ask_from_permission("p".into(), &params);
+        let ask = ask_from_permission("p".into(), &params, Path::new("/"));
         let p = policy(Access::Project, false, vec![rule(Action::Command, "git *", Effect::Allow)]);
-        assert_eq!(verdict(&p, Action::Command, &ask.named, Path::new("/")), Verdict::Ask);
+        assert_eq!(
+            verdict(&p, &root_at(Path::new("/")), Action::Command, &ask.named, Path::new("/")),
+            Verdict::Ask
+        );
         assert_eq!(ask.request.target.as_deref(), Some("git status && rm -rf x"));
+    }
+
+    #[test]
+    fn a_move_names_its_source_and_its_destination() {
+        let params = json!({
+            "toolCall": { "title": "move", "kind": "move",
+                "rawInput": { "filePath": "/w/a.txt" },
+                "locations": [{ "path": "/w/a.txt" }, { "path": "/w/b.txt" }] },
+            "options": []
+        });
+        let ask = ask_from_permission("p".into(), &params, Path::new("/w"));
+        assert_eq!(ask.named, vec!["/w/a.txt".to_string(), "/w/b.txt".to_string()]);
     }
 
     #[test]
@@ -260,11 +299,14 @@ mod tests {
                 "locations": [{ "path": "inside.txt" }, { "path": "/definitely/outside/file" }] },
             "options": []
         });
-        let ask = ask_from_permission("p".into(), &params);
+        let ask = ask_from_permission("p".into(), &params, Path::new("/"));
         assert_eq!(ask.named.len(), 2);
         assert!(ask.request.target.is_none());
         let p = policy(Access::Full, true, vec![rule(Action::Edit, "*", Effect::Allow)]);
-        assert_eq!(verdict(&p, Action::Edit, &ask.named, dir.path()), Verdict::Deny);
+        assert_eq!(
+            verdict(&p, &root_at(dir.path()), Action::Edit, &ask.named, dir.path()),
+            Verdict::Deny
+        );
     }
 
     #[test]
@@ -274,7 +316,7 @@ mod tests {
             "toolCall": { "title": "run", "kind": "execute", "rawInput": { "command": long } },
             "options": []
         });
-        let ask = ask_from_permission("p".into(), &params);
+        let ask = ask_from_permission("p".into(), &params, Path::new("/"));
         assert!(ask.request.target.is_none());
         assert_eq!(ask.named, vec![long]);
     }
@@ -283,7 +325,7 @@ mod tests {
     fn read_only_access_denies_every_edit_without_asking() {
         let cwd = Path::new("/").join("project-root-does-not-matter");
         let p = policy(Access::ReadOnly, false, vec![rule(Action::Edit, "*", Effect::Allow)]);
-        assert_eq!(verdict(&p, Action::Edit, &named("a.txt"), &cwd), Verdict::Deny);
+        assert_eq!(verdict(&p, &root_at(&cwd), Action::Edit, &named("a.txt"), &cwd), Verdict::Deny);
     }
 
     #[test]
@@ -298,11 +340,17 @@ mod tests {
                 rule(Action::Command, "rm *", Effect::Deny),
             ],
         );
-        assert_eq!(verdict(&p, Action::Command, &named("git status"), cwd), Verdict::Allow);
-        assert_eq!(verdict(&p, Action::Command, &named("rm -rf x"), cwd), Verdict::Deny);
-        assert_eq!(verdict(&p, Action::Command, &named("make"), cwd), Verdict::Ask);
+        assert_eq!(
+            verdict(&p, &root_at(cwd), Action::Command, &named("git status"), cwd),
+            Verdict::Allow
+        );
+        assert_eq!(
+            verdict(&p, &root_at(cwd), Action::Command, &named("rm -rf x"), cwd),
+            Verdict::Deny
+        );
+        assert_eq!(verdict(&p, &root_at(cwd), Action::Command, &named("make"), cwd), Verdict::Ask);
         let network = named("https://example.com");
-        assert_eq!(verdict(&p, Action::Network, &network, cwd), Verdict::Deny);
+        assert_eq!(verdict(&p, &root_at(cwd), Action::Network, &network, cwd), Verdict::Deny);
     }
 
     #[test]
@@ -311,10 +359,16 @@ mod tests {
         let cwd = dir.path();
         let p = policy(Access::Full, true, vec![rule(Action::Edit, "*", Effect::Allow)]);
         let outside = named("/definitely/outside/file");
-        assert_eq!(verdict(&p, Action::Edit, &outside, cwd), Verdict::Deny);
-        assert_eq!(verdict(&p, Action::Read, &outside, cwd), Verdict::Deny);
-        assert_eq!(verdict(&p, Action::Edit, &named("inside.txt"), cwd), Verdict::Allow);
-        assert_eq!(verdict(&p, Action::Read, &named("inside.txt"), cwd), Verdict::Allow);
+        assert_eq!(verdict(&p, &root_at(cwd), Action::Edit, &outside, cwd), Verdict::Deny);
+        assert_eq!(verdict(&p, &root_at(cwd), Action::Read, &outside, cwd), Verdict::Deny);
+        assert_eq!(
+            verdict(&p, &root_at(cwd), Action::Edit, &named("inside.txt"), cwd),
+            Verdict::Allow
+        );
+        assert_eq!(
+            verdict(&p, &root_at(cwd), Action::Read, &named("inside.txt"), cwd),
+            Verdict::Allow
+        );
     }
 
     #[test]
@@ -333,7 +387,7 @@ mod tests {
                 { "optionId": "reject", "name": "Reject", "kind": "reject_once" }
             ]
         });
-        let ask = ask_from_permission("perm-1".into(), &params);
+        let ask = ask_from_permission("perm-1".into(), &params, Path::new("/work"));
         assert_eq!(ask.request.action, Some(Action::Edit));
         assert_eq!(ask.request.target.as_deref(), Some("hello.txt"));
         assert_eq!(ask.request.title, "write");
@@ -347,7 +401,7 @@ mod tests {
             "toolCall": { "title": "run", "kind": "execute", "rawInput": { "command": "cargo test" } },
             "options": []
         });
-        let ask = ask_from_permission("p".into(), &params);
+        let ask = ask_from_permission("p".into(), &params, Path::new("/"));
         assert_eq!(ask.request.action, Some(Action::Command));
         assert_eq!(ask.request.target.as_deref(), Some("cargo test"));
     }

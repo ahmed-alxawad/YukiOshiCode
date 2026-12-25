@@ -18,8 +18,8 @@ use tokio::{
     task::JoinHandle,
 };
 use yukioshi_agent_protocol::{
-    AdapterEvent, AgentError, Answer, EventBody, Level, Outcome, SendMode, Session, SessionSpec,
-    TurnEnd,
+    AdapterEvent, AgentError, Answer, EventBody, Level, Outcome, ProjectRoot, SendMode, Session,
+    SessionSpec, TurnEnd, project_root,
 };
 
 use crate::{
@@ -38,6 +38,7 @@ pub(crate) struct Core {
     policy: yukioshi_agent_protocol::Policy,
     model: Option<String>,
     cwd: PathBuf,
+    project: ProjectRoot,
     events: mpsc::Sender<AdapterEvent>,
     native: StdMutex<Option<String>>,
     /// The process the session is bound to, and its route.
@@ -58,11 +59,13 @@ pub(crate) async fn open(
     events: mpsc::Sender<AdapterEvent>,
 ) -> Result<Box<dyn Session>, AgentError> {
     let cwd = std::fs::canonicalize(&spec.cwd)?;
+    let project = project_root(&cwd);
     let core = Arc::new(Core {
         host,
         policy: spec.policy,
         model: spec.model,
         cwd,
+        project,
         events,
         native: StdMutex::new(spec.resume),
         bound: Mutex::new(None),
@@ -117,7 +120,14 @@ impl Core {
     }
 
     async fn open_on(&self, process: &Arc<Process>) -> Result<(), AgentError> {
-        let route = || Route::new(self.events.clone(), self.policy.clone(), self.cwd.clone());
+        let route = || {
+            Route::new(
+                self.events.clone(),
+                self.policy.clone(),
+                self.cwd.clone(),
+                self.project.clone(),
+            )
+        };
         let (id, config) = match self.native_id() {
             None => {
                 let params = json!({ "cwd": self.cwd, "mcpServers": [] });
