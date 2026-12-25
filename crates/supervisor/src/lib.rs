@@ -9,6 +9,7 @@ mod child;
 mod env;
 mod path;
 mod platform;
+mod registry;
 mod spawner;
 mod stderr;
 mod sweep;

@@ -2,18 +2,21 @@
 
 use std::io;
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use async_trait::async_trait;
-use yukioshi_agent_protocol::{AgentError, ChildIo, ProcessSpec, Spawner};
+use yukioshi_agent_protocol::{AgentError, ChildIo, Membership, ProcessSpec, Spawner};
 
 use crate::child;
 use crate::env::is_named;
+use crate::registry::Registry;
 use crate::sweep;
 use yukioshi_agent_protocol::AGENT_MARK_ENV;
 
 /// Starts children for one backend. Only one backend may use a state folder at a time.
 pub struct Supervisor {
     state_dir: PathBuf,
+    registry: Arc<Registry>,
 }
 
 impl Supervisor {
@@ -21,7 +24,12 @@ impl Supervisor {
     /// Call it once, before any child is started.
     pub fn start(state_dir: PathBuf) -> Result<Supervisor, AgentError> {
         sweep::sweep_leftovers(&state_dir)?;
-        Ok(Supervisor { state_dir })
+        Ok(Supervisor { state_dir, registry: Arc::new(Registry::default()) })
+    }
+
+    /// Answers whether a process belongs to a child this supervisor started and still tracks.
+    pub fn membership(&self) -> Arc<dyn Membership> {
+        self.registry.clone()
     }
 }
 
@@ -31,7 +39,7 @@ impl Spawner for Supervisor {
         check_spec(&spec)?;
         let token = sweep::new_token();
         let record = sweep::record(&self.state_dir, &token)?;
-        match child::start(&spec, &token, record.clone()).await {
+        match child::start(&spec, &token, record.clone(), &self.registry).await {
             Ok(io) => Ok(io),
             Err(error) => {
                 sweep::forget(&record);

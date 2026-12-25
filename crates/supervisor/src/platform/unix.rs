@@ -10,28 +10,43 @@ use std::process::ExitStatus;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use tokio::process::{Child, Command};
-use yukioshi_agent_protocol::ExitInfo;
+use yukioshi_agent_protocol::{ExitInfo, ProcessId};
 
 use super::TREE_GRACE;
 #[cfg(target_os = "linux")]
 use super::linux::marked_pids;
 #[cfg(target_os = "macos")]
 use super::macos::marked_pids;
+use crate::registry::{Live, enroll};
+
+/// What the membership check reads from a group: its leader, and whether it may still be
+/// signalled. It lives as long as the group, so a registry entry ends with the group.
+pub(crate) struct Handle {
+    leader: i32,
+    /// False once the child is about to be reaped: from then on its group id may be reused.
+    open: Mutex<bool>,
+}
+
+impl Handle {
+    fn is_open(&self) -> bool {
+        *self.open.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
 
 /// The process group of one child, and the mark of its tree.
 #[derive(Clone)]
 pub(crate) struct Group {
-    leader: i32,
     token: String,
-    /// False once the child is about to be reaped: from then on its group id may be reused.
-    open: Arc<Mutex<bool>>,
+    handle: Arc<Handle>,
 }
 
 impl Group {
-    pub(crate) fn new(child: &Child, token: &str) -> io::Result<Group> {
+    pub(crate) fn new(child: &Child, token: &str, live: &mut Live) -> io::Result<Group> {
         let pid = child.id().ok_or_else(|| io::Error::other("the child has no process id"))?;
         let leader = i32::try_from(pid).map_err(io::Error::other)?;
-        Ok(Group { leader, token: token.to_owned(), open: Arc::new(Mutex::new(true)) })
+        let handle = Arc::new(Handle { leader, open: Mutex::new(true) });
+        enroll(live, &handle);
+        Ok(Group { token: token.to_owned(), handle })
     }
 
     /// Asks the whole tree to end (SIGTERM).
@@ -46,14 +61,14 @@ impl Group {
 
     /// Called right before the child is reaped; no signal reaches the group after this.
     pub(crate) fn close(&self) {
-        *self.open.lock().unwrap_or_else(PoisonError::into_inner) = false;
+        *self.handle.open.lock().unwrap_or_else(PoisonError::into_inner) = false;
     }
 
     fn send(&self, signal: i32) {
         {
-            let open = self.open.lock().unwrap_or_else(PoisonError::into_inner);
+            let open = self.handle.open.lock().unwrap_or_else(PoisonError::into_inner);
             if *open {
-                signal_pid(-self.leader, signal);
+                signal_pid(-self.handle.leader, signal);
             }
         }
         // Processes that left the group still carry the mark, so they are ended too.
@@ -61,6 +76,23 @@ impl Group {
             signal_pid(pid, signal);
         }
     }
+}
+
+/// Whether the process is in the group of one of the open `groups`. The group id is read once
+/// for all of them. A process in a group that is still open cannot have another group id, so no
+/// start time is needed here.
+pub(crate) fn any_member(groups: &[Arc<Handle>], process: ProcessId) -> io::Result<bool> {
+    let open: Vec<i32> = groups.iter().filter(|group| group.is_open()).map(|g| g.leader).collect();
+    if open.is_empty() {
+        return Ok(false);
+    }
+    let pid = i32::try_from(process.pid).map_err(io::Error::other)?;
+    // SAFETY: getpgid takes a plain process id and only reads the kernel's table.
+    let group = unsafe { libc::getpgid(pid) };
+    if group < 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(open.contains(&group))
 }
 
 /// The child leads a new process group, so everything it starts stays in it.

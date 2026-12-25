@@ -12,41 +12,51 @@ use std::ptr::null;
 use std::sync::Arc;
 
 use tokio::process::{Child, Command};
-use windows_sys::Win32::Foundation::{CloseHandle, HANDLE, INVALID_HANDLE_VALUE};
+use windows_sys::Win32::Foundation::{
+    CloseHandle, FILETIME, HANDLE, INVALID_HANDLE_VALUE, STILL_ACTIVE,
+};
 use windows_sys::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, TH32CS_SNAPTHREAD, THREADENTRY32, Thread32First, Thread32Next,
 };
 use windows_sys::Win32::System::JobObjects::{
-    AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+    AssignProcessToJobObject, CreateJobObjectW, IsProcessInJob, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
     JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation,
     SetInformationJobObject, TerminateJobObject,
 };
 use windows_sys::Win32::System::Threading::{
-    CREATE_NO_WINDOW, CREATE_SUSPENDED, OpenThread, ResumeThread, THREAD_SUSPEND_RESUME,
+    CREATE_NO_WINDOW, CREATE_SUSPENDED, GetExitCodeProcess, GetProcessTimes, OpenProcess,
+    OpenThread, PROCESS_QUERY_LIMITED_INFORMATION, ResumeThread, THREAD_SUSPEND_RESUME,
 };
-use yukioshi_agent_protocol::ExitInfo;
+use yukioshi_agent_protocol::{ExitInfo, ProcessId};
+
+use crate::registry::{Live, enroll};
 
 pub(crate) fn configure(cmd: &mut Command) {
     cmd.creation_flags(CREATE_NO_WINDOW | CREATE_SUSPENDED);
 }
 
 /// The job object of one child. Closing the last handle ends everything in it.
+pub(crate) type Handle = OwnedHandle;
+
+/// The job object of one child, as a group.
 #[derive(Clone)]
 pub(crate) struct Group {
-    job: Arc<OwnedHandle>,
+    job: Arc<Handle>,
 }
 
 impl Group {
     /// Puts the suspended child in a new job, then lets it run. The child stays suspended on error,
     /// so the caller ends it.
-    pub(crate) fn new(child: &Child, _token: &str) -> io::Result<Group> {
+    pub(crate) fn new(child: &Child, _token: &str, live: &mut Live) -> io::Result<Group> {
         let (Some(process), Some(pid)) = (child.raw_handle(), child.id()) else {
             return Err(io::Error::other("the child is gone already"));
         };
         let job = unsafe { join_job(process as HANDLE) }.ok_or_else(io::Error::last_os_error)?;
+        let job = Arc::new(job);
+        enroll(live, &job);
         match unsafe { resume(pid) } {
             0 => Err(io::Error::other("its threads could not be resumed")),
-            _ => Ok(Group { job: Arc::new(job) }),
+            _ => Ok(Group { job }),
         }
     }
 
@@ -60,6 +70,80 @@ impl Group {
 
     /// A job id is not reused while its handle is open, so nothing needs closing.
     pub(crate) fn close(&self) {}
+}
+
+/// Whether the process is in one of the `jobs`. The process is opened once, and that handle is held
+/// until the last job has been asked. Its start time must match `process.started`, so a reused
+/// process id is refused rather than answered for.
+pub(crate) fn any_member(jobs: &[Arc<Handle>], process: ProcessId) -> io::Result<bool> {
+    if jobs.is_empty() {
+        return Ok(false);
+    }
+    let held = open_process(process)?;
+    for job in jobs {
+        let mut inside = 0;
+        // SAFETY: both handles are open for the duration of the call.
+        if unsafe {
+            IsProcessInJob(
+                held.as_raw_handle() as HANDLE,
+                job.as_raw_handle() as HANDLE,
+                &mut inside,
+            )
+        } == 0
+        {
+            return Err(io::Error::last_os_error());
+        }
+        if inside != 0 {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// Opens the process for querying, and checks that it is the one `process` describes and that it
+/// has not ended.
+fn open_process(process: ProcessId) -> io::Result<OwnedHandle> {
+    // SAFETY: OpenProcess returns a new handle or null.
+    let raw = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, process.pid) };
+    if raw.is_null() {
+        return Err(io::Error::last_os_error());
+    }
+    // SAFETY: the handle is new and open, and nothing else owns it.
+    let held = unsafe { OwnedHandle::from_raw_handle(raw as RawHandle) };
+    if creation_time(&held)? != process.started {
+        return Err(io::Error::other("the process id was used by another process"));
+    }
+    let mut code = 0;
+    // SAFETY: the handle is open and `code` is a valid place for the answer.
+    if unsafe { GetExitCodeProcess(held.as_raw_handle() as HANDLE, &mut code) } == 0 {
+        return Err(io::Error::last_os_error());
+    }
+    if code != STILL_ACTIVE as u32 {
+        return Err(io::Error::other("the process has ended"));
+    }
+    Ok(held)
+}
+
+/// The creation time of the process as a FILETIME, in 100 ns units since 1601.
+fn creation_time(process: &OwnedHandle) -> io::Result<u64> {
+    let mut created: FILETIME = unsafe { zeroed() };
+    let mut exited: FILETIME = unsafe { zeroed() };
+    let mut kernel: FILETIME = unsafe { zeroed() };
+    let mut user: FILETIME = unsafe { zeroed() };
+    // SAFETY: the handle is open and the four times are valid places for the answers.
+    let ok = unsafe {
+        GetProcessTimes(
+            process.as_raw_handle() as HANDLE,
+            &mut created,
+            &mut exited,
+            &mut kernel,
+            &mut user,
+        )
+    };
+    if ok == 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok((u64::from(created.dwHighDateTime) << 32) | u64::from(created.dwLowDateTime))
 }
 
 /// Returns once the child has exited. The status is kept by the child, so the

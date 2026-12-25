@@ -18,10 +18,10 @@ mod macos;
 mod windows;
 
 #[cfg(unix)]
-pub(crate) use unix::{Group, configure, end_marked, exit_info, exited};
+pub(crate) use unix::{Group, Handle, any_member, configure, end_marked, exit_info, exited};
 
 #[cfg(windows)]
-pub(crate) use windows::{Group, configure, end_marked, exit_info, exited};
+pub(crate) use windows::{Group, Handle, any_member, configure, end_marked, exit_info, exited};
 
 /// How long the processes of a child that has exited may run on before they are ended.
 pub(crate) const TREE_GRACE: Duration = Duration::from_millis(500);

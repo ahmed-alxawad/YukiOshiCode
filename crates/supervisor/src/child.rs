@@ -13,6 +13,7 @@ use yukioshi_agent_protocol::{AgentError, ChildControl, ChildIo, ExitInfo, Proce
 
 use crate::env::child_env;
 use crate::platform::{self, Group};
+use crate::registry::Registry;
 use crate::stderr::{self, StderrTail};
 use crate::sweep;
 
@@ -33,6 +34,7 @@ pub(crate) async fn start(
     spec: &ProcessSpec,
     token: &str,
     record: PathBuf,
+    registry: &Registry,
 ) -> Result<ChildIo, AgentError> {
     let mut cmd = tokio::process::Command::new(&spec.program);
     cmd.args(&spec.args)
@@ -45,21 +47,13 @@ pub(crate) async fn start(
         .kill_on_drop(true);
     platform::configure(&mut cmd);
 
-    let mut child = cmd.spawn()?;
+    let (mut child, group) = spawn_grouped(&mut cmd, token, registry)?;
     let (Some(stdin), Some(stdout), Some(stderr)) =
         (child.stdin.take(), child.stdout.take(), child.stderr.take())
     else {
+        group.force();
         let _ = child.start_kill();
         return Err(AgentError::Protocol("a pipe of the new child is missing".into()));
-    };
-    let group = match Group::new(&child, token) {
-        Ok(group) => group,
-        Err(error) => {
-            // Never run uncontained: a child that cannot be grouped is ended at once.
-            let _ = child.start_kill();
-            let _ = child.wait().await;
-            return Err(error.into());
-        }
     };
 
     let tail = Arc::new(Mutex::new(StderrTail::default()));
@@ -70,6 +64,25 @@ pub(crate) async fn start(
 
     let control = Child { pid, group, tail, done: done_rx };
     Ok(ChildIo { stdin: Box::new(stdin), stdout: Box::new(stdout), control: Arc::new(control) })
+}
+
+/// Starts the child and puts its group in the registry. The registry is locked from before the
+/// spawn until the group is in it, so a membership check cannot miss a child that already runs.
+fn spawn_grouped(
+    cmd: &mut tokio::process::Command,
+    token: &str,
+    registry: &Registry,
+) -> Result<(ProcessChild, Group), AgentError> {
+    let mut live = registry.lock();
+    let mut child = cmd.spawn()?;
+    match Group::new(&child, token, &mut live) {
+        Ok(group) => Ok((child, group)),
+        Err(error) => {
+            // Never run uncontained: a child that cannot be grouped is ended at once.
+            let _ = child.start_kill();
+            Err(error.into())
+        }
+    }
 }
 
 /// Waits for the child to exit, ends whatever it left running, then reaps it and
