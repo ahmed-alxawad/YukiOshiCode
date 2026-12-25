@@ -212,6 +212,10 @@ pub enum Reply {
 }
 
 /// Answers calls. Implemented by the crate `engine`, called by `transport`.
+///
+/// A call is dropped without notice when its client disconnects or the server stops, so `call` may
+/// stop at any await point. Work that must finish, such as writing the job table, belongs in a
+/// step that cannot be cut in half.
 #[async_trait]
 pub trait Handler: Send + Sync {
     async fn call(&self, peer: &Peer, method: &str, params: Value) -> Result<Reply, RpcError>;
