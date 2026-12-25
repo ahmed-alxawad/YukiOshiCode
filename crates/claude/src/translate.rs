@@ -381,7 +381,7 @@ fn can_use_tool(
             title: title_for(action, tool),
             detail,
             action: Some(action),
-            target: Some(target.clone()),
+            target: (!target.is_empty()).then(|| target.clone()),
             options: Vec::new(),
         }),
     );
@@ -710,6 +710,26 @@ mod tests {
         let plain = chained.replace("git status && rm -rf x", "git status");
         let out = translate_line(&plain, &mut State::default(), &policy, &project());
         assert_eq!(out.replies.len(), 1);
+    }
+
+    #[test]
+    fn a_request_that_names_nothing_has_no_target_and_is_not_allowed_by_a_wildcard() {
+        let policy = Policy {
+            rules: vec![PolicyRule {
+                action: Action::Command,
+                pattern: "*".into(),
+                effect: Effect::Allow,
+            }],
+            ..Policy::default()
+        };
+        let blank = r#"{"type":"control_request","request_id":"R2","request":{"subtype":"can_use_tool","tool_name":"Bash","input":{"command":""},"tool_use_id":"t2"}}"#;
+        let out = translate_line(blank, &mut State::default(), &policy, &project());
+        let request = out.events.iter().find_map(|event| match &event.body {
+            EventBody::Request(request) => Some(request),
+            _ => None,
+        });
+        assert_eq!(request.and_then(|request| request.target.clone()), None);
+        assert!(out.replies.is_empty());
     }
 
     fn tokens_of(events: &[AdapterEvent]) -> Vec<Tokens> {
