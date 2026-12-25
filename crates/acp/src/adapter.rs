@@ -44,7 +44,7 @@ impl AcpAdapter {
             steer: false,
             resume: caps.load || caps.resume,
             output_schema: false,
-            permission_requests: true,
+            permission_requests: self.launch.asks_before_actions,
             usage: self.launch.usage_args.is_some(),
         }
     }
@@ -154,12 +154,13 @@ impl Adapter for AcpAdapter {
     }
 }
 
-/// Whether the policy already lets every command, file change and network access through without
-/// a question. Needed when the program does not ask, because then no request reaches the backend.
+/// Whether the policy already lets every command, file change, network access, file read and tool
+/// call through without a question. Needed when the program does not ask, because then no request
+/// reaches the backend, and a denied action would run anyway.
 fn allows_everything(policy: &Policy) -> bool {
     policy.access == Access::Full
         && policy.network
-        && [Action::Command, Action::Edit, Action::Network]
+        && [Action::Command, Action::Edit, Action::Network, Action::Read, Action::Tool]
             .into_iter()
             .all(|action| allows_all_of(policy, action))
 }

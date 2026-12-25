@@ -54,16 +54,25 @@
 
 - `Launch::asks_before_actions` is false for Antigravity, through `ANTIGRAVITY_ASKS` in `launch.rs`.
   While it is false, a job is refused unless its policy has full access, network on, and an
-  allow-everything rule (`*`, and no other rule) for commands, edits and network.
-- When `ANTIGRAVITY_ASKS` is true, the session is set to `ANTIGRAVITY_ASK_MODE` (`default`) with
-  `session/set_mode`. The session answer must offer that id in `modes.availableModes`, and the
-  answer to `session/set_mode` must name it in `currentModeId`. Otherwise the job fails. Both
-  shapes are not verified: ACP answers `set_mode` with an empty object in the standard, so the real
-  run must show what `agy acp` sends, and the check changes to `current_mode_update` if needed.
+  allow-everything rule (`*`) for commands, edits, network, file reads and tool calls. A denied read
+  or tool refuses the job too, because agy would still do it without asking.
+- While it is false, the program is reported with `permission_requests: false`.
+- When `ANTIGRAVITY_ASKS` is true, the session's `mode` option is set to `ANTIGRAVITY_ASK_MODE`
+  (`default`) with `session/set_config_option`, the way the model is set. The session answer must
+  list that value, and the answer must show it as the current value. Otherwise the job fails.
+  `agy acp` documents the option id `mode` and the values `default`, `accept-edits`, `auto` and
+  `plan` (packages/web/agy-acp.md, section "Models, thinking level, and modes"); the answers
+  themselves were not recorded, so they are not verified.
 - Setting `ANTIGRAVITY_ASKS` to true is the switch once the real run has shown that `agy acp` sends
   `session/request_permission` before each command, file change and network access.
 - Not used: `--mode`, `--settings` and `--dangerously-skip-permissions` are not flags of `agy acp`
   (`agy acp --help`), and the settings file of the user is never changed.
+
+## A line from the agent that is too long
+
+A line of more than 16 MiB cannot be read, and it may have been a permission request or the end of
+a turn. The reader then ends the process, which fails the open turn with the error and reports a
+notice. Test: `a_line_too_long_to_read_ends_the_turn_with_an_error` in `replay.rs`.
 
 ## Still to record with the real Antigravity (`agy acp`)
 

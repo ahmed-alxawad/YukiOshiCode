@@ -28,7 +28,8 @@ struct Edit {
 /// The most text one turn keeps for its complete message. Longer replies are cut.
 const REPLY_LIMIT: usize = 1024 * 1024;
 
-/// The agent's text of the running turn, for the one complete message that ends the turn.
+/// The agent's text of the running turn. It is sent as a complete message before each tool call or
+/// file change that follows it, and the rest at the end of the turn.
 #[derive(Default)]
 pub(crate) struct Reply {
     text: String,
@@ -36,12 +37,27 @@ pub(crate) struct Reply {
 }
 
 impl Reply {
-    pub(crate) fn add(&mut self, events: &[AdapterEvent]) {
+    /// Keeps the text of the events and returns the events to send, with a message before each
+    /// tool call or file change that comes after text.
+    pub(crate) fn split(&mut self, events: Vec<AdapterEvent>) -> Vec<AdapterEvent> {
+        let mut out = Vec::with_capacity(events.len());
         for event in events {
-            if let EventBody::Text { delta } = &event.body {
-                self.push(delta);
+            match &event.body {
+                EventBody::Text { delta } => self.push(delta),
+                EventBody::Tool(_) | EventBody::FileChange(_) => {
+                    out.extend(self.message());
+                }
+                _ => {}
             }
+            out.push(event);
         }
+        out
+    }
+
+    fn message(&mut self) -> Option<AdapterEvent> {
+        (!self.text.is_empty()).then(|| {
+            AdapterEvent::from(EventBody::Message { text: std::mem::take(&mut self.text) })
+        })
     }
 
     fn push(&mut self, delta: &str) {
@@ -58,8 +74,8 @@ impl Reply {
         self.cut = true;
     }
 
-    /// The text so far and whether it was cut. The reply starts again empty.
-    pub(crate) fn take(&mut self) -> (String, bool) {
+    /// The text not sent yet and whether the reply was cut. The reply starts again empty.
+    pub(crate) fn finish(&mut self) -> (String, bool) {
         (std::mem::take(&mut self.text), std::mem::take(&mut self.cut))
     }
 }
@@ -247,6 +263,43 @@ fn notice_text(update: &Value) -> String {
 
 fn notice(level: Level, text: &str) -> AdapterEvent {
     AdapterEvent::from(EventBody::Notice { level, text: text.to_string() })
+}
+
+#[cfg(test)]
+mod reply_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn text(delta: &str) -> AdapterEvent {
+        AdapterEvent::from(EventBody::Text { delta: delta.into() })
+    }
+
+    fn edit_call() -> AdapterEvent {
+        let mut tools = Tools::default();
+        let call = json!({ "sessionUpdate": "tool_call", "toolCallId": "c1", "title": "write",
+            "kind": "edit", "status": "pending", "locations": [{ "path": "x" }] });
+        session_update(&call, &mut tools).pop().expect("a tool event")
+    }
+
+    #[test]
+    fn text_before_a_tool_call_is_sent_as_its_own_message() {
+        let mut reply = Reply::default();
+        let sent = reply.split(vec![text("one "), text("two"), edit_call(), text("three")]);
+        let bodies: Vec<&EventBody> = sent.iter().map(|event| &event.body).collect();
+        assert!(matches!(bodies[0], EventBody::Text { .. }));
+        assert!(matches!(bodies[1], EventBody::Text { .. }));
+        assert!(matches!(bodies[2], EventBody::Message { text } if text == "one two"));
+        assert!(matches!(bodies[3], EventBody::Tool(_)));
+        assert_eq!(reply.finish(), ("three".to_string(), false));
+    }
+
+    #[test]
+    fn a_reply_longer_than_the_limit_is_cut_and_says_so() {
+        let mut reply = Reply::default();
+        let long = "a".repeat(REPLY_LIMIT);
+        reply.split(vec![text(&long), text("more")]);
+        assert_eq!(reply.finish(), (long, true));
+    }
 }
 
 #[cfg(test)]

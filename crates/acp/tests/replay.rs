@@ -135,15 +135,16 @@ fn antigravity(asks: bool, processes: Vec<Vec<Step>>) -> (AcpAdapter, Arc<FakeSp
 
 /// Full access, network on, and an allow-everything rule for commands, edits and network.
 fn allow_everything() -> Policy {
-    let rules = [Action::Command, Action::Edit, Action::Network]
+    let rules = [Action::Command, Action::Edit, Action::Network, Action::Read, Action::Tool]
         .into_iter()
         .map(|action| PolicyRule { action, pattern: "*".into(), effect: Effect::Allow })
         .collect();
     Policy { access: Access::Full, network: true, rules }
 }
 
-/// The recorded start, where the session answer offers `offered` modes. When `answered` is given,
-/// a mode change to `default` follows, and the agent answers by naming `answered` as current.
+/// The recorded start, where the session answer offers the `mode` option with the `offered` values,
+/// the first one current (it replaces the recorded OpenCode mode option). When `answered` is given, a change of `mode` to `default` follows, and
+/// the agent answers with `answered` as the value now shown.
 fn with_modes(records: &[Record], offered: &[&str], answered: Option<&str>) -> Vec<Step> {
     let mut script = steps(records, "start", "permission");
     let at = script
@@ -152,19 +153,25 @@ fn with_modes(records: &[Record], offered: &[&str], answered: Option<&str>) -> V
             |step| matches!(step, Step::Emit(msg) if msg.pointer("/result/sessionId").is_some()),
         )
         .expect("the recorded session answer");
-    let modes: Vec<Value> = offered.iter().map(|id| json!({ "id": id, "name": id })).collect();
+    let values: Vec<Value> = offered.iter().map(|id| json!({ "value": id, "name": id })).collect();
+    let mode = json!({
+        "id": "mode", "name": "Mode", "type": "select",
+        "currentValue": offered[0], "options": values
+    });
     if let Step::Emit(msg) = &mut script[at] {
-        msg["result"]["modes"] = json!({ "availableModes": modes, "currentModeId": offered[0] });
+        let options = msg["result"]["configOptions"].as_array_mut().expect("the recorded options");
+        options.retain(|option| option["id"] != "mode");
+        options.push(mode);
     }
     if let Some(answered) = answered {
         let session = recorded_session_id(records);
         let request = json!({
-            "jsonrpc": "2.0", "id": 900, "method": "session/set_mode",
-            "params": { "sessionId": session, "modeId": "default" }
+            "jsonrpc": "2.0", "id": 900, "method": "session/set_config_option",
+            "params": { "sessionId": session, "configId": "mode", "value": "default" }
         });
         script.insert(at + 1, Step::Expect { msg: request, strict: false });
-        let answer =
-            json!({ "jsonrpc": "2.0", "id": 900, "result": { "currentModeId": answered } });
+        let shown = json!({ "id": "mode", "currentValue": answered });
+        let answer = json!({ "jsonrpc": "2.0", "id": 900, "result": { "configOptions": [shown] } });
         script.insert(at + 2, Step::Emit(answer));
     }
     script
@@ -605,6 +612,47 @@ async fn a_policy_that_leaves_one_action_to_rules_is_refused() {
     policy.rules.retain(|rule| rule.action != Action::Network);
     let refused = adapter.open(spec(&setup.root, policy), tx).await.err();
     assert!(matches!(refused, Some(AgentError::Unsupported(_))), "{refused:?}");
+}
+
+#[tokio::test]
+async fn a_denied_read_or_tool_refuses_antigravity_too() {
+    let setup = setup();
+    let (adapter, spawner) = antigravity(false, vec![steps(&setup.records, "start", "permission")]);
+    let (tx, _rx) = mpsc::channel(4);
+    let mut policy = allow_everything();
+    policy.rules.push(PolicyRule {
+        action: Action::Read,
+        pattern: "*".into(),
+        effect: Effect::Deny,
+    });
+    let refused = adapter.open(spec(&setup.root, policy), tx).await.err();
+    assert!(matches!(refused, Some(AgentError::Unsupported(_))), "{refused:?}");
+    assert_eq!(spawner.scripts_left(), 1);
+}
+
+#[tokio::test]
+async fn antigravity_does_not_claim_permission_requests_while_it_does_not_ask() {
+    let setup = setup();
+    let (adapter, _spawner) =
+        antigravity(false, vec![steps(&setup.records, "start", "permission")]);
+    let info = adapter.probe().await.expect("probe");
+    assert!(info.problem.is_none(), "{:?}", info.problem);
+    assert!(!info.abilities.permission_requests);
+}
+
+#[tokio::test]
+async fn a_line_too_long_to_read_ends_the_turn_with_an_error() {
+    let setup = setup();
+    let too_long = "x".repeat(16 * 1024 * 1024 + 1);
+    let script = with_steps_after_prompt(&setup.records, vec![Step::Raw(too_long)]);
+    let (adapter, _spawner) = adapter(vec![script], None);
+    let (tx, mut rx) = mpsc::channel(64);
+    let session = adapter.open(spec(&setup.root, Policy::default()), tx).await.expect("open");
+    assert!(matches!(next(&mut rx).await, EventBody::Started { .. }));
+
+    session.send("hello", SendMode::default()).await.expect("send");
+    let events = until_turn_end(&mut rx).await;
+    assert_eq!(outcome_of(&events), Some(Outcome::Failed), "{events:?}");
 }
 
 #[tokio::test]

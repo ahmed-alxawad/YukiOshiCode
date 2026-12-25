@@ -76,29 +76,32 @@ fn collect_models(options: Option<&Value>, models: &mut Vec<ModelInfo>) {
 }
 
 /// The model the agent uses now, from the `model` config option.
-/// The ids of the modes that a session answer offers.
-pub fn offered_modes(result: &Value) -> Vec<String> {
-    result
-        .pointer("/modes/availableModes")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(|mode| mode.get("id").and_then(Value::as_str))
-        .map(str::to_string)
-        .collect()
-}
-
-/// Whether an answer names the mode as the current one.
-pub fn names_current_mode(result: &Value, mode: &str) -> bool {
-    result.get("currentModeId").and_then(Value::as_str) == Some(mode)
-}
-
 pub fn current_model(config_options: &Value) -> Option<String> {
+    current_value(config_options, "model")
+}
+
+/// The value that the option with this id is set to now.
+pub fn current_value(config_options: &Value, id: &str) -> Option<String> {
+    option_with_id(config_options, id)?.get("currentValue")?.as_str().map(str::to_string)
+}
+
+/// Whether the option with this id offers the value, in its list or in one of its groups.
+pub fn offers_value(config_options: &Value, id: &str, value: &str) -> bool {
+    option_with_id(config_options, id)
+        .and_then(|option| option.get("options"))
+        .is_some_and(|options| lists_value(options, value))
+}
+
+fn option_with_id<'a>(config_options: &'a Value, id: &str) -> Option<&'a Value> {
     config_options
         .as_array()?
         .iter()
-        .find(|option| option.get("id").and_then(Value::as_str) == Some("model"))?
-        .get("currentValue")?
-        .as_str()
-        .map(str::to_string)
+        .find(|option| option.get("id").and_then(Value::as_str) == Some(id))
+}
+
+fn lists_value(options: &Value, value: &str) -> bool {
+    options.as_array().into_iter().flatten().any(|entry| {
+        entry.get("value").and_then(Value::as_str) == Some(value)
+            || entry.get("options").is_some_and(|group| lists_value(group, value))
+    })
 }

@@ -155,7 +155,8 @@ impl Core {
             }
         };
         if let Some(mode) = self.host.ask_mode() {
-            self.ask_before_acting(process, &id, &config, mode).await?;
+            let options = config.get("configOptions").unwrap_or(&Value::Null);
+            self.ask_before_acting(process, &id, options, mode).await?;
         }
         process.set_models(wire::models_from_config(
             config.get("configOptions").unwrap_or(&Value::Null),
@@ -175,24 +176,27 @@ impl Core {
         Ok(())
     }
 
-    /// Sets the mode that makes the agent ask. The mode must be offered, and the answer must name it
-    /// as current. Otherwise the job fails, because nothing else keeps the agent from acting.
+    /// Sets the `mode` option to the value that makes the agent ask. The session must offer the
+    /// value, and the answer must show it as current. Otherwise the job fails, because nothing else
+    /// keeps the agent from acting.
     async fn ask_before_acting(
         &self,
         process: &Arc<Process>,
         id: &str,
-        offer: &Value,
+        options: &Value,
         mode: &str,
     ) -> Result<(), AgentError> {
-        if !wire::offered_modes(offer).iter().any(|offered| offered == mode) {
+        if !wire::offers_value(options, "mode", mode) {
             return Err(AgentError::Unsupported(NO_ASK_MODE));
         }
-        let params = json!({ "sessionId": id, "modeId": mode });
+        let params = json!({ "sessionId": id, "configId": "mode", "value": mode });
         let answer = process
-            .call("session/set_mode", params, Some(CALL_LIMIT))
+            .call("session/set_config_option", params, Some(CALL_LIMIT))
             .await
             .map_err(|err| to_agent_error(err, "choosing the mode"))?;
-        if !wire::names_current_mode(&answer, mode) {
+        let shown =
+            wire::current_value(answer.get("configOptions").unwrap_or(&Value::Null), "mode");
+        if shown.as_deref() != Some(mode) {
             return Err(AgentError::Unsupported(MODE_NOT_CONFIRMED));
         }
         Ok(())
@@ -231,7 +235,7 @@ impl Core {
             return failed("the session has no id");
         };
         // Text that came before this turn, such as a replayed history, is not part of its reply.
-        process.take_reply(&id);
+        process.finish_reply(&id);
         let params = json!({ "sessionId": id, "prompt": [{ "type": "text", "text": text }] });
         let answer = process.call("session/prompt", params, None).await;
         self.send_reply(&process, &id).await;
@@ -246,7 +250,7 @@ impl Core {
 
     /// Sends the turn's text as one complete message, which is what the job's result shows.
     async fn send_reply(&self, process: &Process, id: &str) {
-        let (text, cut) = process.take_reply(id);
+        let (text, cut) = process.finish_reply(id);
         if cut {
             note(&self.events, "the reply is longer than 1 MiB, so the end of it is not kept")
                 .await;

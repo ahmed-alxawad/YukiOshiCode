@@ -252,11 +252,11 @@ impl Process {
         self.shared.cancel_open(session).await;
     }
 
-    /// The agent's text for the session's turn so far, and whether it was cut. Starts it again.
-    pub(crate) fn take_reply(&self, session: &str) -> (String, bool) {
+    /// The session's reply text that is not sent yet, and whether it was cut. Starts it again.
+    pub(crate) fn finish_reply(&self, session: &str) -> (String, bool) {
         locked(&self.shared.routes)
             .get_mut(session)
-            .map(|route| route.reply.take())
+            .map(|route| route.reply.finish())
             .unwrap_or_default()
     }
 
@@ -401,8 +401,7 @@ impl Shared {
                 return;
             };
             let events = map::session_update(update, &mut route.tools);
-            route.reply.add(&events);
-            (route.events.clone(), events)
+            (route.events.clone(), route.reply.split(events))
         };
         send_all(&sink, events).await;
     }
@@ -642,13 +641,18 @@ async fn read_loop(stdout: Box<dyn AsyncRead + Send + Unpin>, shared: &Arc<Share
         match lines::read_line(&mut reader, MAX_LINE).await {
             Ok(Some(Line::Text(text))) if text.trim().is_empty() => {}
             Ok(Some(Line::Text(text))) => shared.dispatch(&text).await,
+            // A line that cannot be read may have been a permission request or the end of a turn,
+            // so nothing after it can be trusted. The loop ends, which ends the process and fails
+            // the open turn.
             Ok(Some(Line::TooLong)) => {
                 shared
                     .notice_all(
-                        Level::Warning,
-                        "a message of more than 16 MiB from the agent was dropped",
+                        Level::Error,
+                        "the agent printed a message of more than 16 MiB, which cannot be read, so \
+                         the agent was ended",
                     )
                     .await;
+                return;
             }
             Ok(None) | Err(_) => return,
         }
