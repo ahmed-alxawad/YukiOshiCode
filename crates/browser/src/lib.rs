@@ -4,3 +4,5 @@
 
 pub mod cdp;
 pub mod outline;
+pub mod policy;
+pub mod proxy;
