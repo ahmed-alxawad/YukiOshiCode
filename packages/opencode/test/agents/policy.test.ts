@@ -10,6 +10,22 @@ const rule = (permission: string, pattern: string, action: RuleInput["action"]):
 const find = (rules: { action: string; pattern: string; effect: string }[], action: string, pattern: string) =>
   rules.find((item) => item.action === action && item.pattern === pattern)?.effect
 
+// The default rules of the build agent (packages/opencode/src/agent/agent.ts), as YukiOshi stores them.
+const BUILD_DEFAULTS: RuleInput[] = [
+  rule("*", "*", "allow"),
+  rule("doom_loop", "*", "ask"),
+  rule("external_directory", "*", "ask"),
+  rule("external_directory", "/home/me/.local/share/yukioshi/tmp/*", "allow"),
+  rule("question", "*", "deny"),
+  rule("plan_enter", "*", "deny"),
+  rule("plan_exit", "*", "deny"),
+  rule("read", "*", "allow"),
+  rule("read", "*.env", "ask"),
+  rule("read", "*.env.*", "ask"),
+  rule("read", "*.env.example", "allow"),
+  rule("agents", "*", "ask"),
+]
+
 describe("agents job policy", () => {
   test("a broad command allow is asked, not allowed, because the backend would widen it", () => {
     const policy = policyFor([rule("bash", "*", "allow")], "manual")
@@ -21,16 +37,33 @@ describe("agents job policy", () => {
     expect(find(policy.rules!, "command", "git status")).toBe("allow")
   })
 
-  test("a later deny keeps precedence over an earlier allow", () => {
+  test("a later deny is written before an earlier allow", () => {
     const policy = policyFor([rule("bash", "*", "allow"), rule("bash", "rm -rf *", "deny")], "manual")
     const order = policy.rules!.filter((item) => item.action === "command")
-    expect(order.map((item) => item.pattern)).toEqual(["rm -rf *", "*"])
-    expect(order[0].effect).toBe("deny")
+    expect(order[0]).toEqual({ action: "command", pattern: "rm -rf *", effect: "deny" })
+    expect(order.at(-1)).toEqual({ action: "command", pattern: "*", effect: "ask" })
   })
 
-  test("a pattern the backend reads differently is asked, even when it is a deny", () => {
+  test("a deny on the bare command also covers the command without arguments", () => {
+    const policy = policyFor([rule("bash", "ls *", "deny")], "manual")
+    expect(find(policy.rules!, "command", "ls *")).toBe("deny")
+    expect(find(policy.rules!, "command", "ls")).toBe("deny")
+  })
+
+  test("a ? in a deny widens to what it meant, so that the backend still denies it", () => {
     const policy = policyFor([rule("bash", "rm ?", "deny")], "manual")
-    expect(find(policy.rules!, "command", "rm ?")).toBe("ask")
+    expect(find(policy.rules!, "command", "rm *")).toBe("deny")
+  })
+
+  test("a ? in an allow cannot be read the same way, so it asks", () => {
+    const policy = policyFor([rule("edit", "*", "allow"), rule("edit", "src/?.ts", "allow")], "manual")
+    expect(find(policy.rules!, "edit", "src/*.ts")).toBe("ask")
+  })
+
+  test("a deny with ? is written before the broader allow beneath it", () => {
+    const policy = policyFor([rule("edit", "*", "allow"), rule("edit", "src/?.ts", "deny")], "manual")
+    const edits = policy.rules!.filter((item) => item.action === "edit")
+    expect(edits[0]).toEqual({ action: "edit", pattern: "src/*.ts", effect: "deny" })
   })
 
   test("a wildcard permission key covers every action", () => {
@@ -40,9 +73,40 @@ describe("agents job policy", () => {
     }
   })
 
+  test("a partial wildcard key covers only the names it matches", () => {
+    const policy = policyFor([rule("playwright_*", "*", "allow")], "manual")
+    expect(policy.rules!.filter((item) => item.action !== "tool")).toEqual([])
+    expect(find(policy.rules!, "tool", "playwright_*")).toBe("ask")
+  })
+
+  test("an alias allow never widens its action, but its deny still counts", () => {
+    const policy = policyFor([rule("websearch", "*", "allow"), rule("webfetch", "*", "deny")], "manual")
+    const network = policy.rules!.filter((item) => item.action === "network")
+    expect(network[0]).toEqual({ action: "network", pattern: "*", effect: "deny" })
+    expect(network.some((item) => item.effect === "allow")).toBe(false)
+  })
+
+  test("a rule about a tool that is not one of the actions names that tool and asks", () => {
+    const policy = policyFor([rule("question", "*", "deny")], "manual")
+    expect(find(policy.rules!, "tool", "question")).toBe("deny")
+    expect(policy.rules!.some((item) => item.action === "tool" && item.pattern === "*")).toBe(false)
+  })
+
   test("tool allows are asked, since the backend does not know YukiOshi's tools", () => {
     const policy = policyFor([rule("external_directory", "*", "allow")], "manual")
-    expect(find(policy.rules!, "tool", "*")).toBe("ask")
+    expect(find(policy.rules!, "tool", "external_directory")).toBe("ask")
+  })
+
+  test("the default rules of build keep the .env asks in front of the general read allow", () => {
+    const policy = policyFor(BUILD_DEFAULTS, "manual")
+    const reads = policy.rules!.filter((item) => item.action === "read")
+    expect(reads.slice(0, 3)).toEqual([
+      { action: "read", pattern: "*.env.example", effect: "allow" },
+      { action: "read", pattern: "*.env.*", effect: "ask" },
+      { action: "read", pattern: "*.env", effect: "ask" },
+    ])
+    expect(policy.access).toBe("project")
+    expect(policy.network).toBe(true)
   })
 
   test("plan mode is read-only and refuses everything but reads", () => {
@@ -66,14 +130,15 @@ describe("agents job policy", () => {
     expect(policyFor([rule("*", "*", "allow")], "manual").access).toBe("project")
   })
 
-  test("the network is open only when web fetching is allowed for every address", () => {
+  test("the network is open only when every web rule allows every address", () => {
     expect(policyFor([rule("webfetch", "*", "allow")], "manual").network).toBe(true)
     expect(policyFor([rule("webfetch", "*", "ask")], "manual").network).toBe(false)
+    expect(policyFor([rule("webfetch", "*", "allow"), rule("webfetch", "http://*", "deny")], "manual").network).toBe(false)
   })
 
-  test("a job may never start other jobs", () => {
+  test("a job may never start other jobs, and that rule comes first", () => {
     const policy = policyFor([rule("*", "*", "allow")], "auto-all")
-    expect(policy.rules!.at(-1)).toEqual({ action: "tool", pattern: "agents", effect: "deny" })
+    expect(policy.rules![0]).toEqual({ action: "tool", pattern: "agents", effect: "deny" })
   })
 
   test("the policy never has full access", () => {
