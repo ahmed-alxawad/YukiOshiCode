@@ -52,9 +52,9 @@ test("resolves host-neutral defaults", () => {
   const config = resolve({}, { terminalSuspend: true })
 
   expect(config.attention).toEqual({
-    enabled: false,
+    enabled: true,
     notifications: true,
-    sound: true,
+    sound: false,
     volume: 0.4,
     sound_pack: "opencode.default",
     sounds: {},

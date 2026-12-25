@@ -117,9 +117,9 @@ export function resolve(input: Info, options: ResolveOptions): Resolved {
   return {
     ...input,
     attention: {
-      enabled: input.attention?.enabled ?? false,
+      enabled: input.attention?.enabled ?? true,
       notifications: input.attention?.notifications ?? true,
-      sound: input.attention?.sound ?? true,
+      sound: input.attention?.sound ?? false,
       volume: input.attention?.volume ?? 0.4,
       sound_pack: input.attention?.sound_pack ?? "opencode.default",
       sounds: input.attention?.sounds ?? {},
