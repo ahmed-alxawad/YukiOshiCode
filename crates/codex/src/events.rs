@@ -73,7 +73,6 @@ pub fn notification(method: &str, params: &Value, now: u64) -> Vec<EventBody> {
         }
         "item/started" => params.get("item").map(item_started).unwrap_or_default(),
         "item/completed" => params.get("item").map(item_completed).unwrap_or_default(),
-        "thread/tokenUsage/updated" => token_usage(params).into_iter().collect(),
         "account/rateLimits/updated" => {
             usage::report_from_rate_limits(params.get("rateLimits"), now)
                 .map(EventBody::Usage)
@@ -258,16 +257,20 @@ fn file_change(change: &Value) -> Option<FileChange> {
     Some(FileChange { path: path.into(), kind })
 }
 
-fn token_usage(params: &Value) -> Option<EventBody> {
-    let total = params.pointer("/tokenUsage/total")?;
-    let count = |key: &str| total.get(key).and_then(Value::as_u64).unwrap_or(0);
-    Some(EventBody::Tokens(Tokens {
-        input: count("inputTokens"),
+/// The usage of one model call, from `thread/tokenUsage/updated`. Its `last` figures are that call
+/// alone. Its `total` figures count the whole thread, including what a resumed session did before,
+/// so they are not used. Codex counts cached tokens inside its input, and reports no cache writes.
+pub fn call_usage(params: &Value) -> Option<Tokens> {
+    let last = params.pointer("/tokenUsage/last")?;
+    let count = |key: &str| last.get(key).and_then(Value::as_u64).unwrap_or(0);
+    let cached = count("cachedInputTokens");
+    Some(Tokens {
+        input: count("inputTokens").saturating_sub(cached),
         output: count("outputTokens"),
-        cache_read: count("cachedInputTokens"),
-        cache_write: count("cacheWriteInputTokens"),
+        cache_read: cached,
+        cache_write: 0,
         cost_usd: None,
-    }))
+    })
 }
 
 fn error_notice(params: &Value) -> Vec<EventBody> {
@@ -385,10 +388,18 @@ mod tests {
     }
 
     #[test]
-    fn token_usage_is_the_running_total() {
-        let params = json!({"tokenUsage": {"total": {"inputTokens": 5, "outputTokens": 2,
-            "cachedInputTokens": 1, "reasoningOutputTokens": 0, "totalTokens": 7}, "last": {}}});
-        assert!(matches!(one(notification("thread/tokenUsage/updated", &params, 0)),
-            EventBody::Tokens(t) if t.input == 5 && t.output == 2 && t.cache_read == 1));
+    fn a_call_counts_its_own_input_without_the_cached_part() {
+        let params = json!({"tokenUsage": {"total": {"inputTokens": 900, "outputTokens": 9,
+            "cachedInputTokens": 700}, "last": {"inputTokens": 35, "outputTokens": 2,
+            "cachedInputTokens": 22, "reasoningOutputTokens": 0, "totalTokens": 37}}});
+        let call = call_usage(&params).expect("a call");
+        assert_eq!((call.input, call.output, call.cache_read, call.cache_write), (13, 2, 22, 0));
+        assert!(call_usage(&json!({"tokenUsage": {"total": {}}})).is_none());
+    }
+
+    #[test]
+    fn a_cached_count_above_the_input_does_not_go_below_zero() {
+        let params = json!({"tokenUsage": {"last": {"inputTokens": 3, "cachedInputTokens": 5}}});
+        assert_eq!(call_usage(&params).map(|call| call.input), Some(0));
     }
 }

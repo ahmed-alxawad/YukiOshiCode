@@ -283,6 +283,7 @@ impl Hub {
         match method {
             "turn/started" => {
                 if target.own {
+                    target.route.state().turn_started = true;
                     self.turn_started(target, params).await;
                 }
                 return;
@@ -298,10 +299,29 @@ impl Hub {
                 return;
             }
             "item/started" => remember_item(target, params),
+            "thread/tokenUsage/updated" => {
+                if target.own && target.route.state().turn_started {
+                    Self::count_call(target, params).await;
+                }
+                return;
+            }
             _ => {}
         }
         let events = events::notification(method, params, now_millis());
         emit_bodies(target, events).await;
+    }
+
+    /// Adds one model call to what the session used, and reports the new running total.
+    async fn count_call(target: &Target, params: &Value) {
+        let Some(call) = events::call_usage(params) else {
+            return;
+        };
+        let total = {
+            let mut st = target.route.state();
+            st.usage = st.usage + call;
+            st.usage
+        };
+        emit_bodies(target, vec![EventBody::Tokens(total)]).await;
     }
 
     async fn turn_started(&self, target: &Target, params: &Value) {

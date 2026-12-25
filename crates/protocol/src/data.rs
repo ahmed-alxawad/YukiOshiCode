@@ -1,6 +1,6 @@
 //! Data types of the backend. They are also the wire format: JSON-RPC 2.0, one object per line.
 
-use std::{collections::BTreeMap, path::PathBuf};
+use std::{collections::BTreeMap, ops::Add, path::PathBuf};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -231,6 +231,13 @@ pub struct JobResult {
     pub error: Option<String>,
 }
 
+/// What a session used, as the sum of its turns, each turn counted once. An event that carries
+/// it gives the running total since the session opened, so the latest one replaces the earlier.
+/// A resumed job starts again at zero: what it used before the resume is the engine's to add.
+///
+/// `input` is input that did not come from the cache. The whole prompt is `input + cache_read +
+/// cache_write`. `output` includes reasoning. `cost_usd` is the cost the agent reports, in US
+/// dollars, or `None` when it reports none.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Tokens {
@@ -239,6 +246,23 @@ pub struct Tokens {
     pub cache_read: u64,
     pub cache_write: u64,
     pub cost_usd: Option<f64>,
+}
+
+impl Add for Tokens {
+    type Output = Tokens;
+
+    fn add(self, other: Tokens) -> Tokens {
+        Tokens {
+            input: self.input + other.input,
+            output: self.output + other.output,
+            cache_read: self.cache_read + other.cache_read,
+            cache_write: self.cache_write + other.cache_write,
+            cost_usd: match (self.cost_usd, other.cost_usd) {
+                (None, None) => None,
+                (before, now) => Some(before.unwrap_or(0.0) + now.unwrap_or(0.0)),
+            },
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

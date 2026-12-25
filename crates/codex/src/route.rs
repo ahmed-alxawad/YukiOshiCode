@@ -9,7 +9,7 @@ use std::{
 use serde_json::Value;
 use tokio::sync::mpsc;
 use yukioshi_agent_protocol::{
-    AdapterEvent, AgentError, EventBody, Outcome, Policy, SendMode, TurnEnd,
+    AdapterEvent, AgentError, EventBody, Outcome, Policy, SendMode, Tokens, TurnEnd,
 };
 
 use crate::{conn::lock, policy::CodexSettings};
@@ -59,6 +59,11 @@ pub struct RouteState {
     pub files: VecDeque<(String, Vec<PathBuf>)>,
     /// The last collaboration tool call of the session. Subagent events belong to it.
     pub collab: Option<String>,
+    /// What the session's own model calls used since it opened.
+    pub usage: Tokens,
+    /// Set by the session's first turn. Codex repeats the last usage of a resumed thread before
+    /// that turn, and those figures belong to the past, so they are not counted.
+    pub turn_started: bool,
 }
 
 /// What `send` has to do with a message.

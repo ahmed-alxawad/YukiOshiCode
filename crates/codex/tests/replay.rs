@@ -11,7 +11,7 @@ use tokio::sync::mpsc;
 use yukioshi_agent_codex::CodexAdapter;
 use yukioshi_agent_protocol::{
     Access, Action, Adapter, AdapterEvent, AgentError, Answer, Decision, Effect, EventBody, Level,
-    Outcome, Policy, PolicyRule, Scope, SendMode, Session, SessionSpec, ToolStatus,
+    Outcome, Policy, PolicyRule, Scope, SendMode, Session, SessionSpec, Tokens, ToolStatus,
 };
 
 const RPC_TIMEOUT: Duration = Duration::from_secs(2);
@@ -321,6 +321,75 @@ async fn a_session_is_resumed_by_its_id_after_a_restart() {
     assert_eq!(expect(&mut rx, message).await, "kestrel");
     assert_eq!(expect(&mut rx, turn_end).await, Outcome::Done);
     assert_eq!(client_requests(&spawner.log, "thread/resume").len(), 1);
+    assert_no_problems(&spawner);
+    adapter.shutdown().await;
+}
+
+#[tokio::test]
+async fn a_resumed_session_counts_only_the_calls_it_made_after_the_resume() {
+    let spawner = FakeSpawner::new(vec![script_from_fixture(&fixture("resume-after-restart"))]);
+    let adapter = adapter(&spawner);
+    let (tx, mut rx) = mpsc::channel(256);
+    let mut resumed = spec(ask_everything());
+    resumed.resume = Some(RECORDED_THREAD.into());
+    let session = adapter.open(resumed, tx).await.unwrap_or_else(|e| panic!("{e}"));
+    session
+        .send("What single word did you reply to my first message? One word only.", SendMode::Queue)
+        .await
+        .unwrap_or_else(|e| panic!("{e}"));
+    let (totals, messages) = tokens_and_messages_until_turn_end(&mut rx).await;
+    assert_eq!(messages, ["kestrel"]);
+    // The repeated usage of the old turn comes before the first turn and is not counted. The one
+    // model call of this session is.
+    assert_eq!(totals.len(), 1);
+    assert_eq!(
+        totals.last().copied().unwrap_or_default(),
+        Tokens { input: 4462, output: 7, cache_read: 24185, cache_write: 0, cost_usd: None }
+    );
+    assert_no_problems(&spawner);
+    adapter.shutdown().await;
+}
+
+/// Every usage report and message up to the end of the turn, in the order they came.
+async fn tokens_and_messages_until_turn_end(
+    rx: &mut mpsc::Receiver<AdapterEvent>,
+) -> (Vec<Tokens>, Vec<String>) {
+    let (mut totals, mut messages) = (Vec::new(), Vec::new());
+    loop {
+        let body = expect(rx, |body| Some(body.clone())).await;
+        if turn_end(&body).is_some() {
+            return (totals, messages);
+        }
+        match (&body, message(&body)) {
+            (EventBody::Tokens(tokens), _) => totals.push(*tokens),
+            (_, Some(text)) => messages.push(text),
+            _ => {}
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_turn_of_several_model_calls_reports_the_sum_of_its_calls() {
+    let spawner = FakeSpawner::new(vec![script_from_fixture(&fixture("steer-running-turn"))]);
+    let adapter = adapter(&spawner);
+    let (session, mut rx) = open(&adapter, ask_everything()).await;
+    session
+        .send("Run the shell command: sleep 20, then reply with the word done.", SendMode::Steer)
+        .await
+        .unwrap_or_else(|e| panic!("{e}"));
+    expect(&mut rx, running_tool).await;
+    session
+        .send("Also end your reply with the word banana.", SendMode::Steer)
+        .await
+        .unwrap_or_else(|e| panic!("{e}"));
+    let (totals, _) = tokens_and_messages_until_turn_end(&mut rx).await;
+    // Three model calls. Each report is the running total of the session, so the last one counts
+    // every call once.
+    assert_eq!(totals.len(), 3);
+    assert_eq!(
+        totals.last().copied().unwrap_or_default(),
+        Tokens { input: 302, output: 87, cache_read: 70675, cache_write: 0, cost_usd: None }
+    );
     assert_no_problems(&spawner);
     adapter.shutdown().await;
 }
