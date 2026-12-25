@@ -383,7 +383,7 @@ pub(crate) mod fake {
 
 #[cfg(test)]
 mod tests {
-    use super::fake::{FakeBrowser, fake_browser};
+    use super::fake::fake_browser;
     use super::*;
     use tokio::io::duplex;
 

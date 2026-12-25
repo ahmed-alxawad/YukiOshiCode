@@ -2,6 +2,7 @@
 //!
 //! The permission decision is made by the client before a command arrives here.
 
+pub mod actions;
 pub mod cdp;
 pub mod outline;
 pub mod policy;
