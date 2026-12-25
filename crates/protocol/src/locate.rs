@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::Action;
-use crate::paths::{NamedPath, ProjectRoot, absolute_in};
+use crate::paths::{NamedPath, ProjectRoot};
 
 /// The project root of a job: the nearest folder that holds a `.git` entry, the folder itself
 /// included, or the folder when there is no git above it. A git worktree has the `.git` file at
@@ -19,8 +19,9 @@ pub fn project_root(folder: &Path) -> ProjectRoot {
 
 /// A path the request names, with the place it leads to once links are followed.
 pub fn named_path(root: &ProjectRoot, written: &str) -> NamedPath {
-    let lexical = absolute_in(root.folder(), written);
-    let real = real_location(Path::new(&lexical)).map(|path| text(&path));
+    // Not normalized: `link/../x` must follow the link before the `..` climbs, as the OS does.
+    let joined = Path::new(root.folder()).join(written.replace('\\', "/"));
+    let real = real_location(&joined).map(|path| text(&path));
     NamedPath { text: written.to_string(), real }
 }
 
@@ -106,5 +107,31 @@ mod tests {
             .expect("a link");
         let root = project_root(project.path());
         assert_eq!(named_path(&root, "link").real, None);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_dot_dot_after_a_link_climbs_from_the_link_target() {
+        use crate::{Action, Effect, Policy, PolicyRule, decide_permission};
+        let project = tempfile::tempdir().expect("a temporary folder");
+        let outside = tempfile::tempdir().expect("a temporary folder");
+        let inner = outside.path().join("inner");
+        std::fs::create_dir(&inner).expect("a folder");
+        std::os::unix::fs::symlink(&inner, project.path().join("link")).expect("a link");
+        let root = project_root(project.path());
+        let named = named_path(&root, "link/../passwd");
+        let expected =
+            text(&std::fs::canonicalize(outside.path()).expect("canonical").join("passwd"));
+        assert_eq!(named.real.as_deref(), Some(expected.as_str()));
+        let policy = Policy {
+            rules: vec![PolicyRule {
+                action: Action::Edit,
+                pattern: "*".into(),
+                effect: Effect::Allow,
+            }],
+            ..Policy::default()
+        };
+        let decided = decide_permission(&policy, &root, Action::Edit, &[named]);
+        assert_eq!(decided, None);
     }
 }
