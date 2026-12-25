@@ -88,6 +88,21 @@ async fn stop_ends_a_child_that_ignores_the_first_signal() {
 }
 
 #[tokio::test]
+async fn stop_closes_the_input_so_a_child_that_reads_to_the_end_ends_without_a_signal() {
+    let state = state_dir();
+    let work = state_dir();
+    let supervisor = Supervisor::start(state.path().to_path_buf()).unwrap();
+    let ChildIo { control, .. } =
+        supervisor.spawn(sh("cat > /dev/null", work.path())).await.unwrap();
+
+    let started = Instant::now();
+    let info = control.stop(Duration::from_secs(5)).await;
+
+    assert_eq!(info.code, Some(0), "the child ends by itself when its input closes");
+    assert!(started.elapsed() < Duration::from_secs(4), "the grace period was waited out");
+}
+
+#[tokio::test]
 async fn stderr_is_read_to_the_end_and_only_its_last_part_is_kept() {
     let state = state_dir();
     let work = state_dir();

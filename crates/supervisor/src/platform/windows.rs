@@ -60,8 +60,9 @@ impl Group {
         }
     }
 
-    /// Windows gives a process without a console no polite request, so the grace
-    /// period passes without a signal and `force` ends the job.
+    /// No polite signal is sent on Windows. A console break needs the backend to share the child's
+    /// console, which a child started without a window does not, so `stop` closes the input first
+    /// and then ends the job.
     pub(crate) fn signal_polite(&self) {}
 
     pub(crate) fn force(&self) {

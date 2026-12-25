@@ -1,12 +1,16 @@
 //! One running child: its exit, its stderr and its end. A single task, `supervise`,
 //! waits for the exit, ends the rest of the tree and reaps the child.
 
+use std::io;
 use std::path::PathBuf;
+use std::pin::Pin;
 use std::sync::{Arc, Mutex, PoisonError};
+use std::task::{Context, Poll};
 use std::time::Duration;
 
 use async_trait::async_trait;
-use tokio::process::Child as ProcessChild;
+use tokio::io::AsyncWrite;
+use tokio::process::{Child as ProcessChild, ChildStdin};
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
 use yukioshi_agent_protocol::{AgentError, ChildControl, ChildIo, ExitInfo, ProcessSpec};
@@ -25,8 +29,59 @@ const STDERR_DRAIN: Duration = Duration::from_secs(1);
 pub(crate) struct Child {
     pid: Option<u32>,
     group: Group,
+    input: Input,
     tail: Arc<Mutex<StderrTail>>,
     done: watch::Receiver<Option<ExitInfo>>,
+}
+
+/// The child's input. `stop` closes it first, so a child that reads its input to the end can finish
+/// by itself before any signal is sent.
+#[derive(Clone)]
+pub(crate) struct Input {
+    pipe: Arc<Mutex<Option<ChildStdin>>>,
+}
+
+impl Input {
+    fn close(&self) {
+        // Dropping the pipe closes it; the lock is only held to take it out.
+        let pipe = self.pipe.lock().unwrap_or_else(PoisonError::into_inner).take();
+        drop(pipe);
+    }
+
+    fn with_pipe<T>(
+        &self,
+        use_pipe: impl FnOnce(&mut ChildStdin) -> Poll<io::Result<T>>,
+    ) -> Poll<io::Result<T>> {
+        let mut pipe = self.pipe.lock().unwrap_or_else(PoisonError::into_inner);
+        match pipe.as_mut() {
+            Some(pipe) => use_pipe(pipe),
+            None => Poll::Ready(Err(io::Error::new(
+                io::ErrorKind::BrokenPipe,
+                "the input of the child is closed, because it was stopped",
+            ))),
+        }
+    }
+}
+
+impl AsyncWrite for Input {
+    fn poll_write(
+        self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+        buf: &[u8],
+    ) -> Poll<io::Result<usize>> {
+        self.with_pipe(|pipe| Pin::new(pipe).poll_write(cx, buf))
+    }
+
+    fn poll_flush(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+        self.with_pipe(|pipe| Pin::new(pipe).poll_flush(cx))
+    }
+
+    fn poll_shutdown(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<io::Result<()>> {
+        match self.pipe.lock().unwrap_or_else(PoisonError::into_inner).as_mut() {
+            Some(pipe) => Pin::new(pipe).poll_shutdown(cx),
+            None => Poll::Ready(Ok(())),
+        }
+    }
 }
 
 /// Starts the program of `spec` with `token` as its mark. `record` is removed when the child has ended.
@@ -62,8 +117,9 @@ pub(crate) async fn start(
     let pid = child.id();
     tokio::spawn(supervise(child, group.clone(), done_tx, reader, record));
 
-    let control = Child { pid, group, tail, done: done_rx };
-    Ok(ChildIo { stdin: Box::new(stdin), stdout: Box::new(stdout), control: Arc::new(control) })
+    let input = Input { pipe: Arc::new(Mutex::new(Some(stdin))) };
+    let control = Child { pid, group, input: input.clone(), tail, done: done_rx };
+    Ok(ChildIo { stdin: Box::new(input), stdout: Box::new(stdout), control: Arc::new(control) })
 }
 
 /// Starts the child and puts its group in the registry. The registry is locked from before the
@@ -136,9 +192,16 @@ impl ChildControl for Child {
         exit_within(self.done.clone(), None).await.unwrap_or_default()
     }
 
+    /// Closes the input, then sends the polite signal; the grace time is split between the two, and
+    /// each wait ends as soon as the child has ended.
     async fn stop(&self, grace: Duration) -> ExitInfo {
+        let first = grace / 2;
+        self.input.close();
+        if let Some(info) = exit_within(self.done.clone(), Some(first)).await {
+            return info;
+        }
         self.group.signal_polite();
-        if let Some(info) = exit_within(self.done.clone(), Some(grace)).await {
+        if let Some(info) = exit_within(self.done.clone(), Some(grace - first)).await {
             return info;
         }
         self.group.force();
