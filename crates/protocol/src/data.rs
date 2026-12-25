@@ -361,6 +361,10 @@ pub struct Request {
     pub detail: Option<String>,
     /// For permissions: what the policy rules are matched against.
     pub action: Option<Action>,
+    /// For permissions: what the policy rules are matched against. It is `Some` only when it names
+    /// everything the request touches, in full. A request that touches several things, or that
+    /// names nothing, has `None`, and a blank value counts as `None`. The engine never remembers a
+    /// blank target as an approval.
     pub target: Option<String>,
     #[serde(default)]
     pub options: Vec<RequestOption>,
