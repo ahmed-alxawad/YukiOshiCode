@@ -1,2 +1,5 @@
 export * from "./types"
-export type { AgentsClient, Connect, ConnectOptions, Methods } from "./api"
+export type { AgentsClient, Connect, ConnectOptions, EmbeddedProgram, Methods } from "./api"
+export { connect } from "./connect"
+export { AgentsError, isConnectionLost, type AgentsErrorCode } from "./errors"
+export { PROTOCOL_VERSION } from "./protocol"
