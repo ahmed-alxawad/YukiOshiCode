@@ -12,6 +12,7 @@ import { run, type RunContext } from "./run"
 import { parseRequest } from "./request"
 import { parseSettings } from "./settings"
 import { runStdin } from "./stdin"
+import { serviceCommand } from "./service-command"
 
 export const ACTIONS = [
   "list",
@@ -95,10 +96,12 @@ export const AgentsCommand = effectCmd({
       .option("option", { describe: "answer: the id of the chosen option", type: "string" })
       .option("text", { describe: "answer: the text of a reply", type: "string" })
       .option("fresh", { describe: "usage: read the quota again instead of using the last reading", type: "boolean" })
+      .option("yes", { describe: "service install or remove: do it without a second question", type: "boolean", default: false })
       .example("$0 agents start \"fix the failing test\" --agent claude", "start a job on Claude Code")
       .example("$0 agents wait job-1 --seconds 120", "wait until a job needs an answer or ends")
       .example("$0 agents --stdin", "read JSON requests from stdin"),
   handler: Effect.fn("Cli.agents")(function* (args) {
+    if (args.action === "service") return yield* serviceCommand(args.args ?? [], args.yes)
     if (process.env.YUKIOSHI_MODEL_SHELL === "1" && (args.stdin || MODEL_REFUSED.has(args.action as Action))) {
       return yield* fail("Agent jobs cannot be started, messaged, answered or resumed from a model shell. Ask the user to run it.")
     }
