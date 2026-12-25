@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 use serde_json::Value;
 use tokio::sync::oneshot;
-use yukioshi_agent_protocol::Millis;
+use yukioshi_agent_protocol::{Millis, Tokens};
 
 #[derive(Default)]
 pub(crate) struct State {
@@ -22,6 +22,8 @@ pub(crate) struct State {
     /// When the plan limit was last reported to be reached.
     pub(crate) limit_reset: Option<Millis>,
     pub(crate) next_request: u64,
+    /// What this process's turns used, added up since it started.
+    pub(crate) usage: Tokens,
 }
 
 pub(crate) struct ToolUse {

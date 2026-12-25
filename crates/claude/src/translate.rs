@@ -253,18 +253,9 @@ fn stream_event(message: &Value, out: &mut Translation) {
 }
 
 fn result(message: &Value, state: &mut State, out: &mut Translation) {
-    let usage = child(message, "usage");
-    if usage.is_object() {
-        out.event(
-            None,
-            EventBody::Tokens(Tokens {
-                input: number(usage, "input_tokens"),
-                output: number(usage, "output_tokens"),
-                cache_read: number(usage, "cache_read_input_tokens"),
-                cache_write: number(usage, "cache_creation_input_tokens"),
-                cost_usd: child(message, "total_cost_usd").as_f64(),
-            }),
-        );
+    if let Some(turn) = turn_usage(message) {
+        state.usage = state.usage + turn;
+        out.event(None, EventBody::Tokens(state.usage));
     }
     let subtype = text(message, "subtype").unwrap_or("unknown");
     let is_error = child(message, "is_error").as_bool() == Some(true);
@@ -319,6 +310,32 @@ fn control_request(message: &Value, state: &mut State, policy: &Policy, out: &mu
             out.replies.push(control_error(id, "not supported by YukiOshi"));
         }
     }
+}
+
+/// What the turn of a result used. `model_usage_since_last_result` gives it per model, with its cost,
+/// and includes subagents and turns that were cut short. Its `total_cost_usd` counts the whole
+/// process, so it is not used. Versions without the per-turn list give the usage alone, no cost.
+fn turn_usage(message: &Value) -> Option<Tokens> {
+    if let Some(models) = child(message, "model_usage_since_last_result").as_object() {
+        return Some(models.values().fold(Tokens::default(), |sum, model| {
+            let cost = model.get("costUSD").and_then(Value::as_f64).unwrap_or(0.0);
+            sum + Tokens {
+                input: number(model, "inputTokens"),
+                output: number(model, "outputTokens"),
+                cache_read: number(model, "cacheReadInputTokens"),
+                cache_write: number(model, "cacheCreationInputTokens"),
+                cost_usd: Some(cost),
+            }
+        }));
+    }
+    let usage = child(message, "usage");
+    usage.is_object().then(|| Tokens {
+        input: number(usage, "input_tokens"),
+        output: number(usage, "output_tokens"),
+        cache_read: number(usage, "cache_read_input_tokens"),
+        cache_write: number(usage, "cache_creation_input_tokens"),
+        cost_usd: None,
+    })
 }
 
 fn can_use_tool(
@@ -669,6 +686,53 @@ mod tests {
         let plain = chained.replace("git status && rm -rf x", "git status");
         let out = translate_line(&plain, &mut State::default(), &policy);
         assert_eq!(out.replies.len(), 1);
+    }
+
+    fn tokens_of(events: &[AdapterEvent]) -> Vec<Tokens> {
+        events
+            .iter()
+            .filter_map(|event| match event.body {
+                EventBody::Tokens(tokens) => Some(tokens),
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_process_reports_the_sum_of_its_turns_and_the_cost_the_agent_reports() {
+        // Three results in one process, the last one cut short with no usage of its own.
+        let recorded = include_str!("../tests/fixtures/02-steer-interrupt.jsonl");
+        let mut state = State::default();
+        let totals = tokens_of(&feed(recorded, &mut state, &Policy::default()));
+        assert_eq!(totals.len(), 3);
+        let last = totals.last().copied().expect("a total");
+        assert_eq!(
+            (last.input, last.output, last.cache_read, last.cache_write),
+            (6, 120, 66593, 4103)
+        );
+        let cost = last.cost_usd.expect("a cost");
+        assert!((cost - 0.00154713).abs() < 1e-9, "{cost}");
+    }
+
+    #[test]
+    fn a_subagent_turn_counts_its_own_output_too() {
+        let recorded = include_str!("../tests/fixtures/05-subagent.jsonl");
+        let totals = tokens_of(&feed(recorded, &mut State::default(), &Policy::default()));
+        let last = totals.last().copied().expect("a total");
+        // The top-level usage of the turn counts 294 output tokens; the models count 301 and 7.
+        assert_eq!(last.output, 308);
+        assert_eq!(last.input, 10);
+    }
+
+    #[test]
+    fn a_resumed_process_counts_its_own_turn_not_the_history_before_it() {
+        // The agent's total_cost_usd here is 0.00267, which includes the earlier process.
+        let recorded = include_str!("../tests/fixtures/03-resume.jsonl");
+        let totals = tokens_of(&feed(recorded, &mut State::default(), &Policy::default()));
+        let last = totals.last().copied().expect("a total");
+        let cost = last.cost_usd.expect("a cost");
+        assert!((cost - 0.00111907).abs() < 1e-9, "{cost}");
+        assert_eq!((last.input, last.output), (2, 126));
     }
 
     #[test]
