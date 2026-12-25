@@ -416,7 +416,9 @@ dependencies = [
 name = "yukioshi-agent-terminal"
 version = "0.1.0"
 dependencies = [
+ "libc",
  "serde",
+ "serde_json",
  "thiserror",
 ]
 
@@ -424,6 +426,11 @@ dependencies = [
 name = "yukioshi-agent-transport"
 version = "0.1.0"
 dependencies = [
+ "libc",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "windows-sys",
  "yukioshi-agent-protocol",
 ]
 

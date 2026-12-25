@@ -1,1 +1,377 @@
+//! Runs the jobs of the agent backend and answers the calls of its clients.
 
+mod clock;
+mod history;
+mod journal;
+mod limits;
+mod params;
+mod policy;
+mod session;
+mod subscribe;
+mod table;
+mod text;
+mod worktree;
+
+use std::{
+    collections::HashMap,
+    path::PathBuf,
+    sync::{Arc, Mutex},
+    time::Duration,
+};
+
+use async_trait::async_trait;
+use serde_json::Value;
+use tokio::sync::watch;
+use yukioshi_agent_protocol::*;
+
+pub use clock::{Clock, SystemClock};
+
+use table::{Call, Table};
+
+/// How often the running engine looks at its deadlines.
+const TICK: Duration = Duration::from_secs(1);
+/// How long closing all sessions may take at the end.
+const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(30);
+/// Planning uses what is known if it is not older than this.
+const PROBE_AGE: Millis = 60_000;
+
+/// What the engine is made of.
+pub struct Parts {
+    pub store: Arc<dyn Store>,
+    pub adapters: Vec<Arc<dyn Adapter>>,
+    pub planner: Arc<dyn Planner>,
+    /// Answers `terminal.*`.
+    pub terminals: Option<Arc<dyn Handler>>,
+    pub clock: Arc<dyn Clock>,
+    /// Where job worktrees are made. Must be outside every folder that sandboxes hide.
+    pub worktrees: PathBuf,
+    /// The git program, looked up in the user's PATH.
+    pub git: Option<PathBuf>,
+    pub known: Known,
+}
+
+/// What was last heard about the agents.
+#[derive(Default)]
+pub struct Known {
+    agents: Mutex<Option<(Millis, Vec<AgentInfo>)>>,
+    usage: Mutex<HashMap<AgentKind, UsageReport>>,
+}
+
+impl Parts {
+    fn adapter(&self, kind: AgentKind) -> Option<Arc<dyn Adapter>> {
+        self.adapters.iter().find(|adapter| adapter.kind() == kind).cloned()
+    }
+
+    fn remember_usage(&self, report: UsageReport) {
+        if let Ok(mut usage) = self.known.usage.lock() {
+            usage.insert(report.agent, report);
+        }
+    }
+}
+
+pub struct Engine {
+    parts: Arc<Parts>,
+    table: Table,
+}
+
+impl Engine {
+    /// Loads the jobs and resumes the unfinished ones.
+    pub async fn open(parts: Parts) -> Result<Arc<Self>, StoreError> {
+        let parts = Arc::new(parts);
+        let table = Table::open(parts.clone()).await?;
+        Ok(Arc::new(Self { parts, table }))
+    }
+
+    /// Looks at all deadlines once.
+    pub async fn tick(&self) {
+        // Fails only during shutdown, when nothing is due any more.
+        let _ = self.table.ask(Call::Tick).await;
+    }
+
+    /// Ticks until the engine is dropped.
+    pub fn keep_time(self: &Arc<Self>) {
+        let engine = Arc::downgrade(self);
+        tokio::spawn(async move {
+            let mut interval = tokio::time::interval(TICK);
+            interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+            loop {
+                interval.tick().await;
+                let Some(engine) = engine.upgrade() else { return };
+                engine.tick().await;
+            }
+        });
+    }
+
+    /// True while a job needs the backend to stay.
+    pub fn busy(&self) -> watch::Receiver<bool> {
+        self.table.busy.clone()
+    }
+
+    /// True once `server.finish` was called and no turn is running any more.
+    pub fn drained(&self) -> watch::Receiver<bool> {
+        self.table.drained.clone()
+    }
+
+    /// Ends all sessions and writes what is left. Jobs keep their state and resume next time.
+    pub async fn shutdown(&self) {
+        let closing = self.table.ask(Call::Shutdown).await.unwrap_or_default();
+        let all = async {
+            for session in closing {
+                let _ = session.await;
+            }
+            for adapter in &self.parts.adapters {
+                adapter.shutdown().await;
+            }
+        };
+        if tokio::time::timeout(SHUTDOWN_TIMEOUT, all).await.is_err() {
+            tracing::warn!("some agents did not end in time");
+        }
+        self.table.journal().flush().await;
+    }
+
+    async fn agents(&self, max_age: Millis) -> Vec<AgentInfo> {
+        let now = self.parts.clock.now();
+        if let Ok(known) = self.parts.known.agents.lock()
+            && let Some((at, agents)) = known.as_ref()
+            && now.saturating_sub(*at) < max_age
+        {
+            return agents.clone();
+        }
+        let probes: Vec<_> = self
+            .parts
+            .adapters
+            .iter()
+            .map(|adapter| {
+                let adapter = adapter.clone();
+                tokio::spawn(async move { probe(&*adapter).await })
+            })
+            .collect();
+        let mut agents = Vec::new();
+        for probe in probes {
+            agents.extend(probe.await.ok());
+        }
+        if let Ok(mut known) = self.parts.known.agents.lock() {
+            *known = Some((now, agents.clone()));
+        }
+        agents
+    }
+
+    async fn usage(
+        &self,
+        only: Option<AgentKind>,
+        fresh: bool,
+    ) -> Result<Vec<UsageReport>, RpcError> {
+        let mut reports = Vec::new();
+        for adapter in &self.parts.adapters {
+            let kind = adapter.kind();
+            if only.is_some_and(|only| only != kind) {
+                continue;
+            }
+            let cached = self.parts.known.usage.lock().ok().and_then(|u| u.get(&kind).cloned());
+            if let Some(report) = cached.as_ref().filter(|_| !fresh) {
+                reports.push(report.clone());
+                continue;
+            }
+            let read = tokio::time::timeout(limits::PROBE_TIMEOUT, adapter.usage()).await;
+            match read.unwrap_or(Err(AgentError::Timeout(limits::PROBE_TIMEOUT))) {
+                Ok(report) => {
+                    self.parts.remember_usage(report.clone());
+                    reports.push(report);
+                }
+                Err(error) if only.is_some() => {
+                    return Err(RpcError::new(RpcError::INTERNAL, error.to_string()));
+                }
+                // An old number says more than none. Its age is in the report.
+                Err(_) => reports.extend(cached),
+            }
+        }
+        Ok(reports)
+    }
+
+    async fn plan(&self, request: &PlanRequest) -> Result<Plan, RpcError> {
+        let agents = self.agents(PROBE_AGE).await;
+        let usage = self.usage(None, false).await?;
+        self.parts
+            .planner
+            .plan(request, &agents, &usage, self.parts.clock.now())
+            .map_err(|message| RpcError::new(RpcError::WRONG_STATE, message))
+    }
+
+    async fn start(&self, mut spec: JobSpec) -> Result<JobInfo, RpcError> {
+        params::check_spec(&spec)?;
+        if let Some(client) = spec.client_id.clone()
+            && let Some(job) = self.table.ask(|reply| Call::ByClientId(client, reply)).await?
+        {
+            return Ok(job);
+        }
+        let agent = match params::named(spec.agent) {
+            Some(agent) => agent,
+            None => {
+                let request = PlanRequest {
+                    model: spec.model.clone(),
+                    prompt: Some(spec.prompt.clone()),
+                    output_schema: spec.output_schema.is_some(),
+                    ..PlanRequest::default()
+                };
+                let plan = self.plan(&request).await?;
+                spec.model = spec.model.or(plan.model);
+                spec.effort = spec.effort.or(plan.effort);
+                plan.agent
+            }
+        };
+        if self.parts.adapter(agent).is_none() {
+            let message = format!("this backend cannot run {agent:?}");
+            return Err(RpcError::new(RpcError::INVALID_PARAMS, message));
+        }
+        self.table.ask(|reply| Call::Start(Box::new((spec, agent)), reply)).await?
+    }
+
+    async fn jobs(&self, ids: Vec<JobId>) -> Result<Vec<JobInfo>, RpcError> {
+        self.table.ask(|reply| Call::Get(ids, reply)).await?
+    }
+
+    async fn job(&self, id: String) -> Result<JobInfo, RpcError> {
+        let jobs = self.jobs(vec![id]).await?;
+        jobs.into_iter()
+            .next()
+            .ok_or_else(|| RpcError::new(RpcError::NOT_FOUND, "there is no such job"))
+    }
+
+    /// Returns when one of the jobs needs an answer, is idle or has ended, or when the time is up.
+    async fn wait(&self, ids: Vec<JobId>, limit: Option<u64>) -> Result<Vec<JobInfo>, RpcError> {
+        // Subscribed before the first look, so that no change slips in between.
+        let mut changed = self.table.changed.clone();
+        let settled = async {
+            loop {
+                changed.borrow_and_update();
+                let jobs = self.jobs(ids.clone()).await?;
+                let settled = |job: &JobInfo| {
+                    job.state.is_final() || matches!(job.state, JobState::Waiting | JobState::Idle)
+                };
+                if jobs.iter().any(settled) {
+                    return Ok(jobs);
+                }
+                if changed.changed().await.is_err() {
+                    return Ok(jobs);
+                }
+            }
+        };
+        match limit {
+            None => settled.await,
+            Some(seconds) => {
+                match tokio::time::timeout(Duration::from_secs(seconds), settled).await {
+                    Ok(jobs) => jobs,
+                    Err(_) => self.jobs(ids).await,
+                }
+            }
+        }
+    }
+
+    async fn result(&self, id: String) -> Result<JobResult, RpcError> {
+        let info = self.job(id).await?;
+        let history = history::History::read(self.table.journal(), &info.id)
+            .await
+            .map_err(|error| RpcError::new(RpcError::INTERNAL, error.to_string()))?;
+        Ok(history.result(&info))
+    }
+}
+
+async fn probe(adapter: &dyn Adapter) -> AgentInfo {
+    let probed = tokio::time::timeout(limits::PROBE_TIMEOUT, adapter.probe()).await;
+    probed.unwrap_or(Err(AgentError::Timeout(limits::PROBE_TIMEOUT))).unwrap_or_else(|error| {
+        AgentInfo {
+            kind: adapter.kind(),
+            program: None,
+            version: None,
+            models: Vec::new(),
+            abilities: Abilities::default(),
+            problem: Some(error.to_string()),
+        }
+    })
+}
+
+/// Calls that start work or decide for the user. A process of an agent may only look.
+const FOR_THE_USER: [&str; 9] = [
+    "job.start",
+    "job.send",
+    "job.answer",
+    "job.interrupt",
+    "job.stop",
+    "job.resume",
+    "terminal.open",
+    "terminal.attach",
+    "server.finish",
+];
+
+#[async_trait]
+impl Handler for Engine {
+    async fn call(&self, peer: &Peer, method: &str, params: Value) -> Result<Reply, RpcError> {
+        if peer.is_agent_child
+            && (FOR_THE_USER.contains(&method)
+                || matches!(method, "terminal.resize" | "terminal.close"))
+        {
+            let message = format!("an agent may not call {method}");
+            return Err(RpcError::new(RpcError::NOT_ALLOWED, message));
+        }
+        if method.starts_with("terminal.") {
+            return match &self.parts.terminals {
+                Some(terminals) => terminals.call(peer, method, params).await,
+                None => Err(params::unknown(method)),
+            };
+        }
+        let value = match method {
+            "agents.list" => params::value(self.agents(0).await)?,
+            "job.start" => params::value(self.start(params::read(params)?).await?)?,
+            "job.send" => {
+                let p: params::Send = params::read(params)?;
+                params::check_text(&p.text)?;
+                let call = |reply| Call::Send(p.job, p.text, p.mode, reply);
+                params::value(self.table.ask(call).await??)?
+            }
+            "job.answer" => {
+                let p: params::Reply = params::read(params)?;
+                let call = |reply| Call::Answer(p.job, p.request, p.answer, reply);
+                params::value(self.table.ask(call).await??)?
+            }
+            "job.interrupt" | "job.stop" | "job.resume" => {
+                let p: params::Job = params::read(params)?;
+                let call = |reply| match method {
+                    "job.interrupt" => Call::Interrupt(p.job, reply),
+                    "job.stop" => Call::Stop(p.job, reply),
+                    _ => Call::Resume(p.job, reply),
+                };
+                params::value(self.table.ask(call).await??)?
+            }
+            "job.get" => params::value(self.job(params::read::<params::Job>(params)?.job).await?)?,
+            "job.list" => {
+                let p: params::List = params::read(params)?;
+                params::value(self.table.ask(|reply| Call::List(p.all, reply)).await?)?
+            }
+            "job.result" => {
+                params::value(self.result(params::read::<params::Job>(params)?.job).await?)?
+            }
+            "job.wait" => {
+                let p: params::Wait = params::read(params)?;
+                params::value(self.wait(p.jobs, p.seconds).await?)?
+            }
+            "usage.get" => {
+                let p: params::Usage = params::read(params)?;
+                params::value(self.usage(params::named(p.agent), p.fresh).await?)?
+            }
+            "plan.preview" => params::value(self.plan(&params::read(params)?).await?)?,
+            "events.subscribe" => {
+                let p: params::Subscribe = params::read(params)?;
+                let jobs = p.jobs.map(|jobs| jobs.into_iter().collect());
+                let stream = subscribe::start(self.table.clone(), p.after, jobs).await?;
+                let (seq, _) = self.table.heads().await?;
+                return Ok(Reply::Stream(serde_json::json!({ "seq": seq }), stream));
+            }
+            "server.finish" => {
+                self.table.ask(Call::Finish).await?;
+                Value::Null
+            }
+            _ => return Err(params::unknown(method)),
+        };
+        Ok(Reply::Value(value))
+    }
+}

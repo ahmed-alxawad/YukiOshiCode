@@ -1,0 +1,322 @@
+//! Starting, answering and ending jobs.
+
+mod support;
+
+use serde_json::{Value, json};
+use support::*;
+use yukioshi_agent_protocol::*;
+
+#[tokio::test]
+async fn a_job_runs_to_idle_and_has_a_result() {
+    let mut h = Harness::new().await;
+    let job = h.start("say hello").await;
+    let mut agent = h.agent().await;
+    assert_eq!(agent.told().await, "say hello");
+    h.until(&job.id, JobState::Working).await;
+    agent.emit(EventBody::Text { delta: "hel".into() }).await;
+    agent.emit(EventBody::Text { delta: "lo".into() }).await;
+    agent.emit(EventBody::Message { text: "hello".into() }).await;
+    let change = FileChange { path: "a.txt".into(), kind: ChangeKind::Added };
+    agent.emit(EventBody::FileChange(change)).await;
+    agent.turn_end(Outcome::Done, None).await;
+    h.until(&job.id, JobState::Idle).await;
+
+    let result = h.call("job.result", json!({"job": job.id})).await.unwrap();
+    assert_eq!(result["text"], "hello");
+    assert_eq!(result["files"][0]["path"], "a.txt");
+    let deltas: Vec<Value> = h
+        .stored(&job.id)
+        .into_iter()
+        .filter(|event| event["type"] == "text")
+        .map(|event| event["delta"].clone())
+        .collect();
+    assert_eq!(deltas, ["hello"], "pieces are stored as whole lines");
+}
+
+#[tokio::test]
+async fn the_same_client_id_gives_the_same_job_also_together_and_after_a_restart() {
+    let mut h = Harness::new().await;
+    let mut spec = h.spec("once");
+    spec["client_id"] = json!("abc");
+    let (first, second) =
+        tokio::join!(h.job("job.start", spec.clone()), h.job("job.start", spec.clone()));
+    assert_eq!(first.id, second.id);
+    h.agent().await;
+
+    let h = h.restart().await;
+    assert_eq!(h.job("job.start", spec).await.id, first.id);
+    let all = h.call("job.list", json!({"all": true})).await.unwrap();
+    assert_eq!(all.as_array().unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn a_job_that_cannot_be_stored_is_not_started() {
+    let h = Harness::new().await;
+    *h.store.fail_saves.lock().unwrap() = true;
+    let mut spec = h.spec("x");
+    spec["client_id"] = json!("abc");
+    let error = h.call("job.start", spec.clone()).await.unwrap_err();
+    assert!(error.message.contains("disk is full"), "{error}");
+    *h.store.fail_saves.lock().unwrap() = false;
+    h.job("job.start", spec).await;
+}
+
+#[tokio::test]
+async fn bad_input_is_refused() {
+    let h = Harness::new().await;
+    for spec in [
+        json!({"prompt": " ", "cwd": h.folder.path()}),
+        json!({"prompt": "x", "cwd": "relative"}),
+        json!({"prompt": "x", "cwd": h.folder.path(), "limits": {"turns": 0}}),
+        json!({"prompt": "x", "cwd": h.folder.path(), "agent": "codex"}),
+    ] {
+        let error = h.call("job.start", spec).await.unwrap_err();
+        assert_eq!(error.code, RpcError::INVALID_PARAMS, "{error}");
+    }
+    let error = h.call("job.get", json!({"job": "none"})).await.unwrap_err();
+    assert_eq!(error.code, RpcError::NOT_FOUND);
+    let error = h.call("job.fly", Value::Null).await.unwrap_err();
+    assert_eq!(error.code, RpcError::METHOD_NOT_FOUND);
+}
+
+#[tokio::test]
+async fn a_rule_decides_and_everything_else_waits_for_the_user() {
+    let mut h = Harness::new().await;
+    let mut spec = h.spec("build");
+    spec["policy"] = json!({"rules": [
+        {"action": "command", "pattern": "git *", "effect": "allow"},
+        {"action": "command", "pattern": "git push*", "effect": "deny"},
+    ]});
+    let (job, mut agent) = h.working(spec).await;
+    agent.ask("1", "git log").await;
+    assert!(matches!(agent.said().await, Said::Answer(_, Decision::Allow)));
+    agent.ask("2", "git push").await;
+    assert!(matches!(agent.said().await, Said::Answer(_, Decision::Deny)));
+    agent.ask("3", "make").await;
+    h.until(&job.id, JobState::Waiting).await;
+
+    // Without a time limit: neither the watchdog nor anything else touches it.
+    h.pass(600).await;
+    assert_eq!(h.get(&job.id).await.state, JobState::Waiting);
+    let waited = h.call("job.wait", json!({"jobs": [job.id]})).await.unwrap();
+    assert_eq!(waited[0]["requests"][0]["id"], "3");
+
+    let answer = json!({"job": job.id, "request": "3", "answer": {"decision": "allow"}});
+    h.call("job.answer", answer.clone()).await.unwrap();
+    assert!(matches!(agent.said().await, Said::Answer(_, Decision::Allow)));
+    assert_eq!(h.get(&job.id).await.state, JobState::Working);
+    let again = h.call("job.answer", answer).await.unwrap_err();
+    assert_eq!(again.code, RpcError::NOT_FOUND);
+    let recorded = h.stored(&job.id);
+    let answered = recorded.iter().filter(|event| event["type"] == "request_closed");
+    assert_eq!(answered.count(), 3);
+}
+
+#[tokio::test]
+async fn a_process_of_an_agent_may_only_look() {
+    let h = Harness::new().await;
+    let child = Peer { pid: Some(1), is_agent_child: true };
+    for method in ["job.start", "job.answer", "job.send", "terminal.open", "server.finish"] {
+        let error = h.call_as(child.clone(), method, json!({})).await.unwrap_err();
+        assert_eq!(error.code, RpcError::NOT_ALLOWED, "{method}");
+    }
+    h.call_as(child, "job.list", json!({})).await.unwrap();
+}
+
+#[tokio::test]
+async fn eight_jobs_run_and_the_rest_wait_their_turn() {
+    let mut h = Harness::new().await;
+    let mut jobs = Vec::new();
+    for number in 0..9 {
+        jobs.push(h.start(&format!("task {number}")).await);
+    }
+    let mut agents = Vec::new();
+    for _ in 0..8 {
+        agents.push(h.agent().await);
+    }
+    assert_eq!(h.get(&jobs[8].id).await.state, JobState::Queued);
+    h.call("job.stop", json!({"job": jobs[0].id})).await.unwrap();
+    let mut ninth = h.agent().await;
+    assert_eq!(ninth.told().await, "task 8");
+}
+
+#[tokio::test]
+async fn send_interrupt_stop_and_resume() {
+    let mut h = Harness::new().await;
+    let spec = h.spec("start");
+    let (job, mut agent) = h.working(spec).await;
+    h.call("job.send", json!({"job": job.id, "text": "also this"})).await.unwrap();
+    assert!(matches!(agent.said().await, Said::Send(text, SendMode::Steer) if text == "also this"));
+    h.call("job.interrupt", json!({"job": job.id})).await.unwrap();
+    assert!(matches!(agent.said().await, Said::Interrupt));
+    agent.turn_end(Outcome::Interrupted, None).await;
+    h.until(&job.id, JobState::Idle).await;
+
+    h.call("job.stop", json!({"job": job.id})).await.unwrap();
+    agent.closed().await;
+    let error = h.call("job.send", json!({"job": job.id, "text": "no"})).await.unwrap_err();
+    assert_eq!(error.code, RpcError::WRONG_STATE);
+    h.call("job.resume", json!({"job": job.id})).await.unwrap();
+    let mut resumed = h.agent().await;
+    assert_eq!(resumed.spec.resume.as_deref(), Some("native-1"));
+    assert!(resumed.told().await.contains("Continue"));
+}
+
+#[tokio::test]
+async fn an_idle_session_is_closed_and_opened_again_for_the_next_message() {
+    let mut h = Harness::new().await;
+    let spec = h.spec("start");
+    let (job, mut agent) = h.working(spec).await;
+    agent.turn_end(Outcome::Done, None).await;
+    h.until(&job.id, JobState::Idle).await;
+    h.pass(6).await;
+    agent.closed().await;
+    assert_eq!(h.get(&job.id).await.state, JobState::Done);
+    h.call("job.send", json!({"job": job.id, "text": "more"})).await.unwrap();
+    let mut resumed = h.agent().await;
+    assert_eq!(resumed.spec.resume.as_deref(), Some("native-1"));
+    assert_eq!(resumed.told().await, "more");
+}
+
+#[tokio::test]
+async fn limits_end_a_job() {
+    let mut h = Harness::new().await;
+    let mut spec = h.spec("turns");
+    spec["limits"] = json!({"turns": 1});
+    let (job, agent) = h.working(spec).await;
+    agent.turn_end(Outcome::Done, None).await;
+    h.until(&job.id, JobState::Done).await;
+
+    let mut spec = h.spec("minutes");
+    spec["limits"] = json!({"minutes": 3});
+    let (job, agent) = h.working(spec).await;
+    for _ in 0..3 {
+        agent.emit(EventBody::Message { text: "busy".into() }).await;
+        h.pass(1).await;
+    }
+    h.until(&job.id, JobState::Stopped).await;
+    assert!(h.get(&job.id).await.error.unwrap().contains("3 minutes"));
+
+    let mut spec = h.spec("cost");
+    spec["limits"] = json!({"cost_usd": 1.0});
+    let (job, agent) = h.working(spec).await;
+    let tokens = Tokens { cost_usd: Some(1.5), ..Tokens::default() };
+    agent.emit(EventBody::Tokens(tokens)).await;
+    h.until(&job.id, JobState::Stopped).await;
+}
+
+#[tokio::test]
+async fn a_used_up_quota_holds_the_job_until_the_reset() {
+    let mut h = Harness::new().await;
+    let spec = h.spec("big task");
+    let (job, mut agent) = h.working(spec).await;
+    let reset = h.now() + 120 * MINUTE;
+    agent.turn_end(Outcome::Limit, Some(reset)).await;
+    h.until(&job.id, JobState::Held).await;
+    agent.closed().await;
+    assert_eq!(h.get(&job.id).await.held_until, Some(reset));
+    h.pass(119).await;
+    assert_eq!(h.get(&job.id).await.state, JobState::Held);
+    h.pass(1).await;
+    let mut resumed = h.agent().await;
+    assert!(resumed.told().await.contains("Continue"));
+    assert_eq!(h.get(&job.id).await.restarts, 0);
+}
+
+#[tokio::test]
+async fn a_held_job_is_caught_up_once_after_sleep_and_keeps_its_message() {
+    let h = Harness::new().await;
+    h.adapter.fail_open.lock().unwrap().push(AgentError::Limit { resets_at: None });
+    let job = h.start("first").await;
+    h.until(&job.id, JobState::Held).await;
+    h.call("job.send", json!({"job": job.id, "text": "second"})).await.unwrap();
+    let mut h = h.restart().await;
+    assert_eq!(h.get(&job.id).await.state, JobState::Held);
+    h.sleep(300).await;
+    assert_eq!(h.agent().await.told().await, "first\n\nsecond");
+}
+
+#[tokio::test]
+async fn a_silent_agent_is_restarted_and_given_up_after_three_times() {
+    let mut h = Harness::new().await;
+    let spec = h.spec("hang");
+    let (job, mut agent) = h.working(spec).await;
+    h.pass(9).await;
+    assert_eq!(h.get(&job.id).await.restarts, 0);
+    for restart in 1..=3 {
+        h.pass(10).await;
+        agent.closed().await;
+        agent = h.agent().await;
+        assert!(agent.told().await.contains("Continue"));
+        h.until(&job.id, JobState::Working).await;
+        assert_eq!(h.get(&job.id).await.restarts, restart);
+    }
+    h.pass(10).await;
+    h.until(&job.id, JobState::Failed).await;
+    assert!(h.get(&job.id).await.error.unwrap().contains("no sign of life"));
+}
+
+#[tokio::test]
+async fn a_long_tool_call_and_a_sleeping_computer_are_not_silence() {
+    let mut h = Harness::new().await;
+    let spec = h.spec("build");
+    let (job, agent) = h.working(spec).await;
+    h.sleep(600).await;
+    agent
+        .emit(EventBody::Tool(ToolCall {
+            id: "t".into(),
+            name: "bash".into(),
+            title: None,
+            status: ToolStatus::Running,
+            input: None,
+            output: None,
+        }))
+        .await;
+    // The event has to arrive before time passes.
+    let mut events = h.events(json!({"jobs": [job.id]})).await;
+    soon(async { while events.recv().await.unwrap()["type"] != "tool" {} }).await;
+    h.pass(30).await;
+    assert_eq!(h.get(&job.id).await.restarts, 0);
+}
+
+#[tokio::test]
+async fn an_agent_that_keeps_crashing_is_given_up() {
+    let h = Harness::new().await;
+    for _ in 0..4 {
+        h.adapter.fail_open.lock().unwrap().push(AgentError::Exited("crash".into()));
+    }
+    let job = h.start("x").await;
+    h.until(&job.id, JobState::Failed).await;
+    assert_eq!(h.get(&job.id).await.restarts, 3);
+}
+
+#[tokio::test]
+async fn unfinished_jobs_resume_after_a_restart_and_waiting_ones_ask_again() {
+    let mut h = Harness::new().await;
+    let spec = h.spec("work");
+    let (job, agent) = h.working(spec).await;
+    agent.ask("1", "make").await;
+    h.until(&job.id, JobState::Waiting).await;
+
+    let mut h = h.restart().await;
+    let mut resumed = h.agent().await;
+    assert_eq!(resumed.spec.resume.as_deref(), Some("native-1"));
+    assert!(resumed.told().await.contains("Continue"));
+    assert!(h.get(&job.id).await.requests.is_empty());
+    resumed.ask("2", "make").await;
+    h.until(&job.id, JobState::Waiting).await;
+}
+
+#[tokio::test]
+async fn finishing_waits_for_running_turns_and_takes_no_new_jobs() {
+    let mut h = Harness::new().await;
+    let spec = h.spec("work");
+    let (_, agent) = h.working(spec).await;
+    h.call("server.finish", Value::Null).await.unwrap();
+    let error = h.call("job.start", h.spec("new")).await.unwrap_err();
+    assert_eq!(error.code, RpcError::WRONG_STATE);
+    let mut drained = h.engine.drained();
+    assert!(!*drained.borrow());
+    agent.turn_end(Outcome::Done, None).await;
+    soon(drained.wait_for(|done| *done)).await.unwrap();
+}

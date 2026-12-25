@@ -1,0 +1,1235 @@
+//! The job table: one task owns all jobs and takes one message at a time, so no two callers can
+//! see it half changed. It never waits for an agent or for git, only for the store's queue.
+
+use std::{
+    collections::{HashMap, HashSet, VecDeque},
+    path::PathBuf,
+    sync::Arc,
+};
+
+use tokio::{
+    sync::{mpsc, oneshot, watch},
+    task::JoinHandle,
+};
+use yukioshi_agent_protocol::*;
+
+use crate::{
+    Parts, history::History, journal::Journal, limits, policy, session::*, text::Lines, worktree,
+};
+
+pub const MAX_RUNNING: usize = 8;
+const MAX_UNFINISHED: usize = 1000;
+/// Tool output and messages beyond this are cut before they are stored.
+const MAX_EVENT_TEXT: usize = 1024 * 1024;
+const INBOX: usize = 1024;
+const CONTINUE: &str = "The previous turn was cut off. Continue the task where you left it, and \
+                        check what is already done before you repeat a step.";
+const MASK_MARK: &str = "[REDACTED:";
+
+type Answered<T> = oneshot::Sender<Result<T, RpcError>>;
+
+pub enum Call {
+    Start(Box<(JobSpec, AgentKind)>, Answered<JobInfo>),
+    ByClientId(String, oneshot::Sender<Option<JobInfo>>),
+    Send(JobId, String, SendMode, Answered<JobInfo>),
+    Answer(JobId, String, Answer, Answered<JobInfo>),
+    Interrupt(JobId, Answered<JobInfo>),
+    Stop(JobId, Answered<JobInfo>),
+    Resume(JobId, Answered<JobInfo>),
+    Get(Vec<JobId>, Answered<Vec<JobInfo>>),
+    List(bool, oneshot::Sender<Vec<JobInfo>>),
+    /// The highest event number, and the last one of each job.
+    Heads(oneshot::Sender<(u64, Vec<(JobId, u64)>)>),
+    Finish(oneshot::Sender<()>),
+    Shutdown(oneshot::Sender<Vec<JoinHandle<()>>>),
+    Tick(oneshot::Sender<()>),
+}
+
+enum Message {
+    Call(Call),
+    Report {
+        job: JobId,
+        generation: u64,
+        report: Report,
+    },
+    /// Where the agent works, after the worktree was made.
+    Prepared {
+        job: JobId,
+        generation: u64,
+        folder: Result<PathBuf, String>,
+    },
+    Usage {
+        job: JobId,
+        reset: Millis,
+    },
+}
+
+/// A handle to the task.
+#[derive(Clone)]
+pub struct Table {
+    inbox: mpsc::Sender<Message>,
+    parts: Arc<Parts>,
+    journal: Journal,
+    pub changed: watch::Receiver<u64>,
+    pub busy: watch::Receiver<bool>,
+    pub drained: watch::Receiver<bool>,
+}
+
+fn gone() -> RpcError {
+    RpcError::new(RpcError::INTERNAL, "the backend is shutting down")
+}
+
+impl Table {
+    pub async fn open(parts: Arc<Parts>) -> Result<Self, StoreError> {
+        let journal = Journal::start(parts.store.clone())?;
+        let store = parts.store.clone();
+        let (records, seq) = tokio::task::spawn_blocking(move || store.load())
+            .await
+            .map_err(|error| StoreError::Io(std::io::Error::other(error)))??;
+        let (inbox, queue) = mpsc::channel(INBOX);
+        let (changed, changed_rx) = watch::channel(0);
+        let (busy, busy_rx) = watch::channel(false);
+        let (drained, drained_rx) = watch::channel(false);
+        let mut actor = Actor {
+            parts: parts.clone(),
+            journal: journal.clone(),
+            inbox: inbox.downgrade(),
+            jobs: HashMap::new(),
+            clients: HashMap::new(),
+            queue: VecDeque::new(),
+            seq,
+            draining: false,
+            stopping: false,
+            last_tick: parts.clock.now(),
+            last_sweep: 0,
+            closed: Vec::new(),
+            changed,
+            busy,
+            drained,
+        };
+        actor.restore(records).await?;
+        tokio::spawn(actor.run(queue));
+        Ok(Self { inbox, parts, journal, changed: changed_rx, busy: busy_rx, drained: drained_rx })
+    }
+
+    pub fn now(&self) -> Millis {
+        self.parts.clock.now()
+    }
+
+    pub fn journal(&self) -> &Journal {
+        &self.journal
+    }
+
+    /// Sends a call to the table and waits for its reply. Dropping this future does not undo it.
+    pub async fn ask<T>(
+        &self,
+        call: impl FnOnce(oneshot::Sender<T>) -> Call,
+    ) -> Result<T, RpcError> {
+        let (reply, answer) = oneshot::channel();
+        self.inbox.send(Message::Call(call(reply))).await.map_err(|_| gone())?;
+        answer.await.map_err(|_| gone())
+    }
+
+    pub async fn heads(&self) -> Result<(u64, Vec<(JobId, u64)>), RpcError> {
+        self.ask(Call::Heads).await
+    }
+}
+
+struct Live {
+    session: Option<SessionTask>,
+    /// When the agent last said anything.
+    alive: Millis,
+    /// Tool calls that have not ended.
+    tools: HashSet<String>,
+    idle_since: Option<Millis>,
+    /// Tokens used before this session, which reports its own totals.
+    base: Tokens,
+    interrupting: bool,
+    /// The task text was handed to this session.
+    delivered: bool,
+    lines: Lines,
+}
+
+struct Job {
+    record: JobRecord,
+    /// Goes up with each new session, so that late reports of an older one are ignored.
+    generation: u64,
+    live: Option<Live>,
+    closing: Option<JoinHandle<()>>,
+    active: Millis,
+    restarts: VecDeque<Millis>,
+    /// Restarts since the agent last got anything done.
+    fruitless: u32,
+}
+
+impl Job {
+    fn new(record: JobRecord) -> Self {
+        Self {
+            record,
+            generation: 0,
+            live: None,
+            closing: None,
+            active: 0,
+            restarts: VecDeque::new(),
+            fruitless: 0,
+        }
+    }
+
+    fn state(&self) -> JobState {
+        self.record.info.state
+    }
+
+    fn has_session(&self) -> bool {
+        self.live.as_ref().is_some_and(|live| live.session.is_some())
+    }
+
+    fn command(&self, command: Command) -> Result<(), RpcError> {
+        let session = self.live.as_ref().and_then(|live| live.session.as_ref());
+        if session.is_some_and(|session| session.command(command)) {
+            return Ok(());
+        }
+        Err(RpcError::new(RpcError::WRONG_STATE, "the agent is not taking messages; try again"))
+    }
+
+    /// Adds text that the next session has to deliver.
+    fn hold_text(&mut self, text: &str) {
+        let prompt = &mut self.record.spec.prompt;
+        if !prompt.is_empty() {
+            prompt.push_str("\n\n");
+        }
+        prompt.push_str(text);
+    }
+}
+
+struct Actor {
+    parts: Arc<Parts>,
+    journal: Journal,
+    inbox: mpsc::WeakSender<Message>,
+    jobs: HashMap<JobId, Job>,
+    clients: HashMap<String, JobId>,
+    queue: VecDeque<JobId>,
+    seq: u64,
+    draining: bool,
+    stopping: bool,
+    last_tick: Millis,
+    last_sweep: Millis,
+    /// Sessions of finished jobs that are still closing.
+    closed: Vec<JoinHandle<()>>,
+    changed: watch::Sender<u64>,
+    busy: watch::Sender<bool>,
+    drained: watch::Sender<bool>,
+}
+
+fn not_found(job: &str) -> RpcError {
+    RpcError::new(RpcError::NOT_FOUND, format!("there is no job {job}"))
+}
+
+fn wrong_state(message: impl Into<String>) -> RpcError {
+    RpcError::new(RpcError::WRONG_STATE, message)
+}
+
+fn cut(text: &mut String) {
+    if text.len() <= MAX_EVENT_TEXT {
+        return;
+    }
+    let mut end = MAX_EVENT_TEXT;
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    text.truncate(end);
+    text.push_str("\n[cut: too long to keep]");
+}
+
+fn add(base: Tokens, session: Tokens) -> Tokens {
+    Tokens {
+        input: base.input + session.input,
+        output: base.output + session.output,
+        cache_read: base.cache_read + session.cache_read,
+        cache_write: base.cache_write + session.cache_write,
+        cost_usd: match (base.cost_usd, session.cost_usd) {
+            (None, None) => None,
+            (before, now) => Some(before.unwrap_or(0.0) + now.unwrap_or(0.0)),
+        },
+    }
+}
+
+impl Actor {
+    fn now(&self) -> Millis {
+        self.parts.clock.now()
+    }
+
+    /// Takes over the jobs of the last run. Unfinished ones are resumed.
+    async fn restore(&mut self, mut records: Vec<JobRecord>) -> Result<(), StoreError> {
+        records.sort_by_key(|record| (record.info.created, record.info.id.clone()));
+        for record in records {
+            let id = record.info.id.clone();
+            if let Some(client) = &record.info.client_id {
+                self.clients.insert(client.clone(), id.clone());
+            }
+            let mut job = Job::new(record);
+            let state = job.state();
+            if !state.is_final() {
+                let history = History::read(&self.journal, &id).await?;
+                job.active = history.active;
+                job.record.info.last_seq = job.record.info.last_seq.max(history.last_seq);
+            }
+            self.jobs.insert(id.clone(), job);
+            match state {
+                JobState::Idle => self.set_state(&id, JobState::Done).await,
+                JobState::Queued => self.queue.push_back(id),
+                JobState::Starting | JobState::Working | JobState::Waiting => {
+                    self.restore_running(&id).await;
+                }
+                JobState::Held | JobState::Done | JobState::Failed | JobState::Stopped => {}
+            }
+        }
+        self.schedule().await;
+        self.publish_flags();
+        Ok(())
+    }
+
+    async fn restore_running(&mut self, id: &str) {
+        // The agent asks again when it goes on.
+        self.close_requests(id).await;
+        let Some(job) = self.jobs.get(id) else { return };
+        let spec = &job.record.spec;
+        let lost = job.record.info.native_session_id.is_none() && spec.prompt.contains(MASK_MARK);
+        if lost {
+            let reason = "the task held a secret, which is not stored; start the job again";
+            self.finish(id, JobState::Failed, Some(reason.into())).await;
+        } else {
+            self.enqueue(id).await;
+        }
+    }
+
+    async fn run(mut self, mut queue: mpsc::Receiver<Message>) {
+        while let Some(message) = queue.recv().await {
+            match message {
+                Message::Call(call) => self.call(call).await,
+                Message::Report { job, generation, report } => {
+                    if self.is_current(&job, generation) {
+                        self.report(&job, report).await;
+                    }
+                }
+                Message::Prepared { job, generation, folder } => {
+                    if self.is_current(&job, generation) {
+                        self.prepared(&job, folder).await;
+                    }
+                }
+                Message::Usage { job, reset } => self.held_until(&job, reset).await,
+            }
+            if !self.stopping {
+                self.schedule().await;
+            }
+            self.publish_flags();
+        }
+    }
+
+    fn is_current(&self, job: &str, generation: u64) -> bool {
+        !self.stopping && self.jobs.get(job).is_some_and(|job| job.generation == generation)
+    }
+
+    fn publish_flags(&mut self) {
+        let busy = self.jobs.values().any(|job| job.state().keeps_backend_alive());
+        self.busy.send_if_modified(|old| std::mem::replace(old, busy) != busy);
+        let running = self
+            .jobs
+            .values()
+            .any(|job| matches!(job.state(), JobState::Starting | JobState::Working));
+        let drained = self.draining && !running;
+        self.drained.send_if_modified(|old| std::mem::replace(old, drained) != drained);
+    }
+
+    async fn call(&mut self, call: Call) {
+        // A caller that went away does not undo what it asked for.
+        match call {
+            Call::Start(start, reply) => {
+                let (spec, agent) = *start;
+                drop(reply.send(self.start(spec, agent).await));
+            }
+            Call::ByClientId(client, reply) => {
+                let info = self.clients.get(&client).and_then(|id| self.info(id).ok());
+                drop(reply.send(info));
+            }
+            Call::Send(job, text, mode, reply) => {
+                let done = self.send(&job, text, mode).await;
+                drop(reply.send(done.and_then(|()| self.info(&job))));
+            }
+            Call::Answer(job, request, answer, reply) => {
+                let done = self.answer(&job, &request, answer).await;
+                drop(reply.send(done.and_then(|()| self.info(&job))));
+            }
+            Call::Interrupt(job, reply) => {
+                let done = self.interrupt(&job).await;
+                drop(reply.send(done.and_then(|()| self.info(&job))));
+            }
+            Call::Stop(job, reply) => {
+                if self.jobs.get(&job).is_some_and(|job| !job.state().is_final()) {
+                    self.finish(&job, JobState::Stopped, None).await;
+                }
+                drop(reply.send(self.info(&job)));
+            }
+            Call::Resume(job, reply) => {
+                let done = self.resume(&job).await;
+                drop(reply.send(done.and_then(|()| self.info(&job))));
+            }
+            Call::Get(jobs, reply) => {
+                drop(reply.send(jobs.iter().map(|job| self.info(job)).collect()));
+            }
+            Call::List(all, reply) => {
+                let mut jobs: Vec<JobInfo> = self
+                    .jobs
+                    .values()
+                    .filter(|job| all || !job.state().is_final())
+                    .map(|job| job.record.info.clone())
+                    .collect();
+                jobs.sort_by(|a, b| (a.created, &a.id).cmp(&(b.created, &b.id)));
+                drop(reply.send(jobs));
+            }
+            Call::Heads(reply) => {
+                let jobs = self
+                    .jobs
+                    .iter()
+                    .map(|(id, job)| (id.clone(), job.record.info.last_seq))
+                    .collect();
+                drop(reply.send((self.seq, jobs)));
+            }
+            Call::Finish(reply) => {
+                self.draining = true;
+                let _ = reply.send(());
+            }
+            Call::Shutdown(reply) => drop(reply.send(self.shutdown().await)),
+            Call::Tick(reply) => {
+                self.tick().await;
+                let _ = reply.send(());
+            }
+        }
+    }
+
+    fn info(&self, job: &str) -> Result<JobInfo, RpcError> {
+        self.jobs.get(job).map(|job| job.record.info.clone()).ok_or_else(|| not_found(job))
+    }
+
+    // --- Records and events ---
+
+    async fn emit_from(&mut self, id: &str, parent_tool: Option<String>, body: EventBody) {
+        let now = self.now();
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        self.seq += 1;
+        job.record.info.last_seq = self.seq;
+        job.record.info.updated = now;
+        let event = Event { seq: self.seq, job: id.to_owned(), time: now, parent_tool, body };
+        self.journal.append(event).await;
+    }
+
+    async fn emit(&mut self, id: &str, body: EventBody) {
+        self.emit_from(id, None, body).await;
+    }
+
+    async fn notice(&mut self, id: &str, level: Level, text: impl Into<String>) {
+        self.emit(id, EventBody::Notice { level, text: text.into() }).await;
+    }
+
+    async fn save(&self, id: &str) {
+        if let Some(job) = self.jobs.get(id) {
+            self.journal.save(&job.record).await;
+        }
+    }
+
+    async fn set_state(&mut self, id: &str, state: JobState) {
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        if job.state() == state {
+            return;
+        }
+        job.record.info.state = state;
+        if state != JobState::Held {
+            job.record.info.held_until = None;
+        }
+        self.emit(id, EventBody::State { state }).await;
+        self.save(id).await;
+        self.changed.send_modify(|version| *version += 1);
+    }
+
+    async fn close_requests(&mut self, id: &str) {
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        for request in std::mem::take(&mut job.record.info.requests) {
+            self.emit(id, EventBody::RequestClosed { id: request.id, answer: None }).await;
+        }
+    }
+
+    async fn flush_text(&mut self, id: &str) {
+        let live = self.jobs.get_mut(id).and_then(|job| job.live.as_mut());
+        if let Some((parent, body)) = live.and_then(|live| live.lines.flush()) {
+            self.emit_from(id, parent, body).await;
+        }
+    }
+
+    // --- Sessions ---
+
+    /// Lets go of the session. Its late reports are ignored.
+    async fn drop_session(&mut self, id: &str) {
+        self.flush_text(id).await;
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        job.generation += 1;
+        if let Some(session) = job.live.take().and_then(|live| live.session) {
+            job.closing = Some(session.close());
+        }
+    }
+
+    async fn finish(&mut self, id: &str, state: JobState, error: Option<String>) {
+        self.close_requests(id).await;
+        self.drop_session(id).await;
+        self.queue.retain(|queued| queued != id);
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        job.record.info.error = error;
+        let closing = job.closing.take();
+        let info = &job.record.info;
+        let worktree = info.worktree.clone().map(|tree| (info.cwd.clone(), tree));
+        self.set_state(id, state).await;
+        let git = self.parts.git.clone();
+        self.closed.retain(|task| !task.is_finished());
+        self.closed.push(tokio::spawn(async move {
+            if let Some(closing) = closing {
+                let _ = closing.await;
+            }
+            if let (Some(git), Some((cwd, tree))) = (git, worktree)
+                && let Err(error) = worktree::remove_if_unchanged(&git, &cwd, &tree).await
+            {
+                tracing::warn!(worktree = %tree.display(), %error, "the worktree is kept");
+            }
+        }));
+    }
+
+    fn running(&self) -> usize {
+        self.jobs
+            .values()
+            .filter(|job| {
+                matches!(job.state(), JobState::Starting | JobState::Working | JobState::Waiting)
+            })
+            .count()
+    }
+
+    async fn enqueue(&mut self, id: &str) {
+        self.set_state(id, JobState::Queued).await;
+        if !self.queue.iter().any(|queued| queued == id) {
+            self.queue.push_back(id.to_owned());
+        }
+    }
+
+    async fn schedule(&mut self) {
+        while !self.draining && self.running() < MAX_RUNNING {
+            let Some(id) = self.queue.pop_front() else { return };
+            if self.jobs.get(&id).is_some_and(|job| job.state() == JobState::Queued) {
+                self.run_job(&id).await;
+            }
+        }
+    }
+
+    /// Gives a queued job its turn: in the session that is open, or in a new one.
+    async fn run_job(&mut self, id: &str) {
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        if job.has_session() {
+            let text = std::mem::take(&mut job.record.spec.prompt);
+            let text = if text.is_empty() { CONTINUE.to_owned() } else { text };
+            if job.command(Command::Send(text, SendMode::Queue)).is_ok() {
+                self.working(id).await;
+                return;
+            }
+            self.drop_session(id).await;
+        }
+        self.open_session(id).await;
+    }
+
+    async fn working(&mut self, id: &str) {
+        let now = self.now();
+        if let Some(live) = self.jobs.get_mut(id).and_then(|job| job.live.as_mut()) {
+            live.alive = now;
+            live.idle_since = None;
+        }
+        self.set_state(id, JobState::Working).await;
+    }
+
+    async fn open_session(&mut self, id: &str) {
+        let now = self.now();
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        job.generation += 1;
+        let generation = job.generation;
+        job.live = Some(Live {
+            session: None,
+            alive: now,
+            tools: HashSet::new(),
+            idle_since: None,
+            base: job.record.info.tokens,
+            interrupting: false,
+            delivered: false,
+            lines: Lines::default(),
+        });
+        let spec = &job.record.spec;
+        let worktree = spec.worktree.then(|| self.parts.worktrees.join(id));
+        let cwd = spec.cwd.clone();
+        job.record.info.worktree.clone_from(&worktree);
+        self.set_state(id, JobState::Starting).await;
+
+        let git = self.parts.git.clone();
+        let inbox = self.inbox.clone();
+        let id = id.to_owned();
+        tokio::spawn(async move {
+            let folder = match (worktree, git) {
+                (None, _) => Ok(cwd),
+                (Some(tree), Some(git)) => worktree::prepare(&git, &cwd, &tree).await,
+                (Some(_), None) => Err("git is not installed, so there is no worktree".into()),
+            };
+            if let Some(inbox) = inbox.upgrade() {
+                let _ = inbox.send(Message::Prepared { job: id, generation, folder }).await;
+            }
+        });
+    }
+
+    async fn prepared(&mut self, id: &str, folder: Result<PathBuf, String>) {
+        let folder = match folder {
+            Ok(folder) => folder,
+            Err(reason) => return self.finish(id, JobState::Failed, Some(reason)).await,
+        };
+        let adapter = self.jobs.get(id).and_then(|job| self.parts.adapter(job.record.info.agent));
+        let Some(adapter) = adapter else {
+            let reason = "this backend has no adapter for the agent".to_owned();
+            return self.finish(id, JobState::Failed, Some(reason)).await;
+        };
+        let inbox = self.inbox.clone();
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        let record = &job.record;
+        let text = &record.spec.prompt;
+        let opening = Opening {
+            adapter,
+            spec: SessionSpec {
+                cwd: folder,
+                model: record.info.model.clone(),
+                effort: record.spec.effort.clone(),
+                policy: record.spec.policy.clone(),
+                output_schema: record.spec.output_schema.clone(),
+                resume: record.info.native_session_id.clone(),
+                instructions: None,
+            },
+            first_text: if text.is_empty() { CONTINUE.to_owned() } else { text.clone() },
+        };
+        let generation = job.generation;
+        let id = id.to_owned();
+        let report = move |report| -> ReportFuture {
+            let inbox = inbox.clone();
+            let job = id.clone();
+            Box::pin(async move {
+                if let Some(inbox) = inbox.upgrade() {
+                    let _ = inbox.send(Message::Report { job, generation, report }).await;
+                }
+            })
+        };
+        let previous = job.closing.take();
+        if let Some(live) = job.live.as_mut() {
+            live.session = Some(SessionTask::start(opening, previous, report));
+        }
+    }
+
+    // --- Reports of a session ---
+
+    async fn report(&mut self, id: &str, report: Report) {
+        match report {
+            Report::Event(event) => self.event(id, event).await,
+            Report::Opened { native_session_id } => {
+                self.note_session(id, native_session_id).await;
+            }
+            Report::Delivered => self.delivered(id).await,
+            Report::Failed(error) => self.failed(id, error).await,
+            Report::Gone => self.gone(id, "the agent ended".into()).await,
+        }
+    }
+
+    async fn note_session(&mut self, id: &str, native: Option<String>) {
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        if native.is_some() && job.record.info.native_session_id != native {
+            job.record.info.native_session_id = native;
+            self.forget_prompt(id);
+            self.save(id).await;
+        }
+    }
+
+    /// Once the agent has the text and can be resumed, the text is not sent again.
+    fn forget_prompt(&mut self, id: &str) {
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        let delivered = job.live.as_ref().is_some_and(|live| live.delivered);
+        if delivered && job.record.info.native_session_id.is_some() {
+            job.record.spec.prompt.clear();
+        }
+    }
+
+    async fn delivered(&mut self, id: &str) {
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        if let Some(live) = job.live.as_mut() {
+            live.delivered = true;
+        }
+        self.forget_prompt(id);
+        if self.jobs.get(id).is_some_and(|job| job.state() == JobState::Starting) {
+            self.working(id).await;
+        }
+        self.save(id).await;
+    }
+
+    async fn failed(&mut self, id: &str, error: AgentError) {
+        match error {
+            AgentError::Limit { resets_at } => self.hold(id, resets_at).await,
+            AgentError::NotInstalled(_) | AgentError::SignedOut(_) | AgentError::Unsupported(_) => {
+                self.finish(id, JobState::Failed, Some(error.to_string())).await;
+            }
+            _ => self.gone(id, error.to_string()).await,
+        }
+    }
+
+    /// The session is lost. A job that was in a turn is restarted.
+    async fn gone(&mut self, id: &str, reason: String) {
+        let Some(job) = self.jobs.get(id) else { return };
+        match job.state() {
+            JobState::Starting | JobState::Working | JobState::Waiting => {
+                if job.live.as_ref().is_some_and(|live| live.interrupting) {
+                    self.turn_over(id).await;
+                    self.drop_session(id).await;
+                } else {
+                    self.restart(id, &reason).await;
+                }
+            }
+            _ => self.drop_session(id).await,
+        }
+    }
+
+    /// Resumes a job in a new session, unless that has been tried too often.
+    async fn restart(&mut self, id: &str, reason: &str) {
+        let now = self.now();
+        self.close_requests(id).await;
+        self.drop_session(id).await;
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        if !limits::may_restart(&mut job.restarts, job.fruitless, now) {
+            let error = format!(
+                "stopped after {} restarts without getting on; the last reason: {reason}",
+                limits::MAX_RESTARTS
+            );
+            return self.finish(id, JobState::Failed, Some(error)).await;
+        }
+        job.restarts.push_back(now);
+        job.fruitless += 1;
+        job.record.info.restarts += 1;
+        self.notice(id, Level::Warning, format!("restarting the agent: {reason}")).await;
+        self.enqueue(id).await;
+    }
+
+    async fn hold(&mut self, id: &str, resets_at: Option<Millis>) {
+        let now = self.now();
+        self.close_requests(id).await;
+        self.drop_session(id).await;
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        let until = resets_at.filter(|at| *at > now).unwrap_or(now + limits::COOLDOWN);
+        job.record.info.held_until = Some(until);
+        let agent = job.record.info.agent;
+        self.queue.retain(|queued| queued != id);
+        self.set_state(id, JobState::Held).await;
+        self.notice(id, Level::Warning, "the usage limit is reached; waiting for the reset").await;
+        if resets_at.is_none() {
+            self.look_up_reset(id, agent);
+        }
+    }
+
+    fn look_up_reset(&self, id: &str, agent: AgentKind) {
+        let Some(adapter) = self.parts.adapter(agent) else { return };
+        let inbox = self.inbox.clone();
+        let job = id.to_owned();
+        tokio::spawn(async move {
+            let Ok(Ok(report)) = tokio::time::timeout(limits::PROBE_TIMEOUT, adapter.usage()).await
+            else {
+                return;
+            };
+            let used_up = report.windows.iter().filter(|window| window.percent_left <= 0.0);
+            let reset = used_up.filter_map(|window| window.resets_at).max();
+            if let (Some(reset), Some(inbox)) = (reset, inbox.upgrade()) {
+                let _ = inbox.send(Message::Usage { job, reset }).await;
+            }
+        });
+    }
+
+    async fn held_until(&mut self, id: &str, reset: Millis) {
+        let now = self.now();
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        if job.state() == JobState::Held && reset > now {
+            job.record.info.held_until = Some(reset);
+            self.save(id).await;
+        }
+    }
+
+    async fn event(&mut self, id: &str, event: AdapterEvent) {
+        let now = self.now();
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        let Some(live) = job.live.as_mut() else { return };
+        live.alive = now;
+        let AdapterEvent { parent_tool, mut body } = event;
+        if let EventBody::Text { delta } | EventBody::Thinking { delta } = &body {
+            let thinking = matches!(body, EventBody::Thinking { .. });
+            let ready = live.lines.push(parent_tool, thinking, delta);
+            job.fruitless = 0;
+            self.active_again(id).await;
+            for (parent, piece) in ready {
+                self.emit_from(id, parent, piece).await;
+            }
+            return;
+        }
+        self.flush_text(id).await;
+        match &mut body {
+            // The state is decided here, not by the adapter.
+            EventBody::State { .. } => return,
+            EventBody::Message { text } => cut(text),
+            EventBody::Tool(tool) => {
+                if let Some(output) = &mut tool.output {
+                    cut(output);
+                }
+            }
+            _ => {}
+        }
+        match &body {
+            EventBody::Request(request) => {
+                let request = request.clone();
+                return self.request(id, parent_tool, request).await;
+            }
+            EventBody::RequestClosed { id: request, .. } => {
+                let request = request.clone();
+                self.emit_from(id, parent_tool, body).await;
+                return self.request_gone(id, &request).await;
+            }
+            EventBody::Tokens(tokens) => {
+                if let Some(job) = self.jobs.get_mut(id)
+                    && let Some(live) = job.live.as_ref()
+                {
+                    job.record.info.tokens = add(live.base, *tokens);
+                }
+            }
+            EventBody::Usage(report) => self.parts.remember_usage(report.clone()),
+            EventBody::Tool(tool) => self.tool(id, &tool.id, tool.status),
+            EventBody::Started { native_session_id, model } => {
+                let (native, model) = (native_session_id.clone(), model.clone());
+                if let Some(job) = self.jobs.get_mut(id)
+                    && model.is_some()
+                {
+                    job.record.info.model = model;
+                }
+                self.note_session(id, native).await;
+            }
+            _ => {}
+        }
+        if matches!(body, EventBody::Message { .. } | EventBody::FileChange(_))
+            && let Some(job) = self.jobs.get_mut(id)
+        {
+            job.fruitless = 0;
+        }
+        if matches!(body, EventBody::Message { .. } | EventBody::Tool(_) | EventBody::FileChange(_))
+        {
+            self.active_again(id).await;
+        }
+        let end = match &body {
+            EventBody::TurnEnd(end) => Some(end.clone()),
+            _ => None,
+        };
+        let exit = match &body {
+            EventBody::Exit { code, reason } => Some(
+                reason.clone().unwrap_or_else(|| format!("the agent ended with code {code:?}")),
+            ),
+            _ => None,
+        };
+        let cost = matches!(body, EventBody::Tokens(_));
+        self.emit_from(id, parent_tool.clone(), body).await;
+        if let Some(end) = end.filter(|_| parent_tool.is_none()) {
+            self.turn_end(id, end).await;
+        } else if let Some(reason) = exit {
+            self.gone(id, reason).await;
+        } else if cost {
+            self.enforce_limits(id).await;
+        }
+    }
+
+    /// An idle session that speaks again has started a queued turn.
+    async fn active_again(&mut self, id: &str) {
+        let state = self.jobs.get(id).map(Job::state);
+        if matches!(state, Some(JobState::Starting | JobState::Idle)) {
+            self.working(id).await;
+        }
+    }
+
+    fn tool(&mut self, id: &str, tool: &str, status: ToolStatus) {
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        let Some(live) = job.live.as_mut() else { return };
+        if status == ToolStatus::Running {
+            live.tools.insert(tool.to_owned());
+        } else {
+            live.tools.remove(tool);
+            job.fruitless = 0;
+        }
+    }
+
+    async fn turn_end(&mut self, id: &str, end: TurnEnd) {
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        job.record.info.turns += 1;
+        job.fruitless = 0;
+        if let Some(live) = job.live.as_mut() {
+            live.tools.clear();
+        }
+        match end.outcome {
+            Outcome::Limit => self.hold(id, end.resets_at).await,
+            Outcome::Failed => {
+                let error = end.error.unwrap_or_else(|| "the agent's turn failed".into());
+                self.finish(id, JobState::Failed, Some(error)).await;
+            }
+            Outcome::Done | Outcome::Interrupted => {
+                self.close_requests(id).await;
+                self.turn_over(id).await;
+                self.enforce_limits(id).await;
+                let job = self.jobs.get(id);
+                let turns = job.and_then(|job| {
+                    let limit = job.record.spec.limits.turns?;
+                    (job.record.info.turns >= limit && !job.state().is_final()).then_some(limit)
+                });
+                if let Some(limit) = turns {
+                    self.notice(id, Level::Info, format!("the limit of {limit} turns is reached"))
+                        .await;
+                    self.finish(id, JobState::Done, None).await;
+                }
+            }
+        }
+    }
+
+    async fn turn_over(&mut self, id: &str) {
+        let now = self.now();
+        if let Some(live) = self.jobs.get_mut(id).and_then(|job| job.live.as_mut()) {
+            live.idle_since = Some(now);
+            live.interrupting = false;
+        }
+        self.set_state(id, JobState::Idle).await;
+    }
+
+    async fn enforce_limits(&mut self, id: &str) {
+        let Some(job) = self.jobs.get(id) else { return };
+        if job.state().is_final() {
+            return;
+        }
+        let limits = job.record.spec.limits;
+        if let Some(reason) = limits::exceeded(limits, job.active, job.record.info.tokens.cost_usd)
+        {
+            // The session is asked to end its turn before it is closed.
+            let _ = job.command(Command::Interrupt);
+            self.finish(id, JobState::Stopped, Some(reason)).await;
+        }
+    }
+
+    // --- Requests ---
+
+    async fn request(&mut self, id: &str, parent_tool: Option<String>, request: Request) {
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        let decided = policy::decide(&job.record.spec.policy, &request);
+        job.record.info.requests.retain(|open| open.id != request.id);
+        let request_id = request.id.clone();
+        self.emit_from(id, parent_tool, EventBody::Request(request.clone())).await;
+        let decision = match decided {
+            Some(Effect::Allow) => Decision::Allow,
+            Some(Effect::Deny) => Decision::Deny,
+            Some(Effect::Ask) | None => {
+                if let Some(job) = self.jobs.get_mut(id) {
+                    job.record.info.requests.push(request);
+                }
+                self.set_state(id, JobState::Waiting).await;
+                return self.save(id).await;
+            }
+        };
+        let answer = Answer { decision, scope: Scope::Once, option: None, text: None };
+        let closed =
+            EventBody::RequestClosed { id: request_id.clone(), answer: Some(answer.clone()) };
+        self.emit(id, closed).await;
+        let sent = self.jobs.get(id).map(|job| job.command(Command::Answer(request_id, answer)));
+        if let Some(Err(_)) = sent {
+            self.restart(id, "the agent did not take the answer").await;
+        }
+    }
+
+    /// The agent no longer waits for this request.
+    async fn request_gone(&mut self, id: &str, request: &str) {
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        job.record.info.requests.retain(|open| open.id != request);
+        if job.state() == JobState::Waiting && job.record.info.requests.is_empty() {
+            self.working(id).await;
+        }
+        self.save(id).await;
+    }
+
+    async fn answer(&mut self, id: &str, request: &str, answer: Answer) -> Result<(), RpcError> {
+        let job = self.jobs.get_mut(id).ok_or_else(|| not_found(id))?;
+        let open = &job.record.info.requests;
+        let kind = open.iter().find(|open| open.id == request).map(|open| open.kind);
+        let Some(kind) = kind else {
+            let message = format!("job {id} has no open request {request}");
+            return Err(RpcError::new(RpcError::NOT_FOUND, message));
+        };
+        let fits = match kind {
+            RequestKind::Permission => answer.decision != Decision::Reply,
+            RequestKind::Question => answer.decision != Decision::Allow,
+        };
+        if !fits {
+            let message = "a permission takes allow or deny, a question takes reply or deny";
+            return Err(RpcError::new(RpcError::INVALID_PARAMS, message));
+        }
+        job.command(Command::Answer(request.to_owned(), answer.clone()))?;
+        let closed = EventBody::RequestClosed { id: request.to_owned(), answer: Some(answer) };
+        self.emit(id, closed).await;
+        self.request_gone(id, request).await;
+        Ok(())
+    }
+
+    // --- Calls that change jobs ---
+
+    async fn start(&mut self, spec: JobSpec, agent: AgentKind) -> Result<JobInfo, RpcError> {
+        if let Some(id) = spec.client_id.as_ref().and_then(|client| self.clients.get(client)) {
+            return self.info(id);
+        }
+        if self.draining {
+            return Err(wrong_state("the backend is about to be replaced; start the job again"));
+        }
+        if self.jobs.values().filter(|job| !job.state().is_final()).count() >= MAX_UNFINISHED {
+            return Err(wrong_state("too many unfinished jobs; stop some first"));
+        }
+        if let Some(parent) = spec.parent.as_ref().filter(|parent| !self.jobs.contains_key(*parent))
+        {
+            return Err(not_found(parent));
+        }
+        let now = self.now();
+        let mut number = self.seq + 1;
+        let mut id = format!("job-{now:x}-{number}");
+        while self.jobs.contains_key(&id) {
+            number += 1;
+            id = format!("job-{now:x}-{number}");
+        }
+        let title = spec
+            .title
+            .clone()
+            .or_else(|| spec.prompt.lines().next().map(|line| line.chars().take(80).collect()));
+        let info = JobInfo {
+            id: id.clone(),
+            client_id: spec.client_id.clone(),
+            title,
+            agent,
+            model: spec.model.clone(),
+            state: JobState::Queued,
+            cwd: spec.cwd.clone(),
+            worktree: None,
+            parent: spec.parent.clone(),
+            native_session_id: spec.resume.clone(),
+            created: now,
+            updated: now,
+            last_seq: 0,
+            requests: Vec::new(),
+            tokens: Tokens::default(),
+            turns: 0,
+            restarts: 0,
+            held_until: None,
+            error: None,
+        };
+        let record = JobRecord { info, spec };
+        self.journal.save_now(&record).await.map_err(|error| {
+            RpcError::new(RpcError::INTERNAL, format!("cannot store the job: {error}"))
+        })?;
+        if let Some(client) = &record.info.client_id {
+            self.clients.insert(client.clone(), id.clone());
+        }
+        self.jobs.insert(id.clone(), Job::new(record));
+        self.emit(&id, EventBody::State { state: JobState::Queued }).await;
+        self.save(&id).await;
+        self.queue.push_back(id.clone());
+        self.info(&id)
+    }
+
+    async fn send(&mut self, id: &str, text: String, mode: SendMode) -> Result<(), RpcError> {
+        let running = self.running();
+        let job = self.jobs.get_mut(id).ok_or_else(|| not_found(id))?;
+        match job.state() {
+            JobState::Starting | JobState::Working | JobState::Waiting => {
+                if job.has_session() {
+                    return job.command(Command::Send(text, mode));
+                }
+                // The worktree is still being made.
+                job.hold_text(&text);
+            }
+            JobState::Queued | JobState::Held => job.hold_text(&text),
+            JobState::Idle if job.has_session() && running < MAX_RUNNING && !self.draining => {
+                job.command(Command::Send(text, mode))?;
+                self.working(id).await;
+                return Ok(());
+            }
+            JobState::Idle | JobState::Done => {
+                self.can_continue(id)?;
+                self.continue_with(id, Some(&text)).await;
+                return Ok(());
+            }
+            JobState::Failed | JobState::Stopped => {
+                return Err(wrong_state("the job has ended; call job.resume first"));
+            }
+        }
+        self.save(id).await;
+        Ok(())
+    }
+
+    /// Whether a job without a running turn can get one.
+    fn can_continue(&self, id: &str) -> Result<(), RpcError> {
+        let job = self.jobs.get(id).ok_or_else(|| not_found(id))?;
+        let info = &job.record.info;
+        let limits = job.record.spec.limits;
+        if let Some(limit) = limits.turns.filter(|limit| info.turns >= *limit) {
+            return Err(wrong_state(format!("the job has used its {limit} turns")));
+        }
+        if let Some(reason) = limits::exceeded(limits, job.active, info.tokens.cost_usd) {
+            return Err(wrong_state(reason));
+        }
+        let has_session = job.has_session() || info.native_session_id.is_some();
+        if !has_session && job.record.spec.prompt.is_empty() {
+            return Err(wrong_state("the agent kept no session to continue; start a new job"));
+        }
+        Ok(())
+    }
+
+    async fn continue_with(&mut self, id: &str, text: Option<&str>) {
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        if let Some(text) = text {
+            job.hold_text(text);
+        }
+        job.restarts.clear();
+        job.fruitless = 0;
+        job.record.info.error = None;
+        self.enqueue(id).await;
+        self.save(id).await;
+    }
+
+    async fn resume(&mut self, id: &str) -> Result<(), RpcError> {
+        let job = self.jobs.get(id).ok_or_else(|| not_found(id))?;
+        match job.state() {
+            JobState::Held => self.enqueue(id).await,
+            JobState::Idle | JobState::Done | JobState::Failed | JobState::Stopped => {
+                self.can_continue(id)?;
+                self.continue_with(id, None).await;
+            }
+            JobState::Queued | JobState::Starting | JobState::Working | JobState::Waiting => {}
+        }
+        Ok(())
+    }
+
+    async fn interrupt(&mut self, id: &str) -> Result<(), RpcError> {
+        let job = self.jobs.get_mut(id).ok_or_else(|| not_found(id))?;
+        match job.state() {
+            JobState::Working | JobState::Waiting | JobState::Starting if job.has_session() => {
+                job.command(Command::Interrupt)?;
+                if let Some(live) = job.live.as_mut() {
+                    live.interrupting = true;
+                }
+                self.close_requests(id).await;
+                self.working(id).await;
+                Ok(())
+            }
+            JobState::Idle => Ok(()),
+            _ => Err(wrong_state("the job has no running turn; use job.stop")),
+        }
+    }
+
+    // --- Time ---
+
+    async fn tick(&mut self) {
+        let now = self.now();
+        let passed = now.saturating_sub(self.last_tick);
+        self.last_tick = now;
+        // After the computer slept, nobody has had a chance to say anything.
+        let slept = passed >= limits::SLEEP_GAP;
+        let ids: Vec<JobId> = self.jobs.keys().cloned().collect();
+        for id in ids {
+            self.tick_job(&id, now, passed, slept).await;
+        }
+        if now.saturating_sub(self.last_sweep) >= limits::SWEEP_EVERY {
+            self.last_sweep = now;
+            self.sweep().await;
+        }
+    }
+
+    /// Passes on the words of a line that is still being written.
+    async fn flush_words(&mut self, id: &str) {
+        let live = self.jobs.get_mut(id).and_then(|job| job.live.as_mut());
+        if let Some((parent, body)) = live.and_then(|live| live.lines.flush_words()) {
+            self.emit_from(id, parent, body).await;
+        }
+    }
+
+    async fn tick_job(&mut self, id: &str, now: Millis, passed: Millis, slept: bool) {
+        self.flush_words(id).await;
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        match job.state() {
+            JobState::Held if job.record.info.held_until.is_none_or(|until| until <= now) => {
+                self.enqueue(id).await;
+            }
+            JobState::Working | JobState::Starting => {
+                let working = job.state() == JobState::Working;
+                if working && !slept {
+                    job.active += passed;
+                }
+                let Some(live) = job.live.as_mut() else { return };
+                if slept {
+                    live.alive = now;
+                    return;
+                }
+                let silent = now.saturating_sub(live.alive);
+                if silent >= limits::patience(!live.tools.is_empty()) {
+                    let interrupted = live.interrupting;
+                    let _ = job.command(Command::Interrupt);
+                    if interrupted {
+                        self.turn_over(id).await;
+                        self.drop_session(id).await;
+                    } else {
+                        let minutes = silent / 60_000;
+                        self.restart(id, &format!("no sign of life for {minutes} minutes")).await;
+                    }
+                } else {
+                    self.enforce_limits(id).await;
+                }
+            }
+            JobState::Idle => {
+                let resumable = job.record.info.native_session_id.is_some();
+                let since = job.live.as_ref().and_then(|live| live.idle_since);
+                let long =
+                    since.is_some_and(|since| now.saturating_sub(since) >= limits::IDLE_CLOSE);
+                if resumable && (long || job.live.is_none()) {
+                    self.finish(id, JobState::Done, None).await;
+                }
+            }
+            _ => {}
+        }
+    }
+
+    async fn sweep(&mut self) {
+        match self.journal.sweep(self.now()).await {
+            Ok(removed) => {
+                for id in removed {
+                    if self.jobs.get(&id).is_some_and(|job| job.state().is_final()) {
+                        self.jobs.remove(&id);
+                        self.clients.retain(|_, job| *job != id);
+                    }
+                }
+            }
+            Err(error) => tracing::warn!(%error, "cannot clear out old jobs"),
+        }
+    }
+
+    /// Closes all sessions and leaves the states as they are, so that the next run resumes them.
+    async fn shutdown(&mut self) -> Vec<JoinHandle<()>> {
+        let ids: Vec<JobId> = self.jobs.keys().cloned().collect();
+        for id in &ids {
+            self.drop_session(id).await;
+            self.save(id).await;
+        }
+        self.stopping = true;
+        let sessions = self.jobs.values_mut().filter_map(|job| job.closing.take());
+        sessions.chain(self.closed.drain(..)).collect()
+    }
+}
