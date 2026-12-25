@@ -204,22 +204,32 @@ function normalizeExperimental(
     preferLegacy(result, "subagent_depth", depth, ["experimental", "subagent_depth"], diagnostics)
 }
 
-// `agents` also holds the settings of the agent backend. Those keys are not agent names, so such an
-// object is kept as it is instead of being read as agent definitions.
+// `agents` also holds the settings of the agent backend. Those keys are not agent names: they stay in
+// `agents`, and every other key is read as an agent definition.
 const AGENT_SETTINGS_KEYS = new Set(["enabled", "reserve_percent", "keep_running", "limits", "programs"])
 
-function isAgentSettings(value: unknown) {
+function splitAgents(value: unknown): { settings?: Record<string, unknown>; definitions?: unknown } {
   const record = decodeRecord(value)
-  if (Option.isNone(record)) return false
-  const keys = Object.keys(record.value)
-  return keys.length > 0 && keys.every((key) => AGENT_SETTINGS_KEYS.has(key))
+  if (Option.isNone(record)) return { definitions: value }
+  const settings: Record<string, unknown> = {}
+  const definitions: Record<string, unknown> = {}
+  for (const [key, item] of Object.entries(record.value)) {
+    if (AGENT_SETTINGS_KEYS.has(key)) settings[key] = item
+    else definitions[key] = item
+  }
+  return {
+    settings: Object.keys(settings).length > 0 ? settings : undefined,
+    definitions: Object.keys(definitions).length > 0 ? definitions : undefined,
+  }
 }
 
 function normalizeAgents(input: Record<string, unknown>, result: Record<string, unknown>, diagnostics: Diagnostic[]) {
   if (!Object.hasOwn(input, "agents")) return
-  if (isAgentSettings(input.agents)) return
+  const { settings, definitions } = splitAgents(input.agents)
   delete result.agents
-  const agents = decodeValue(Record, input.agents, ["agents"], diagnostics)
+  if (settings) result.agents = settings
+  if (definitions === undefined) return
+  const agents = decodeValue(Record, definitions, ["agents"], diagnostics)
   if (agents === undefined) return
   const legacy = decodeRecord(result.agent)
   const merged: Record<string, unknown> = Option.isSome(legacy) ? { ...legacy.value } : {}

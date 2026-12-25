@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test"
+import { ConfigV2Compat } from "../../src/config/v2-compat"
 import { parseSettings } from "../../src/agents/settings"
 
 describe("agents settings", () => {
@@ -50,5 +51,14 @@ describe("agents settings", () => {
         programs: { claude: "/opt/claude" },
       },
     })
+  })
+})
+
+describe("agents settings in the configuration", () => {
+  test("settings and agent definitions can share the agents key", () => {
+    const result = ConfigV2Compat.lower({ agents: { enabled: false, reviewer: { system: "Review" } } }, "test")
+    const value = result.value as { agents?: unknown; agent?: unknown }
+    expect(value.agents).toEqual({ enabled: false })
+    expect(value.agent).toEqual({ reviewer: expect.objectContaining({ prompt: "Review" }) })
   })
 })
