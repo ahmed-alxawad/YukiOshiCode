@@ -2,7 +2,7 @@
 //! backend that runs for weeks sees a new installation.
 
 use std::{
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::{Arc, Mutex},
 };
 
@@ -18,6 +18,8 @@ type Build = Box<dyn Fn(PathBuf) -> Arc<dyn Adapter> + Send + Sync>;
 pub struct Installed {
     kind: AgentKind,
     name: &'static str,
+    /// Chosen by the user's configuration: a name for PATH, or a full path. None means `name`.
+    program: Option<String>,
     build: Build,
     found: Mutex<Option<Arc<dyn Adapter>>>,
 }
@@ -26,9 +28,10 @@ impl Installed {
     pub fn adapter(
         kind: AgentKind,
         name: &'static str,
+        program: Option<String>,
         build: impl Fn(PathBuf) -> Arc<dyn Adapter> + Send + Sync + 'static,
     ) -> Arc<dyn Adapter> {
-        Arc::new(Self { kind, name, build: Box::new(build), found: Mutex::default() })
+        Arc::new(Self { kind, name, program, build: Box::new(build), found: Mutex::default() })
     }
 
     fn get(&self) -> Result<Arc<dyn Adapter>, AgentError> {
@@ -37,9 +40,25 @@ impl Installed {
         if let Some(adapter) = found.as_ref() {
             return Ok(adapter.clone());
         }
-        let adapter = (self.build)(find_program(self.name)?);
+        let adapter = (self.build)(self.locate()?);
         *found = Some(adapter.clone());
         Ok(adapter)
+    }
+
+    /// A full path is used as it is, once it is a file; a name is looked up in PATH.
+    fn locate(&self) -> Result<PathBuf, AgentError> {
+        match self.program.as_deref() {
+            Some(program) if Path::new(program).is_absolute() => {
+                let path = PathBuf::from(program);
+                if path.is_file() {
+                    Ok(path)
+                } else {
+                    Err(AgentError::NotInstalled(self.name.to_owned()))
+                }
+            }
+            Some(name) => find_program(name),
+            None => find_program(self.name),
+        }
     }
 }
 

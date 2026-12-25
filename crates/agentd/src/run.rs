@@ -17,7 +17,7 @@ use crate::{
     installed::Installed,
     log::{self, Log},
     mask::{Masker, MaskingStore},
-    options::Options,
+    options::{Options, Program},
     signals::Signals,
     terminals::Terminals,
 };
@@ -27,26 +27,50 @@ const LOOK: Duration = Duration::from_millis(200);
 
 /// All agents the backend can drive. `scratch` is a folder for processes that belong to no
 /// project.
-fn adapters(spawner: &Arc<dyn Spawner>, scratch: &Path) -> Vec<Arc<dyn Adapter>> {
+fn adapters(
+    spawner: &Arc<dyn Spawner>,
+    scratch: &Path,
+    programs: &[Program],
+) -> Vec<Arc<dyn Adapter>> {
     let (claude, codex, agy, opencode) =
         (spawner.clone(), spawner.clone(), spawner.clone(), spawner.clone());
     let scratch = scratch.to_path_buf();
     vec![
-        Installed::adapter(AgentKind::Claude, "claude", move |program| {
-            Arc::new(ClaudeAdapter::new(claude.clone(), program, scratch.clone()))
-        }),
-        Installed::adapter(AgentKind::Codex, "codex", move |program| {
-            Arc::new(CodexAdapter::new(codex.clone(), program))
-        }),
-        Installed::adapter(AgentKind::Antigravity, "agy", move |program| {
-            let launch = Launch::antigravity(program, Vec::new());
-            Arc::new(AcpAdapter::new(launch, agy.clone()))
-        }),
-        Installed::adapter(AgentKind::Opencode, "opencode", move |program| {
-            let launch = Launch::opencode(program, Vec::new());
-            Arc::new(AcpAdapter::new(launch, opencode.clone()))
-        }),
+        Installed::adapter(
+            AgentKind::Claude,
+            "claude",
+            chosen(programs, AgentKind::Claude),
+            move |program| Arc::new(ClaudeAdapter::new(claude.clone(), program, scratch.clone())),
+        ),
+        Installed::adapter(
+            AgentKind::Codex,
+            "codex",
+            chosen(programs, AgentKind::Codex),
+            move |program| Arc::new(CodexAdapter::new(codex.clone(), program)),
+        ),
+        Installed::adapter(
+            AgentKind::Antigravity,
+            "agy",
+            chosen(programs, AgentKind::Antigravity),
+            move |program| {
+                let launch = Launch::antigravity(program, Vec::new());
+                Arc::new(AcpAdapter::new(launch, agy.clone()))
+            },
+        ),
+        Installed::adapter(
+            AgentKind::Opencode,
+            "opencode",
+            chosen(programs, AgentKind::Opencode),
+            move |program| {
+                let launch = Launch::opencode(program, Vec::new());
+                Arc::new(AcpAdapter::new(launch, opencode.clone()))
+            },
+        ),
     ]
+}
+
+fn chosen(programs: &[Program], agent: AgentKind) -> Option<String> {
+    programs.iter().find(|program| program.agent == agent).map(|program| program.program.clone())
 }
 
 fn socket(folder: &Path) -> Endpoint {
@@ -81,7 +105,7 @@ pub async fn run(options: Options) -> Result<(), String> {
     let terminals = Arc::new(Terminals::new(&folder.join("terminals"), program));
     let engine = Engine::open(Parts {
         store: Arc::new(MaskingStore::new(store, masker)),
-        adapters: adapters(&supervisor, &folder.join("scratch")),
+        adapters: adapters(&supervisor, &folder.join("scratch"), &options.programs),
         planner: Arc::new(QuotaPlanner),
         terminals: Some(terminals.clone()),
         in_terminal: Some(terminals),
