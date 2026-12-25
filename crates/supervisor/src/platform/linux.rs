@@ -8,12 +8,12 @@ use std::io;
 
 use tokio::process::Command;
 
-use crate::env::MARK_VAR;
+use yukioshi_agent_protocol::AGENT_MARK_ENV;
 
-/// Processes whose environment holds exactly `MARK_VAR=token`. Processes that
+/// Processes whose environment holds exactly `AGENT_MARK_ENV=token`. Processes that
 /// cannot be read (other users, or gone already) do not count.
 pub(super) fn marked_pids(token: &str) -> Vec<i32> {
-    let needle = format!("{MARK_VAR}={token}").into_bytes();
+    let needle = format!("{AGENT_MARK_ENV}={token}").into_bytes();
     // /proc is always there on Linux; without it there is nothing to scan.
     let Ok(entries) = std::fs::read_dir("/proc") else { return Vec::new() };
     entries

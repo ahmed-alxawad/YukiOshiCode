@@ -3,10 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use yukioshi_agent_protocol::ProcessSpec;
-
-/// Variable that marks every process a backend starts. Its value is the child's token.
-pub const MARK_VAR: &str = "YUKIOSHI_AGENT_MARK";
+use yukioshi_agent_protocol::{AGENT_MARK_ENV, ProcessSpec};
 
 /// Provider keys. Each agent signs in with its own login, so a key inherited
 /// from the user's shell would bill the wrong account (agent-protocols.md, sections 1.11, 2.11, 3.11, 4).
@@ -32,10 +29,10 @@ pub fn clean_env(base: BTreeMap<String, String>, token: &str) -> BTreeMap<String
         .filter(|(key, _)| {
             !is_named(key, PROVIDER_KEYS)
                 && !is_named(key, SESSION_VARS)
-                && !is_named(key, &[MARK_VAR])
+                && !is_named(key, &[AGENT_MARK_ENV])
         })
         .collect();
-    env.insert(MARK_VAR.to_owned(), token.to_owned());
+    env.insert(AGENT_MARK_ENV.to_owned(), token.to_owned());
     env
 }
 
@@ -45,7 +42,7 @@ pub(crate) fn child_env(spec: &ProcessSpec, token: &str) -> BTreeMap<String, Str
     let mut env = clean_env(inherited(), token);
     env.extend(spec.env_set.clone());
     for name in &spec.env_remove {
-        if !is_named(name, &[MARK_VAR]) {
+        if !is_named(name, &[AGENT_MARK_ENV]) {
             env.remove(name);
         }
     }
@@ -79,7 +76,7 @@ mod tests {
                 ("HOME", "/home/user"),
                 ("ANTHROPIC_API_KEY", "key"),
                 ("CLAUDECODE", "1"),
-                (MARK_VAR, "inherited-token"),
+                (AGENT_MARK_ENV, "inherited-token"),
             ]
             .map(|(k, v)| (k.to_owned(), v.to_owned())),
         );
@@ -88,6 +85,6 @@ mod tests {
         assert_eq!(env.get("HOME").map(String::as_str), Some("/home/user"));
         assert!(!env.contains_key("ANTHROPIC_API_KEY"));
         assert!(!env.contains_key("CLAUDECODE"));
-        assert_eq!(env.get(MARK_VAR).map(String::as_str), Some("child-token"));
+        assert_eq!(env.get(AGENT_MARK_ENV).map(String::as_str), Some("child-token"));
     }
 }

@@ -7,8 +7,9 @@ use async_trait::async_trait;
 use yukioshi_agent_protocol::{AgentError, ChildIo, ProcessSpec, Spawner};
 
 use crate::child;
-use crate::env::{MARK_VAR, is_named};
+use crate::env::is_named;
 use crate::sweep;
+use yukioshi_agent_protocol::AGENT_MARK_ENV;
 
 /// Starts children for one backend. Only one backend may use a state folder at a time.
 pub struct Supervisor {
@@ -47,8 +48,10 @@ fn check_spec(spec: &ProcessSpec) -> Result<(), AgentError> {
             spec.program.display()
         )));
     }
-    if spec.env_set.keys().any(|key| is_named(key, &[MARK_VAR])) {
-        return Err(invalid(format!("{MARK_VAR} is set by the supervisor and cannot be given")));
+    if spec.env_set.keys().any(|key| is_named(key, &[AGENT_MARK_ENV])) {
+        return Err(invalid(format!(
+            "{AGENT_MARK_ENV} is set by the supervisor and cannot be given"
+        )));
     }
     Ok(())
 }

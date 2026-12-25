@@ -13,6 +13,6 @@ mod spawner;
 mod stderr;
 mod sweep;
 
-pub use env::{MARK_VAR, clean_env};
+pub use env::clean_env;
 pub use path::find_program;
 pub use spawner::Supervisor;

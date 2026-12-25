@@ -4,11 +4,11 @@
 // Changed: returns only the environment, and only processes whose environment
 // holds the exact mark are reported. Not run on macOS yet.
 
-use crate::env::MARK_VAR;
+use yukioshi_agent_protocol::AGENT_MARK_ENV;
 
-/// Processes whose environment holds exactly `MARK_VAR=token`.
+/// Processes whose environment holds exactly `AGENT_MARK_ENV=token`.
 pub(super) fn marked_pids(token: &str) -> Vec<i32> {
-    let needle = format!("{MARK_VAR}={token}").into_bytes();
+    let needle = format!("{AGENT_MARK_ENV}={token}").into_bytes();
     all_pids()
         .into_iter()
         .filter(|&pid| {
