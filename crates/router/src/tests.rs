@@ -515,7 +515,8 @@ fn cannot_ask(kind: AgentKind) -> AgentInfo {
 fn an_agent_that_cannot_ask_for_permission_is_not_chosen_automatically() {
     // Antigravity has more quota, but it refuses jobs that must ask, so Codex is chosen.
     let agents = [cannot_ask(AgentKind::Antigravity), agent(AgentKind::Codex)];
-    let usage = [five_hours(AgentKind::Antigravity, 90.0, 2), five_hours(AgentKind::Codex, 30.0, 2)];
+    let usage =
+        [five_hours(AgentKind::Antigravity, 90.0, 2), five_hours(AgentKind::Codex, 30.0, 2)];
     let plan = plan(&request(AgentChoice::Auto), &agents, &usage).expect("a plan");
     assert_eq!(plan.agent, AgentKind::Codex);
     let antigravity = plan.others.iter().find(|other| other.agent == AgentKind::Antigravity);

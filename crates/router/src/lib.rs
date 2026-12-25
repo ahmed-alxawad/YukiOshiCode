@@ -19,8 +19,8 @@ use yukioshi_agent_protocol::{
 };
 
 pub use budget::{Admission, admit, check_every, warning, warning_due, warning_level};
-pub use rules::DEFAULT_RESERVE;
 use quota::Quota;
+pub use rules::DEFAULT_RESERVE;
 
 /// Every agent, in the fixed order that decides near ties.
 const AGENT_ORDER: [AgentKind; 4] =
