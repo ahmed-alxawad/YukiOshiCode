@@ -28,9 +28,10 @@ pub fn patience(in_tool: bool) -> Millis {
     if in_tool { STALL_IN_TOOL } else { STALL }
 }
 
-/// Forgets restarts older than the window, then tells whether one more is allowed.
+/// Forgets restarts older than the window and those from after `now`, when the clock was set
+/// back, then tells whether one more is allowed.
 pub fn may_restart(restarts: &mut VecDeque<Millis>, fruitless: u32, now: Millis) -> bool {
-    restarts.retain(|at| now.saturating_sub(*at) < RESTART_WINDOW);
+    restarts.retain(|at| *at <= now && now - *at < RESTART_WINDOW);
     restarts.len() < MAX_RESTARTS && (fruitless as usize) < MAX_RESTARTS
 }
 
@@ -52,4 +53,26 @@ pub fn exceeded(limits: Limits, cost: Option<f64>) -> Option<String> {
     let limit = limits.cost_usd?;
     let cost = cost.filter(|cost| *cost >= limit)?;
     Some(format!("the cost limit of {limit} USD is reached ({cost:.2} USD used)"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const HOUR: Millis = 60 * MINUTE;
+
+    #[test]
+    fn restarts_recorded_after_the_clock_was_set_back_do_not_block_a_restart() {
+        let now = 2 * HOUR;
+        let mut restarts = VecDeque::from(vec![3 * HOUR; MAX_RESTARTS]);
+        assert!(may_restart(&mut restarts, 0, now));
+        assert!(restarts.is_empty());
+    }
+
+    #[test]
+    fn restarts_inside_the_window_still_block() {
+        let now = 2 * HOUR;
+        let mut restarts = VecDeque::from(vec![now - MINUTE; MAX_RESTARTS]);
+        assert!(!may_restart(&mut restarts, 0, now));
+    }
 }
