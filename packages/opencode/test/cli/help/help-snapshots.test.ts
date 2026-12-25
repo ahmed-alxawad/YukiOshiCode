@@ -71,6 +71,7 @@ const TOP_LEVEL = [
   "schedule",
   "skill",
   "worktree",
+  "agents",
 ] as const
 
 // Subcommands worth pinning. Not exhaustive — the goal is one snapshot per
