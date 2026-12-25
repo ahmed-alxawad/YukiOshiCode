@@ -1,4 +1,4 @@
-import { Effect, Schema, Stream } from "effect"
+import { Effect, Fiber, Schema, Stream } from "effect"
 import os from "os"
 import { createWriteStream } from "node:fs"
 import * as Tool from "./tool"
@@ -358,6 +358,13 @@ const parser = lazy(async () => {
   return { bash, ps }
 })
 
+// A process can exit while its last chunks still wait in the pipe. Waiting for the
+// reader briefly keeps them; a background process that keeps the pipe open only
+// costs this much extra time.
+const OUTPUT_DRAIN = "1 second"
+const drainOutput = <A, E>(reader: Fiber.Fiber<A, E>) =>
+  Fiber.await(reader).pipe(Effect.timeout(OUTPUT_DRAIN), Effect.ignore)
+
 export const ShellTool = Tool.define(
   ShellID.ToolID,
   Effect.gen(function* () {
@@ -556,7 +563,7 @@ export const ShellTool = Tool.define(
         const command = yield* buildCommand(input, instance, sandbox)
         const handle = yield* spawner.spawn(command)
 
-        yield* Effect.forkScoped(
+        const reader = yield* Effect.forkScoped(
           Stream.runForEach(Stream.decodeText(handle.all), (chunk) => {
             const size = Buffer.byteLength(chunk, "utf-8")
             list.push({ text: chunk, size })
@@ -626,6 +633,7 @@ export const ShellTool = Tool.define(
           expired = true
           yield* handle.kill({ forceKillAfter: "3 seconds" }).pipe(Effect.orDie)
         }
+        yield* drainOutput(reader)
 
         return exit.kind === "exit" ? exit.code : null
       })
@@ -688,7 +696,9 @@ export const ShellTool = Tool.define(
           const command = yield* buildCommand(input, instance, sandbox)
           const handle = yield* spawner.spawn(command)
           io.setPid(Number(handle.pid))
-          yield* Effect.forkScoped(Stream.runForEach(Stream.decodeText(handle.all), (chunk) => Effect.sync(() => io.push(chunk))))
+          const reader = yield* Effect.forkScoped(
+            Stream.runForEach(Stream.decodeText(handle.all), (chunk) => Effect.sync(() => io.push(chunk))),
+          )
           const abort = Effect.callback<void>((resume) => {
             if (io.signal.aborted) return resume(Effect.void)
             const handler = () => resume(Effect.void)
@@ -700,6 +710,7 @@ export const ShellTool = Tool.define(
             abort.pipe(Effect.map(() => ({ aborted: true, code: null as number | null }))),
           ])
           if (exit.aborted) yield* handle.kill({ forceKillAfter: "3 seconds" }).pipe(Effect.orDie)
+          yield* drainOutput(reader)
           return exit.code
         })
         return Effect.runPromiseWith(services)(

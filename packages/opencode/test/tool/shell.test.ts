@@ -1,7 +1,7 @@
 import { PermissionV1 } from "@yukioshi/core/v1/permission"
 import { describe, expect } from "bun:test"
 import { LayerNode } from "@yukioshi/core/effect/layer-node"
-import { Cause, Effect, Exit, Layer } from "effect"
+import { Cause, Effect, Exit, Layer, Stream } from "effect"
 import type * as Scope from "effect/Scope"
 import os from "os"
 import path from "path"
@@ -21,6 +21,7 @@ import { testEffect } from "../lib/effect"
 import { Tool } from "@/tool/tool"
 import { RuntimeFlags } from "@/effect/runtime-flags"
 import { InstanceStore } from "@/project/instance-store"
+import { exitedWith } from "../lib/process-stand-in"
 
 const shellLayer = Layer.mergeAll(
   LayerNode.compile(
@@ -1262,5 +1263,33 @@ describe("tool.shell truncation", () => {
       }),
     ),
     60_000,
+  )
+})
+
+describe("tool.shell output after exit", () => {
+  const encoder = new TextEncoder()
+
+  it.live("keeps output that arrives just after the exit code", () =>
+    runIn(
+      projectRoot,
+      Effect.gen(function* () {
+        const late = Stream.fromEffect(Effect.sleep("100 millis").pipe(Effect.as(encoder.encode("late_msg\n"))))
+        const result = yield* run({ command: "true" }).pipe(exitedWith(late))
+        expect(result.output).toContain("late_msg")
+        expect(result.metadata.exit).toBe(0)
+      }),
+    ),
+  )
+
+  it.live("returns when a left-over process keeps the output pipe open", () =>
+    runIn(
+      projectRoot,
+      Effect.gen(function* () {
+        const held = Stream.concat(Stream.make(encoder.encode("held_msg\n")), Stream.never)
+        const result = yield* run({ command: "true" }).pipe(exitedWith(held))
+        expect(result.output).toContain("held_msg")
+        expect(result.metadata.exit).toBe(0)
+      }),
+    ),
   )
 })

@@ -1,7 +1,7 @@
 import { PermissionV1 } from "@yukioshi/core/v1/permission"
 import { afterEach, describe, expect } from "bun:test"
 import { LayerNode } from "@yukioshi/core/effect/layer-node"
-import { Cause, Effect, Exit, Layer } from "effect"
+import { Cause, Effect, Exit, Layer, Stream } from "effect"
 import { Config } from "@/config/config"
 import { Shell } from "@yukioshi/core/shell"
 import { ShellTool } from "../../src/tool/shell"
@@ -17,6 +17,7 @@ import { Plugin } from "../../src/plugin"
 import { testEffect } from "../lib/effect"
 import { RuntimeFlags } from "@/effect/runtime-flags"
 import { spawn } from "child_process"
+import { exitedWith } from "../lib/process-stand-in"
 
 const layer = Layer.mergeAll(
   LayerNode.compile(
@@ -400,6 +401,27 @@ describe("background shell registry", () => {
       expect(stored.find((item) => item.id === job.id)?.last).toContain("hello")
       await BackgroundShell.stop(job)
       expect(BackgroundShell.readStored("ses_reg").find((item) => item.id === job.id)?.state).toBe("stopped")
+    }),
+  )
+})
+
+describe("background shell output after exit", () => {
+  live("keeps output that arrives just after the exit code", () =>
+    Effect.gen(function* () {
+      const tmp = yield* tmpdirScoped({ config: config() })
+      yield* provideInstance(tmp)(
+        Effect.gen(function* () {
+          const ctx = context()
+          const late = Stream.fromEffect(
+            Effect.sleep("100 millis").pipe(Effect.as(new TextEncoder().encode("late_msg\n"))),
+          )
+          const { t, id } = yield* startJob("true", ctx).pipe(exitedWith(late))
+          const ended = yield* t.monitor.execute({ id, until: "^never$", timeout_seconds: 10 }, ctx)
+          expect(ended.output).toContain("the job ended")
+          expect(ended.output).toContain("late_msg")
+          expect(ended.output).toContain("exited with code 0")
+        }),
+      )
     }),
   )
 })
