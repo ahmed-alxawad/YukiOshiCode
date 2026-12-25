@@ -17,7 +17,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
 [target.'cfg(windows)'.dependencies]
-# Turns a folder path into its capability SID; no state file is needed.
+# Names the note of a labelled folder after its path.
 sha2 = "0.10"
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",

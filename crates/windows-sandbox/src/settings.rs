@@ -66,6 +66,20 @@ fn resolve(folder: &Path) -> Result<PathBuf> {
     let resolved = folder
         .canonicalize()
         .with_context(|| format!("writable folder {shown} cannot be opened"))?;
+    // A command controls what is in its writable folders, so a link on the way could make a
+    // later run open up another place. Checked after resolving, so that a late swap shows.
+    for part in folder.ancestors().filter(|part| part.parent().is_some()) {
+        let link = part
+            .symlink_metadata()
+            .with_context(|| format!("cannot inspect {}", part.display()))?
+            .is_symlink();
+        ensure!(
+            !link,
+            "writable folder {shown} is reached through a link or junction ({}); name the real \
+             folder instead",
+            part.display()
+        );
+    }
     ensure!(resolved.is_dir(), "writable folder {shown} is not a folder");
     ensure!(resolved.parent().is_some(), "writable folder {shown} is a whole drive");
     Ok(resolved)
@@ -117,5 +131,16 @@ mod tests {
         assert!(resolve(&file).is_err());
         let drive = folder.path().ancestors().last().unwrap();
         assert!(resolve(drive).is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn refuses_a_link_and_anything_behind_one() {
+        let folder = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(folder.path().join("target/below")).unwrap();
+        let link = folder.path().join("link");
+        std::os::unix::fs::symlink(folder.path().join("target"), &link).unwrap();
+        assert!(resolve(&link).is_err());
+        assert!(resolve(&link.join("below")).is_err());
     }
 }

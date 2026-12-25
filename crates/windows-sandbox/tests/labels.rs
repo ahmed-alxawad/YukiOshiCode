@@ -5,6 +5,7 @@
 mod common;
 
 use common::*;
+use std::os::windows::process::CommandExt;
 use std::path::Path;
 use std::process::Child;
 use std::process::Command;
@@ -113,6 +114,52 @@ fn removes_the_label_of_a_run_that_was_killed() {
         .unwrap();
     assert_success(&other);
     assert!(!labelled(&fixture.inside));
+}
+
+/// The command controls what is in its writable folders. If it could point one of them
+/// elsewhere, the next run would label that place.
+#[test]
+fn refuses_a_writable_folder_that_was_turned_into_a_junction() {
+    let fixture = Fixture::new();
+    let temp = fixture.inside.join("tmp");
+    std::fs::create_dir(&temp).unwrap();
+    std::fs::write(fixture.outside.join("file"), "old").unwrap();
+    let run = |script: &str| {
+        fixture
+            .sandbox(&[&fixture.inside, &temp], &[], "allow")
+            .args(["cmd.exe", "/c", script])
+            .output()
+            .unwrap()
+    };
+    let swap = format!("rmdir /s /q tmp && mklink /J tmp \"{}\"", fixture.outside.display());
+    assert_success(&run(&swap));
+    assert!(temp.symlink_metadata().unwrap().is_symlink(), "the command made no junction");
+
+    let next = run(&format!("del /f /q \"{}\"", fixture.outside.join("file").display()));
+    assert_eq!(next.status.code(), Some(125), "{}", text(&next.stderr));
+    assert!(!labelled(&fixture.outside));
+    assert!(fixture.outside.join("file").exists());
+    release();
+}
+
+/// Windows starts a program at no higher level than its file, so a program in a labelled
+/// folder is limited even when the user starts it. This is a limit of the sandbox.
+#[test]
+fn limits_a_program_in_a_labelled_folder_until_release() {
+    let fixture = Fixture::new();
+    let program = fixture.inside.join("copy.exe");
+    let system = std::env::var_os("SystemRoot").expect("SystemRoot");
+    std::fs::copy(Path::new(&system).join("System32\\cmd.exe"), &program).unwrap();
+    let file = fixture.outside.join("file");
+    let write = || {
+        let script = format!("/s /c \"{}\"", write_to(&file));
+        Command::new(&program).raw_arg(script).status().unwrap();
+        file.exists()
+    };
+    assert_success(&fixture.script("echo started"));
+    assert!(!write());
+    release();
+    assert!(write());
 }
 
 /// Labelling walks the whole tree, so this shows what a large project costs.
