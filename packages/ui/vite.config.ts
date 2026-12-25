@@ -44,24 +44,13 @@ function providerIconsPlugin() {
   }
 }
 
-const modelsDevOrigin = "https://models.dev"
-const modelsCatalogPath = "/api.json"
-
-export function modelsCatalogOrigin(url?: string) {
-  const source = (url || modelsDevOrigin).replace(/\/+$/, "")
-  return source.endsWith(modelsCatalogPath) ? source.slice(0, -modelsCatalogPath.length) : source
-}
-
-export function modelsCatalogUrl(url?: string) {
-  return `${modelsCatalogOrigin(url)}${modelsCatalogPath}`
-}
-
 async function fetchProviderIcons() {
-  const source = process.env.YUKIOSHI_MODELS_URL
-  const url = modelsCatalogOrigin(source)
-  const providers = await fetch(modelsCatalogUrl(source))
+  const url = process.env.YUKIOSHI_MODELS_URL || "https://models.opencode.ai"
+
+  const providers = await fetch(`${url}/api.json`)
     .then((res) => res.json())
     .then((json) => Object.keys(json))
+
   await Promise.all(
     providers.map((provider) =>
       fetch(`${url}/logos/${provider}.svg`)

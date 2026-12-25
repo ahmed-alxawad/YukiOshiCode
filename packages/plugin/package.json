@@ -1,54 +1,82 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "@yukioshi/plugin",
-  "version": "1.18.32",
+  "version": "2.6.7",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "scripts": {
-    "typecheck": "tsgo --noEmit",
-    "build": "tsc"
+    "test": "bun test --only-failures",
+    "typecheck": "bun check --no-script",
+    "typecheck:tsc": "tsc --noEmit",
+    "build": "bun run script/sync-gui-types.ts && tsc -p tsconfig.build.json",
+    "pack": "bun run script/pack.ts"
   },
   "exports": {
-    ".": "./src/index.ts",
-    "./tool": "./src/tool.ts",
-    "./tui": "./src/tui.ts",
-    "./v2/effect": "./src/v2/effect/index.ts",
-    "./v2/effect/integration": "./src/v2/effect/integration.ts",
-    "./v2/effect/plugin": "./src/v2/effect/plugin.ts",
-    "./v2/promise": "./src/v2/promise/index.ts"
+    ".": "./src/promise/index.ts",
+    "./effect": "./src/effect/index.ts",
+    "./host": "./src/host.ts",
+    "./runtime": "./src/runtime.ts",
+    "./tui": "./src/tui/index.ts",
+    "./gui-experimental/tsconfig.json": "./gui-experimental/tsconfig.json",
+    "./gui-experimental/plugin.schema.json": "./gui-experimental/plugin.schema.json",
+    "./gui-experimental/opencode.d.ts": "./gui-experimental/opencode.d.ts",
+    "./gui-experimental/types/*": "./gui-experimental/types/*",
+    "./*": "./src/*.ts"
+  },
+  "imports": {
+    "#plugin-source": {
+      "bun": "./src/source.bun.ts",
+      "node": "./src/source.node.ts",
+      "default": "./src/source.node.ts"
+    }
   },
   "files": [
-    "dist"
+    "dist",
+    "gui-experimental"
   ],
   "dependencies": {
-    "@ai-sdk/provider": "3.0.8",
-    "@yukioshi/sdk": "workspace:*",
-    "effect": "catalog:",
-    "zod": "catalog:"
+    "@ai-sdk/provider": "3.0.19",
+    "@yukioshi/ai": "workspace:*",
+    "@yukioshi/client": "workspace:*",
+    "@yukioshi/protocol": "workspace:*",
+    "@yukioshi/schema": "workspace:*",
+    "@yukioshi/util": "workspace:*",
+    "effect": "catalog:"
   },
   "peerDependencies": {
-    "@opentui/core": ">=0.4.5",
-    "@opentui/keymap": ">=0.4.5",
-    "@opentui/solid": ">=0.4.5"
+    "@yukioshi/theme": "workspace:*",
+    "@opentui/core": ">=0.8.0",
+    "@opentui/solid": ">=0.8.0",
+    "solid-js": ">=1.9.0"
   },
   "peerDependenciesMeta": {
-    "@opentui/core": {
+    "@yukioshi/theme": {
       "optional": true
     },
-    "@opentui/keymap": {
+    "@opentui/core": {
       "optional": true
     },
     "@opentui/solid": {
       "optional": true
+    },
+    "solid-js": {
+      "optional": true
     }
   },
   "devDependencies": {
+    "@yukioshi/theme": "workspace:*",
     "@opentui/core": "catalog:",
-    "@opentui/keymap": "catalog:",
     "@opentui/solid": "catalog:",
-    "@tsconfig/node22": "catalog:",
+    "@tsconfig/bun": "catalog:",
+    "@types/bun": "catalog:",
     "@types/node": "catalog:",
+    "solid-js": "catalog:",
     "typescript": "catalog:",
-    "@typescript/native-preview": "catalog:"
+    "@typescript/native": "catalog:"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahmed-alxawad/YukiOshiCode.git",
+    "directory": "packages/plugin"
   }
 }

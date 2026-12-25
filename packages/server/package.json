@@ -1,25 +1,49 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "@yukioshi/server",
-  "version": "1.18.32",
-  "private": true,
+  "version": "2.6.7",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahmed-alxawad/YukiOshiCode.git",
+    "directory": "packages/server"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist"
+  ],
   "exports": {
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "typecheck": "tsgo --noEmit"
+    "build": "bun run script/build.ts",
+    "pack": "bun run script/pack.ts",
+    "test": "bun run ../core/script/test.ts",
+    "typecheck": "bun check --no-script -b",
+    "typecheck:tsc": "tsc -b",
+    "probe:workerd": "bun run script/workerd-probe.ts",
+    "probe:workerd-machine-link": "bun run script/workerd-machine-link.ts"
   },
   "dependencies": {
+    "@effect/platform-node": "catalog:",
+    "@effect/platform-node-shared": "catalog:",
     "@yukioshi/core": "workspace:*",
     "@yukioshi/protocol": "workspace:*",
-    "drizzle-orm": "catalog:",
+    "@yukioshi/schema": "workspace:*",
+    "@yukioshi/simulation": "workspace:*",
+    "@yukioshi/util": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {
+    "@opencode/pty": "0.6.1",
+    "@yukioshi/client": "workspace:*",
+    "@yukioshi/plugin": "workspace:*",
     "@tsconfig/bun": "catalog:",
     "@types/bun": "catalog:",
-    "@typescript/native-preview": "catalog:"
+    "@typescript/native": "catalog:",
+    "fast-check": "catalog:"
   }
 }

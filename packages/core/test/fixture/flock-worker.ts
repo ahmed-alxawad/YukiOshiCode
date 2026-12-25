@@ -1,5 +1,5 @@
 import fs from "fs/promises"
-import { Flock } from "@yukioshi/core/util/flock"
+import { Flock } from "@yukioshi/util/flock"
 
 type Msg = {
   key: string

@@ -1,11 +1,9 @@
-export * as ConfigMCPV1 from "./mcp"
+export * as ConfigMCPV1 from "./mcp.js"
 
-import { Schema, SchemaGetter } from "effect"
-import { PositiveInt } from "../../schema"
+import { Schema } from "effect"
+import { PositiveInt } from "../../schema.js"
 
-const Environment = Schema.Record(Schema.String, Schema.String)
-
-const LocalInput = Schema.Struct({
+export const Local = Schema.Struct({
   type: Schema.Literal("local").annotate({ description: "Type of MCP server connection" }),
   command: Schema.mutable(Schema.Array(Schema.String)).annotate({
     description: "Command and arguments to run the MCP server",
@@ -13,59 +11,19 @@ const LocalInput = Schema.Struct({
   cwd: Schema.optional(Schema.String).annotate({
     description: "Working directory for the MCP server process. Relative paths resolve from the workspace directory.",
   }),
-  environment: Schema.optional(Environment).annotate({
+  environment: Schema.optional(Schema.Record(Schema.String, Schema.String)).annotate({
     description: "Environment variables to set when running the MCP server",
-  }),
-  env: Schema.optional(Environment).annotate({
-    description: "Alias for environment variables to set when running the MCP server",
-  }),
-  inherit_env: Schema.optional(Schema.Boolean).annotate({
-    description: "Pass the complete parent environment to this local MCP server. Defaults to false.",
   }),
   enabled: Schema.optional(Schema.Boolean).annotate({
     description: "Enable or disable the MCP server on startup",
   }),
-  timeout: Schema.optional(PositiveInt).annotate({
-    description: "Timeout in ms for MCP server requests. Defaults to 5000 (5 seconds) if not specified.",
-  }),
-})
-
-const LocalOutput = Schema.Struct({
-  type: Schema.Literal("local").annotate({ description: "Type of MCP server connection" }),
-  command: Schema.mutable(Schema.Array(Schema.String)).annotate({
-    description: "Command and arguments to run the MCP server",
-  }),
-  cwd: Schema.optional(Schema.String).annotate({
-    description: "Working directory for the MCP server process. Relative paths resolve from the workspace directory.",
-  }),
-  environment: Schema.optional(Environment).annotate({
-    description: "Environment variables to set when running the MCP server",
-  }),
-  inherit_env: Schema.optional(Schema.Boolean).annotate({
-    description: "Pass the complete parent environment to this local MCP server. Defaults to false.",
-  }),
-  enabled: Schema.optional(Schema.Boolean).annotate({
-    description: "Enable or disable the MCP server on startup",
+  codemode: Schema.optional(Schema.Boolean).annotate({
+    description: "Expose this server's tools through Code Mode. Defaults to true.",
   }),
   timeout: Schema.optional(PositiveInt).annotate({
     description: "Timeout in ms for MCP server requests. Defaults to 5000 (5 seconds) if not specified.",
   }),
-})
-
-function normalizeLocal(
-  input: Schema.Schema.Type<typeof LocalInput>,
-): Schema.Schema.Type<typeof LocalOutput> {
-  const { env, environment, ...rest } = input
-  if (env === undefined && environment === undefined) return rest
-  return { ...rest, environment: { ...env, ...environment } }
-}
-
-export const Local = LocalInput.pipe(
-  Schema.decodeTo(LocalOutput, {
-    decode: SchemaGetter.transform(normalizeLocal),
-    encode: SchemaGetter.passthrough({ strict: false }),
-  }),
-).annotate({ identifier: "McpLocalConfig" })
+}).annotate({ identifier: "McpLocalConfig" })
 export type Local = Schema.Schema.Type<typeof Local>
 
 export const OAuth = Schema.Struct({
@@ -92,6 +50,9 @@ export const Remote = Schema.Struct({
   enabled: Schema.optional(Schema.Boolean).annotate({
     description: "Enable or disable the MCP server on startup",
   }),
+  codemode: Schema.optional(Schema.Boolean).annotate({
+    description: "Expose this server's tools through Code Mode. Defaults to true.",
+  }),
   headers: Schema.optional(Schema.Record(Schema.String, Schema.String)).annotate({
     description: "Headers to send with the request",
   }),
@@ -100,10 +61,6 @@ export const Remote = Schema.Struct({
   }),
   timeout: Schema.optional(PositiveInt).annotate({
     description: "Timeout in ms for MCP server requests. Defaults to 5000 (5 seconds) if not specified.",
-  }),
-  allowPrivateAddress: Schema.optional(Schema.Boolean).annotate({
-    description:
-      "Servers in your global config may use a loopback, private or link-local address; set false to refuse that. Servers from a project config never may.",
   }),
 }).annotate({ identifier: "McpRemoteConfig" })
 export type Remote = Schema.Schema.Type<typeof Remote>

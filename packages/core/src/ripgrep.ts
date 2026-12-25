@@ -1,16 +1,14 @@
-export * as Ripgrep from "./ripgrep"
+export * as Ripgrep from "./ripgrep.js"
 
-import nodeFs from "node:fs/promises"
-import type { Dirent } from "node:fs"
-import path from "node:path"
-import ignore from "ignore"
-import { Cause, Context, Duration, Effect, Fiber, Layer, Schema, Stream } from "effect"
-import { ChildProcess } from "effect/unstable/process"
+import { Context, Effect, Fiber, Layer, Schema, Stream } from "effect"
+import { ChildProcess } from "effect/process"
 import { Entry, Match } from "@yukioshi/schema/filesystem"
-import { makeGlobalNode } from "./effect/app-node"
-import { AppProcess, collectStream, waitForAbort } from "./process"
-import { NonNegativeInt, PositiveInt, RelativePath } from "./schema"
-import { RipgrepBinary } from "./ripgrep/binary"
+import { makeLocationNode } from "@yukioshi/util/effect/app-node"
+import { collectStream, waitForAbort } from "@yukioshi/util/process"
+import { TextBoundary } from "@yukioshi/util/text-boundary"
+import type { Environment } from "./environment/index.js"
+import { NonNegativeInt, PositiveInt, RelativePath } from "./schema.js"
+import { RipgrepBinary } from "./ripgrep/binary.js"
 
 /**
  * Small core-owned ripgrep execution adapter. It deliberately exposes raw
@@ -20,46 +18,76 @@ import { RipgrepBinary } from "./ripgrep/binary"
  */
 
 const ERROR_BYTES = 8 * 1024
-const MAX_RECORD_BYTES = 64 * 1024
-const MAX_SUBMATCHES = 100
-// Limits for the built-in (non-ripgrep) search so it can never hang or exhaust memory.
-const FALLBACK_MAX_FILE_BYTES = 2 * 1024 * 1024
-const FALLBACK_MAX_MILLIS = 15_000
-const FALLBACK_MAX_FILES = 200_000
+export const MAX_SUBMATCHES = 100
+export const MAX_LINE_CHARS = 2_000
+
+// rg reports data that is not valid UTF-8 as base64 `bytes` instead of `text`.
+const RawData = Schema.Union([Schema.Struct({ text: Schema.String }), Schema.Struct({ bytes: Schema.String })])
 
 const RawMatch = Schema.Struct({
   type: Schema.Literal("match"),
   data: Schema.Struct({
-    path: Schema.Struct({ text: Schema.String }),
-    lines: Schema.Struct({ text: Schema.String }),
+    path: RawData,
+    lines: RawData,
     line_number: PositiveInt,
     absolute_offset: NonNegativeInt,
     submatches: Schema.Array(
       Schema.Struct({
-        match: Schema.Struct({ text: Schema.String }),
+        match: RawData,
         start: NonNegativeInt,
         end: NonNegativeInt,
       }),
     ),
   }),
 })
+const decodeJsonRecord = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown))
 
-type RawMatchData = (typeof RawMatch.Type)["data"]
+const rawText = (data: typeof RawData.Type) =>
+  "text" in data ? data.text : Buffer.from(data.bytes, "base64").toString("utf8")
 
-export class Error extends Schema.TaggedErrorClass<Error>()("Ripgrep.Error", {
+// A long line shows the part around its first match, not its start, which may be far from the match.
+const around = (text: string, at: number) => {
+  const start = Math.max(0, Math.min(at - MAX_LINE_CHARS / 2, text.length - MAX_LINE_CHARS))
+  const rest = TextBoundary.tail(text, text.length - start)
+  return (
+    (start > 0 ? "..." : "") + TextBoundary.head(rest, MAX_LINE_CHARS) + (rest.length > MAX_LINE_CHARS ? "..." : "")
+  )
+}
+
+// rg reports a match's start as a byte offset into the line, which is also its index when the line is ASCII.
+const preview = (data: typeof RawData.Type, match = 0) => {
+  if ("text" in data)
+    return data.text.length <= MAX_LINE_CHARS
+      ? data.text
+      : around(
+          data.text,
+          Buffer.byteLength(data.text) === data.text.length
+            ? match
+            : new TextEncoder().encodeInto(data.text, new Uint8Array(match)).read,
+        )
+  const bytes = Buffer.from(data.bytes, "base64")
+  const text = bytes.toString("utf8")
+  return text.length <= MAX_LINE_CHARS ? text : around(text, bytes.subarray(0, match).toString("utf8").length)
+}
+
+export class Error extends Schema.TaggedError<Error>()("Ripgrep.Error", {
   message: Schema.String,
   cause: Schema.optional(Schema.Defect()),
 }) {}
 
-export class InvalidPatternError extends Schema.TaggedErrorClass<InvalidPatternError>()("Ripgrep.InvalidPatternError", {
+export class InvalidGlobError extends Error {}
+
+export class InvalidPatternError extends Schema.TaggedError<InvalidPatternError>()("Ripgrep.InvalidPatternError", {
   pattern: Schema.String,
   message: Schema.String,
 }) {}
 
 export interface FindInput {
+  readonly environment: Environment.Interface
   readonly cwd: string
   readonly pattern: string
   readonly limit: number
+  readonly exclude?: readonly string[]
   readonly hidden?: boolean
   readonly follow?: boolean
   readonly signal?: AbortSignal
@@ -67,6 +95,7 @@ export interface FindInput {
 }
 
 export interface GlobInput {
+  readonly environment: Environment.Interface
   readonly cwd: string
   readonly pattern: string
   readonly limit: number
@@ -76,10 +105,13 @@ export interface GlobInput {
 }
 
 export interface GrepInput {
+  readonly environment: Environment.Interface
   readonly cwd: string
   readonly pattern: string
   readonly file?: string
   readonly include?: string
+  readonly literal?: boolean
+  readonly caseSensitive?: boolean
   readonly limit: number
   readonly signal?: AbortSignal
 }
@@ -90,328 +122,25 @@ export interface Interface {
   readonly grep: (input: GrepInput) => Effect.Effect<readonly Match[], Error | InvalidPatternError>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@yukioshi/v2/Ripgrep") {}
+export class Service extends Context.Service<Service, Interface>()("@yukioshi/Ripgrep") {}
 
 const failure = (message: string, cause?: unknown) => new Error({ message, cause })
+
+const normalizePath = (value: string, environment: Environment.Interface) => {
+  const path = environment.path.sep === "\\" ? value.replaceAll("\\", "/") : value
+  return path.replace(/^(?:\.\/)+/u, "").replace(/^\/+/u, "")
+}
 
 const isInvalidPattern = (stderr: string) =>
   stderr.includes("regex parse error") || stderr.includes("error parsing regex")
 
-export const layer = Layer.effect(
+const layer = Layer.effect(
   Service,
   Effect.gen(function* () {
-    const process = yield* AppProcess.Service
     const binary = yield* RipgrepBinary.Service
 
-    let warned = false
-    const describe = (cause: unknown) => {
-      try {
-        if (Cause.isCause(cause)) return Cause.pretty(cause).split("\n").slice(0, 6).join("\n")
-        return cause instanceof globalThis.Error ? cause.message : String(cause)
-      } catch {
-        return "unknown"
-      }
-    }
-    const warnFallback = (cause?: unknown) =>
-      Effect.sync(() => {
-        if (!warned) {
-          warned = true
-          console.warn(`yukioshi: ripgrep binary is not available; falling back to built-in search (${describe(cause)})`)
-        }
-      }).pipe(
-        Effect.flatMap(() =>
-          Effect.logWarning("ripgrep binary is not available; falling back to built-in search", { error: cause }),
-        ),
-      )
-
-    const findInvalidPattern = (cause: Cause.Cause<unknown>) => {
-      for (const r of cause.reasons) {
-        if (Cause.isFailReason(r) && r.error instanceof InvalidPatternError) return r.error
-      }
-      return undefined
-    }
-
-    const matchesGlob = (pattern: string, relPath: string): boolean => {
-      if (pattern === "*" || pattern === "**/*") return true
-      const norm = relPath.replaceAll("\\", "/")
-      const basename = path.basename(norm)
-      if (!pattern.includes("/")) {
-        if (new Bun.Glob(pattern).match(basename)) return true
-      }
-      return new Bun.Glob(pattern).match(norm) || new Bun.Glob(`**/${pattern}`).match(norm)
-    }
-
-    type IgnoreScope = { readonly base: string; readonly ig: ReturnType<typeof ignore> }
-
-    const readIgnoreFile = async (dir: string, base: string, ig: ReturnType<typeof ignore>) => {
-      try {
-        const content = await nodeFs.readFile(path.join(dir, ".gitignore"), "utf8")
-        ig.add(
-          content
-            .split(/\r?\n/)
-            .map((line) => line.trim())
-            .filter((line) => line.length > 0 && !line.startsWith("#")),
-        )
-      } catch {
-        // No .gitignore
-      }
-      return { base, ig }
-    }
-
-    const loadGitignore = async (cwd: string): Promise<IgnoreScope[]> => [
-      await readIgnoreFile(cwd, "", ignore().add(".git")),
-    ]
-
-    const isIgnored = (scopes: readonly IgnoreScope[], relPath: string, isDir: boolean) =>
-      scopes.some((scope) => {
-        const rel = scope.base ? relPath.slice(scope.base.length) : relPath
-        if (scope.base && !relPath.startsWith(scope.base)) return false
-        return scope.ig.ignores(isDir ? rel + "/" : rel)
-      })
-
-    // True when `real` is `root` or inside it. Used so followed symlinks cannot leave the project.
-    const isInside = (root: string, real: string) => {
-      const rel = path.relative(root, real)
-      return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel))
-    }
-
-    async function* walk(
-      cwd: string,
-      dir: string,
-      options: {
-        hidden?: boolean
-        follow?: boolean
-        signal?: AbortSignal
-        scopes: readonly IgnoreScope[]
-        root?: string
-        deadline?: number
-        visited?: { files: number }
-      },
-    ): AsyncGenerator<{ relPath: string; fullPath: string }> {
-      if (options.signal?.aborted) return
-      if (options.deadline !== undefined && Date.now() > options.deadline) return
-      const root = options.root ?? (await nodeFs.realpath(cwd).catch(() => cwd))
-
-      let entries: Dirent[]
-      try {
-        entries = await nodeFs.readdir(dir, { withFileTypes: true })
-      } catch {
-        return
-      }
-
-      const descend = async function* (fullPath: string, relPath: string) {
-        const scope = await readIgnoreFile(fullPath, relPath + "/", ignore())
-        yield* walk(cwd, fullPath, { ...options, root, scopes: [...options.scopes, scope] })
-      }
-
-      for (const dirent of entries) {
-        if (options.signal?.aborted) return
-        if (options.deadline !== undefined && Date.now() > options.deadline) return
-        if (options.visited && ++options.visited.files > FALLBACK_MAX_FILES) return
-        const name = dirent.name
-        if (name === ".git") continue
-        if (!options.hidden && name.startsWith(".")) continue
-
-        const fullPath = path.join(dir, name)
-        const relPath = path.relative(cwd, fullPath).replaceAll("\\", "/")
-
-        if (dirent.isDirectory()) {
-          if (isIgnored(options.scopes, relPath, true)) continue
-          yield* descend(fullPath, relPath)
-        } else if (dirent.isFile()) {
-          if (isIgnored(options.scopes, relPath, false)) continue
-          yield { relPath, fullPath }
-        } else if (dirent.isSymbolicLink() && options.follow) {
-          try {
-            const real = await nodeFs.realpath(fullPath)
-            // Never follow a link out of the project (also avoids cycles through parents).
-            if (!isInside(root, real)) continue
-            const stat = await nodeFs.stat(fullPath)
-            if (stat.isDirectory()) {
-              if (isIgnored(options.scopes, relPath, true)) continue
-              if (isInside(real, dir)) continue
-              yield* descend(fullPath, relPath)
-            } else if (stat.isFile()) {
-              if (isIgnored(options.scopes, relPath, false)) continue
-              yield { relPath, fullPath }
-            }
-          } catch {
-            // broken link
-          }
-        }
-      }
-    }
-
-    const fallbackFind = (input: FindInput) =>
-      Effect.gen(function* () {
-        const ig = yield* Effect.promise(() => loadGitignore(input.cwd))
-        const results: Entry[] = []
-        const walker = walk(input.cwd, input.cwd, {
-          hidden: input.hidden,
-          follow: input.follow,
-          signal: input.signal,
-          scopes: ig,
-          deadline: Date.now() + FALLBACK_MAX_MILLIS,
-          visited: { files: 0 },
-        })
-        while (true) {
-          const next = yield* Effect.promise(() => walker.next())
-          if (next.done) break
-          if (input.signal?.aborted) break
-          const { relPath } = next.value
-          if (matchesGlob(input.pattern, relPath)) {
-            const entry = Entry.make({
-              path: RelativePath.make(relPath),
-              type: "file",
-            })
-            if (input.onEntry && results.length < input.limit) {
-              yield* input.onEntry(entry)
-            }
-            results.push(entry)
-            if (results.length >= input.limit) break
-          }
-        }
-        return results
-      })
-
-    const fallbackGlob = (input: GlobInput) =>
-      Effect.gen(function* () {
-        const ig = yield* Effect.promise(() => loadGitignore(input.cwd))
-        const results: Entry[] = []
-        const walker = walk(input.cwd, input.cwd, {
-          hidden: input.hidden,
-          follow: input.follow,
-          signal: input.signal,
-          scopes: ig,
-          deadline: Date.now() + FALLBACK_MAX_MILLIS,
-          visited: { files: 0 },
-        })
-        while (true) {
-          const next = yield* Effect.promise(() => walker.next())
-          if (next.done) break
-          if (input.signal?.aborted) break
-          const { relPath } = next.value
-          if (matchesGlob(input.pattern, relPath)) {
-            results.push(
-              Entry.make({
-                path: RelativePath.make(relPath),
-                type: "file",
-              }),
-            )
-            if (results.length >= input.limit) break
-          }
-        }
-        return results
-      })
-
-    const isBinaryBuffer = (buf: Buffer) => {
-      const len = Math.min(buf.length, 8192)
-      for (let i = 0; i < len; i++) {
-        if (buf[i] === 0) return true
-      }
-      return false
-    }
-
-    const fallbackGrep = (input: GrepInput) =>
-      Effect.gen(function* () {
-        let regex: RegExp
-        try {
-          regex = new RegExp(input.pattern, "gd")
-        } catch (e: any) {
-          return yield* new InvalidPatternError({ pattern: input.pattern, message: e?.message ?? String(e) })
-        }
-
-        const matches: Match[] = []
-        const deadline = Date.now() + FALLBACK_MAX_MILLIS
-
-        const searchFile = function* (relPath: string, fullPath: string) {
-          let contentBuffer: Buffer
-          try {
-            const stat = yield* Effect.promise(() => nodeFs.stat(fullPath))
-            if (!stat.isFile() || stat.size > FALLBACK_MAX_FILE_BYTES) return
-            contentBuffer = yield* Effect.promise(() => nodeFs.readFile(fullPath))
-          } catch {
-            return
-          }
-          if (isBinaryBuffer(contentBuffer)) return
-
-          const text = contentBuffer.toString("utf8")
-          const lines = text.split(/\r?\n/)
-          let offset = 0
-
-          for (let i = 0; i < lines.length; i++) {
-            if (input.signal?.aborted || matches.length >= input.limit) break
-            const line = lines[i]!
-            regex.lastIndex = 0
-            const submatches: { text: string; start: number; end: number }[] = []
-            let match: RegExpExecArray | null
-
-            while ((match = regex.exec(line)) !== null) {
-              const start = match.indices ? match.indices[0]![0] : match.index
-              const end = match.indices ? match.indices[0]![1] : match.index + match[0].length
-              submatches.push({ text: match[0], start, end })
-              if (submatches.length >= MAX_SUBMATCHES) break
-              if (match[0].length === 0) {
-                regex.lastIndex++
-              }
-            }
-
-            if (submatches.length > 0) {
-              const preview =
-                line.length > 2000 ? line.slice(0, 2000).replace(/[\uD800-\uDBFF]$/, "") + "..." : line
-              matches.push(
-                Match.make({
-                  entry: Entry.make({
-                    path: RelativePath.make(relPath),
-                    type: "file",
-                  }),
-                  line: i + 1,
-                  offset,
-                  text: preview,
-                  submatches,
-                }),
-              )
-            }
-
-            offset += Buffer.byteLength(line, "utf8") + 1
-          }
-        }
-
-        if (input.file) {
-          const fullPath = path.resolve(input.cwd, input.file)
-          const real = yield* Effect.promise(() => nodeFs.realpath(fullPath).catch(() => undefined))
-          const root = yield* Effect.promise(() => nodeFs.realpath(input.cwd).catch(() => input.cwd))
-          if (!real || !isInside(root, real)) return matches
-          const relPath = path.relative(input.cwd, fullPath).replaceAll("\\", "/")
-          yield* searchFile(relPath, fullPath)
-          return matches
-        }
-
-        const ig = yield* Effect.promise(() => loadGitignore(input.cwd))
-        const walker = walk(input.cwd, input.cwd, {
-          deadline,
-          hidden: true,
-          follow: false,
-          signal: input.signal,
-          scopes: ig,
-          visited: { files: 0 },
-        })
-
-        while (true) {
-          const next = yield* Effect.promise(() => walker.next())
-          if (next.done) break
-          if (input.signal?.aborted || matches.length >= input.limit || Date.now() > deadline) break
-          const { relPath, fullPath } = next.value
-          if (input.include && !matchesGlob(input.include, relPath)) continue
-          yield* searchFile(relPath, fullPath)
-        }
-
-        return matches
-      })
-
-    let ripgrepUnavailable = false
-
     const run = <A>(input: {
+      readonly environment: Environment.Interface
       readonly cwd: string
       readonly args: string[]
       readonly limit: number
@@ -422,8 +151,15 @@ export const layer = Layer.effect(
     }) => {
       const program = Effect.scoped(
         Effect.gen(function* () {
-          const handle = yield* process.spawn(
-            ChildProcess.make(yield* binary.filepath, input.args, { cwd: input.cwd, extendEnv: true, stdin: "ignore" }),
+          const command = !input.environment.rg
+            ? yield* failure(`Search is not available on ${input.environment.id} yet.`)
+            : input.environment.local
+              ? yield* binary.filepath
+              : yield* input.environment.rg.pipe(
+                  Effect.mapError((cause) => failure(`Unable to resolve ripgrep on ${input.environment.id}`, cause)),
+                )
+          const handle = yield* input.environment.spawner.spawn(
+            ChildProcess.make(command, input.args, { cwd: input.cwd, extendEnv: true, stdin: "ignore" }),
           )
           const stderrFiber = yield* collectStream(handle.stderr, ERROR_BYTES).pipe(
             Effect.map((output) => output.buffer.toString("utf8")),
@@ -441,37 +177,27 @@ export const layer = Layer.effect(
             }),
             Stream.take(input.limit + 1),
             Stream.runCollect,
-            Effect.map((chunk) => [...chunk]),
           )
           const truncated = rows.length > input.limit
-          if (truncated) return { items: rows.slice(0, input.limit), truncated, partial: false }
+          if (truncated) return rows.slice(0, input.limit)
 
           const code = yield* handle.exitCode
           const stderr = yield* Fiber.join(stderrFiber)
+          if (code === 2) {
+            // rg 13 omits the program name. Ignore-file diagnostics start with a path and line number.
+            const prefix = /^(?:rg: )?error parsing glob /.exec(stderr)
+            if (prefix) return yield* new InvalidGlobError({ message: stderr.slice(prefix[0].length).trimEnd() })
+          }
           if (input.pattern && code === 2 && isInvalidPattern(stderr)) {
             return yield* new InvalidPatternError({ pattern: input.pattern, message: stderr.trim() })
           }
           if (code !== 0 && code !== 1 && code !== 2) {
             return yield* failure(stderr.trim() || `ripgrep failed with code ${code}`)
           }
-          return { items: code === 1 ? [] : rows, truncated: false, partial: code === 2 }
+          return code === 1 ? [] : rows
         }),
       )
-      // A ripgrep that stops answering is killed (closing the scope stops its process group) instead of
-      // waiting forever. Override with YUKIOSHI_RIPGREP_TIMEOUT_MS.
-      const limit = AppProcess.envTimeout("YUKIOSHI_RIPGREP_TIMEOUT_MS", 120_000)
-      const bounded = program.pipe(
-        Effect.timeoutOrElse({
-          duration: limit,
-          orElse: () =>
-            Effect.fail(
-              failure(
-                `ripgrep (rg ${input.args.slice(0, 3).join(" ")}) timed out after ${Math.round(Duration.toMillis(limit) / 1000)}s and was stopped`,
-              ),
-            ),
-        }),
-      )
-      const abortable = input.signal ? bounded.pipe(Effect.raceFirst(waitForAbort(input.signal))) : bounded
+      const abortable = input.signal ? program.pipe(Effect.raceFirst(waitForAbort(input.signal))) : program
       return abortable.pipe(
         Effect.mapError((cause) =>
           cause instanceof Error || cause instanceof InvalidPatternError
@@ -482,9 +208,9 @@ export const layer = Layer.effect(
     }
 
     return Service.of({
-      glob: (input) => {
-        if (ripgrepUnavailable) return fallbackGlob(input)
-        return run<string>({
+      glob: (input) =>
+        run<string>({
+          environment: input.environment,
           cwd: input.cwd,
           limit: input.limit,
           signal: input.signal,
@@ -494,40 +220,26 @@ export const layer = Layer.effect(
             ...(input.hidden ? ["--hidden"] : []),
             ...(input.follow ? ["--follow"] : []),
             `--glob=${input.pattern}`,
+            // Positive globs override rg's hidden-file filter; exclude before applying the result limit.
+            ...(input.hidden ? [] : ["--glob=!**/.*"]),
             "--glob=!**/.git/**",
             ".",
           ],
-          parse: (line) =>
-            Effect.succeed(
-              line
-                .replace(/^(?:\.[\\/])+/u, "")
-                .replace(/^[\\/]+/u, "")
-                .replaceAll("\\", "/"),
-            ),
+          parse: (line) => Effect.succeed(normalizePath(line, input.environment)),
         }).pipe(
           Effect.map((result) =>
-            result.items.map((relative) =>
+            result.map((relative) =>
               Entry.make({
                 path: RelativePath.make(relative),
                 type: "file",
               }),
             ),
           ),
-          Effect.catchCause((cause) => {
-            const invalid = findInvalidPattern(cause)
-            if (invalid) return Effect.fail(failure(invalid.message, invalid))
-            ripgrepUnavailable = true
-            return warnFallback(cause).pipe(Effect.flatMap(() => fallbackGlob(input)))
-          }),
-          Effect.catchCause((cause) => {
-            ripgrepUnavailable = true
-            return warnFallback(cause).pipe(Effect.flatMap(() => fallbackGlob(input)))
-          }),
-        )
-      },
-      find: (input) => {
-        if (ripgrepUnavailable) return fallbackFind(input)
-        return run<Entry>({
+          Effect.catchTag("Ripgrep.InvalidPatternError", (cause) => Effect.fail(failure(cause.message, cause))),
+        ),
+      find: (input) =>
+        run<Entry>({
+          environment: input.environment,
           cwd: input.cwd,
           limit: input.limit,
           signal: input.signal,
@@ -537,14 +249,12 @@ export const layer = Layer.effect(
             ...(input.hidden ? ["--hidden"] : []),
             ...(input.follow ? ["--follow"] : []),
             ...(input.pattern === "*" ? [] : [`--glob=${input.pattern}`]),
+            ...(input.exclude ?? []).map((pattern) => `--glob=!${pattern}`),
             "--glob=!**/.git/**",
             ".",
           ],
           parse: (line) => {
-            const relative = line
-              .replace(/^(?:\.[\\/])+/u, "")
-              .replace(/^[\\/]+/u, "")
-              .replaceAll("\\", "/")
+            const relative = normalizePath(line, input.environment)
             return Effect.succeed(
               Entry.make({
                 path: RelativePath.make(relative),
@@ -553,29 +263,17 @@ export const layer = Layer.effect(
             )
           },
           onItem: input.onEntry,
-        }).pipe(
-          Effect.map((result) => result.items),
-          Effect.catchCause((cause) => {
-            const invalid = findInvalidPattern(cause)
-            if (invalid) return Effect.fail(failure(invalid.message, invalid))
-            ripgrepUnavailable = true
-            return warnFallback(cause).pipe(Effect.flatMap(() => fallbackFind(input)))
-          }),
-          Effect.catchCause((cause) => {
-            ripgrepUnavailable = true
-            return warnFallback(cause).pipe(Effect.flatMap(() => fallbackFind(input)))
-          }),
-        )
-      },
-      grep: (input) => {
-        if (ripgrepUnavailable) return fallbackGrep(input)
-        return run<RawMatchData>({
+        }).pipe(Effect.catchTag("Ripgrep.InvalidPatternError", (cause) => Effect.fail(failure(cause.message, cause)))),
+      grep: (input) =>
+        run({
           ...input,
           args: [
             "--no-config",
             "--json",
             "--hidden",
             "--no-messages",
+            ...(input.literal ? ["--fixed-strings"] : []),
+            ...(input.caseSensitive === false ? ["--ignore-case"] : []),
             ...(input.include ? [`--glob=${input.include}`] : []),
             "--glob=!**/.git/**",
             "--",
@@ -583,21 +281,20 @@ export const layer = Layer.effect(
             input.file ?? ".",
           ],
           parse: (line) =>
-            (Buffer.byteLength(line, "utf8") > MAX_RECORD_BYTES
-              ? Effect.fail(failure(`Ripgrep JSON record exceeded ${MAX_RECORD_BYTES} bytes`))
-              : Effect.try({
-                  try: () => JSON.parse(line) as unknown,
-                  catch: (cause) => failure("Invalid ripgrep JSON output", cause),
-                })
-            ).pipe(
+            decodeJsonRecord(line).pipe(
+              Effect.mapError((cause) => failure("Invalid ripgrep JSON output", cause)),
               Effect.flatMap((json) => {
                 if (!json || typeof json !== "object" || !("type" in json) || json.type !== "match")
-                  return Effect.succeed(undefined)
+                  return Effect.undefined
                 return Schema.decodeUnknownEffect(RawMatch)(json).pipe(
                   Effect.map((match) => ({
                     ...match.data,
-                    path: { text: match.data.path.text.replace(/^\.[\\/]/, "") },
-                    submatches: match.data.submatches.slice(0, MAX_SUBMATCHES),
+                    lines: { text: preview(match.data.lines, match.data.submatches[0]?.start) },
+                    path: { text: normalizePath(rawText(match.data.path), input.environment) },
+                    submatches: match.data.submatches.slice(0, MAX_SUBMATCHES).map((submatch) => ({
+                      ...submatch,
+                      match: { text: rawText(submatch.match) },
+                    })),
                   })),
                   Effect.mapError((cause) => failure("Invalid ripgrep match output", cause)),
                 )
@@ -605,46 +302,26 @@ export const layer = Layer.effect(
             ),
         }).pipe(
           Effect.map((result) =>
-            result.items.map((match) => {
-              const relative = match.path.text
-                .replace(/^(?:\.[\\/])+/u, "")
-                .replace(/^[\\/]+/u, "")
-                .replaceAll("\\", "/")
-              return Match.make({
+            result.map((match) =>
+              Match.make({
                 entry: Entry.make({
-                  path: RelativePath.make(relative),
+                  path: RelativePath.make(match.path.text),
                   type: "file",
                 }),
                 line: match.line_number,
                 offset: match.absolute_offset,
-                text:
-                  match.lines.text.length > 2_000
-                    ? match.lines.text.slice(0, 2_000).replace(/[\uD800-\uDBFF]$/, "") + "..."
-                    : match.lines.text,
+                text: match.lines.text,
                 submatches: match.submatches.map((submatch) => ({
                   text: submatch.match.text,
                   start: submatch.start,
                   end: submatch.end,
                 })),
-              })
-            }),
+              }),
+            ),
           ),
-          Effect.catchCause((cause) => {
-            const invalid = findInvalidPattern(cause)
-            if (invalid) {
-              return Effect.fail(invalid)
-            }
-            ripgrepUnavailable = true
-            return warnFallback(cause).pipe(Effect.flatMap(() => fallbackGrep(input)))
-          }),
-          Effect.catchCause((cause) => {
-            ripgrepUnavailable = true
-            return warnFallback(cause).pipe(Effect.flatMap(() => fallbackGrep(input)))
-          }),
-        )
-      },
+        ),
     })
   }),
 )
 
-export const node = makeGlobalNode({ service: Service, layer: layer, deps: [RipgrepBinary.node, AppProcess.node] })
+export const node = makeLocationNode({ service: Service, layer, deps: [RipgrepBinary.node] })

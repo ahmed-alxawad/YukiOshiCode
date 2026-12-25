@@ -1,31 +1,24 @@
-import { describe, expect, test } from "bun:test"
+import { expect, test } from "bun:test"
 import { isAllowedCorsOrigin, isAllowedRequestOrigin } from "../src/cors"
 
-describe("server CORS", () => {
-  test.each([
-    "https://yukioshi.com",
-    "https://www.yukioshi.com",
-    "https://app.preview.yukioshi.com",
-    "https://opencode.ai",
-    "https://app.opencode.ai",
-  ])("allows trusted web origin %s", (origin) => {
-    expect(isAllowedCorsOrigin(origin)).toBe(true)
-  })
+test("custom origins extend the defaults without allowing other origins", () => {
+  const options = { cors: ["http://192.168.1.10:3001", "https://example.com"] }
+  expect(isAllowedCorsOrigin("http://192.168.1.10:3001")).toBe(false)
+  expect(isAllowedCorsOrigin("http://192.168.1.10:3001", options)).toBe(true)
+  expect(isAllowedCorsOrigin("https://example.com", options)).toBe(true)
+  expect(isAllowedCorsOrigin("http://localhost:3001", options)).toBe(true)
+  expect(isAllowedCorsOrigin("https://app.opencode.ai", options)).toBe(true)
+  expect(isAllowedCorsOrigin(undefined, options)).toBe(true)
+  expect(isAllowedCorsOrigin("http://192.168.1.10:3002", options)).toBe(false)
+  expect(isAllowedCorsOrigin("https://example.com.evil.test", options)).toBe(false)
+  expect(isAllowedCorsOrigin("http://example.com", options)).toBe(false)
+  expect(isAllowedCorsOrigin("null", options)).toBe(false)
+})
 
-  test.each([
-    "http://yukioshi.com",
-    "https://yukioshi.com.evil.example",
-    "https://notyukioshi.com",
-    "https://opencode.ai.evil.example",
-  ])("rejects untrusted lookalike origin %s", (origin) => {
-    expect(isAllowedCorsOrigin(origin)).toBe(false)
-  })
-
-  test("retains local, desktop, explicit, and same-host access", () => {
-    expect(isAllowedCorsOrigin("http://localhost:3000")).toBe(true)
-    expect(isAllowedCorsOrigin("http://127.0.0.1:3000")).toBe(true)
-    expect(isAllowedCorsOrigin("tauri://localhost")).toBe(true)
-    expect(isAllowedCorsOrigin("https://custom.example", { cors: ["https://custom.example"] })).toBe(true)
-    expect(isAllowedRequestOrigin("https://workspace.example", "workspace.example")).toBe(true)
-  })
+test("PTY origin checks use the same allowlist and retain same-host access", () => {
+  const options = { cors: ["http://192.168.1.10:3001"] }
+  expect(isAllowedRequestOrigin("http://192.168.1.10:3001", "192.168.1.10:1029")).toBe(false)
+  expect(isAllowedRequestOrigin("http://192.168.1.10:3001", "192.168.1.10:1029", options)).toBe(true)
+  expect(isAllowedRequestOrigin("http://192.168.1.10:1029", "192.168.1.10:1029", options)).toBe(true)
+  expect(isAllowedRequestOrigin("http://192.168.1.10:3002", "192.168.1.10:1029", options)).toBe(false)
 })

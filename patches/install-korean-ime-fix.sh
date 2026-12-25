@@ -2,13 +2,13 @@
 set -euo pipefail
 
 # YukiOshi Korean IME Fix Installer
-# Originally tracked upstream at https://github.com/anomalyco/opencode/issues/14371
+# https://github.com/anomalyco/opencode/issues/14371
 #
 # Patches YukiOshi to prevent Korean (and other CJK) IME last character
 # truncation when pressing Enter in Kitty and other terminals.
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/ahmed-alxawad/YukiOshiCode/opencode-foundation/patches/install-korean-ime-fix.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/claudianus/opencode/fix-zhipuai-coding-plan-thinking/patches/install-korean-ime-fix.sh | bash
 #   # or from a cloned repo:
 #   ./patches/install-korean-ime-fix.sh
 
@@ -20,8 +20,8 @@ NC='\033[0m'
 
 YUKIOSHI_DIR="${YUKIOSHI_DIR:-$HOME/.yukioshi}"
 YUKIOSHI_SRC="${YUKIOSHI_SRC:-$HOME/.yukioshi-src}"
-FORK_REPO="${FORK_REPO:-https://github.com/ahmed-alxawad/YukiOshiCode.git}"
-FORK_BRANCH="${FORK_BRANCH:-opencode-foundation}"
+FORK_REPO="${FORK_REPO:-https://github.com/claudianus/opencode.git}"
+FORK_BRANCH="${FORK_BRANCH:-fix-zhipuai-coding-plan-thinking}"
 
 info()  { echo -e "${MUTED}$*${NC}"; }
 warn()  { echo -e "${ORANGE}$*${NC}"; }
@@ -41,21 +41,16 @@ need bun
 # ── 1. Clone or update fork ────────────────────────────────────────────
 if [ -d "$YUKIOSHI_SRC/.git" ]; then
   info "Updating existing source at $YUKIOSHI_SRC ..."
-  if [ -n "$(git -C "$YUKIOSHI_SRC" status --porcelain)" ]; then
-    err "Source checkout has uncommitted changes: $YUKIOSHI_SRC"
-    info "Commit or stash them, or choose a fresh YUKIOSHI_SRC directory."
-    exit 1
-  fi
   git -C "$YUKIOSHI_SRC" fetch origin "$FORK_BRANCH"
   git -C "$YUKIOSHI_SRC" checkout "$FORK_BRANCH"
-  git -C "$YUKIOSHI_SRC" merge --ff-only "origin/$FORK_BRANCH"
+  git -C "$YUKIOSHI_SRC" reset --hard "origin/$FORK_BRANCH"
 else
   info "Cloning fork (shallow) to $YUKIOSHI_SRC ..."
   git clone --depth 1 --branch "$FORK_BRANCH" "$FORK_REPO" "$YUKIOSHI_SRC"
 fi
 
 # ── 2. Verify the IME fix is present in source ────────────────────────
-PROMPT_FILE="$YUKIOSHI_SRC/packages/tui/src/component/prompt/index.tsx"
+PROMPT_FILE="$YUKIOSHI_SRC/packages/opencode/src/cli/cmd/tui/component/prompt/index.tsx"
 if [ ! -f "$PROMPT_FILE" ]; then
   err "Prompt file not found: $PROMPT_FILE"
   exit 1
@@ -98,12 +93,12 @@ ARCH=$(uname -m)
 BUILT_BINARY="$YUKIOSHI_SRC/packages/opencode/dist/yukioshi-${PLATFORM}-${ARCH}/bin/yukioshi"
 
 if [ ! -f "$BUILT_BINARY" ]; then
-  BUILT_BINARY=$(find "$YUKIOSHI_SRC/packages/opencode/dist" -path "*/bin/yukioshi" -type f -executable 2>/dev/null | head -1)
+  BUILT_BINARY=$(find "$YUKIOSHI_SRC/packages/opencode/dist" -name "opencode" -type f -executable 2>/dev/null | head -1)
 fi
 
 if [ -f "$BUILT_BINARY" ]; then
   if [ -f "$YUKIOSHI_DIR/bin/yukioshi" ]; then
-    cp "$YUKIOSHI_DIR/bin/yukioshi" "$YUKIOSHI_DIR/bin/yukioshi.bak.$(date +%Y%m%d%H%M%S)"
+    cp "$YUKIOSHI_DIR/bin/yukioshi" "$YUKIOSHI_DIR/bin/opencode.bak.$(date +%Y%m%d%H%M%S)"
   fi
   cp "$BUILT_BINARY" "$YUKIOSHI_DIR/bin/yukioshi"
   chmod +x "$YUKIOSHI_DIR/bin/yukioshi"
@@ -119,7 +114,7 @@ echo ""
 ok "Done! Korean IME fix is now active."
 echo ""
 info "To uninstall and revert to the official release:"
-echo "  curl -fsSL https://raw.githubusercontent.com/ahmed-alxawad/YukiOshiCode/opencode-foundation/install | bash"
+echo "  curl -fsSL https://raw.githubusercontent.com/ahmed-alxawad/YukiOshiCode/main/install | bash"
 echo ""
 info "To update (re-pull and rebuild):"
 echo "  $0"

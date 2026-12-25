@@ -1,4 +1,4 @@
-export * as SessionSchema from "./schema"
+export * as SessionSchema from "@yukioshi/schema/session"
 
 import { Session } from "@yukioshi/schema/session"
 

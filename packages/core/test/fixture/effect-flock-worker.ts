@@ -1,9 +1,9 @@
 import fs from "fs/promises"
 import os from "os"
 import { Effect } from "effect"
-import { AppNodeBuilder } from "@yukioshi/core/effect/app-node-builder"
-import { EffectFlock } from "@yukioshi/core/util/effect-flock"
-import { Global } from "@yukioshi/core/global"
+import { LayerNode } from "@yukioshi/util/effect/layer-node"
+import { EffectFlock } from "@yukioshi/util/effect-flock"
+import { Global } from "@yukioshi/util/global"
 
 type Msg = {
   key: string
@@ -30,7 +30,7 @@ const testGlobal = Global.layerWith({
   log: os.tmpdir(),
 })
 
-const testLayer = AppNodeBuilder.build(EffectFlock.node, [[Global.node, testGlobal]])
+const testLayer = LayerNode.compile(EffectFlock.node, { replacements: [Global.node.replace(testGlobal)] })
 
 async function job() {
   if (msg.ready) await fs.writeFile(msg.ready, String(process.pid))

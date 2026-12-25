@@ -1,27 +1,33 @@
 import { describe, expect } from "bun:test"
 import fs from "fs/promises"
-import { realpathSync } from "node:fs"
+import { randomUUID } from "node:crypto"
 import { tmpdir } from "node:os"
 import path from "node:path"
-import { Duration, Effect, Exit, Fiber, Stream } from "effect"
-import { ChildProcess } from "effect/unstable/process"
-import { LayerNode } from "@yukioshi/core/effect/layer-node"
-import { AppProcess } from "@yukioshi/core/process"
+import { Effect, Exit, Fiber, Stream } from "effect"
+import { ChildProcess } from "effect/process"
+import { LayerNode } from "@yukioshi/util/effect/layer-node"
+import { AppProcess } from "@yukioshi/util/process"
 import { testEffect } from "../lib/effect"
 
+// Every test spawns a real child, so all of them use the live clock. The spawner's 1s post-exit capture deadline
+// never fires under TestClock, and a child whose close event arrives late would hang until the test timeout.
 const it = testEffect(LayerNode.compile(AppProcess.node))
 
 const NODE = process.execPath
+const MISSING_CWD = path.join(tmpdir(), `opencode-missing-cwd-${randomUUID()}`)
 const cmd = (...args: string[]) => ChildProcess.make(NODE, args)
 
-// Waits until the file exists and has content: the child creates the file before writing to it, so an
-// empty read means "not written yet", not "written empty".
+// The child registers its SIGTERM handler before it announces readiness, and publishes the pid with a rename, so a
+// test that signals it right after reading "ready" never races the handler or reads a partly written file.
+const settleOnSigterm = (ready: string, settled: string) =>
+  `const fs=require('fs');process.on('SIGTERM',()=>{fs.writeFileSync(${JSON.stringify(settled)},'settled');process.exit(0)});fs.writeFileSync(${JSON.stringify(ready + ".tmp")},String(process.pid));fs.renameSync(${JSON.stringify(ready + ".tmp")},${JSON.stringify(ready)});setInterval(()=>{},60000)`
+
 const waitForFile = (file: string) =>
   Effect.promise(async () => {
     while (true) {
       try {
-        const text = await fs.readFile(file, "utf8")
-        if (text !== "") return text
+        const contents = await fs.readFile(file, "utf8")
+        if (contents) return contents
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error
       }
@@ -31,7 +37,7 @@ const waitForFile = (file: string) =>
 
 describe("AppProcess", () => {
   describe("run", () => {
-    it.effect(
+    it.live(
       "captures stdout and exit code zero",
       Effect.gen(function* () {
         const svc = yield* AppProcess.Service
@@ -43,16 +49,26 @@ describe("AppProcess", () => {
       }),
     )
 
-    it.effect(
+    it.live(
+      "maps command setup failures to AppProcessError",
+      Effect.gen(function* () {
+        const svc = yield* AppProcess.Service
+        const error = yield* svc.run(ChildProcess.make(NODE, [], { cwd: MISSING_CWD })).pipe(Effect.flip)
+
+        expect(error).toBeInstanceOf(AppProcess.AppProcessError)
+        expect(error.command).toBe(NODE)
+      }),
+    )
+
+    it.live(
       "captures stdout and stderr in emission order",
       Effect.gen(function* () {
         const svc = yield* AppProcess.Service
         const script = [
           'process.stdout.write("out 1\\n")',
-          // stdout and stderr are separate pipes, so writes only a few ms apart can be read out of order
-          // on a busy machine; leave clear gaps between them.
-          'setTimeout(() => process.stderr.write("err 1\\n"), 60)',
-          'setTimeout(() => process.stdout.write("out 2\\n"), 160)',
+          // Gaps wide enough that a busy test machine still reads each write before the next one.
+          'setTimeout(() => process.stderr.write("err 1\\n"), 100)',
+          'setTimeout(() => process.stdout.write("out 2\\n"), 200)',
         ].join(";")
         const result = yield* svc.run(cmd("-e", script), { combineOutput: true })
         expect(result.output?.toString("utf8")).toBe("out 1\nerr 1\nout 2\n")
@@ -61,46 +77,20 @@ describe("AppProcess", () => {
       }),
     )
 
-    it.effect(
-      "non-zero exit returns RunResult; caller can require success",
-      Effect.gen(function* () {
-        const svc = yield* AppProcess.Service
-        const result = yield* svc.run(cmd("-e", "process.exit(1)"))
-        expect(result.exitCode).toBe(1)
-      }),
-    )
-
-    it.effect(
+    it.live(
       "requireSuccess fails on non-zero exit",
       Effect.gen(function* () {
         const svc = yield* AppProcess.Service
-        const exit = yield* Effect.exit(
-          svc.run(cmd("-e", "process.exit(1)")).pipe(Effect.flatMap(AppProcess.requireSuccess)),
-        )
-        expect(Exit.isFailure(exit)).toBe(true)
-        if (Exit.isFailure(exit)) {
-          const reason = exit.cause.reasons[0]
-          if (reason && reason._tag === "Fail") {
-            expect(reason.error).toBeInstanceOf(AppProcess.AppProcessError)
-            expect((reason.error as AppProcess.AppProcessError).exitCode).toBe(1)
-            expect((reason.error as AppProcess.AppProcessError).message).toContain("Command failed (exit 1)")
-          } else {
-            throw new Error("expected fail reason")
-          }
-        }
+        const error = yield* svc
+          .run(cmd("-e", "process.exit(1)"))
+          .pipe(Effect.flatMap(AppProcess.requireSuccess), Effect.flip)
+        expect(error).toBeInstanceOf(AppProcess.AppProcessError)
+        expect(error.exitCode).toBe(1)
+        expect(error.message).toContain("Command failed (exit 1)")
       }),
     )
 
-    it.effect(
-      "requireSuccess succeeds on exit 0",
-      Effect.gen(function* () {
-        const svc = yield* AppProcess.Service
-        const result = yield* svc.run(cmd("-e", "process.exit(0)")).pipe(Effect.flatMap(AppProcess.requireSuccess))
-        expect(result.exitCode).toBe(0)
-      }),
-    )
-
-    it.effect(
+    it.live(
       "requireExitIn allowlists multiple exit codes",
       Effect.gen(function* () {
         const svc = yield* AppProcess.Service
@@ -109,19 +99,13 @@ describe("AppProcess", () => {
         expect(okZero.exitCode).toBe(0)
         const okOne = yield* svc.run(cmd("-e", "process.exit(1)")).pipe(Effect.flatMap(requireZeroOrOne))
         expect(okOne.exitCode).toBe(1)
-        const exit = yield* Effect.exit(svc.run(cmd("-e", "process.exit(2)")).pipe(Effect.flatMap(requireZeroOrOne)))
-        expect(Exit.isFailure(exit)).toBe(true)
-        if (Exit.isFailure(exit)) {
-          const reason = exit.cause.reasons[0]
-          if (reason && reason._tag === "Fail") {
-            expect(reason.error).toBeInstanceOf(AppProcess.AppProcessError)
-            expect((reason.error as AppProcess.AppProcessError).exitCode).toBe(2)
-          }
-        }
+        const error = yield* svc.run(cmd("-e", "process.exit(2)")).pipe(Effect.flatMap(requireZeroOrOne), Effect.flip)
+        expect(error).toBeInstanceOf(AppProcess.AppProcessError)
+        expect(error.exitCode).toBe(2)
       }),
     )
 
-    it.effect(
+    it.live(
       "truncates stdout when maxOutputBytes is set",
       Effect.gen(function* () {
         const svc = yield* AppProcess.Service
@@ -134,7 +118,7 @@ describe("AppProcess", () => {
       }),
     )
 
-    it.effect(
+    it.live(
       "truncates stderr when maxErrorBytes is set",
       Effect.gen(function* () {
         const svc = yield* AppProcess.Service
@@ -147,40 +131,12 @@ describe("AppProcess", () => {
       }),
     )
 
-    it.effect(
+    it.live(
       "result includes command description",
       Effect.gen(function* () {
         const svc = yield* AppProcess.Service
         const result = yield* svc.run(cmd("-e", "process.stdout.write('hi')"))
         expect(result.command).toBe(`${NODE} -e process.stdout.write('hi')`)
-      }),
-    )
-
-    it.live(
-      "a timeout error names the command and the limit",
-      Effect.gen(function* () {
-        const svc = yield* AppProcess.Service
-        const error = yield* svc.run(cmd("-e", "setInterval(()=>{},60000)"), { timeout: "300 millis" }).pipe(Effect.flip)
-        expect(error.message).toContain("Command failed")
-        expect(error.message).toContain(NODE)
-        expect(error.message).toContain("Timed out after")
-      }),
-      5_000,
-    )
-
-    it.effect(
-      "envTimeout reads the variable on every call and ignores junk",
-      Effect.sync(() => {
-        const name = "YUKIOSHI_TEST_ENV_TIMEOUT_MS"
-        delete process.env[name]
-        expect(Duration.toMillis(AppProcess.envTimeout(name, 1234))).toBe(1234)
-        process.env[name] = "50"
-        expect(Duration.toMillis(AppProcess.envTimeout(name, 1234))).toBe(50)
-        for (const bad of ["abc", "0", "-5", ""]) {
-          process.env[name] = bad
-          expect(Duration.toMillis(AppProcess.envTimeout(name, 1234))).toBe(1234)
-        }
-        delete process.env[name]
       }),
     )
 
@@ -192,7 +148,7 @@ describe("AppProcess", () => {
           (directory) => {
             const ready = path.join(directory, "ready")
             const settled = path.join(directory, "settled")
-            const script = `const fs=require('fs');fs.writeFileSync(${JSON.stringify(ready)},String(process.pid));process.on('SIGTERM',()=>{fs.writeFileSync(${JSON.stringify(settled)},'settled');process.exit(0)});setInterval(()=>{},60000)`
+            const script = settleOnSigterm(ready, settled)
             return Effect.gen(function* () {
               const svc = yield* AppProcess.Service
               const exit = yield* Effect.exit(svc.run(cmd("-e", script), { timeout: "250 millis" }))
@@ -213,7 +169,7 @@ describe("AppProcess", () => {
           (directory) => {
             const ready = path.join(directory, "ready")
             const settled = path.join(directory, "settled")
-            const script = `const fs=require('fs');fs.writeFileSync(${JSON.stringify(ready)},String(process.pid));process.on('SIGTERM',()=>{fs.writeFileSync(${JSON.stringify(settled)},'settled');process.exit(0)});setInterval(()=>{},60000)`
+            const script = settleOnSigterm(ready, settled)
             return Effect.gen(function* () {
               const svc = yield* AppProcess.Service
               const fiber = yield* svc.run(cmd("-e", script)).pipe(Effect.forkChild)
@@ -229,30 +185,10 @@ describe("AppProcess", () => {
     }
   })
 
-  describe("inherited platform methods", () => {
-    it.effect(
-      "string returns stdout as string",
-      Effect.gen(function* () {
-        const svc = yield* AppProcess.Service
-        const out = yield* svc.string(cmd("-e", "process.stdout.write('hi\\n')"))
-        expect(out).toBe("hi\n")
-      }),
-    )
-
-    it.effect(
-      "lines returns the platform's array of lines",
-      Effect.gen(function* () {
-        const svc = yield* AppProcess.Service
-        const out = yield* svc.lines(cmd("-e", "process.stdout.write('a\\nb\\n')"))
-        expect(Array.from(out)).toEqual(["a", "b"])
-      }),
-    )
-  })
-
   describe("run with stdin option", () => {
     const echoStdin = "process.stdin.on('data', c => process.stdout.write(c))"
 
-    it.effect(
+    it.live(
       "feeds a string to stdin and returns it on stdout",
       Effect.gen(function* () {
         const svc = yield* AppProcess.Service
@@ -262,7 +198,7 @@ describe("AppProcess", () => {
       }),
     )
 
-    it.effect(
+    it.live(
       "feeds a Uint8Array to stdin",
       Effect.gen(function* () {
         const svc = yield* AppProcess.Service
@@ -273,7 +209,7 @@ describe("AppProcess", () => {
       }),
     )
 
-    it.effect(
+    it.live(
       "feeds a Stream of Uint8Array chunks to stdin",
       Effect.gen(function* () {
         const svc = yield* AppProcess.Service
@@ -285,7 +221,7 @@ describe("AppProcess", () => {
       }),
     )
 
-    it.effect(
+    it.live(
       "completes correctly with empty input",
       Effect.gen(function* () {
         const svc = yield* AppProcess.Service
@@ -295,7 +231,7 @@ describe("AppProcess", () => {
       }),
     )
 
-    it.effect(
+    it.live(
       "carries existing Command options like env",
       Effect.gen(function* () {
         const svc = yield* AppProcess.Service
@@ -307,25 +243,22 @@ describe("AppProcess", () => {
         expect(result.stdout.toString("utf8")).toBe("envset:payload")
       }),
     )
-
-    it.effect(
-      "carries existing Command options like cwd",
-      Effect.gen(function* () {
-        const svc = yield* AppProcess.Service
-        const dir = realpathSync(tmpdir())
-        const script =
-          "process.stdout.write(process.cwd() + '|'); process.stdin.on('data', c => process.stdout.write(c))"
-        const command = ChildProcess.make(NODE, ["-e", script], { cwd: dir })
-        const result = yield* svc.run(command, { stdin: "ok" })
-        expect(result.exitCode).toBe(0)
-        const [cwd, stdin] = result.stdout.toString("utf8").split("|")
-        expect(realpathSync(cwd)).toBe(dir)
-        expect(stdin).toBe("ok")
-      }),
-    )
   })
 
   describe("runStream", () => {
+    it.live(
+      "maps streaming command setup failures to AppProcessError",
+      Effect.gen(function* () {
+        const svc = yield* AppProcess.Service
+        const error = yield* svc
+          .runStream(ChildProcess.make(NODE, [], { cwd: MISSING_CWD }))
+          .pipe(Stream.runCollect, Effect.flip)
+
+        expect(error).toBeInstanceOf(AppProcess.AppProcessError)
+        expect(error.command).toBe(NODE)
+      }),
+    )
+
     it.live(
       "emits lines incrementally and ends cleanly on exit 0",
       Effect.gen(function* () {
@@ -345,18 +278,38 @@ describe("AppProcess", () => {
           .runStream(cmd("-e", "console.log('only'); process.exit(1)"), { okExitCodes: [0, 1] })
           .pipe(Stream.runCollect)
         expect(Array.from(allowed)).toEqual(["only"])
+        const error = yield* svc
+          .runStream(cmd("-e", "console.log('a'); process.exit(2)"), { okExitCodes: [0, 1] })
+          .pipe(Stream.runCollect, Effect.flip)
+        expect(error).toBeInstanceOf(AppProcess.AppProcessError)
+      }),
+    )
+
+    it.live(
+      "includes stderr in output while retaining capped failure diagnostics",
+      Effect.gen(function* () {
+        const svc = yield* AppProcess.Service
+        const lines: string[] = []
         const exit = yield* Effect.exit(
           svc
-            .runStream(cmd("-e", "console.log('a'); process.exit(2)"), { okExitCodes: [0, 1] })
-            .pipe(Stream.runCollect),
+            .runStream(
+              cmd(
+                "-e",
+                "console.log('stdout-line'); console.error('stderr-line'); console.error('diagnostic-tail'); process.exit(2)",
+              ),
+              { includeStderr: true, maxErrorBytes: 20, okExitCodes: [0] },
+            )
+            .pipe(Stream.runForEach((line) => Effect.sync(() => lines.push(line)))),
         )
+
+        expect(lines.toSorted()).toEqual(["diagnostic-tail", "stderr-line", "stdout-line"])
         expect(Exit.isFailure(exit)).toBe(true)
-        if (Exit.isFailure(exit)) {
-          const reason = exit.cause.reasons[0]
-          if (reason && reason._tag === "Fail") {
-            expect(reason.error).toBeInstanceOf(AppProcess.AppProcessError)
-          }
-        }
+        if (!Exit.isFailure(exit)) return
+        const reason = exit.cause.reasons[0]
+        expect(reason?._tag).toBe("Fail")
+        if (!reason || reason._tag !== "Fail") return
+        expect(reason.error).toBeInstanceOf(AppProcess.AppProcessError)
+        expect(reason.error.stderr).toBe("stderr-line\ndiagnost")
       }),
     )
 
@@ -382,20 +335,6 @@ describe("AppProcess", () => {
         )
         expect(Exit.isFailure(exit)).toBe(true)
       }),
-    )
-  })
-
-  describe("spawn (inherited)", () => {
-    it.live(
-      "returns the platform ChildProcessHandle for advanced use",
-      Effect.scoped(
-        Effect.gen(function* () {
-          const svc = yield* AppProcess.Service
-          const handle = yield* svc.spawn(cmd("-e", "setInterval(() => {}, 1_000)"))
-          expect(yield* handle.isRunning).toBe(true)
-          yield* handle.kill()
-        }),
-      ),
     )
   })
 })

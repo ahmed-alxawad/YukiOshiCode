@@ -1,20 +1,10 @@
-import { Redact } from "@yukioshi/core/redact"
 import { isRecord } from "./record"
 
 type ConfigIssue = { message: string; path: string[] }
 
-// Error text is printed, logged and shown on screen: a provider response, a command line or a config file
-// quoted in it can hold a credential.
-const safe = (text: string) => Redact.scrubKnown(Redact.mask(text))
-
 export function cliErrorMessage(input: unknown): string | undefined {
-  const text = rawCliErrorMessage(input)
-  return text === undefined ? undefined : safe(text)
-}
-
-function rawCliErrorMessage(input: unknown): string | undefined {
   if (input instanceof Error && isRecord(input.cause) && "body" in input.cause) {
-    const formatted = rawCliErrorMessage(input.cause.body)
+    const formatted = cliErrorMessage(input.cause.body)
     if (formatted) return formatted
   }
 
@@ -35,7 +25,7 @@ function rawCliErrorMessage(input: unknown): string | undefined {
       `Model not found: ${field(model, "providerID")}/${field(model, "modelID")}`,
       ...(suggestions.length ? ["Did you mean: " + suggestions.join(", ")] : []),
       "Try: `yukioshi models` to list available models",
-      "Or check your config (yukioshi.json or legacy opencode.json) provider/model names",
+      "Or check your config (yukioshi.json) provider/model names",
     ].join("\n")
   }
 
@@ -56,17 +46,6 @@ function rawCliErrorMessage(input: unknown): string | undefined {
 
   const frontmatter = configData(input, "ConfigFrontmatterError")
   if (frontmatter) return field(frontmatter, "message") ?? ""
-
-  const remoteAuth = configData(input, "ConfigRemoteAuthError")
-  if (remoteAuth) {
-    const url = field(remoteAuth, "url")
-    const remote = field(remoteAuth, "remote")
-    return [
-      `Failed to load remote config${remote ? ` from ${remote}` : ""}: the server returned a login page instead of JSON.`,
-      "Authentication is missing or has expired (the endpoint is likely behind an SSO or identity-aware proxy).",
-      ...(url ? [`Run \`yukioshi auth login ${url}\` to re-authenticate.`] : []),
-    ].join("\n")
-  }
 
   const invalid = configData(input, "ConfigInvalidError")
   if (invalid) {
@@ -89,10 +68,6 @@ function rawCliErrorMessage(input: unknown): string | undefined {
   }
 
   if (tagged(input, "UICancelledError") || named(input, "UICancelledError")) return ""
-  if (isRecord(input) && named(input, "MCPFailed")) {
-    const name = isRecord(input.data) ? field(input.data, "name") : undefined
-    return `MCP server "${name}" failed. Note, YukiOshi does not support MCP authentication yet.`
-  }
   return undefined
 }
 
@@ -116,10 +91,6 @@ function field(input: Record<string, unknown>, key: string) {
 }
 
 export function errorFormat(error: unknown): string {
-  return safe(rawErrorFormat(error))
-}
-
-function rawErrorFormat(error: unknown): string {
   if (error instanceof Error) {
     return error.stack ?? `${error.name}: ${error.message}`
   }
@@ -148,10 +119,6 @@ function rawErrorFormat(error: unknown): string {
 }
 
 export function errorMessage(error: unknown): string {
-  return safe(rawErrorMessage(error))
-}
-
-function rawErrorMessage(error: unknown): string {
   if (error instanceof Error) {
     if (error.message) return error.message
     if (error.name) return error.name
@@ -171,45 +138,4 @@ function rawErrorMessage(error: unknown): string {
   const formatted = errorFormat(error)
   if (formatted) return formatted
   return "unknown error"
-}
-
-export function errorData(error: unknown) {
-  return Redact.maskDeep(rawErrorData(error))
-}
-
-function rawErrorData(error: unknown) {
-  if (error instanceof Error) {
-    return {
-      type: error.name,
-      message: errorMessage(error),
-      stack: error.stack,
-      cause: error.cause === undefined ? undefined : errorFormat(error.cause),
-      formatted: errorFormat(error),
-    }
-  }
-
-  if (!isRecord(error)) {
-    return {
-      type: typeof error,
-      message: errorMessage(error),
-      formatted: errorFormat(error),
-    }
-  }
-
-  const data = Object.getOwnPropertyNames(error).reduce<Record<string, unknown>>((acc, key) => {
-    const value = error[key]
-    if (value === undefined) return acc
-    if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
-      acc[key] = value
-      return acc
-    }
-    // oxlint-disable-next-line no-base-to-string -- intentional coercion of arbitrary error properties
-    acc[key] = value instanceof Error ? value.message : String(value)
-    return acc
-  }, {})
-
-  if (typeof data.message !== "string") data.message = errorMessage(error)
-  if (typeof data.type !== "string") data.type = error.constructor?.name
-  data.formatted = errorFormat(error)
-  return data
 }
