@@ -240,6 +240,50 @@ describe("tool.shell", () => {
     }),
   )
 
+  it.live("outside_sandbox asks its own permission and then runs the command unconfined", () =>
+    Effect.gen(function* () {
+      if (process.platform === "win32") return
+      const tmp = yield* tmpdirScoped({ config: { sandbox: { enabled: true } } })
+      const marker = path.join(os.tmpdir(), `shell-sandbox-outside-${Date.now()}.txt`)
+      yield* Effect.addFinalizer(() => Effect.promise(() => rm(marker, { force: true })))
+      yield* runIn(
+        tmp,
+        Effect.gen(function* () {
+          const asked: string[] = []
+          const next = { ...ctx, ask: (req: { permission: string }) => Effect.sync(() => void asked.push(req.permission)) }
+          const inside = yield* run({ command: `echo no > ${marker}` }, next)
+          expect(inside.output).toContain("outside_sandbox")
+          expect(asked).not.toContain("unsandboxed")
+          const outside = yield* run({ command: `echo yes > ${marker}`, outside_sandbox: "needed" } as never, next)
+          expect(outside.metadata.exit).toBe(0)
+          expect(asked).toContain("unsandboxed")
+          expect(yield* Effect.promise(() => Filesystem.exists(marker))).toBe(true)
+        }),
+      )
+    }),
+  )
+
+  it.live("starts a background job in the sandbox too", () =>
+    Effect.gen(function* () {
+      if (process.platform === "win32") return
+      const tmp = yield* tmpdirScoped({
+        config: { sandbox: { enabled: true }, background_shell: { enabled: true } },
+      })
+      const marker = path.join(os.tmpdir(), `shell-sandbox-background-${Date.now()}.txt`)
+      yield* runIn(
+        tmp,
+        Effect.gen(function* () {
+          yield* run({ command: `echo no > ${marker}; echo done > finished`, background: true } as never)
+          const finished = path.join(tmp, "finished")
+          for (let left = 200; left > 0 && !(yield* Effect.promise(() => Filesystem.exists(finished))); left--)
+            yield* Effect.sleep("50 millis")
+          expect(yield* Effect.promise(() => Filesystem.exists(finished))).toBe(true)
+          expect(yield* Effect.promise(() => Filesystem.exists(marker))).toBe(false)
+        }),
+      )
+    }),
+  )
+
   it.live("does not confine the command when sandbox is not enabled (default)", () =>
     Effect.gen(function* () {
       const tmp = yield* tmpdirScoped({})

@@ -33,7 +33,7 @@ import path from "path"
 import { useKV } from "./kv"
 import { usePermission } from "./permission"
 import { RiskClassifier } from "@yukioshi/core/permission/risk"
-import { PrivateAddressPermission } from "@yukioshi/core/permission/private-address"
+import { MandatoryPermission } from "@yukioshi/core/permission/mandatory"
 
 const emptyConsoleState: ConsoleState = {
   consoleManagedProviders: [],
@@ -198,9 +198,9 @@ export const {
         case "permission.asked": {
           const request = event.properties
           const risk = RiskClassifier.classify(request.permission)
-          // A private-address webfetch ask is mandatory: auto/auto-all may not answer it locally,
+          // A private-address webfetch ask, and one to leave the sandbox, are mandatory: auto/auto-all may not answer it locally,
           // it has to reach the dialog so a person decides (or webfetch.allow_private in global config).
-          const mandatory = PrivateAddressPermission.isPrivateAddressAsk(request.metadata)
+          const mandatory = MandatoryPermission.isMandatory(request)
           if (!mandatory && (permission.mode === "auto-all" || (permission.mode === "auto" && risk === "low"))) {
             void sdk.client.permission.reply({
               requestID: request.id,

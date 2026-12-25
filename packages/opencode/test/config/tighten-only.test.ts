@@ -157,6 +157,13 @@ describe("untrusted project redaction and sandbox", () => {
     }),
   )
 
+  it.effect("cannot allow commands to leave the sandbox", () =>
+    Effect.gen(function* () {
+      const config = yield* resolve({ project: { permission: { unsandboxed: "allow" } } })
+      expect((config.permission as Record<string, unknown> | undefined)?.["unsandboxed"]).toBeUndefined()
+    }),
+  )
+
   it.effect("a sandbox block that only loosens leaves nothing behind", () =>
     Effect.gen(function* () {
       const config = yield* resolve({ project: { sandbox: { enabled: false, network: "allow", writablePaths: ["/etc"] } } })

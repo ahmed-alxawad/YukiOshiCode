@@ -4,6 +4,9 @@ import { InstallationVersion } from "@yukioshi/core/installation/version"
 import { Global } from "@yukioshi/core/global"
 import { which } from "@yukioshi/core/util/which"
 import { sandboxEffect } from "./debug/sandbox"
+import { sandboxState } from "@/tool/sandbox-profile"
+import type { InstanceContext } from "@/project/instance-context"
+import type { ConfigSandboxV1 } from "@yukioshi/core/v1/config/sandbox"
 import { sandboxStatus } from "@yukioshi/sandbox"
 import { effectCmd } from "../effect-cmd"
 import { Effect } from "effect"
@@ -14,6 +17,8 @@ export type DoctorCheck = { name: string; status: DoctorStatus; detail: string; 
 export type DoctorReport = { version: string; ok: boolean; checks: DoctorCheck[] }
 
 type DoctorInput = {
+  /** The `sandbox` settings of the global config. */
+  sandbox?: ConfigSandboxV1.Info
   cwd?: string
   env?: NodeJS.ProcessEnv
   platform?: NodeJS.Platform
@@ -160,11 +165,17 @@ export async function runDoctor(input: DoctorInput = {}): Promise<DoctorReport> 
   const rg = commandFor("rg", input)
   add("rg", rg ? "ok" : "problem", rg ? "available" : "not found", rg ?? undefined)
 
-  const sandbox = sandboxStatus()
+  // Where this machine is the one checked, the sandbox is really started, as before a command.
+  const sandbox = sandboxStatus(platform)
+  const state =
+    platform === process.platform
+      ? await Effect.runPromise(sandboxState({ directory: cwd, worktree: cwd } as InstanceContext, input.sandbox))
+      : undefined
+  const notice = state?.kind === "unavailable" ? state.notice : undefined
   add(
     "sandbox",
-    sandbox.available ? "ok" : "problem",
-    `${sandbox.summary}; ${sandboxEffect(sandbox.available, true, platform)}`,
+    notice || !sandbox.available ? "problem" : "ok",
+    `${sandbox.summary}; ${sandboxEffect(sandbox.available, state?.kind === "on", platform, notice)}`,
   )
 
   const clipboard =
@@ -197,7 +208,9 @@ export const DoctorCommand = effectCmd({
   handler: Effect.fn("Cli.doctor")(function* (args) {
     const { Installation } = yield* Effect.promise(() => import("@/installation"))
     const installationMethod = yield* Installation.Service.use((service) => service.method())
-    const report = yield* Effect.promise(() => runDoctor({ network: args.network, installationMethod }))
+    const { Config } = yield* Effect.promise(() => import("@/config/config"))
+    const sandbox = (yield* Config.Service.use((config) => config.getGlobal())).sandbox
+    const report = yield* Effect.promise(() => runDoctor({ network: args.network, installationMethod, sandbox }))
     if (args.format === "json") process.stdout.write(JSON.stringify(report, null, 2) + "\n")
     else
       for (const check of report.checks)

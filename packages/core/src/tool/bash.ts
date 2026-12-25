@@ -5,6 +5,10 @@ import { ToolFailure } from "@yukioshi/llm"
 import { Duration, Effect, Layer, Schema } from "effect"
 import { ChildProcess } from "effect/unstable/process"
 import { Config } from "../config"
+import { Global } from "../global"
+import { Location } from "../location"
+import { ShellSandbox } from "../shell-sandbox"
+import * as Sandbox from "@yukioshi/sandbox"
 import { makeLocationNode } from "../effect/app-node"
 import { FSUtil } from "../fs-util"
 import { LocationMutation } from "../location-mutation"
@@ -102,6 +106,10 @@ const layer = Layer.effectDiscard(
     const appProcess = yield* AppProcess.Service
     const config = yield* Config.Service
     const permission = yield* PermissionV2.Service
+    const location = yield* Location.Service
+    const global = yield* Global.Service
+    // Sessions that were already told that commands run without the sandbox.
+    const noticed = new Set<string>()
 
     yield* tools
       .register({
@@ -162,18 +170,34 @@ const layer = Layer.effectDiscard(
                 detached: process.platform !== "win32",
                 forceKillAfter: Duration.seconds(3),
               })
+              const state = yield* ShellSandbox.state(
+                { directory: location.directory, worktree: location.project.directory },
+                Config.sandbox(entries, global.config),
+              )
               const timeout = input.timeout ?? DEFAULT_TIMEOUT_MS
-              const result = yield* appProcess
-                .run(command, {
+              const spawn = (next: typeof command) =>
+                appProcess.run(next, {
                   combineOutput: true,
                   timeout: Duration.millis(timeout),
                   maxOutputBytes: MAX_CAPTURE_BYTES,
                 })
-                .pipe(
-                  Effect.catchTag("AppProcessError", (error) =>
-                    isTimeout(error) ? Effect.succeed(undefined) : Effect.fail(error),
-                  ),
-                )
+              // This tool has no way out of the sandbox: it has no parameter that asks for one.
+              const started =
+                state.kind === "on"
+                  ? Sandbox.run(
+                      state.profile,
+                      Sandbox.prepareCommand(command, target.canonical, process.env).pipe(Effect.flatMap(spawn)),
+                    ).pipe(Effect.scoped)
+                  : spawn(command)
+              const result = yield* started.pipe(
+                Effect.catchTag("AppProcessError", (error) =>
+                  isTimeout(error) ? Effect.succeed(undefined) : Effect.fail(error),
+                ),
+              )
+              if (state.kind === "unavailable" && !noticed.has(context.sessionID)) {
+                noticed.add(context.sessionID)
+                warnings.push(state.notice)
+              }
               if (!result) {
                 return {
                   output: `Command exceeded timeout of ${timeout} ms. Retry with a larger timeout if the command is expected to take longer.`,
@@ -184,6 +208,8 @@ const layer = Layer.effectDiscard(
               }
 
               const output = result.output?.toString("utf8") || "(no output)"
+              const hint = state.kind === "on" ? Sandbox.sandboxHint(output, result.exitCode) : undefined
+              if (hint) warnings.push(hint)
               const notice = result.outputTruncated
                 ? "[output capture truncated at the in-memory safety limit]"
                 : undefined
@@ -203,5 +229,14 @@ const layer = Layer.effectDiscard(
 export const node = makeLocationNode({
   name: "tool/bash",
   layer,
-  deps: [ToolRegistry.node, LocationMutation.node, FSUtil.node, AppProcess.node, Config.node, PermissionV2.node],
+  deps: [
+    ToolRegistry.node,
+    LocationMutation.node,
+    FSUtil.node,
+    AppProcess.node,
+    Config.node,
+    PermissionV2.node,
+    Location.node,
+    Global.node,
+  ],
 })

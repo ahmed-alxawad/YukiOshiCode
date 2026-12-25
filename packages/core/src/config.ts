@@ -1,5 +1,6 @@
 export * as Config from "./config"
 
+import { ConfigSandboxV1 } from "./v1/config/sandbox"
 import { makeLocationNode } from "./effect/app-node"
 import path from "path"
 import { type ParseError, parse } from "jsonc-parser"
@@ -63,6 +64,9 @@ export class Info extends Schema.Class<Info>("Config.Info")({
   agents: Schema.Record(Schema.String, ConfigAgent.Info).pipe(Schema.optional).annotate({
     description: "Named built-in agent overrides and custom agent definitions",
   }),
+  sandbox: ConfigSandboxV1.Info.pipe(Schema.optional).annotate({
+    description: "OS sandbox for shell commands",
+  }),
   snapshots: Schema.Boolean.pipe(Schema.optional).annotate({
     description: "Enable snapshots used for undo and revert behavior",
   }),
@@ -123,6 +127,28 @@ export function latest<K extends keyof Info>(entries: readonly Entry[], key: K):
   return entries
     .filter((entry): entry is Document => entry.type === "document")
     .findLast((entry) => entry.info[key] !== undefined)?.info[key]
+}
+
+/**
+ * The sandbox settings of the config files. A file from a project may only make the sandbox stricter;
+ * turning it off, opening the network or adding writable folders counts from the global folder only.
+ */
+export function sandbox(entries: readonly Entry[], globalDirectory: string): ConfigSandboxV1.Info | undefined {
+  const documents = entries
+    .filter((entry): entry is Document => entry.type === "document")
+    .flatMap((entry) =>
+      entry.info.sandbox
+        ? [{ value: entry.info.sandbox, own: path.dirname(entry.path ?? "") === globalDirectory }]
+        : [],
+    )
+  const own = Object.assign({}, ...documents.filter((item) => item.own).map((item) => item.value))
+  const others = documents.filter((item) => !item.own).map((item) => item.value)
+  const merged = {
+    ...own,
+    ...(others.some((item) => item.enabled === true) ? { enabled: true } : {}),
+    ...(others.some((item) => item.network === "deny") ? { network: "deny" as const } : {}),
+  }
+  return Object.keys(merged).length > 0 ? merged : undefined
 }
 
 export interface Interface {

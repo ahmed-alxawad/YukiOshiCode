@@ -47,6 +47,9 @@ process.env["XDG_STATE_HOME"] = path.join(dir, "state")
 process.env["YUKIOSHI_MODELS_PATH"] = path.join(import.meta.dir, "tool", "fixtures", "models-api.json")
 process.env["YUKIOSHI_EXPERIMENTAL_EVENT_SYSTEM"] = "true"
 process.env["YUKIOSHI_EXPERIMENTAL_WORKSPACES"] = "true"
+// The sandbox is on by default wherever it works. Tests of other things run commands without it, so that
+// they behave the same on every machine; the sandbox has its own suite in packages/sandbox.
+process.env["YUKIOSHI_SANDBOX_DEFAULT"] = "off"
 
 // Set test home directory to isolate tests from user's actual home directory
 // This prevents tests from picking up real user configs/skills from ~/.claude/skills

@@ -15,7 +15,9 @@ import { Config } from "@/config/config"
 import { RuntimeFlags } from "@/effect/runtime-flags"
 import { Shell } from "@yukioshi/core/shell"
 import { ShellID } from "./shell/id"
-import { sandboxProfile } from "./sandbox-profile"
+import { sandboxState } from "./sandbox-profile"
+import { EventV2Bridge } from "@/event-v2-bridge"
+import { TuiEvent } from "@/server/tui-event"
 import * as ShellBackend from "./shell-backend"
 
 import * as Truncate from "./truncate"
@@ -25,6 +27,7 @@ import { ChildProcessSpawner } from "effect/unstable/process/ChildProcessSpawner
 import { ShellPrompt, type Parameters } from "./shell/prompt"
 import { BashArity } from "@/permission/arity"
 import { Redact } from "@yukioshi/core/redact"
+import { MandatoryPermission } from "@yukioshi/core/permission/mandatory"
 import { SafetyGuards } from "@yukioshi/core/permission/guards"
 import { BackgroundShell } from "@/background/shell"
 import { auditJob, backgroundShell } from "./background-shell"
@@ -32,6 +35,10 @@ import { auditJob, backgroundShell } from "./background-shell"
 export { Parameters } from "./shell/prompt"
 
 const MAX_METADATA_LENGTH = 30_000
+// Added to the hint of a sandboxed command; this tool has a way out, which the user decides on.
+const WAY_OUT = " If it needs more than that, run it again with outside_sandbox set to the reason; the user is asked first."
+// Sessions that were already told that commands run without the sandbox.
+const noticed = new Set<string>()
 const CWD = new Set(["cd", "chdir", "popd", "pushd", "push-location", "set-location"])
 const FILES = new Set([
   ...CWD,
@@ -505,9 +512,8 @@ export const ShellTool = Tool.define(
       },
       ctx: Tool.Context,
       instance: InstanceContext,
+      sandbox: Sandbox.Profile | undefined,
     ) {
-      const cfg = yield* config.get()
-      const sandbox = cfg.sandbox?.enabled ? sandboxProfile(instance, cfg.sandbox) : undefined
       const limits = yield* trunc.limits()
       const keep = limits.maxBytes * 2
       let full = ""
@@ -642,6 +648,8 @@ export const ShellTool = Tool.define(
       }
       if (aborted) meta.push("User aborted the command")
       const raw = list.map((item) => item.text).join("")
+      const hint = sandbox ? Sandbox.sandboxHint(raw, code) : undefined
+      if (hint) meta.push(hint + WAY_OUT)
       const end = tail(raw, limits.maxLines, limits.maxBytes)
       if (end.cut) cut = true
       if (!file && end.cut) {
@@ -678,17 +686,25 @@ export const ShellTool = Tool.define(
       input: { shell: string; command: string; cwd: string; env: NodeJS.ProcessEnv },
       ctx: Tool.Context,
       instance: InstanceContext,
+      sandbox: Sandbox.Profile | undefined,
     ) {
       const cfg = yield* config.get()
       const settings = cfg.background_shell
-      const sandbox = cfg.sandbox?.enabled ? sandboxProfile(instance, cfg.sandbox) : undefined
       const services = yield* Effect.context<never>()
       const launch = (io: BackgroundShell.Io) => {
         const spawnEffect = Effect.gen(function* () {
           const command = yield* buildCommand(input, instance, sandbox)
           const handle = yield* spawner.spawn(command)
           io.setPid(Number(handle.pid))
-          yield* Effect.forkScoped(Stream.runForEach(Stream.decodeText(handle.all), (chunk) => Effect.sync(() => io.push(chunk))))
+          let seen = ""
+          yield* Effect.forkScoped(
+            Stream.runForEach(Stream.decodeText(handle.all), (chunk) =>
+              Effect.sync(() => {
+                seen = (seen + chunk).slice(-4096)
+                io.push(chunk)
+              }),
+            ),
+          )
           const abort = Effect.callback<void>((resume) => {
             if (io.signal.aborted) return resume(Effect.void)
             const handler = () => resume(Effect.void)
@@ -700,6 +716,8 @@ export const ShellTool = Tool.define(
             abort.pipe(Effect.map(() => ({ aborted: true, code: null as number | null }))),
           ])
           if (exit.aborted) yield* handle.kill({ forceKillAfter: "3 seconds" }).pipe(Effect.orDie)
+          const hint = sandbox && !exit.aborted ? Sandbox.sandboxHint(seen, exit.code) : undefined
+          if (hint) io.push(`\n${hint}${WAY_OUT}\n`)
           return exit.code
         })
         return Effect.runPromiseWith(services)(
@@ -728,6 +746,22 @@ export const ShellTool = Tool.define(
       }
     })
 
+    /** Says once per session that commands run without the sandbox, and returns the text that first time. */
+    const warnOnce = Effect.fnUntraced(function* (sessionID: string, message: string) {
+      if (noticed.has(sessionID)) return undefined
+      noticed.add(sessionID)
+      yield* Effect.logWarning(message)
+      const events = yield* Effect.serviceOption(EventV2Bridge.Service)
+      if (events._tag === "Some")
+        yield* events.value.publish(TuiEvent.ToastShow, {
+          title: "Sandbox off",
+          message,
+          variant: "warning",
+          duration: 15_000,
+        })
+      return message
+    })
+
     return () =>
       Effect.gen(function* () {
         const cfg = yield* config.get()
@@ -736,24 +770,39 @@ export const ShellTool = Tool.define(
         const limits = yield* trunc.limits()
         const prompt = ShellPrompt.render(name, process.platform, limits, defaultTimeoutMs)
         const bg = backgroundShell(flags, cfg)
-        const parameters = bg
-          ? Schema.Struct({
-              ...prompt.parameters.fields,
-              background: Schema.optional(Schema.Boolean).annotate({
-                description:
-                  "Start the command in the background and return a job id at once. Use it for servers, watchers and long builds. Read its output with monitor, list jobs with job_list, stop it with job_stop. Jobs are killed when the session ends.",
-              }),
-            })
-          : prompt.parameters
+        const sandboxable = cfg.sandbox?.enabled !== false && process.platform !== "win32"
+        const extra = {
+          ...(bg
+            ? {
+                background: Schema.optional(Schema.Boolean).annotate({
+                  description:
+                    "Start the command in the background and return a job id at once. Use it for servers, watchers and long builds. Read its output with monitor, list jobs with job_list, stop it with job_stop. Jobs are killed when the session ends.",
+                }),
+              }
+            : {}),
+          ...(sandboxable
+            ? {
+                outside_sandbox: Schema.optional(Schema.String).annotate({
+                  description:
+                    "Set only when this command cannot work inside the sandbox, for example git push over SSH. Give the reason in one sentence. The user is asked before the command runs.",
+                }),
+              }
+            : {}),
+        }
+        const parameters = Schema.Struct({ ...prompt.parameters.fields, ...extra })
         yield* Effect.logInfo("shell tool using shell", { shell })
 
         return {
-          description: bg
-            ? prompt.description +
-              "\n\nBackground jobs: set background to true to start a long-running command without waiting for it. It returns a job id. Follow it with monitor, job_list and job_stop. The timeout does not apply to a background job."
-            : prompt.description,
+          description:
+            prompt.description +
+            (bg
+              ? "\n\nBackground jobs: set background to true to start a long-running command without waiting for it. It returns a job id. Follow it with monitor, job_list and job_stop. The timeout does not apply to a background job."
+              : "") +
+            (sandboxable
+              ? "\n\nSandbox: commands usually run in an OS sandbox. They can write to the project, $TMPDIR (use it for temporary files, /tmp is read-only) and package download caches, but not to git config or hooks, and cannot read private keys or sign-in data. For a command that needs more, set outside_sandbox to the reason."
+              : ""),
           parameters: parameters as typeof prompt.parameters,
-          execute: (params: Parameters & { background?: boolean }, ctx: Tool.Context) =>
+          execute: (params: Parameters & { background?: boolean; outside_sandbox?: string }, ctx: Tool.Context) =>
             Effect.gen(function* () {
               const instanceCtx = yield* InstanceState.context
               const cwd = params.workdir
@@ -767,6 +816,9 @@ export const ShellTool = Tool.define(
               if (params.background === true && !bg) {
                 throw new Error('Background shell is off. Turn it on with "background_shell": { "enabled": true } in the config.')
               }
+              const settings = (yield* config.get()).sandbox
+              const state = yield* sandboxState(instanceCtx, settings, ShellBackend.active(backendConfig) !== undefined)
+              const reason = state.kind === "on" ? params.outside_sandbox?.trim() : undefined
               yield* Effect.scoped(
                 Effect.gen(function* () {
                   const tree = yield* Effect.acquireRelease(parse(params.command, ps), (tree) =>
@@ -775,14 +827,25 @@ export const ShellTool = Tool.define(
                   const scan = yield* collect(tree.rootNode, cwd, ps, shell, instanceCtx)
                   if (!containsPath(cwd, instanceCtx)) scan.dirs.add(cwd)
                   yield* ask(ctx, scan, params, params.background === true)
+                  if (!reason) return
+                  // A permission of its own: see permission/index.ts for why no mode or general rule answers it.
+                  yield* ctx.ask({
+                    permission: MandatoryPermission.SANDBOX_ESCAPE,
+                    patterns: [params.command, ...scan.patterns],
+                    always: [],
+                    metadata: { command: params.command, reason },
+                  })
                 }),
               )
 
+              const sandbox = state.kind === "on" && !reason ? state.profile : undefined
+              const notice = state.kind === "unavailable" ? yield* warnOnce(ctx.sessionID, state.notice) : undefined
               if (params.background === true) {
                 return yield* startBackground(
                   { shell, command: params.command, cwd, env: yield* shellEnv(ctx, cwd) },
                   ctx,
                   instanceCtx,
+                  sandbox,
                 )
               }
 
@@ -796,6 +859,7 @@ export const ShellTool = Tool.define(
                 },
                 ctx,
                 instanceCtx,
+                sandbox,
               )
             }),
         }

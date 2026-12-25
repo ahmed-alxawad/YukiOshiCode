@@ -9,6 +9,7 @@ import { EventV2Bridge } from "@/event-v2-bridge"
 import { SafetyGuards } from "@yukioshi/core/permission/guards"
 import { RiskClassifier } from "@yukioshi/core/permission/risk"
 import { PrivateAddressPermission } from "@yukioshi/core/permission/private-address"
+import { MandatoryPermission } from "@yukioshi/core/permission/mandatory"
 import { Database } from "@yukioshi/core/database/database"
 import { SessionTable } from "@yukioshi/core/session/sql"
 import { eq } from "drizzle-orm"
@@ -165,7 +166,7 @@ const layer = Layer.effect(
       // only; project config cannot set it (config.ts strips it), and the metadata value is display
       // information the service does not trust.
       const privateAsk = PrivateAddressPermission.isPrivateAddressAsk(request.metadata)
-      const forcePrompt = privateAsk && (yield* config.getGlobal()).webfetch?.allow_private !== true
+      let forcePrompt = privateAsk && (yield* config.getGlobal()).webfetch?.allow_private !== true
 
       // Plan mode: only low-risk (read-only) actions proceed, regardless of
       // what the configured ruleset would otherwise allow.
@@ -178,6 +179,17 @@ const layer = Layer.effect(
 
       let needsAsk = false
 
+      // Running outside the sandbox: a deny rule still applies, but only a rule for exactly this permission
+      // in the user's own global config can allow it without asking. Modes, "*" rules, project and agent
+      // rules, saved approvals and the reviewer do not.
+      const escape = request.permission === MandatoryPermission.SANDBOX_ESCAPE
+      const own = escape ? (yield* config.getGlobal()).permission?.[MandatoryPermission.SANDBOX_ESCAPE] : undefined
+      const allowedByUser = own === undefined ? [] : fromConfig({ [MandatoryPermission.SANDBOX_ESCAPE]: own })
+      if (escape) {
+        forcePrompt = true
+        if (request.patterns.length === 0) needsAsk = true
+      }
+
       for (const pattern of request.patterns) {
         const rule = evaluate(request.permission, pattern, ruleset, approved)
         yield* Effect.logInfo("evaluated", { permission: request.permission, pattern, action: rule })
@@ -186,6 +198,7 @@ const layer = Layer.effect(
             ruleset: ruleset.filter((rule) => Wildcard.match(request.permission, rule.permission)),
           })
         }
+        if (escape && evaluate(request.permission, pattern, allowedByUser).action === "allow") continue
         if (rule.action === "allow" && !forcePrompt) continue
         // Auto/auto-all modes only ever resolve an "ask" toward "allow" -
         // they never override an explicit deny rule from above. A forced private-address

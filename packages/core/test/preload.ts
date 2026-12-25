@@ -12,3 +12,7 @@ process.env.YUKIOSHI_DB = ":memory:"
 process.env.NPM_CONFIG_AUDIT = "false"
 process.env.YUKIOSHI_MODELS_PATH = path.join(import.meta.dir, "plugin", "fixtures", "models-dev.json")
 process.env.YUKIOSHI_DISABLE_MODELS_FETCH = "true"
+
+// The sandbox is on by default wherever it works. Tests of other things run commands without it; the
+// sandbox has its own suite in packages/sandbox.
+process.env.YUKIOSHI_SANDBOX_DEFAULT = "off"
