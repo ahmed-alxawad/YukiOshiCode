@@ -247,13 +247,15 @@ fn a_job_runs_over_the_socket_and_is_resumed_after_the_backend_is_killed() {
     }
     backend.0.kill().unwrap();
     backend.0.wait().unwrap();
+    let before = std::fs::read_to_string(data.path().join("started")).unwrap().lines().count();
 
     let _next = Backend::start(data.path());
     let mut client = Client::connect(data.path());
     let waited = client.call("job.wait", json!({"jobs": [job], "seconds": 8}));
     assert_eq!(waited["result"][0]["state"], "idle", "{waited}");
     let started = std::fs::read_to_string(data.path().join("started")).unwrap();
-    assert!(started.lines().last().unwrap().contains("--resume=s-1"), "{started}");
+    // A background quota check may also start `claude` after the restart.
+    assert!(started.lines().skip(before).any(|line| line.contains("--resume=s-1")), "{started}");
 }
 
 /// Run by the fake agent as a process of its own; does nothing in a normal test run.
