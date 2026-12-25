@@ -111,7 +111,11 @@ fn decide_file(
         return Some(Effect::Deny);
     }
     let real = normalize(target.real.as_deref()?);
-    if let Some(relative) = relative_to(root.root(), &real, ignore_case)
+    let relative = relative_to(root.root(), &real, ignore_case);
+    if policy.access == Access::Project && action == Action::Edit && relative.is_none() {
+        return None;
+    }
+    if let Some(relative) = relative
         && first_rule_allows(&policy.rules, action, &relative, &target.text, ignore_case, false)
     {
         return Some(Effect::Allow);
@@ -510,9 +514,30 @@ mod tests {
     fn an_absolute_name_without_wildcard_allows_exactly_that_place() {
         use Action::Edit;
         use Effect::Allow;
-        let policy = with_rules(vec![rule(Edit, "/etc/hosts", Allow)]);
+        let policy =
+            Policy { access: Access::Full, ..with_rules(vec![rule(Edit, "/etc/hosts", Allow)]) };
         assert_eq!(decide_in(&policy, Edit, &["/etc/hosts"], false), Some(Allow));
         assert_eq!(decide_in(&policy, Edit, &["/etc/passwd"], false), None);
+    }
+
+    #[test]
+    fn project_access_never_lets_an_allow_edit_outside_the_root() {
+        use Action::Edit;
+        use Effect::{Allow, Deny};
+        let allow_hosts = Policy {
+            access: Access::Project,
+            network: true,
+            rules: vec![rule(Edit, "/etc/hosts", Allow)],
+        };
+        assert_eq!(decide_in(&allow_hosts, Edit, &["/etc/hosts"], false), None);
+        let full = Policy { access: Access::Full, ..allow_hosts.clone() };
+        assert_eq!(decide_in(&full, Edit, &["/etc/hosts"], false), Some(Allow));
+        let deny_etc = Policy {
+            access: Access::Project,
+            network: true,
+            rules: vec![rule(Edit, "*", Allow), rule(Edit, "/etc/*", Deny)],
+        };
+        assert_eq!(decide_in(&deny_etc, Edit, &["/etc/hosts"], false), Some(Deny));
     }
 
     #[test]
