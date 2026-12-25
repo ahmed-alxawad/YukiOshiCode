@@ -57,6 +57,15 @@ impl Handler for Probe {
                 });
                 Ok(Reply::Stream(json!("started"), rx))
             }
+            "open" => {
+                // A stream that never ends by itself.
+                let (tx, rx) = mpsc::channel::<Value>(1);
+                tokio::spawn(async move {
+                    let _keep_open = tx;
+                    std::future::pending::<()>().await;
+                });
+                Ok(Reply::Stream(json!("open"), rx))
+            }
             other => Err(RpcError::new(RpcError::METHOD_NOT_FOUND, format!("no method {other}"))),
         }
     }
@@ -401,4 +410,32 @@ async fn an_own_folder_is_tightened_to_0700() {
     let mode = std::fs::metadata(folder.path()).expect("metadata").permissions().mode() & 0o777;
     assert_eq!(mode, 0o700);
     server.stop().await.expect("stop");
+}
+
+#[tokio::test]
+async fn a_client_that_leaves_during_an_open_stream_is_gone() {
+    let harness = start(Limits::default()).await;
+    let mut client = hello_client(&harness.path).await;
+    let answer = client.call(1, "open", json!(null)).await;
+    assert_eq!(answer["result"], json!("open"));
+    assert_eq!(harness.server.clients(), 1);
+
+    drop(client);
+    wait_for_clients(&harness.server, 0).await;
+    harness.server.stop().await.expect("stop");
+}
+
+#[tokio::test]
+async fn stop_does_not_wait_for_an_open_stream() {
+    let limits = Limits { stop_grace: Duration::from_secs(30), ..Limits::default() };
+    let harness = start(limits).await;
+    let mut client = hello_client(&harness.path).await;
+    let answer = client.call(1, "open", json!(null)).await;
+    assert_eq!(answer["result"], json!("open"));
+
+    timeout(WAIT, harness.server.stop())
+        .await
+        .expect("stop returns before the grace")
+        .expect("clean");
+    drop(client);
 }

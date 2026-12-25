@@ -124,6 +124,7 @@ pub(crate) async fn run<R, W>(
     let mut writer = tokio::spawn(write_queue(output, queue_rx, limits.write_stall));
     let (request_tx, mut requests) = mpsc::channel(READ_AHEAD);
     let reader = tokio::spawn(read_requests(input, request_tx));
+    let (streams_end, _) = watch::channel(false);
     let mut session = Session {
         ctx,
         peer,
@@ -133,6 +134,7 @@ pub(crate) async fn run<R, W>(
         waiting: HashMap::new(),
         greeted: false,
         counted: None,
+        streams_end,
     };
     let end = session.serve(&mut requests, &mut stop, &mut writer).await;
     reader.abort();
@@ -192,6 +194,8 @@ struct Session {
     waiting: HashMap<Id, Value>,
     greeted: bool,
     counted: Option<ClientCount>,
+    /// Set when no more requests can come, so that open streams end. Calls keep running.
+    streams_end: watch::Sender<bool>,
 }
 
 impl Session {
@@ -222,7 +226,10 @@ impl Session {
                             return end;
                         }
                     }
-                    None => input_open = false,
+                    None => {
+                        input_open = false;
+                        self.end_streams();
+                    }
                 },
             }
         }
@@ -289,9 +296,10 @@ impl Session {
         let peer = self.peer.clone();
         let outbox = self.outbox.clone();
         let asked = id.clone();
+        let streams_end = self.streams_end.subscribe();
         let task = self.calls.spawn(async move {
             let _permit = permit;
-            run_call(handler, peer, asked, method, params, outbox).await;
+            run_call(handler, peer, asked, method, params, outbox, streams_end).await;
         });
         if let Some(id) = id {
             self.waiting.insert(task.id(), id);
@@ -330,11 +338,17 @@ impl Session {
         self.drain().await;
     }
 
+    fn end_streams(&self) {
+        self.streams_end.send_replace(true);
+    }
+
     async fn close(mut self, end: End, mut writer: JoinHandle<io::Result<()>>, grace: Duration) {
         match end {
             End::Finished => {}
             End::Gone | End::Refused => self.abort_calls().await,
             End::Stopped => {
+                // A stream never ends by itself, so waiting for one would only use the grace.
+                self.end_streams();
                 if timeout(grace, self.drain()).await.is_err() {
                     self.abort_calls().await;
                 }
@@ -343,7 +357,8 @@ impl Session {
         }
         // Dropping the last sender lets the writer send what is queued, then end.
         drop(self.outbox);
-        if timeout(grace, &mut writer).await.is_err() {
+        // A writer that already ended was polled by `serve`, and must not be polled again.
+        if !writer.is_finished() && timeout(grace, &mut writer).await.is_err() {
             writer.abort();
         }
     }
@@ -363,6 +378,12 @@ pub(crate) async fn stopped(stop: &mut watch::Receiver<bool>) {
     let _ = stop.wait_for(|stopping| *stopping).await;
 }
 
+/// Resolves when the open streams must end. The watch guard is not kept across an await, so the
+/// connection task stays `Send`.
+async fn ended(streams_end: &mut watch::Receiver<bool>) {
+    let _ = streams_end.wait_for(|end| *end).await;
+}
+
 /// A connection task that panicked is a bug: pass the panic on instead of hiding it.
 pub(crate) fn resume_panics(joined: Result<(), JoinError>) {
     if let Err(error) = joined
@@ -379,6 +400,7 @@ async fn run_call(
     method: String,
     params: Value,
     outbox: Outbox,
+    streams_end: watch::Receiver<bool>,
 ) {
     let reply = handler.call(&peer, &method, params).await;
     let Some(id) = id else {
@@ -386,23 +408,131 @@ async fn run_call(
     };
     let sent = match reply {
         Ok(Reply::Value(value)) => outbox.send(&rpc::result(&id, value)).await,
-        Ok(Reply::Stream(first, events)) => stream(&outbox, &id, first, events).await,
+        Ok(Reply::Stream(first, events)) => stream(&outbox, &id, first, events, streams_end).await,
         Err(error) => outbox.send(&rpc::error(&id, error)).await,
     };
     // A client that is gone has nobody left to answer.
     let _ = sent;
 }
 
-/// Answers with the first value, then sends the rest as events until the handler ends the stream.
+/// Answers with the first value, then sends the rest as events until the handler ends the stream
+/// or the client can send nothing more.
 async fn stream(
     outbox: &Outbox,
     id: &Value,
     first: Value,
     mut events: mpsc::Receiver<Value>,
+    mut streams_end: watch::Receiver<bool>,
 ) -> Result<(), Gone> {
     outbox.send(&rpc::result(id, first)).await?;
-    while let Some(event) = events.recv().await {
-        outbox.send(&rpc::event(id, event)).await?;
+    loop {
+        tokio::select! {
+            biased;
+            () = ended(&mut streams_end) => break,
+            event = events.recv() => match event {
+                Some(event) => outbox.send(&rpc::event(id, event)).await?,
+                None => break,
+            },
+        }
     }
     outbox.send(&rpc::stream_end(id)).await
+}
+
+#[cfg(test)]
+mod tests {
+    use async_trait::async_trait;
+    use serde_json::json;
+    use tokio::{
+        io::{AsyncBufReadExt, AsyncWriteExt, BufReader, DuplexStream, Lines},
+        sync::watch,
+    };
+    use yukioshi_agent_protocol::PROTOCOL_VERSION;
+
+    use super::*;
+
+    const WAIT: Duration = Duration::from_secs(5);
+
+    /// "open" starts a stream that never ends by itself. "gate" answers once the test opens it.
+    struct Gated {
+        gate: watch::Receiver<bool>,
+    }
+
+    #[async_trait]
+    impl Handler for Gated {
+        async fn call(
+            &self,
+            _peer: &Peer,
+            method: &str,
+            _params: Value,
+        ) -> Result<Reply, RpcError> {
+            match method {
+                "open" => {
+                    let (tx, rx) = mpsc::channel::<Value>(1);
+                    tokio::spawn(async move {
+                        let _keep_open = tx;
+                        std::future::pending::<()>().await;
+                    });
+                    Ok(Reply::Stream(json!("open"), rx))
+                }
+                "gate" => {
+                    let mut gate = self.gate.clone();
+                    let _ = gate.wait_for(|open| *open).await;
+                    Ok(Reply::Value(json!("through")))
+                }
+                other => {
+                    Err(RpcError::new(RpcError::METHOD_NOT_FOUND, format!("no method {other}")))
+                }
+            }
+        }
+    }
+
+    async fn send(input: &mut DuplexStream, value: Value) {
+        let line = format!("{value}\n");
+        input.write_all(line.as_bytes()).await.expect("input is open");
+    }
+
+    async fn next(output: &mut Lines<BufReader<DuplexStream>>) -> Value {
+        let line = timeout(WAIT, output.next_line())
+            .await
+            .expect("a line arrives")
+            .expect("line reads")
+            .expect("the output is open");
+        serde_json::from_str(&line).expect("JSON")
+    }
+
+    /// Like stdin: the client closes its side, and calls that were running still get answers.
+    #[tokio::test]
+    async fn closed_input_ends_open_streams_and_lets_running_calls_finish() {
+        let (open_gate, gate) = watch::channel(false);
+        let (_stop, stop) = watch::channel(false);
+        let (mut input, server_input) = tokio::io::duplex(1 << 16);
+        let (server_output, output) = tokio::io::duplex(1 << 16);
+        let ctx = Arc::new(Context {
+            handler: Arc::new(Gated { gate }),
+            limits: Limits::default(),
+            clients: Arc::new(AtomicUsize::new(0)),
+            members: None,
+        });
+        let peer = Peer { pid: None, is_agent_child: false };
+        let connection = tokio::spawn(run(server_input, server_output, peer, ctx, stop));
+        let mut output = BufReader::new(output).lines();
+
+        send(&mut input, json!({"jsonrpc": "2.0", "id": 0, "method": "hello", "params": {"protocol_version": PROTOCOL_VERSION}})).await;
+        send(&mut input, json!({"jsonrpc": "2.0", "id": 1, "method": "open"})).await;
+        send(&mut input, json!({"jsonrpc": "2.0", "id": 2, "method": "gate"})).await;
+        assert_eq!(next(&mut output).await["id"], json!(0));
+        assert_eq!(next(&mut output).await["result"], json!("open"));
+
+        drop(input);
+        open_gate.send_replace(true);
+
+        let mut answered = false;
+        let mut ended = false;
+        while !(answered && ended) {
+            let line = next(&mut output).await;
+            answered |= line["id"] == json!(2) && line["result"] == json!("through");
+            ended |= line["params"]["id"] == json!(1) && line["params"]["end"] == json!(true);
+        }
+        timeout(WAIT, connection).await.expect("the connection ends").expect("no panic");
+    }
 }
