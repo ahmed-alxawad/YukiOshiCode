@@ -349,15 +349,27 @@ impl Engine {
     }
 
     /// Returns when one of the jobs needs an answer, is idle or has ended, or when the time is up.
-    async fn wait(&self, ids: Vec<JobId>, limit: Option<u64>) -> Result<Vec<JobInfo>, RpcError> {
+    async fn wait(
+        &self,
+        ids: Vec<JobId>,
+        limit: Option<u64>,
+        states: Vec<JobState>,
+    ) -> Result<Vec<JobInfo>, RpcError> {
         // Subscribed before the first look, so that no change slips in between.
         let mut changed = self.table.changed.clone();
         let settled = async {
             loop {
                 changed.borrow_and_update();
                 let jobs = self.jobs(ids.clone()).await?;
+                // A job that has ended is returned too, so that a named state it never reaches
+                // does not hold the call up.
                 let settled = |job: &JobInfo| {
-                    job.state.is_final() || matches!(job.state, JobState::Waiting | JobState::Idle)
+                    job.state.is_final()
+                        || if states.is_empty() {
+                            matches!(job.state, JobState::Waiting | JobState::Idle)
+                        } else {
+                            states.contains(&job.state)
+                        }
                 };
                 if jobs.iter().any(settled) {
                     return Ok(jobs);
@@ -442,8 +454,16 @@ impl Handler for Engine {
                 let p: params::Send = params::read(params)?;
                 params::check_text(&p.text)?;
                 self.refuse_in_terminal(&p.job).await?;
+                let id = p.job.clone();
                 let call = |reply| Call::Send(p.job, p.text, p.mode, reply);
-                params::value(self.table.ask(call).await??)?
+                let sent = self.table.ask(call).await??;
+                match p.wait {
+                    None => params::value(sent)?,
+                    Some(seconds) => {
+                        let waited = self.wait(vec![id], Some(seconds), Vec::new()).await?;
+                        params::value(waited.into_iter().next().unwrap_or(sent))?
+                    }
+                }
             }
             "job.answer" => {
                 let p: params::Reply = params::read(params)?;
@@ -473,7 +493,7 @@ impl Handler for Engine {
             }
             "job.wait" => {
                 let p: params::Wait = params::read(params)?;
-                params::value(self.wait(p.jobs, p.seconds).await?)?
+                params::value(self.wait(p.jobs, p.seconds, p.states).await?)?
             }
             "usage.get" => {
                 let p: params::Usage = params::read(params)?;

@@ -2,7 +2,9 @@
 
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::Value;
-use yukioshi_agent_protocol::{AgentChoice, AgentKind, Answer, JobSpec, RpcError, SendMode};
+use yukioshi_agent_protocol::{
+    AgentChoice, AgentKind, Answer, JobSpec, JobState, RpcError, SendMode,
+};
 
 const MAX_TEXT: usize = 1024 * 1024;
 const MAX_CLIENT_ID: usize = 200;
@@ -20,6 +22,9 @@ pub struct Send {
     pub text: String,
     #[serde(default)]
     pub mode: SendMode,
+    /// Waits up to this many seconds for the job to answer, then returns its state.
+    #[serde(default)]
+    pub wait: Option<u64>,
 }
 
 #[derive(Deserialize)]
@@ -41,6 +46,10 @@ pub struct List {
 pub struct Wait {
     pub jobs: Vec<String>,
     pub seconds: Option<u64>,
+    /// Returns as soon as a job is in one of these states. Without them, when it needs an answer,
+    /// is idle or has ended.
+    #[serde(default)]
+    pub states: Vec<JobState>,
 }
 
 #[derive(Deserialize, Default)]

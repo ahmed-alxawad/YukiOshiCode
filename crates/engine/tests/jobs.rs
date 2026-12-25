@@ -615,3 +615,32 @@ async fn a_task_the_store_masked_is_never_sent_even_without_the_marker() {
     let h = h.crash().await;
     assert_eq!(h.get(&job.id).await.state, JobState::Failed);
 }
+
+#[tokio::test]
+async fn job_wait_returns_when_the_job_reaches_a_named_state() {
+    let h = Harness::new().await;
+    let job = h.start("named").await;
+    let waited = h
+        .call("job.wait", json!({"jobs": [job.id], "states": ["working"], "seconds": 5}))
+        .await
+        .unwrap();
+    assert_eq!(waited[0]["state"], "working");
+}
+
+#[tokio::test]
+async fn job_send_with_wait_returns_after_the_answer_of_the_turn() {
+    let mut h = Harness::new().await;
+    let (job, mut agent) = h.working(h.spec("first")).await;
+    agent.turn_end(Outcome::Done, None).await;
+    h.until(&job.id, JobState::Idle).await;
+
+    let send = h.call("job.send", json!({"job": job.id, "text": "more", "wait": 5}));
+    let answer = async {
+        assert!(matches!(agent.said().await, Said::Send(text, _) if text == "more"));
+        agent.turn_end(Outcome::Done, None).await;
+    };
+    let (sent, ()) = tokio::join!(send, answer);
+    let sent = sent.unwrap();
+    assert_eq!(sent["state"], "idle");
+    assert_eq!(sent["turns"], 2);
+}
