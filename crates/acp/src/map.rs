@@ -5,7 +5,7 @@ use std::{collections::HashMap, path::PathBuf};
 
 use serde_json::Value;
 use yukioshi_agent_protocol::{
-    AdapterEvent, ChangeKind, EventBody, FileChange, Level, ToolCall, ToolStatus,
+    AdapterEvent, ChangeKind, EventBody, FileChange, Level, Tokens, ToolCall, ToolStatus,
 };
 
 use crate::wire::clip;
@@ -14,10 +14,30 @@ const EDIT_LIMIT: usize = 256;
 const OUTPUT_LIMIT: usize = 8 * 1024;
 const NAME_LIMIT: usize = 80;
 
-/// Edits seen as tool calls that have not finished yet, by tool call id.
+/// Edits seen as tool calls that have not finished yet, by tool call id, and the latest turn
+/// usage reported via `usage_update`.
 #[derive(Default)]
 pub(crate) struct Tools {
     edits: HashMap<String, Edit>,
+    last_usage: Option<Tokens>,
+}
+
+impl Tools {
+    /// Returns and clears the latest turn usage seen in `usage_update`.
+    pub(crate) fn take_usage(&mut self) -> Option<Tokens> {
+        self.last_usage.take()
+    }
+}
+
+/// Parses ACP token counts from a `usage` or `turnUsage` object. ACP gives no cost.
+pub(crate) fn tokens_from_usage(usage: &Value) -> Option<Tokens> {
+    Some(Tokens {
+        input: usage.get("inputTokens")?.as_u64()?,
+        output: usage.get("outputTokens")?.as_u64()?,
+        cache_read: usage.get("cachedReadTokens").and_then(Value::as_u64).unwrap_or(0),
+        cache_write: usage.get("cachedWriteTokens").and_then(Value::as_u64).unwrap_or(0),
+        cost_usd: None,
+    })
 }
 
 struct Edit {
@@ -89,7 +109,14 @@ pub(crate) fn session_update(update: &Value, tools: &mut Tools) -> Vec<AdapterEv
         "agent_thought_chunk" => text_chunk(update, |delta| EventBody::Thinking { delta }),
         "tool_call" => tool_event(update, tools, false),
         "tool_call_update" => tool_event(update, tools, true),
-        "usage_update" => vec![notice(Level::Info, &context_text(update))],
+        "usage_update" => {
+            if let Some(tokens) =
+                update.pointer("/_meta/antigravity/turnUsage").and_then(tokens_from_usage)
+            {
+                tools.last_usage = Some(tokens);
+            }
+            vec![notice(Level::Info, &context_text(update))]
+        }
         "notice" => vec![notice(level_of(update), &notice_text(update))],
         // The user's own message comes back when a session is loaded, and config and command
         // lists are not shown: config changes are read by the caller, command lists are noise.
@@ -241,7 +268,13 @@ fn output_text(content: Option<&Value>) -> Option<String> {
 fn context_text(update: &Value) -> String {
     match (update.get("used").and_then(Value::as_u64), update.get("size").and_then(Value::as_u64)) {
         (Some(used), Some(size)) => format!("context: {used} of {size} tokens in use"),
-        _ => "context use was updated".to_string(),
+        _ => {
+            match update.pointer("/_meta/antigravity/turnUsage/totalTokens").and_then(Value::as_u64)
+            {
+                Some(total) => format!("context: {total} tokens used in this turn"),
+                None => "context use was updated".to_string(),
+            }
+        }
     }
 }
 
@@ -376,5 +409,35 @@ mod tests {
             json!({ "sessionUpdate": "available_commands_update", "availableCommands": [] });
         assert!(session_update(&replay, &mut tools).is_empty());
         assert!(session_update(&commands, &mut tools).is_empty());
+    }
+
+    #[test]
+    fn usage_update_with_antigravity_turn_usage_reports_total_in_notice() {
+        let mut tools = Tools::default();
+        let update = json!({
+            "sessionUpdate": "usage_update",
+            "_meta": {
+                "antigravity": {
+                    "turnUsage": {
+                        "cachedReadTokens": 101002,
+                        "cachedWriteTokens": 0,
+                        "inputTokens": 36300,
+                        "outputTokens": 445,
+                        "thoughtTokens": 240,
+                        "totalTokens": 137747
+                    }
+                }
+            }
+        });
+        let events = bodies(session_update(&update, &mut tools));
+        assert_eq!(events.len(), 1);
+        assert!(
+            matches!(
+                &events[0],
+                EventBody::Notice { level: Level::Info, text }
+                    if text == "context: 137747 tokens used in this turn"
+            ),
+            "{events:?}"
+        );
     }
 }

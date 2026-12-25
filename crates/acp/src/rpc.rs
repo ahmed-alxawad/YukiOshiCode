@@ -19,7 +19,7 @@ use tokio::{
 };
 use yukioshi_agent_protocol::{
     Action, AdapterEvent, AgentError, Answer, ChildControl, ChildIo, Decision, EventBody, Level,
-    Policy, ProjectRoot, Request, RequestKind,
+    Policy, ProjectRoot, Request, RequestKind, Tokens,
 };
 
 use crate::{
@@ -252,11 +252,15 @@ impl Process {
         self.shared.cancel_open(session).await;
     }
 
-    /// The session's reply text that is not sent yet, and whether it was cut. Starts it again.
-    pub(crate) fn finish_reply(&self, session: &str) -> (String, bool) {
+    /// The session's reply text that is not sent yet, whether it was cut, and any turn usage
+    /// captured from `usage_update`. Starts them again.
+    pub(crate) fn finish_turn(&self, session: &str) -> (String, bool, Option<Tokens>) {
         locked(&self.shared.routes)
             .get_mut(session)
-            .map(|route| route.reply.finish())
+            .map(|route| {
+                let (text, cut) = route.reply.finish();
+                (text, cut, route.tools.take_usage())
+            })
             .unwrap_or_default()
     }
 

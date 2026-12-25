@@ -24,6 +24,7 @@ use yukioshi_agent_protocol::{
 
 use crate::{
     host::Host,
+    map,
     rpc::{Process, Route, to_agent_error},
     wire,
 };
@@ -234,23 +235,23 @@ impl Core {
         let Some(id) = self.native_id() else {
             return failed("the session has no id");
         };
-        // Text that came before this turn, such as a replayed history, is not part of its reply.
-        process.finish_reply(&id);
+        // Text and usage that came before this turn, such as a replayed history, are not part of it.
+        process.finish_turn(&id);
         let params = json!({ "sessionId": id, "prompt": [{ "type": "text", "text": text }] });
         let answer = process.call("session/prompt", params, None).await;
-        self.send_reply(&process, &id).await;
+        let fallback_usage = self.send_reply(&process, &id).await;
+        let result = answer.as_ref().ok();
+        self.count_usage(result, fallback_usage).await;
         match answer {
-            Ok(result) => {
-                self.count_usage(&result).await;
-                turn_end_of(result.get("stopReason").and_then(Value::as_str))
-            }
+            Ok(result) => turn_end_of(result.get("stopReason").and_then(Value::as_str)),
             Err(err) => turn_error(&to_agent_error(err, "the turn").to_string()),
         }
     }
 
-    /// Sends the turn's text as one complete message, which is what the job's result shows.
-    async fn send_reply(&self, process: &Process, id: &str) {
-        let (text, cut) = process.finish_reply(id);
+    /// Sends the turn's text as one complete message, which is what the job's result shows, and
+    /// returns any turn usage captured from `usage_update`.
+    async fn send_reply(&self, process: &Process, id: &str) -> Option<Tokens> {
+        let (text, cut, usage) = process.finish_turn(id);
         if cut {
             note(&self.events, "the reply is longer than 1 MiB, so the end of it is not kept")
                 .await;
@@ -258,11 +259,13 @@ impl Core {
         if !text.is_empty() {
             self.emit(EventBody::Message { text }).await;
         }
+        usage
     }
 
-    /// Adds what the turn used to the session's total. An answer without counts adds nothing.
-    async fn count_usage(&self, result: &Value) {
-        let Some(turn) = turn_usage(result) else {
+    /// Adds what the turn used to the session's total. Prefers the prompt answer's `usage` and
+    /// falls back to `usage_update` counts when the answer has none.
+    async fn count_usage(&self, result: Option<&Value>, fallback: Option<Tokens>) {
+        let Some(turn) = result.and_then(turn_usage).or(fallback) else {
             return;
         };
         let total = {
@@ -294,15 +297,9 @@ fn session_id_of(value: &Value) -> Result<String, AgentError> {
         .ok_or_else(|| AgentError::Protocol("the agent created a session without an id".into()))
 }
 
-/// The input and output counts of a prompt answer. ACP gives no cost, and the cache counts are not
-/// read, so those stay at zero.
+/// The token counts of a prompt answer. ACP gives no cost, so `cost_usd` stays `None`.
 fn turn_usage(result: &Value) -> Option<Tokens> {
-    let usage = result.get("usage")?;
-    Some(Tokens {
-        input: usage.get("inputTokens")?.as_u64()?,
-        output: usage.get("outputTokens")?.as_u64()?,
-        ..Tokens::default()
-    })
+    map::tokens_from_usage(result.get("usage")?)
 }
 
 fn turn_end_of(stop: Option<&str>) -> TurnEnd {
@@ -427,6 +424,121 @@ pub(crate) async fn note(events: &mpsc::Sender<AdapterEvent>, text: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Mutex as StdMutex;
+    use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+    use yukioshi_agent_protocol::{
+        Access, Action, ChildControl, ChildIo, Effect, ExitInfo, Policy, PolicyRule, ProcessSpec,
+        Spawner,
+    };
+
+    struct TestControl;
+
+    #[async_trait]
+    impl ChildControl for TestControl {
+        fn pid(&self) -> Option<u32> {
+            None
+        }
+        fn stderr_tail(&self) -> String {
+            String::new()
+        }
+        async fn wait(&self) -> ExitInfo {
+            ExitInfo { code: Some(0), signal: None }
+        }
+        async fn stop(&self, _: Duration) -> ExitInfo {
+            ExitInfo { code: Some(0), signal: None }
+        }
+    }
+
+    struct ScriptedSpawner {
+        prompt_reply: StdMutex<Option<Value>>,
+    }
+
+    #[async_trait]
+    impl Spawner for ScriptedSpawner {
+        async fn spawn(&self, _: ProcessSpec) -> Result<ChildIo, AgentError> {
+            let (client_stdout, mut agent_stdout) = tokio::io::duplex(8192);
+            let (mut agent_stdin, client_stdin) = tokio::io::duplex(8192);
+            let prompt_reply = self
+                .prompt_reply
+                .lock()
+                .unwrap()
+                .take()
+                .unwrap_or_else(|| json!({ "result": { "stopReason": "cancelled" } }));
+            tokio::spawn(async move {
+                let mut lines = BufReader::new(&mut agent_stdin).lines();
+                while let Ok(Some(line)) = lines.next_line().await {
+                    let msg: Value = serde_json::from_str(&line).expect("valid jsonrpc");
+                    let id = msg.get("id").cloned().unwrap_or(Value::Null);
+                    let method = msg.get("method").and_then(Value::as_str).unwrap_or("");
+                    match method {
+                        "initialize" => {
+                            let resp = json!({
+                                "jsonrpc": "2.0",
+                                "id": id,
+                                "result": { "protocolVersion": 1, "agentCapabilities": {} }
+                            });
+                            let _ = agent_stdout.write_all(format!("{resp}\n").as_bytes()).await;
+                        }
+                        "session/new" => {
+                            let resp = json!({
+                                "jsonrpc": "2.0",
+                                "id": id,
+                                "result": { "sessionId": "s1" }
+                            });
+                            let _ = agent_stdout.write_all(format!("{resp}\n").as_bytes()).await;
+                        }
+                        "session/prompt" => {
+                            let update = json!({
+                                "jsonrpc": "2.0",
+                                "method": "session/update",
+                                "params": {
+                                    "sessionId": "s1",
+                                    "update": {
+                                        "sessionUpdate": "usage_update",
+                                        "_meta": {
+                                            "antigravity": {
+                                                "turnUsage": {
+                                                    "cachedReadTokens": 101002,
+                                                    "cachedWriteTokens": 0,
+                                                    "inputTokens": 36300,
+                                                    "outputTokens": 445,
+                                                    "thoughtTokens": 240,
+                                                    "totalTokens": 137747
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            });
+                            let _ = agent_stdout.write_all(format!("{update}\n").as_bytes()).await;
+                            let mut resp = prompt_reply.clone();
+                            resp["jsonrpc"] = json!("2.0");
+                            resp["id"] = id;
+                            let _ = agent_stdout.write_all(format!("{resp}\n").as_bytes()).await;
+                        }
+                        _ => {}
+                    }
+                    let _ = agent_stdout.flush().await;
+                }
+            });
+            Ok(ChildIo {
+                stdin: Box::new(client_stdin),
+                stdout: Box::new(client_stdout),
+                control: Arc::new(TestControl),
+            })
+        }
+    }
+
+    fn allow_all_policy() -> Policy {
+        Policy {
+            access: Access::Full,
+            network: true,
+            rules: [Action::Command, Action::Edit, Action::Network, Action::Read, Action::Tool]
+                .into_iter()
+                .map(|action| PolicyRule { action, pattern: "*".into(), effect: Effect::Allow })
+                .collect(),
+        }
+    }
 
     #[test]
     fn stop_reasons_map_to_outcomes() {
@@ -441,5 +553,140 @@ mod tests {
         assert_eq!(turn_error("the usage limit is reached").outcome, Outcome::Limit);
         assert_eq!(turn_error("quota exhausted").outcome, Outcome::Limit);
         assert_eq!(turn_error("the connection broke").outcome, Outcome::Failed);
+    }
+
+    #[test]
+    fn turn_usage_reads_cache_tokens_and_defaults_missing_cache_to_zero() {
+        let with_cache = json!({
+            "usage": {
+                "cachedReadTokens": 101002,
+                "cachedWriteTokens": 17,
+                "inputTokens": 36300,
+                "outputTokens": 445,
+                "thoughtTokens": 240,
+                "totalTokens": 137747
+            }
+        });
+        assert_eq!(
+            turn_usage(&with_cache),
+            Some(Tokens {
+                input: 36300,
+                output: 445,
+                cache_read: 101002,
+                cache_write: 17,
+                cost_usd: None,
+            })
+        );
+
+        let without_cache = json!({
+            "usage": {
+                "inputTokens": 12,
+                "outputTokens": 5
+            }
+        });
+        assert_eq!(
+            turn_usage(&without_cache),
+            Some(Tokens { input: 12, output: 5, cache_read: 0, cache_write: 0, cost_usd: None })
+        );
+    }
+
+    async fn run_scripted_turn(prompt_reply: Value) -> (Option<Outcome>, Vec<Tokens>) {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let launch = crate::launch::Launch::antigravity(PathBuf::from("/bin/true"), Vec::new());
+        let spawner = Arc::new(ScriptedSpawner { prompt_reply: StdMutex::new(Some(prompt_reply)) });
+        let host = Arc::new(Host::new(launch, spawner));
+        let (tx, mut rx) = mpsc::channel(32);
+        let spec = SessionSpec {
+            cwd: dir.path().to_path_buf(),
+            model: None,
+            effort: None,
+            policy: allow_all_policy(),
+            output_schema: None,
+            resume: None,
+            instructions: None,
+        };
+        let session = open(host, spec, tx).await.expect("open");
+        session.send("hi", SendMode::default()).await.expect("send");
+
+        let mut token_events = Vec::new();
+        let mut outcome = None;
+        while let Some(event) =
+            tokio::time::timeout(Duration::from_secs(5), rx.recv()).await.expect("event")
+        {
+            match event.body {
+                EventBody::Tokens(tokens) => token_events.push(tokens),
+                EventBody::TurnEnd(end) => {
+                    outcome = Some(end.outcome);
+                    break;
+                }
+                _ => {}
+            }
+        }
+        session.close(Duration::from_secs(1)).await.expect("close");
+        (outcome, token_events)
+    }
+
+    #[tokio::test]
+    async fn usage_update_turn_usage_is_counted_when_prompt_returns_without_usage() {
+        let (outcome, token_events) =
+            run_scripted_turn(json!({ "result": { "stopReason": "cancelled" } })).await;
+        assert_eq!(outcome, Some(Outcome::Interrupted));
+        assert_eq!(
+            token_events,
+            vec![Tokens {
+                input: 36300,
+                output: 445,
+                cache_read: 101002,
+                cache_write: 0,
+                cost_usd: None,
+            }]
+        );
+    }
+
+    #[tokio::test]
+    async fn prompt_usage_is_not_double_counted_when_usage_update_also_arrives() {
+        let (outcome, token_events) = run_scripted_turn(json!({
+            "result": {
+                "stopReason": "end_turn",
+                "usage": {
+                    "cachedReadTokens": 101002,
+                    "cachedWriteTokens": 0,
+                    "inputTokens": 36300,
+                    "outputTokens": 445,
+                    "thoughtTokens": 240,
+                    "totalTokens": 137747
+                }
+            }
+        }))
+        .await;
+        assert_eq!(outcome, Some(Outcome::Done));
+        assert_eq!(
+            token_events,
+            vec![Tokens {
+                input: 36300,
+                output: 445,
+                cache_read: 101002,
+                cache_write: 0,
+                cost_usd: None,
+            }]
+        );
+    }
+
+    #[tokio::test]
+    async fn usage_update_turn_usage_is_counted_when_prompt_fails() {
+        let (outcome, token_events) =
+            run_scripted_turn(json!({ "error": { "code": -32603, "message": "internal error" } }))
+                .await;
+        assert_eq!(outcome, Some(Outcome::Failed));
+        assert_eq!(
+            token_events,
+            vec![Tokens {
+                input: 36300,
+                output: 445,
+                cache_read: 101002,
+                cache_write: 0,
+                cost_usd: None,
+            }]
+        );
     }
 }
