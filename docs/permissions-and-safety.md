@@ -221,6 +221,9 @@ run YukiOshi Code inside WSL to have a sandbox.
 
 What the sandbox does not do:
 
+- A git folder that a command creates itself (`git init`, `git clone`) is not
+  protected until the next command, and one inside `node_modules` is not
+  protected at all.
 - Other files your user can read stay readable, and commands receive
   YukiOshi's environment variables, including API keys. With the network
   allowed they can send what they read anywhere.

@@ -1040,7 +1040,9 @@ export const RunCommand = effectCmd({
                 UI.println(
                   UI.Style.TEXT_WARNING_BOLD + "!",
                   UI.Style.TEXT_NORMAL +
-                    `${permission.permission} of ${permission.patterns.join(", ")} needs a person; refusing (no one can approve it in this run)`,
+                    permission.permission === MandatoryPermission.SANDBOX_ESCAPE
+                      ? `running ${permission.patterns[0]} outside the sandbox needs a person; refusing (no one can approve it in this run)`
+                      : `webfetch of ${permission.patterns.join(", ")} resolves to a private or local network address; refusing (no one can approve it in this run)`,
                 )
                 await client.permission.reply({
                   requestID: permission.id,

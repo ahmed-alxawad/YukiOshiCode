@@ -374,6 +374,8 @@ export const ShellTool = Tool.define(
     const trunc = yield* Truncate.Service
     const plugin = yield* Plugin.Service
     const flags = yield* RuntimeFlags.Service
+    // Optional, so that the tool also works where nothing listens for events.
+    const events = yield* Effect.serviceOption(EventV2Bridge.Service)
     const defaultTimeoutMs = flags.bashDefaultTimeoutMs ?? 2 * 60 * 1000
     const globalShell = yield* config.getGlobal()
     const killOnExit = typeof globalShell.shell === "object" && globalShell.shell.kill_on_exit === true
@@ -748,10 +750,9 @@ export const ShellTool = Tool.define(
 
     /** Says once per session that commands run without the sandbox, and returns the text that first time. */
     const warnOnce = Effect.fnUntraced(function* (sessionID: string, message: string) {
-      if (noticed.has(sessionID)) return undefined
+      if (noticed.has(sessionID)) return
       noticed.add(sessionID)
       yield* Effect.logWarning(message)
-      const events = yield* Effect.serviceOption(EventV2Bridge.Service)
       if (events._tag === "Some")
         yield* events.value.publish(TuiEvent.ToastShow, {
           title: "Sandbox off",
@@ -759,7 +760,6 @@ export const ShellTool = Tool.define(
           variant: "warning",
           duration: 15_000,
         })
-      return message
     })
 
     return () =>
@@ -839,7 +839,7 @@ export const ShellTool = Tool.define(
               )
 
               const sandbox = state.kind === "on" && !reason ? state.profile : undefined
-              const notice = state.kind === "unavailable" ? yield* warnOnce(ctx.sessionID, state.notice) : undefined
+              if (state.kind === "unavailable") yield* warnOnce(ctx.sessionID, state.notice)
               if (params.background === true) {
                 return yield* startBackground(
                   { shell, command: params.command, cwd, env: yield* shellEnv(ctx, cwd) },

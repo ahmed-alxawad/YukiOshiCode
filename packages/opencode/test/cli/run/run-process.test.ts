@@ -255,6 +255,27 @@ describe("opencode run (non-interactive subprocess)", () => {
     60_000,
   )
 
+  // Linux only: it takes the sandbox away by pointing at a bubblewrap that does not exist.
+  cliIt.concurrent(
+    "runs commands without a sandbox that cannot start, and says so once",
+    ({ home, llm, opencode }) =>
+      Effect.gen(function* () {
+        if (process.platform !== "linux") return
+        yield* llm.tool("bash", { command: "touch first", description: "Create a file" })
+        yield* llm.tool("bash", { command: "touch second", description: "Create another" })
+        yield* llm.text("done")
+        const result = yield* opencode.run("run two commands", {
+          permission: { bash: "allow" },
+          env: { YUKIOSHI_SANDBOX_DEFAULT: "", YUKIOSHI_SANDBOX_BWRAP_PATH: "/nonexistent" },
+        })
+        opencode.expectExit(result, 0)
+        expect(result.stderr.split("permission rules only").length - 1).toBe(1)
+        for (const name of ["first", "second"])
+          expect(yield* Effect.promise(() => Bun.file(`${home}/${name}`).exists())).toBe(true)
+      }),
+    60_000,
+  )
+
   cliIt.concurrent(
     "rejects requested permissions by default and allows them with the dangerous flag",
     ({ home, llm, opencode }) =>

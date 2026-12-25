@@ -66,7 +66,8 @@ function find(root: string) {
     for (const entry of entries(dir)) {
       const target = path.join(dir, entry.name)
       if (entry.name.toLowerCase() === ".git") found.push(target)
-      else if (entry.isDirectory()) pending.push(target)
+      // Installed dependencies are not searched: they are large, and this runs before every command.
+      else if (entry.isDirectory() && entry.name !== "node_modules") pending.push(target)
     }
   }
   return found

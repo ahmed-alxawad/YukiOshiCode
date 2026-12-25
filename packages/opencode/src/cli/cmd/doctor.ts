@@ -4,6 +4,7 @@ import { InstallationVersion } from "@yukioshi/core/installation/version"
 import { Global } from "@yukioshi/core/global"
 import { which } from "@yukioshi/core/util/which"
 import { sandboxEffect } from "./debug/sandbox"
+import * as ShellBackend from "@/tool/shell-backend"
 import { sandboxState } from "@/tool/sandbox-profile"
 import type { InstanceContext } from "@/project/instance-context"
 import type { ConfigSandboxV1 } from "@yukioshi/core/v1/config/sandbox"
@@ -19,6 +20,8 @@ export type DoctorReport = { version: string; ok: boolean; checks: DoctorCheck[]
 type DoctorInput = {
   /** The `sandbox` settings of the global config. */
   sandbox?: ConfigSandboxV1.Info
+  /** Whether the shell runs through docker or ssh, where the default does not apply. */
+  remoteShell?: boolean
   cwd?: string
   env?: NodeJS.ProcessEnv
   platform?: NodeJS.Platform
@@ -169,7 +172,7 @@ export async function runDoctor(input: DoctorInput = {}): Promise<DoctorReport> 
   const sandbox = sandboxStatus(platform)
   const state =
     platform === process.platform
-      ? await Effect.runPromise(sandboxState({ directory: cwd, worktree: cwd } as InstanceContext, input.sandbox))
+      ? await Effect.runPromise(sandboxState({ directory: cwd, worktree: cwd } as InstanceContext, input.sandbox, input.remoteShell))
       : undefined
   const notice = state?.kind === "unavailable" ? state.notice : undefined
   add(
@@ -209,8 +212,11 @@ export const DoctorCommand = effectCmd({
     const { Installation } = yield* Effect.promise(() => import("@/installation"))
     const installationMethod = yield* Installation.Service.use((service) => service.method())
     const { Config } = yield* Effect.promise(() => import("@/config/config"))
-    const sandbox = (yield* Config.Service.use((config) => config.getGlobal())).sandbox
-    const report = yield* Effect.promise(() => runDoctor({ network: args.network, installationMethod, sandbox }))
+    const global = yield* Config.Service.use((config) => config.getGlobal())
+    const sandbox = global.sandbox
+    const remoteShell =
+      typeof global.shell === "object" && ShellBackend.active(global.shell as ShellBackend.Config) !== undefined
+    const report = yield* Effect.promise(() => runDoctor({ network: args.network, installationMethod, sandbox, remoteShell }))
     if (args.format === "json") process.stdout.write(JSON.stringify(report, null, 2) + "\n")
     else
       for (const check of report.checks)
