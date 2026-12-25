@@ -61,6 +61,9 @@ function lower(pre, post, line, ext) {
   // The packages/opencode folder kept its name in the fork.
   if (/(?:packages\/|\.\.\/)$/.test(pre) && !IDENT.test(next)) return null
 
+  // The program name between two terminal colour codes of a template.
+  if (/\$\{bold\}$/.test(pre) && next === "$") return "yukioshi"
+
   // Identifiers and compound names.
   if ((IDENT.test(prev) && prev !== "$") || IDENT.test(next)) return null
 
@@ -113,8 +116,6 @@ function lower(pre, post, line, ext) {
   if (/bin\/$/.test(pre)) return "yukioshi"
   if (prev === "/") return prose || /\{highlight\}\/$/.test(pre) || /tmp_?dir\}?\/$/i.test(pre) ? "yukioshi" : null
 
-  if (/\$\{bold\}$/.test(pre) && next === "$") return "yukioshi"
-
   // Quoted literal.
   if (/["'`]/.test(prev) && next === prev) {
     if (/(?:x-title|x-source|http-x-title)["']?\]?\s*(?:\?\?=|=|:)\s*["'`]$/i.test(pre)) return "YukiOshi Code"
@@ -132,7 +133,7 @@ function lower(pre, post, line, ext) {
     if (/_CLI_NAME(?:: "'| : ")$/.test(pre) || /\bsourceCommand = .* : "$/.test(pre)) return "yukioshi"
     if (/(?:\bname \?\? |\bagent\(\{ name: |clientInfo \?\? \{ name: |\bclient_name: )["'`]$/.test(pre)) return "yukioshi"
     if (/(?:\bcommonDir|"\.cache"), "$/.test(pre)) return "yukioshi"
-    if (/\bAPP = "$/.test(pre) || /\$\{bold\}$/.test(pre)) return "yukioshi"
+    if (/\bAPP = "$/.test(pre)) return "yukioshi"
     if (/(?:\.text\.includes|rows\[\d\]\.indexOf)\(["']$/.test(pre)) return "yukioshi"
     if (/"(?:name|title)": "$/.test(pre)) return "yukioshi"
     if (prev === "`" && (prose || comment)) return "yukioshi"
