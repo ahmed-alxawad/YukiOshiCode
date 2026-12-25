@@ -115,8 +115,9 @@ describe.skipIf(!onWindows)("the launcher on Windows", () => {
 // bun and pnpm hard-link installed files to a cache that all projects share.
 describe.skipIf(!onWindows)("package caches", () => {
   const managers = {
-    bun: { install: `"${process.execPath}" install`, cache: "BUN_INSTALL_CACHE_DIR" },
-    pnpm: { install: "pnpm install", cache: "npm_config_store_dir" },
+    // `outside` is for Node's way of starting a program, `script` for the sandbox's shell.
+    bun: { outside: [process.execPath, "install"], script: `"${process.execPath}" install`, cache: "BUN_INSTALL_CACHE_DIR" },
+    pnpm: { outside: ["cmd.exe", "/c", "pnpm install"], script: "pnpm install", cache: "npm_config_store_dir" },
   }
 
   function project(folder: string) {
@@ -138,11 +139,11 @@ describe.skipIf(!onWindows)("package caches", () => {
         const { root, project: folder } = fixture()
         const installed = project(folder)
         const cache = path.join(root, "shared-cache")
-        const install = Bun.spawnSync(["cmd.exe", "/c", manager.install], {
+        const install = Bun.spawnSync(manager.outside, {
           cwd: folder,
           env: { ...process.env, [manager.cache]: cache, pnpm_config_store_dir: cache },
         })
-        expect(install.exitCode).toBe(0)
+        expect(`${install.exitCode} ${install.stderr}`).toStartWith("0 ")
         const original = readFileSync(installed, "utf8")
         expect(statSync(installed).nlink).toBeGreaterThan(1)
         const before = cached(cache, original)
@@ -159,7 +160,7 @@ describe.skipIf(!onWindows)("package caches", () => {
       async () => {
         const { root, project: folder } = fixture()
         const installed = project(folder)
-        const install = await sandboxed(folder, root, "cmd.exe", manager.install)
+        const install = await sandboxed(folder, root, "cmd.exe", manager.script)
         expect(`${install.exitCode} ${install.stderr}`).toStartWith("0 ")
         expect(cached(path.join(root, "temporary", "packages", name), readFileSync(installed, "utf8")).length).toBeGreaterThan(0)
       },
