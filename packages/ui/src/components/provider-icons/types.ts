@@ -73,7 +73,6 @@ export const iconNames = [
   "helicone",
   "groq",
   "google",
-  "google-ai-plan",
   "google-vertex",
   "google-vertex-anthropic",
   "gitlab",

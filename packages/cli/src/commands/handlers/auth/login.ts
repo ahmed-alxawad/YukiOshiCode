@@ -21,7 +21,6 @@ import {
 const integrationPriority = new Map([
   ["opencode-go", 0],
   ["opencode", 1],
-  ["google-ai-plan", 2],
   ["openai", 3],
   ["anthropic", 4],
   ["claude-agent", 5],

@@ -294,7 +294,7 @@ test.each([true, false])(
       <DialogIntegration
         integrationID="litellm"
         autoConnect
-        onConnected={(integrationID) => openAfterSignIn(setup.local, setup.dialog, integrationID)}
+        onConnected={(integrationID) => openAfterSignIn(setup.dialog, integrationID)}
       />
     ))
     await renderUntil(setup, () => setup.renderer.currentFocusedEditor instanceof TextareaRenderable)
@@ -376,16 +376,3 @@ const freeCost = {
   cache: { read: 0, write: 0 },
 }
 
-test("selects Gemini Helium at high right after a Google AI plan sign-in", async () => {
-  await using setup = await renderLocal({
-    models: [
-      { ...model("gemini-4-neon", ["low", "high"]), providerID: "google-ai-plan" },
-      { ...model("gemini-4-hydrogen", ["low", "high"]), providerID: "google-ai-plan" },
-      { ...model("gemini-helium", ["low", "high"]), providerID: "google-ai-plan" },
-    ],
-  })
-  openAfterSignIn(setup.local, setup.dialog, "google-ai-plan")
-  expect(setup.local.model.current()).toEqual({ providerID: "google-ai-plan", modelID: "gemini-helium" })
-  expect(setup.local.model.variant.current()).toBe("high")
-  expect(setup.dialog.stack).toHaveLength(0)
-})

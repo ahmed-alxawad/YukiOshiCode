@@ -52,7 +52,6 @@ import {
 const INTEGRATION_PRIORITY: Record<string, number> = {
   opencode: 0,
   "opencode-go": 1,
-  "google-ai-plan": 2,
   openai: 3,
   anthropic: 4,
   "claude-agent": 5,

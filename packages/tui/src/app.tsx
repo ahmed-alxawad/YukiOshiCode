@@ -1076,7 +1076,7 @@ function App() {
         slash: { name: "connect", aliases: ["login", "auth"] },
         run: () => {
           dialog.replace(() => (
-            <DialogIntegration onConnected={(integrationID) => openAfterSignIn(local, dialog, integrationID)} />
+            <DialogIntegration onConnected={(integrationID) => openAfterSignIn(dialog, integrationID)} />
           ))
         },
         category: "Integration",
