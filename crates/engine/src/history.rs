@@ -40,11 +40,22 @@ impl History {
     }
 
     fn add_file(&mut self, change: FileChange) {
-        match self.files.iter_mut().find(|file| file.path == change.path) {
+        let Some(position) = self.files.iter().position(|file| file.path == change.path) else {
+            self.files.push(change);
+            return;
+        };
+        match (self.files[position].kind, change.kind) {
+            // Made and removed again: the job left nothing behind.
+            (ChangeKind::Added, ChangeKind::Deleted) => {
+                self.files.remove(position);
+            }
             // A new file that was edited afterwards is still new.
-            Some(file) if file.kind == ChangeKind::Added && change.kind == ChangeKind::Changed => {}
-            Some(file) => *file = change,
-            None => self.files.push(change),
+            (ChangeKind::Added, ChangeKind::Changed) => {}
+            // It was there before the job, so it changed.
+            (ChangeKind::Deleted, ChangeKind::Added) => {
+                self.files[position].kind = ChangeKind::Changed;
+            }
+            _ => self.files[position] = change,
         }
     }
 
@@ -58,5 +69,38 @@ impl History {
             tokens: info.tokens,
             error: info.error.clone(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn file_event(seq: u64, path: &str, kind: ChangeKind) -> Event {
+        let change = FileChange { path: path.into(), kind };
+        Event {
+            seq,
+            job: "job".into(),
+            time: 0,
+            parent_tool: None,
+            body: EventBody::FileChange(change),
+        }
+    }
+
+    #[test]
+    fn a_file_made_and_removed_in_the_job_is_not_reported() {
+        let mut history = History::default();
+        history.add(file_event(1, "a.txt", ChangeKind::Added));
+        history.add(file_event(2, "a.txt", ChangeKind::Deleted));
+        assert!(history.files.is_empty());
+    }
+
+    #[test]
+    fn a_file_removed_and_made_again_is_reported_as_changed() {
+        let mut history = History::default();
+        history.add(file_event(1, "a.txt", ChangeKind::Deleted));
+        history.add(file_event(2, "a.txt", ChangeKind::Added));
+        assert_eq!(history.files.len(), 1);
+        assert_eq!(history.files[0].kind, ChangeKind::Changed);
     }
 }
