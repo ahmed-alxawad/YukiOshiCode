@@ -29,6 +29,12 @@ use crate::{
 };
 
 const TURN_QUEUE: usize = 16;
+/// Said when a job is refused because the mode that asks cannot be set. It completes "this agent
+/// does not support ...".
+const NO_ASK_MODE: &str = "asking before each command, file change and network access: the agent \
+    does not offer the mode that asks, so it cannot be made to ask";
+const MODE_NOT_CONFIRMED: &str = "asking before each command, file change and network access: the \
+    agent did not confirm the mode that asks";
 const CALL_LIMIT: Duration = Duration::from_secs(60);
 const CLOSE_GRACE_DEFAULT: Duration = Duration::from_secs(5);
 
@@ -148,6 +154,9 @@ impl Core {
                 (id, value)
             }
         };
+        if let Some(mode) = self.host.ask_mode() {
+            self.ask_before_acting(process, &id, &config, mode).await?;
+        }
         process.set_models(wire::models_from_config(
             config.get("configOptions").unwrap_or(&Value::Null),
         ));
@@ -163,6 +172,29 @@ impl Core {
             .clone()
             .or_else(|| wire::current_model(config.get("configOptions").unwrap_or(&Value::Null)));
         self.emit(EventBody::Started { native_session_id: Some(id), model }).await;
+        Ok(())
+    }
+
+    /// Sets the mode that makes the agent ask. The mode must be offered, and the answer must name it
+    /// as current. Otherwise the job fails, because nothing else keeps the agent from acting.
+    async fn ask_before_acting(
+        &self,
+        process: &Arc<Process>,
+        id: &str,
+        offer: &Value,
+        mode: &str,
+    ) -> Result<(), AgentError> {
+        if !wire::offered_modes(offer).iter().any(|offered| offered == mode) {
+            return Err(AgentError::Unsupported(NO_ASK_MODE));
+        }
+        let params = json!({ "sessionId": id, "modeId": mode });
+        let answer = process
+            .call("session/set_mode", params, Some(CALL_LIMIT))
+            .await
+            .map_err(|err| to_agent_error(err, "choosing the mode"))?;
+        if !wire::names_current_mode(&answer, mode) {
+            return Err(AgentError::Unsupported(MODE_NOT_CONFIRMED));
+        }
         Ok(())
     }
 

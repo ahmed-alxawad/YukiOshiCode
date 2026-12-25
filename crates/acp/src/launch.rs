@@ -7,6 +7,11 @@ use yukioshi_agent_protocol::AgentKind;
 /// is refused unless its policy already allows all three (see `adapter.rs`).
 pub const ANTIGRAVITY_ASKS: bool = false;
 
+/// The ACP mode that makes `agy acp` ask before commands, file writes and web reads. In its
+/// settings this is the empty `agentMode`; an omitted mode means auto. The id is not in the docs,
+/// so the session must offer it, or the job fails.
+pub const ANTIGRAVITY_ASK_MODE: &str = "default";
+
 /// How to start one ACP program and how to read its quota.
 #[derive(Debug, Clone)]
 pub struct Launch {
@@ -20,6 +25,8 @@ pub struct Launch {
     /// Whether the program asks before it runs a command, changes a file or uses the network.
     /// When false, a job that does not already allow all three is refused.
     pub asks_before_actions: bool,
+    /// The mode the session is set to, so that the program asks. Used only when it asks.
+    pub ask_mode: Option<&'static str>,
 }
 
 impl Launch {
@@ -32,6 +39,7 @@ impl Launch {
             usage_args: Some(vec!["usage".into()]),
             env_remove,
             asks_before_actions: ANTIGRAVITY_ASKS,
+            ask_mode: Some(ANTIGRAVITY_ASK_MODE),
         }
     }
 
@@ -45,6 +53,7 @@ impl Launch {
             usage_args: None,
             env_remove,
             asks_before_actions: true,
+            ask_mode: None,
         }
     }
 }

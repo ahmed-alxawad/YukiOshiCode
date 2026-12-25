@@ -30,6 +30,11 @@ impl Host {
         self.spawner.clone()
     }
 
+    /// The mode that makes the program ask before it acts. None when the program does not ask.
+    pub(crate) fn ask_mode(&self) -> Option<&'static str> {
+        self.launch.ask_mode.filter(|_| self.launch.asks_before_actions)
+    }
+
     /// The live process. A new one is started and initialised when there is none.
     pub(crate) async fn process(&self, cwd: &Path) -> Result<Arc<Process>, AgentError> {
         let mut slot = self.process.lock().await;

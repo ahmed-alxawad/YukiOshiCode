@@ -6,7 +6,7 @@ mod fake_agent;
 
 use std::{path::Path, path::PathBuf, sync::Arc, time::Duration};
 
-use serde_json::json;
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 use yukioshi_agent_acp::{AcpAdapter, Launch};
 use yukioshi_agent_protocol::{
@@ -140,6 +140,34 @@ fn allow_everything() -> Policy {
         .map(|action| PolicyRule { action, pattern: "*".into(), effect: Effect::Allow })
         .collect();
     Policy { access: Access::Full, network: true, rules }
+}
+
+/// The recorded start, where the session answer offers `offered` modes. When `answered` is given,
+/// a mode change to `default` follows, and the agent answers by naming `answered` as current.
+fn with_modes(records: &[Record], offered: &[&str], answered: Option<&str>) -> Vec<Step> {
+    let mut script = steps(records, "start", "permission");
+    let at = script
+        .iter()
+        .position(
+            |step| matches!(step, Step::Emit(msg) if msg.pointer("/result/sessionId").is_some()),
+        )
+        .expect("the recorded session answer");
+    let modes: Vec<Value> = offered.iter().map(|id| json!({ "id": id, "name": id })).collect();
+    if let Step::Emit(msg) = &mut script[at] {
+        msg["result"]["modes"] = json!({ "availableModes": modes, "currentModeId": offered[0] });
+    }
+    if let Some(answered) = answered {
+        let session = recorded_session_id(records);
+        let request = json!({
+            "jsonrpc": "2.0", "id": 900, "method": "session/set_mode",
+            "params": { "sessionId": session, "modeId": "default" }
+        });
+        script.insert(at + 1, Step::Expect { msg: request, strict: false });
+        let answer =
+            json!({ "jsonrpc": "2.0", "id": 900, "result": { "currentModeId": answered } });
+        script.insert(at + 2, Step::Emit(answer));
+    }
+    script
 }
 
 /// The recorded turns, with the usage of each prompt answer set to the given numbers.
@@ -580,9 +608,54 @@ async fn a_policy_that_leaves_one_action_to_rules_is_refused() {
 }
 
 #[tokio::test]
+async fn antigravity_sets_the_ask_mode_when_it_is_known_to_ask() {
+    let setup = setup();
+    let script = with_modes(&setup.records, &["auto", "default"], Some("default"));
+    let (adapter, spawner) = antigravity(true, vec![script]);
+    let (tx, mut rx) = mpsc::channel(64);
+    let _session = adapter.open(spec(&setup.root, Policy::default()), tx).await.expect("open");
+    assert!(matches!(next(&mut rx).await, EventBody::Started { .. }));
+    assert_eq!(spawner.scripts_left(), 0);
+    assert_script_kept(&spawner);
+}
+
+#[tokio::test]
+async fn an_ask_mode_the_session_does_not_offer_refuses_the_job() {
+    let setup = setup();
+    let script = with_modes(&setup.records, &["auto"], None);
+    let (adapter, _spawner) = antigravity(true, vec![script]);
+    let (tx, _rx) = mpsc::channel(4);
+    let error = adapter.open(spec(&setup.root, Policy::default()), tx).await.err();
+    assert!(matches!(error, Some(AgentError::Unsupported(why)) if why.contains("does not offer")));
+}
+
+#[tokio::test]
+async fn an_ask_mode_the_answer_does_not_confirm_refuses_the_job() {
+    let setup = setup();
+    let script = with_modes(&setup.records, &["auto", "default"], Some("auto"));
+    let (adapter, spawner) = antigravity(true, vec![script]);
+    let (tx, _rx) = mpsc::channel(4);
+    let error = adapter.open(spec(&setup.root, Policy::default()), tx).await.err();
+    assert!(matches!(error, Some(AgentError::Unsupported(why)) if why.contains("did not confirm")));
+    assert_script_kept(&spawner);
+}
+
+#[tokio::test]
+async fn no_mode_is_set_while_the_program_is_not_known_to_ask() {
+    let setup = setup();
+    let script = with_modes(&setup.records, &["auto", "default"], None);
+    let (adapter, spawner) = antigravity(false, vec![script]);
+    let (tx, mut rx) = mpsc::channel(64);
+    let _session = adapter.open(spec(&setup.root, allow_everything()), tx).await.expect("open");
+    assert!(matches!(next(&mut rx).await, EventBody::Started { .. }));
+    assert_script_kept(&spawner);
+}
+
+#[tokio::test]
 async fn antigravity_starts_without_full_access_once_it_is_known_to_ask() {
     let setup = setup();
-    let (adapter, spawner) = antigravity(true, vec![steps(&setup.records, "start", "permission")]);
+    let script = with_modes(&setup.records, &["auto", "default"], Some("default"));
+    let (adapter, spawner) = antigravity(true, vec![script]);
     let (tx, mut rx) = mpsc::channel(64);
     let _session = adapter.open(spec(&setup.root, Policy::default()), tx).await.expect("open");
     assert!(matches!(next(&mut rx).await, EventBody::Started { .. }));

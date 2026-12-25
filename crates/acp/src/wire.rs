@@ -76,6 +76,23 @@ fn collect_models(options: Option<&Value>, models: &mut Vec<ModelInfo>) {
 }
 
 /// The model the agent uses now, from the `model` config option.
+/// The ids of the modes that a session answer offers.
+pub fn offered_modes(result: &Value) -> Vec<String> {
+    result
+        .pointer("/modes/availableModes")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|mode| mode.get("id").and_then(Value::as_str))
+        .map(str::to_string)
+        .collect()
+}
+
+/// Whether an answer names the mode as the current one.
+pub fn names_current_mode(result: &Value, mode: &str) -> bool {
+    result.get("currentModeId").and_then(Value::as_str) == Some(mode)
+}
+
 pub fn current_model(config_options: &Value) -> Option<String> {
     config_options
         .as_array()?

@@ -55,8 +55,15 @@
 - `Launch::asks_before_actions` is false for Antigravity, through `ANTIGRAVITY_ASKS` in `launch.rs`.
   While it is false, a job is refused unless its policy has full access, network on, and an
   allow-everything rule (`*`, and no other rule) for commands, edits and network.
-- Setting `ANTIGRAVITY_ASKS` to true is the only change needed once the real run has shown that
-  `agy acp` sends `session/request_permission` before each command, file change and network access.
+- When `ANTIGRAVITY_ASKS` is true, the session is set to `ANTIGRAVITY_ASK_MODE` (`default`) with
+  `session/set_mode`. The session answer must offer that id in `modes.availableModes`, and the
+  answer to `session/set_mode` must name it in `currentModeId`. Otherwise the job fails. Both
+  shapes are not verified: ACP answers `set_mode` with an empty object in the standard, so the real
+  run must show what `agy acp` sends, and the check changes to `current_mode_update` if needed.
+- Setting `ANTIGRAVITY_ASKS` to true is the switch once the real run has shown that `agy acp` sends
+  `session/request_permission` before each command, file change and network access.
+- Not used: `--mode`, `--settings` and `--dangerously-skip-permissions` are not flags of `agy acp`
+  (`agy acp --help`), and the settings file of the user is never changed.
 
 ## Still to record with the real Antigravity (`agy acp`)
 
