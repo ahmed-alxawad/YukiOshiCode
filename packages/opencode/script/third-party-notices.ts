@@ -89,6 +89,27 @@ for (const e of entries) {
   if (e.text) out.push(`Licence text (${e.file}):`, "", "``````text", e.text, "``````", "")
   else out.push("licence file not found", "")
 }
+// Not an npm package: the Windows archives carry a helper program built from crates/windows-sandbox.
+const crate = (name: string) => fs.readFileSync(path.join(repoRoot, "crates/windows-sandbox", name), "utf8").trim()
+out.push(
+  "## OpenAI Codex (in yukioshi-sandbox-windows.exe, Windows only)",
+  "",
+  "- Licence: Apache-2.0",
+  "- Repository: https://github.com/openai/codex",
+  "",
+  "Notice:",
+  "",
+  "``````text",
+  crate("NOTICE"),
+  "``````",
+  "",
+  "Licence text (LICENSE):",
+  "",
+  "``````text",
+  crate("LICENSE"),
+  "``````",
+  "",
+)
 fs.writeFileSync(outFile, out.join("\n"))
 
 const counts = new Map<string, number>()

@@ -431,6 +431,20 @@ install_candidate() {
     fi
 }
 
+# The Windows sandbox helper and its licence files. A running one can be renamed, not overwritten.
+install_sandbox_helper() {
+    local helper
+    for helper in "$1"/yukioshi-sandbox-windows.*; do
+        [ -f "$helper" ] || continue
+        local destination="${INSTALL_DIR}/${helper##*/}"
+        if [ -e "$destination" ]; then
+            rm -f "$destination.old"
+            mv "$destination" "$destination.old"
+        fi
+        cp "$helper" "$destination"
+    done
+}
+
 install_tmp_dir=""
 cleanup_install_tmp() {
     if [ -n "$install_tmp_dir" ]; then
@@ -483,6 +497,7 @@ download_and_install() {
     fi
 
     install_candidate "$extracted_binary"
+    install_sandbox_helper "$tmp_dir"
     cleanup_install_tmp
     install_tmp_dir=""
     trap - EXIT

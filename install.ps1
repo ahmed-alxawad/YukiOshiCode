@@ -238,6 +238,16 @@ try {
     }
 
     Copy-Item -Path $exeSource.FullName -Destination $destPath -Force
+
+    # The sandbox helper and its licence files. One that is running can be renamed, not overwritten.
+    foreach ($helper in Get-ChildItem -Path $extractedDir -Filter "yukioshi-sandbox-windows.*" -Recurse) {
+        $helperPath = Join-Path $targetFolder $helper.Name
+        if (Test-Path -Path $helperPath) {
+            Remove-Item -Path "$helperPath.old" -Force -ErrorAction SilentlyContinue
+            Move-Item -Path $helperPath -Destination "$helperPath.old" -Force
+        }
+        Copy-Item -Path $helper.FullName -Destination $helperPath -Force
+    }
 } finally {
     Remove-Item -Recurse -Force -Path $tempDir -ErrorAction SilentlyContinue
 }

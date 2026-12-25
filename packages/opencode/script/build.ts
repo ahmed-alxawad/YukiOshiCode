@@ -253,6 +253,22 @@ for (const item of targets) {
   binaries[name] = Script.version
 }
 
+// Windows builds take the sandbox helper along, which the release builds on Windows beforehand. A
+// local build may do without: commands then ask for permission, as they do without a sandbox.
+for (const key of Object.keys(binaries).filter((key) => key.includes("windows"))) {
+  const arch = key.includes("arm64") ? "arm64" : "x64"
+  const helper = path.join(dir, "sandbox-helper", arch, "yukioshi-sandbox-windows.exe")
+  if (!fs.existsSync(helper)) {
+    if (Script.release) throw new Error(`the Windows sandbox helper is missing: ${helper}`)
+    console.log(`no Windows sandbox helper at ${helper}; building without it`)
+    continue
+  }
+  const bin = `dist/${key}/bin`
+  fs.copyFileSync(helper, `${bin}/yukioshi-sandbox-windows.exe`)
+  for (const file of ["LICENSE", "NOTICE"])
+    fs.copyFileSync(path.join(dir, "../../crates/windows-sandbox", file), `${bin}/yukioshi-sandbox-windows.${file}`)
+}
+
 // Every build stages the licence files next to the binary; the release archives are made from that folder.
 const rootDir = path.resolve(dir, "../..")
 for (const key of Object.keys(binaries)) {

@@ -243,6 +243,33 @@ function fakeRelease(dir: string, asset: string, release: Release) {
 
 const unix = process.platform !== "win32"
 
+describe("the Windows sandbox helper beside the binary", () => {
+  test("comes with the update, and the one in use is moved aside", async () => {
+    await using tmp = await tmpdir()
+    const dir = tmp.path
+    const from = path.join(dir, "archive")
+    const to = path.join(dir, "bin")
+    await fs.promises.mkdir(from)
+    await fs.promises.mkdir(to)
+    const names = ["yukioshi-sandbox-windows.exe", "yukioshi-sandbox-windows.LICENSE", "yukioshi-sandbox-windows.NOTICE"]
+    for (const name of names) await fs.promises.writeFile(path.join(from, name), `new ${name}`)
+    await fs.promises.writeFile(path.join(to, names[0]!), "old")
+
+    await AutoUpdate.installSandboxHelper(from, to)
+
+    for (const name of names) expect(await fs.promises.readFile(path.join(to, name), "utf8")).toBe(`new ${name}`)
+    expect(await fs.promises.readFile(path.join(to, `${names[0]}.old`), "utf8")).toBe("old")
+  })
+
+  test("an archive without the helper leaves the installed one", async () => {
+    await using tmp = await tmpdir()
+    const dir = tmp.path
+    await fs.promises.writeFile(path.join(dir, "yukioshi-sandbox-windows.exe"), "old")
+    await AutoUpdate.installSandboxHelper(path.join(dir, "nothing"), dir)
+    expect(await fs.promises.readFile(path.join(dir, "yukioshi-sandbox-windows.exe"), "utf8")).toBe("old")
+  })
+})
+
 describe.skipIf(!unix)("installRelease", () => {
   const asset = "yukioshi-linux-x64.tar.gz"
 

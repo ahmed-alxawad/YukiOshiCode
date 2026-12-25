@@ -153,6 +153,12 @@ function copyBinary(source, target) {
     fs.copyFileSync(source, target)
   }
   fs.chmodSync(target, 0o755)
+  // Windows packages also carry the sandbox helper, which is looked for beside the binary.
+  for (const kind of ["exe", "LICENSE", "NOTICE"]) {
+    const name = `yukioshi-sandbox-windows.${kind}`
+    const helper = path.join(path.dirname(source), name)
+    if (fs.existsSync(helper)) fs.copyFileSync(helper, path.join(path.dirname(target), name))
+  }
 }
 
 function verifyBinary() {

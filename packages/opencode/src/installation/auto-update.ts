@@ -463,6 +463,31 @@ export async function swapBinary(input: {
   }
 }
 
+const SANDBOX_HELPER_FILES = ["exe", "LICENSE", "NOTICE"].map((kind) => `yukioshi-sandbox-windows.${kind}`)
+
+/**
+ * Takes the Windows sandbox helper and its licence files from an unpacked release. A running helper
+ * cannot be overwritten on Windows, only renamed.
+ */
+export async function installSandboxHelper(from: string, to: string, ops: Partial<SwapOps> = {}) {
+  const { rm, rename, copyFile } = { ...realOps, ...ops }
+  for (const name of SANDBOX_HELPER_FILES) {
+    const source = path.join(from, name)
+    if (!fs.existsSync(source)) continue
+    const target = path.join(to, name)
+    let old = `${target}.old`
+    await rm(old).catch(() => {
+      old = `${target}.old.${process.pid}`
+    })
+    const present = fs.existsSync(target)
+    if (present) await rename(target, old)
+    await copyFile(source, target).catch(async (error: unknown) => {
+      if (present) await rename(old, target)
+      throw error
+    })
+  }
+}
+
 /**
  * Downloads release `version`, verifies it against SHA256SUMS, checks that the new binary starts and
  * reports `version`, then replaces `execPath` with it and keeps the previous binary as `<execPath>.old`.
@@ -563,6 +588,11 @@ export async function installRelease(input: {
     // A binary installed by an earlier update that has not run since is not a known-good fallback.
     const keepBackup = readUnverified(input.workDir, input.execPath) !== undefined && fs.existsSync(`${input.execPath}.old`)
     await swapBinary({ execPath: input.execPath, staged, windows, keepBackup, ops: input.ops })
+    // The update stands without it: commands then ask for permission, as they do without a sandbox.
+    if (windows)
+      await installSandboxHelper(extractDir, binDir, input.ops).catch((error: unknown) =>
+        input.warn?.(`could not update the Windows sandbox helper: ${message(error)}; reinstall YukiOshi Code`),
+      )
     await fsp
       .writeFile(unverifiedFile(input.workDir), JSON.stringify({ execPath: input.execPath, version: input.version }))
       .catch(() => {})
