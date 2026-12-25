@@ -39,6 +39,8 @@ const PROBE_KEEP: Millis = 60 * 60_000;
 /// How long planning waits for a usage number, since the caller of `job.start` waits too.
 const PLAN_WAIT: Duration = Duration::from_secs(3);
 const USAGE_AGE: Millis = 5 * 60_000;
+/// How long a usage check may take in the background or for `usage.get`.
+const USAGE_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// What the engine is made of.
 pub struct Parts {
@@ -64,11 +66,15 @@ pub trait InTerminal: Send + Sync {
     async fn holds(&self, session: &str) -> Result<bool, RpcError>;
 }
 
+type UsageOutcome = Option<Result<UsageReport, String>>;
+type UsageWatch = watch::Receiver<UsageOutcome>;
+
 /// What was last heard about the agents.
 #[derive(Default)]
 pub struct Known {
     agents: Mutex<Option<(Millis, Vec<AgentInfo>)>>,
     usage: Mutex<HashMap<AgentKind, UsageReport>>,
+    in_flight_usage: Mutex<HashMap<AgentKind, UsageWatch>>,
 }
 
 impl Parts {
@@ -133,7 +139,7 @@ impl Engine {
         tokio::spawn(async move {
             first.agents(0).await;
             // A missing number is not an error: planning asks again.
-            let _ = first.usage(None, true, limits::PROBE_TIMEOUT).await;
+            let _ = first.usage(None, true, USAGE_TIMEOUT).await;
         });
         let engine = Arc::downgrade(self);
         tokio::spawn(async move {
@@ -225,31 +231,36 @@ impl Engine {
                 let kind = adapter.kind();
                 let cached = self.parts.known.usage.lock().ok().and_then(|u| u.get(&kind).cloned());
                 let known = cached.clone().filter(|report| !fresh && recent(report));
-                let adapter = adapter.clone();
-                let read = tokio::spawn(async move {
-                    match known {
-                        Some(report) => Ok(report),
-                        None => tokio::time::timeout(wait, adapter.usage())
-                            .await
-                            .unwrap_or(Err(AgentError::Timeout(wait))),
+                let read = match known {
+                    Some(report) => tokio::spawn(async move { Ok(report) }),
+                    None => {
+                        let mut rx = self.start_or_join_usage(adapter);
+                        tokio::spawn(async move {
+                            match tokio::time::timeout(wait, rx.wait_for(Option::is_some)).await {
+                                Ok(Ok(outcome)) => match outcome.as_ref() {
+                                    Some(Ok(report)) => Ok(report.clone()),
+                                    Some(Err(reason)) => Err(reason.clone()),
+                                    None => Err("usage check ended without a result".to_string()),
+                                },
+                                Ok(Err(_)) => Err("usage check stopped".to_string()),
+                                Err(_) => Err(AgentError::Timeout(wait).to_string()),
+                            }
+                        })
                     }
-                });
+                };
                 (kind, cached, read)
             })
             .collect();
         let mut reports = Vec::new();
         for (kind, cached, read) in reads {
             match read.await {
-                Ok(Ok(report)) => {
-                    self.parts.remember_usage(report.clone());
-                    reports.push(report);
-                }
-                Ok(Err(error)) if only.is_some() => {
-                    return Err(RpcError::new(RpcError::INTERNAL, error.to_string()));
+                Ok(Ok(report)) => reports.push(report),
+                Ok(Err(reason)) if only.is_some() => {
+                    return Err(RpcError::new(RpcError::INTERNAL, reason));
                 }
                 // An old number says more than none. Its age is in the report.
-                Ok(Err(error)) => {
-                    reports.push(cached.unwrap_or_else(|| unread(kind, now, error.to_string())));
+                Ok(Err(reason)) => {
+                    reports.push(cached.unwrap_or_else(|| unread(kind, now, reason)));
                 }
                 Err(stopped) => {
                     reports.push(cached.unwrap_or_else(|| unread(kind, now, stopped.to_string())));
@@ -257,6 +268,41 @@ impl Engine {
             }
         }
         Ok(reports)
+    }
+
+    fn start_or_join_usage(&self, adapter: &Arc<dyn Adapter>) -> UsageWatch {
+        let kind = adapter.kind();
+        let mut in_flight = self
+            .parts
+            .known
+            .in_flight_usage
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(rx) = in_flight.get(&kind) {
+            return rx.clone();
+        }
+        let (tx, rx) = watch::channel(None);
+        in_flight.insert(kind, rx.clone());
+        let parts = self.parts.clone();
+        let adapter = adapter.clone();
+        tokio::spawn(async move {
+            let outcome = match tokio::time::timeout(USAGE_TIMEOUT, adapter.usage()).await {
+                Ok(Ok(report)) => {
+                    parts.remember_usage(report.clone());
+                    Ok(report)
+                }
+                Ok(Err(error)) => Err(error.to_string()),
+                Err(_) => Err(AgentError::Timeout(USAGE_TIMEOUT).to_string()),
+            };
+            parts
+                .known
+                .in_flight_usage
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .remove(&kind);
+            let _ = tx.send(Some(outcome));
+        });
+        rx
     }
 
     async fn plan(&self, request: &PlanRequest) -> Result<Plan, RpcError> {
@@ -510,9 +556,7 @@ impl Handler for Engine {
             }
             "usage.get" => {
                 let p: params::Usage = params::read(params)?;
-                params::value(
-                    self.usage(params::named(p.agent), p.fresh, limits::PROBE_TIMEOUT).await?,
-                )?
+                params::value(self.usage(params::named(p.agent), p.fresh, USAGE_TIMEOUT).await?)?
             }
             "plan.preview" => params::value(self.plan(&params::read(params)?).await?)?,
             "events.subscribe" => {
@@ -529,5 +573,16 @@ impl Handler for Engine {
             _ => return Err(params::unknown(method)),
         };
         Ok(Reply::Value(value))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn usage_timeout_is_thirty_seconds_while_plan_wait_stays_three() {
+        assert_eq!(USAGE_TIMEOUT, Duration::from_secs(30));
+        assert_eq!(PLAN_WAIT, Duration::from_secs(3));
     }
 }
