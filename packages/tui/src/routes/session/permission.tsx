@@ -268,6 +268,20 @@ export function PermissionPrompt(props: { request: PermissionRequest; directory?
               }
             }
 
+            if (permission === "unsandboxed") {
+              const meta = props.request.metadata ?? {}
+              return {
+                icon: "!",
+                title: "Run outside the sandbox",
+                body: (
+                  <box paddingLeft={1}>
+                    <text fg={theme.text}>{"$ " + String(meta.command ?? "")}</text>
+                    <text fg={theme.textMuted}>{"Reason: " + String(meta.reason ?? "")}</text>
+                  </box>
+                ),
+              }
+            }
+
             if (permission === "bash") {
               const command = typeof data.command === "string" ? data.command : ""
               return {

@@ -97,6 +97,15 @@ export function permissionInfo(request: PermissionRequest): PermissionInfo {
     return info
   }
 
+  if (request.permission === "unsandboxed") {
+    const metadata = dict(request.metadata)
+    return {
+      icon: "!",
+      title: "Run outside the sandbox",
+      lines: [`$ ${String(metadata.command ?? "")}`, `Reason: ${String(metadata.reason ?? "")}`],
+    }
+  }
+
   if (request.permission === "external_directory") {
     const meta = dict(request.metadata)
     const raw = text(meta.parentDir) || text(meta.filepath) || pats[0] || ""
