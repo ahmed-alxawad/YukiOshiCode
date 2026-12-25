@@ -14,10 +14,16 @@ use yukioshi_agent_protocol::{ExitInfo, ProcessId};
 
 use super::TREE_GRACE;
 #[cfg(target_os = "linux")]
-use super::linux::marked_pids;
+use super::linux::{Held, carries_mark, marked_pids, started_at};
 #[cfg(target_os = "macos")]
-use super::macos::marked_pids;
+use super::macos::{Held, carries_mark, marked_pids, started_at};
 use crate::registry::{Live, enroll};
+
+/// A process that carried a mark when it was scanned, and its start time then.
+pub(super) struct Marked {
+    pub(super) pid: i32,
+    pub(super) started: u64,
+}
 
 /// What the membership check reads from a group: its leader, and whether it may still be
 /// signalled. It lives as long as the group, so a registry entry ends with the group.
@@ -72,9 +78,8 @@ impl Group {
             }
         }
         // Processes that left the group still carry the mark, so they are ended too.
-        for pid in marked_pids(&[self.token.as_str()]) {
-            signal_pid(pid, signal);
-        }
+        let token = [self.token.as_str()];
+        signal_all(&marked_pids(&token), &token, signal);
     }
 }
 
@@ -129,18 +134,61 @@ pub(crate) fn exit_info(status: &ExitStatus) -> ExitInfo {
 /// Ends the marked processes of leftover trees: SIGTERM, one grace period for all of them, then
 /// SIGKILL.
 pub(crate) fn end_marked(tokens: &[&str]) {
-    signal_all(&marked_pids(tokens), libc::SIGTERM);
+    signal_all(&marked_pids(tokens), tokens, libc::SIGTERM);
     std::thread::sleep(TREE_GRACE);
-    signal_all(&marked_pids(tokens), libc::SIGKILL);
+    signal_all(&marked_pids(tokens), tokens, libc::SIGKILL);
 }
 
-fn signal_all(pids: &[i32], signal: i32) {
-    for &pid in pids {
-        signal_pid(pid, signal);
+fn signal_all(marked: &[Marked], tokens: &[&str], signal: i32) {
+    for process in marked {
+        signal_marked(process, tokens, signal);
     }
+}
+
+/// Signals a marked process only if it is still the one that was scanned and still carries one of
+/// `tokens`. The hold comes first: with a pidfd the id then cannot be reused before the signal.
+fn signal_marked(process: &Marked, tokens: &[&str], signal: i32) {
+    let Some(held) = Held::open(process.pid) else { return };
+    if started_at(process.pid) != Some(process.started) || !carries_mark(process.pid, tokens) {
+        return;
+    }
+    held.send(signal);
 }
 
 /// A process that already ended makes kill fail, which is the normal case here.
 fn signal_pid(pid: i32, signal: i32) {
     let _ = unsafe { libc::kill(pid, signal) };
+}
+
+#[cfg(test)]
+mod tests {
+    use std::os::unix::process::ExitStatusExt;
+    use std::process::Command;
+
+    use yukioshi_agent_protocol::AGENT_MARK_ENV;
+
+    use super::*;
+
+    #[test]
+    fn a_marked_process_with_another_start_time_is_not_signalled() {
+        let token = "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a";
+        let mut child =
+            Command::new("sleep").arg("600").env(AGENT_MARK_ENV, token).spawn().unwrap();
+        let pid = i32::try_from(child.id()).unwrap();
+        let scanned = marked_pids(&[token])
+            .into_iter()
+            .find(|process| process.pid == pid)
+            .expect("the marked process is found");
+        // The same id, as if it had been reused: its start time is not the one that was scanned.
+        let reused = Marked { pid, started: scanned.started + 1 };
+
+        signal_marked(&reused, &[token], libc::SIGKILL);
+
+        assert!(
+            child.try_wait().unwrap().is_none(),
+            "a process with another start time was signalled"
+        );
+        signal_marked(&scanned, &[token], libc::SIGKILL);
+        assert_eq!(child.wait().unwrap().signal(), Some(libc::SIGKILL));
+    }
 }
