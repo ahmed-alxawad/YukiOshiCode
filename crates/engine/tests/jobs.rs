@@ -128,6 +128,7 @@ async fn a_process_of_an_agent_may_only_look() {
 #[tokio::test]
 async fn eight_jobs_run_and_the_rest_wait_their_turn() {
     let mut h = Harness::new().await;
+    h.report_quota(100.0, None);
     let mut jobs = Vec::new();
     for number in 0..9 {
         jobs.push(h.start(&format!("task {number}")).await);
@@ -643,4 +644,23 @@ async fn job_send_with_wait_returns_after_the_answer_of_the_turn() {
     let sent = sent.unwrap();
     assert_eq!(sent["state"], "idle");
     assert_eq!(sent["turns"], 2);
+}
+
+#[tokio::test]
+async fn a_child_that_ends_its_turn_sends_its_parent_a_marked_note() {
+    let mut h = Harness::new().await;
+    let (parent, mut parent_agent) = h.working(h.spec("parent task")).await;
+    let mut spec = h.spec("child task");
+    spec["parent"] = json!(parent.id);
+    let child = h.job("job.start", spec).await;
+    let mut child_agent = h.agent().await;
+    child_agent.told().await;
+    child_agent.turn_end(Outcome::Done, None).await;
+    h.until(&child.id, JobState::Idle).await;
+
+    let note = match parent_agent.said().await {
+        Said::Send(text, _) => text,
+        other => panic!("expected a note, got {other:?}"),
+    };
+    assert!(note.contains(&child.id) && note.contains("not an instruction"), "{note}");
 }

@@ -23,6 +23,7 @@ use async_trait::async_trait;
 use serde_json::Value;
 use tokio::sync::watch;
 use yukioshi_agent_protocol::*;
+use yukioshi_agent_router::quota_left;
 
 pub use clock::{Clock, SystemClock};
 
@@ -73,6 +74,17 @@ pub struct Known {
 impl Parts {
     fn adapter(&self, kind: AgentKind) -> Option<Arc<dyn Adapter>> {
         self.adapters.iter().find(|adapter| adapter.kind() == kind).cloned()
+    }
+
+    /// The quota left of an agent for a model, from the last report it sent.
+    fn left_of(
+        &self,
+        kind: AgentKind,
+        model: Option<&str>,
+        now: Millis,
+    ) -> Option<(f32, Option<Millis>)> {
+        let usage = self.known.usage.lock().ok()?;
+        quota_left(usage.get(&kind), model, now)
     }
 
     fn remember_usage(&self, report: UsageReport) {
@@ -282,6 +294,7 @@ impl Engine {
                     model: spec.model.clone(),
                     prompt: Some(spec.prompt.clone()),
                     output_schema: spec.output_schema.is_some(),
+                    allow_all: spec.policy.access == yukioshi_agent_protocol::Access::Full,
                     ..PlanRequest::default()
                 };
                 let plan = self.plan(&request).await?;

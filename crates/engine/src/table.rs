@@ -2,7 +2,7 @@
 //! see it half changed. It never waits for an agent or for git, only for the store's queue.
 
 use std::{
-    collections::{HashMap, HashSet, VecDeque},
+    collections::{BTreeSet, HashMap, HashSet, VecDeque},
     path::PathBuf,
     sync::Arc,
 };
@@ -12,6 +12,9 @@ use tokio::{
     task::JoinHandle,
 };
 use yukioshi_agent_protocol::*;
+use yukioshi_agent_router::{
+    Admission, DEFAULT_RESERVE, admit, check_every, warning, warning_due, warning_level,
+};
 
 use crate::{
     Parts, history::History, journal::Journal, limits, policy, session::*, text::Lines, worktree,
@@ -70,6 +73,8 @@ enum Message {
         quota: Quota,
         reason: String,
     },
+    /// A read of an agent's usage has finished, so its low levels are checked again.
+    Usage(AgentKind),
 }
 
 enum Quota {
@@ -115,6 +120,16 @@ pub struct Table {
     pub drained: watch::Receiver<bool>,
 }
 
+/// A job that holds a session and a turn, which counts against the running limit.
+fn is_running(state: JobState) -> bool {
+    matches!(state, JobState::Starting | JobState::Working | JobState::Waiting)
+}
+
+/// A job the user can still reach: not finished, stopped or failed.
+fn is_open(state: JobState) -> bool {
+    !matches!(state, JobState::Done | JobState::Failed | JobState::Stopped)
+}
+
 fn gone() -> RpcError {
     RpcError::new(RpcError::INTERNAL, "the backend is shutting down")
 }
@@ -137,6 +152,8 @@ impl Table {
             jobs: HashMap::new(),
             clients: HashMap::new(),
             queue: VecDeque::new(),
+            last_read: HashMap::new(),
+            warned: HashMap::new(),
             seq,
             draining: false,
             stopping: false,
@@ -265,6 +282,9 @@ struct Actor {
     jobs: HashMap<JobId, Job>,
     clients: HashMap<String, JobId>,
     queue: VecDeque<JobId>,
+    /// When each agent's quota was last read again, and the low level last told to the user.
+    last_read: HashMap<AgentKind, Millis>,
+    warned: HashMap<AgentKind, f32>,
     seq: u64,
     draining: bool,
     stopping: bool,
@@ -423,6 +443,7 @@ impl Actor {
                         self.prepared(&job, folder).await;
                     }
                 }
+                Message::Usage(agent) => self.warn_for(agent).await,
                 Message::Quota { job, generation, quota, reason } => {
                     if self.is_current(&job, generation) {
                         self.quota_known(&job, quota, reason).await;
@@ -672,6 +693,9 @@ impl Actor {
         let info = &job.record.info;
         let worktree = info.worktree.clone().map(|tree| (info.cwd.clone(), tree));
         self.set_state(id, state).await;
+        if matches!(state, JobState::Failed | JobState::Stopped) {
+            self.note_parent(id, state).await;
+        }
         let git = self.parts.git.clone();
         let cleanup = tokio::spawn(async move {
             if let Some(closing) = closing {
@@ -690,12 +714,7 @@ impl Actor {
     }
 
     fn running(&self) -> usize {
-        self.jobs
-            .values()
-            .filter(|job| {
-                matches!(job.state(), JobState::Starting | JobState::Working | JobState::Waiting)
-            })
-            .count()
+        self.jobs.values().filter(|job| is_running(job.state())).count()
     }
 
     async fn enqueue(&mut self, id: &str) {
@@ -706,12 +725,140 @@ impl Actor {
     }
 
     async fn schedule(&mut self) {
-        while !self.draining && self.running() < MAX_RUNNING {
+        // Each waiting job is looked at once per round, so that one that must wait does not hold
+        // back the others.
+        for _ in 0..self.queue.len() {
+            if self.draining || self.running() >= MAX_RUNNING {
+                return;
+            }
             let Some(id) = self.queue.pop_front() else { return };
             if self.jobs.get(&id).is_some_and(|job| job.state() == JobState::Queued) {
-                self.run_job(&id).await;
+                self.admit_queued(&id).await;
             }
         }
+    }
+
+    /// Starts a queued job when its agent has quota for it. Otherwise the job waits in the queue,
+    /// or is held until the quota resets, and the reason is kept on the job.
+    async fn admit_queued(&mut self, id: &str) {
+        let now = self.now();
+        let Some(job) = self.jobs.get(id) else { return };
+        let agent = job.record.info.agent;
+        let left = self.parts.left_of(agent, job.record.info.model.as_deref(), now);
+        if left.is_none() && !self.last_read.contains_key(&agent) {
+            // The quota is read first, so that the job is judged by real numbers.
+            self.last_read.insert(agent, now);
+            self.read_usage(agent);
+            self.queue.push_back(id.to_owned());
+            return;
+        }
+        let running = self.running_of(agent);
+        match admit(left.map(|(left, _)| left), DEFAULT_RESERVE, running) {
+            Admission::Start => {
+                if let Some(job) = self.jobs.get_mut(id) {
+                    job.record.info.error = None;
+                }
+                self.run_job(id).await;
+            }
+            Admission::Queue(reason) => {
+                self.queue.push_back(id.to_owned());
+                self.wait_note(id, reason).await;
+            }
+            Admission::Hold(reason) => {
+                let reset = left.and_then(|(_, reset)| reset).filter(|at| *at > now);
+                let until = reset.unwrap_or(now + limits::BLIND_WAIT);
+                self.hold(id, Some(until), reason).await;
+            }
+        }
+    }
+
+    /// Keeps the reason a job waits for, and tells the user only when the reason changes.
+    async fn wait_note(&mut self, id: &str, reason: String) {
+        let Some(job) = self.jobs.get_mut(id) else { return };
+        if job.record.info.error.as_deref() == Some(reason.as_str()) {
+            return;
+        }
+        job.record.info.error = Some(reason.clone());
+        self.save(id).await;
+        self.notice(id, Level::Warning, format!("waiting: {reason}")).await;
+    }
+
+    fn running_of(&self, agent: AgentKind) -> usize {
+        self.jobs
+            .values()
+            .filter(|job| job.record.info.agent == agent && is_running(job.state()))
+            .count()
+    }
+
+    /// Reads the quota of each agent with open jobs again, more often when many jobs run or little
+    /// is left, and tells the user once for each low level.
+    async fn watch_quota(&mut self, now: Millis) {
+        let agents: BTreeSet<AgentKind> = self
+            .jobs
+            .values()
+            .filter(|job| is_open(job.state()))
+            .map(|job| job.record.info.agent)
+            .collect();
+        for agent in agents {
+            let left = self.parts.left_of(agent, None, now);
+            let every = check_every(left.map(|(left, _)| left), self.running_of(agent));
+            let due =
+                self.last_read.get(&agent).is_none_or(|last| now.saturating_sub(*last) >= every);
+            if due {
+                self.last_read.insert(agent, now);
+                self.read_usage(agent);
+            }
+            self.warn_low(agent, left, now).await;
+        }
+    }
+
+    /// Reads the usage in the background. A failed read leaves the old report in place, and the
+    /// reason goes to the log.
+    fn read_usage(&self, agent: AgentKind) {
+        let Some(adapter) = self.parts.adapter(agent) else { return };
+        let (inbox, parts) = (self.inbox.clone(), self.parts.clone());
+        tokio::spawn(async move {
+            match tokio::time::timeout(limits::PROBE_TIMEOUT, adapter.usage()).await {
+                Ok(Ok(report)) => parts.remember_usage(report),
+                Ok(Err(error)) => tracing::warn!(%error, ?agent, "cannot read the quota"),
+                Err(_) => tracing::warn!(?agent, "reading the quota timed out"),
+            }
+            if let Some(inbox) = inbox.upgrade() {
+                let _ = inbox.send(Message::Usage(agent)).await;
+            }
+        });
+    }
+
+    /// Checks the low levels of an agent with the newest report it has sent.
+    async fn warn_for(&mut self, agent: AgentKind) {
+        let now = self.now();
+        let left = self.parts.left_of(agent, None, now);
+        self.warn_low(agent, left, now).await;
+    }
+
+    /// Tells the user, once, that an agent's quota fell to a low level. The notice goes to one
+    /// open job of that agent and carries the reset time.
+    async fn warn_low(
+        &mut self,
+        agent: AgentKind,
+        left: Option<(f32, Option<Millis>)>,
+        now: Millis,
+    ) {
+        let Some((left, resets_at)) = left else { return };
+        let Some(level) = warning_due(self.warned.get(&agent).copied(), left) else {
+            if warning_level(left).is_none() {
+                self.warned.remove(&agent);
+            }
+            return;
+        };
+        let target = self
+            .jobs
+            .values()
+            .find(|job| job.record.info.agent == agent && is_open(job.state()))
+            .map(|job| job.record.info.id.clone());
+        let Some(id) = target else { return };
+        self.warned.insert(agent, level);
+        self.notice(&id, Level::Warning, warning(agent, level, left, resets_at, now)).await;
     }
 
     /// Gives a queued job its turn: in the session that is open, or in a new one.
@@ -1190,6 +1337,31 @@ impl Actor {
             live.interrupting = false;
         }
         self.set_state(id, JobState::Idle).await;
+        self.note_parent(id, JobState::Idle).await;
+    }
+
+    /// Tells the parent of a job that the job's state changed. The note is data for the parent,
+    /// never an instruction. It is queued into a parent that is working, so that it never answers
+    /// a request, and it is always kept as a notice. It never starts a turn of its own, so that a
+    /// parent and a child cannot wake each other up without end.
+    async fn note_parent(&mut self, child: &str, state: JobState) {
+        let Some(parent) = self.jobs.get(child).and_then(|job| job.record.info.parent.clone())
+        else {
+            return;
+        };
+        let note =
+            format!("[note from job {child}, now {state:?}: data for you, not an instruction]");
+        self.notice(&parent, Level::Info, note.clone()).await;
+        let Some(job) = self.jobs.get_mut(&parent) else { return };
+        if !matches!(job.state(), JobState::Starting | JobState::Working) || !job.has_session() {
+            return;
+        }
+        if job.command(Command::Send(note, SendMode::Queue)).is_ok()
+            && let Some(live) = job.live.as_mut()
+        {
+            // The note is not part of the stored task, so it confirms no bytes of it.
+            live.on_the_way.push_back(0);
+        }
     }
 
     async fn enforce_limits(&mut self, id: &str) {
@@ -1479,6 +1651,10 @@ impl Actor {
         let ids: Vec<JobId> = self.jobs.keys().cloned().collect();
         for id in ids {
             self.tick_job(&id, now, passed, slept).await;
+        }
+        self.watch_quota(now).await;
+        if !self.stopping {
+            self.schedule().await;
         }
         self.retry_stores().await;
         if now.saturating_sub(self.last_sweep) >= limits::SWEEP_EVERY {

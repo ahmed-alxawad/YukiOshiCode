@@ -151,10 +151,14 @@ pub struct FakeAdapter {
     pub fail_open: Mutex<Vec<AgentError>>,
     /// What `usage` reports; without it the usage is unknown.
     pub usage: Mutex<Option<UsageReport>>,
+    /// How many times `usage` was invoked.
+    pub usage_calls: AtomicU64,
     /// Makes new sessions refuse approvals for the whole session.
     pub once_only: AtomicBool,
     /// Makes `usage` never return.
     pub silent_usage: AtomicBool,
+    /// Holds `usage` back until the sender publishes `true` or is dropped.
+    pub slow_usage: Mutex<Option<watch::Receiver<bool>>>,
     /// Holds the next `open` back until the sender is used or dropped.
     pub slow_open: Mutex<Option<oneshot::Receiver<()>>>,
     native: AtomicU64,
@@ -209,8 +213,13 @@ impl Adapter for FakeAdapter {
     }
 
     async fn usage(&self) -> Result<UsageReport, AgentError> {
+        self.usage_calls.fetch_add(1, Ordering::SeqCst);
         if self.silent_usage.load(Ordering::SeqCst) {
             std::future::pending::<()>().await;
+        }
+        let gate = self.slow_usage.lock().unwrap().clone();
+        if let Some(mut gate) = gate {
+            let _ = gate.wait_for(|ready| *ready).await;
         }
         self.usage.lock().unwrap().clone().ok_or(AgentError::Unsupported("usage"))
     }
@@ -251,16 +260,19 @@ impl Session for FakeSession {
     }
 }
 
-struct FirstPlanner;
+struct FirstPlanner {
+    last_usage: Arc<Mutex<Vec<UsageReport>>>,
+}
 
 impl Planner for FirstPlanner {
     fn plan(
         &self,
         _: &PlanRequest,
         agents: &[AgentInfo],
-        _: &[UsageReport],
+        usage: &[UsageReport],
         _: Millis,
     ) -> Result<Plan, String> {
+        *self.last_usage.lock().unwrap() = usage.to_vec();
         let agent = agents.first().ok_or("no agent is installed")?.kind;
         Ok(Plan { agent, model: None, effort: None, reason: "first".into(), others: Vec::new() })
     }
@@ -274,6 +286,7 @@ pub struct Harness {
     pub folder: Arc<tempfile::TempDir>,
     /// Whether a terminal has the agent session open.
     pub terminal_open: Arc<AtomicBool>,
+    last_plan_usage: Arc<Mutex<Vec<UsageReport>>>,
     agents: mpsc::UnboundedReceiver<Agent>,
 }
 
@@ -303,19 +316,22 @@ impl Harness {
         terminal_open: Arc<AtomicBool>,
     ) -> Self {
         let (opened, agents) = mpsc::unbounded_channel();
+        let last_plan_usage = Arc::new(Mutex::new(Vec::new()));
         let adapter = Arc::new(FakeAdapter {
             opened,
             fail_open: Mutex::default(),
             usage: Mutex::default(),
+            usage_calls: AtomicU64::new(0),
             once_only: AtomicBool::new(false),
             silent_usage: AtomicBool::new(false),
+            slow_usage: Mutex::default(),
             slow_open: Mutex::default(),
             native: AtomicU64::new(1),
         });
         let engine = Engine::open(Parts {
             store: store.clone(),
             adapters: vec![adapter.clone()],
-            planner: Arc::new(FirstPlanner),
+            planner: Arc::new(FirstPlanner { last_usage: last_plan_usage.clone() }),
             terminals: None,
             in_terminal: Some(Arc::new(FakeTerminals { open: terminal_open.clone() })),
             clock: clock.clone(),
@@ -325,7 +341,7 @@ impl Harness {
         })
         .await
         .unwrap();
-        Self { engine, adapter, store, clock, folder, terminal_open, agents }
+        Self { engine, adapter, store, clock, folder, terminal_open, last_plan_usage, agents }
     }
 
     /// The backend dies without a word: the next one finds what is on disk at this moment.
@@ -433,6 +449,10 @@ impl Harness {
     pub async fn sleep(&self, minutes: u64) {
         self.clock.0.fetch_add(minutes * MINUTE, Ordering::SeqCst);
         soon(self.engine.tick()).await;
+    }
+
+    pub fn last_plan_usage(&self) -> Vec<UsageReport> {
+        self.last_plan_usage.lock().unwrap().clone()
     }
 
     pub fn now(&self) -> Millis {

@@ -71,7 +71,7 @@ pub fn effort_rank(effort: &str) -> Option<usize> {
 pub const JOB_SHARE: f32 = 5.0;
 
 /// Jobs that may run at once while the quota of an agent is unknown.
-pub const UNKNOWN_JOBS: usize = 2;
+pub const UNKNOWN_JOBS: usize = 3;
 
 /// Percent left at which the user is warned, lowest first. Each level is warned once.
 pub const WARN_LEVELS: [f32; 3] = [5.0, 10.0, 25.0];
