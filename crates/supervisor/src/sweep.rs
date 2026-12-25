@@ -41,35 +41,47 @@ pub(crate) fn forget(path: &Path) {
     let _ = fs::remove_file(path);
 }
 
+/// A record of one child: its token, and the file that holds it.
+type Record = (String, PathBuf);
+
 /// Ends the marked processes of every record in the state folder, then removes the records.
 /// Records from a backend that was running are its leftovers, and nothing else is ended.
 pub(crate) fn sweep_leftovers(state_dir: &Path) -> io::Result<()> {
+    end_and_remove(&records_in(state_dir)?)
+}
+
+fn records_in(state_dir: &Path) -> io::Result<Vec<Record>> {
     let dir = state_dir.join(RECORDS);
     let entries = match fs::read_dir(&dir) {
         Ok(entries) => entries,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
         Err(error) => return Err(error),
     };
     let mut records = Vec::new();
     for entry in entries {
         let entry = entry?;
         let Some(token) = entry.file_name().to_str().map(str::to_owned) else { continue };
-        if !token.bytes().all(|byte| byte.is_ascii_hexdigit()) {
-            continue;
+        if token.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+            records.push((token, entry.path()));
         }
-        records.push((token, entry.path()));
     }
+    Ok(records)
+}
+
+/// Ends the marked processes of all `records` together, then removes them. The order of the records
+/// does not matter: every process is ended before any record is removed.
+fn end_and_remove(records: &[Record]) -> io::Result<()> {
     if records.is_empty() {
         return Ok(());
     }
     let tokens: Vec<&str> = records.iter().map(|(token, _)| token.as_str()).collect();
     platform::end_marked(&tokens);
-    remove_records(&records)
+    remove_records(records)
 }
 
 /// Removes the records once their processes are ended. Every record is tried, so one that cannot be
 /// removed does not leave the others behind; the first failure is reported.
-fn remove_records(records: &[(String, PathBuf)]) -> io::Result<()> {
+fn remove_records(records: &[Record]) -> io::Result<()> {
     let mut failure = None;
     for (_, path) in records {
         match fs::remove_file(path) {
@@ -121,38 +133,27 @@ mod tests {
     #[test]
     fn a_record_that_cannot_be_removed_does_not_keep_the_others_from_being_ended() {
         let root = tempfile::tempdir().unwrap();
-        // Folders where record files should be: they cannot be removed as files. Several of them
-        // and several marked records, so that a record is almost surely listed after one of them.
-        for _ in 0..10 {
-            fs::create_dir_all(root.path().join(RECORDS).join(new_token())).unwrap();
-        }
-        let mut leftovers = Vec::new();
-        for _ in 0..10 {
-            let token = new_token();
-            record(root.path(), &token).unwrap();
-            leftovers.push(
-                std::process::Command::new("sleep")
-                    .arg("600")
-                    .env(AGENT_MARK_ENV, &token)
-                    .spawn()
-                    .unwrap(),
-            );
-        }
+        // A folder where a record file should be: it cannot be removed as a file. It comes first in
+        // the list on purpose, so the test does not depend on the order the folder lists its files.
+        let stuck_token = new_token();
+        let stuck = root.path().join(RECORDS).join(&stuck_token);
+        fs::create_dir_all(&stuck).unwrap();
+        let token = new_token();
+        let marked_record = record(root.path(), &token).unwrap();
+        let mut leftover = std::process::Command::new("sleep")
+            .arg("600")
+            .env(AGENT_MARK_ENV, &token)
+            .spawn()
+            .unwrap();
 
-        let outcome = sweep_leftovers(root.path());
-        let survivors: Vec<u32> = leftovers
-            .iter_mut()
-            .filter_map(|leftover| match leftover.try_wait() {
-                Ok(Some(_)) => None,
-                _ => Some(leftover.id()),
-            })
-            .collect();
-        for leftover in &mut leftovers {
+        let outcome = end_and_remove(&[(stuck_token, stuck), (token, marked_record)]);
+        let ended = leftover.try_wait().unwrap().is_some();
+        if !ended {
             let _ = leftover.kill();
             let _ = leftover.wait();
         }
 
-        assert!(survivors.is_empty(), "marked processes not ended: {survivors:?}");
+        assert!(ended, "the marked process of the other record was not ended");
         assert!(outcome.is_err(), "the record that stays is reported");
     }
 }
