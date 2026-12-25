@@ -10,6 +10,7 @@ import { Session } from "@/session/session"
 import { TuiEvent } from "@/server/tui-event"
 import * as Tool from "@/tool/tool"
 import * as Truncate from "@/tool/truncate"
+import { briefAnswer, type Brief } from "./answer"
 import { openClient } from "./client"
 import { followInBackground, type Notice } from "./notify"
 import { policyFor } from "./policy"
@@ -184,7 +185,7 @@ export const AgentsTool = Tool.define(
     const format = (ctx: Tool.Context, params: Parameters, value: unknown) =>
       Effect.gen(function* () {
         const info = yield* agent.get(ctx.agent)
-        const out = yield* truncate.output(JSON.stringify(value, null, 2), {}, info)
+        const out = yield* truncate.output(briefAnswer(params.action, value as Brief), {}, info)
         return { title: `agents ${params.action}`, metadata: { truncated: out.truncated }, output: out.content }
       })
 
