@@ -1,0 +1,406 @@
+//! One client connection. Reads requests, runs their calls at once, and writes the answers and the
+//! stream events. Every connection has its own limits, so a slow client only waits for itself.
+
+use std::{
+    collections::HashMap,
+    io,
+    sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    },
+    time::Duration,
+};
+
+use serde_json::Value;
+use tokio::{
+    io::{AsyncRead, AsyncWrite, AsyncWriteExt, BufReader},
+    sync::{OwnedSemaphorePermit, Semaphore, mpsc, watch},
+    task::{Id, JoinError, JoinHandle, JoinSet},
+    time::{sleep, timeout},
+};
+use yukioshi_agent_protocol::{Handler, Peer, Reply, RpcError};
+
+use crate::{
+    Limits,
+    rpc::{self, Incoming},
+    wire::{self, ReadLine},
+};
+
+/// Messages that may wait for the writer. The byte budget is the limit that matters.
+const QUEUED_MESSAGES: usize = 1024;
+/// Requests read ahead of the calls that run them.
+const READ_AHEAD: usize = 16;
+
+/// Shared by all connections of one server.
+pub(crate) struct Context {
+    pub handler: Arc<dyn Handler>,
+    pub limits: Limits,
+    pub clients: Arc<AtomicUsize>,
+}
+
+/// Why a connection ends.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum End {
+    /// The client closed its side and every call has been answered.
+    Finished,
+    /// The client went away or stopped reading.
+    Gone,
+    /// The server is stopping.
+    Stopped,
+    /// The client sent a line that is too long, or it did not say hello in time.
+    Refused,
+}
+
+/// A message on its way to the writer. It keeps its bytes in the byte budget until written.
+struct Queued {
+    bytes: Vec<u8>,
+    _space: OwnedSemaphorePermit,
+}
+
+/// The sending side of a connection. Waits while the client is slow and the budget is used up.
+#[derive(Clone)]
+struct Outbox {
+    queue: mpsc::Sender<Queued>,
+    space: Arc<Semaphore>,
+    capacity: u32,
+}
+
+/// The writer has ended, so the client is gone.
+struct Gone;
+
+impl Outbox {
+    async fn send(&self, message: &Value) -> Result<(), Gone> {
+        let mut bytes = wire::encode(message);
+        if bytes.len() > self.capacity as usize {
+            let text = "the answer is larger than the connection allows";
+            let too_large = rpc::error(&id_of(message), RpcError::new(RpcError::INTERNAL, text));
+            bytes = wire::encode(&too_large);
+        }
+        let space =
+            self.space.clone().acquire_many_owned(bytes.len() as u32).await.map_err(|_| Gone)?;
+        self.queue.send(Queued { bytes, _space: space }).await.map_err(|_| Gone)
+    }
+}
+
+fn id_of(message: &Value) -> Value {
+    message.get("id").cloned().unwrap_or(Value::Null)
+}
+
+/// Counts this connection among the clients for as long as it lives.
+struct ClientCount(Arc<AtomicUsize>);
+
+impl ClientCount {
+    fn new(count: Arc<AtomicUsize>) -> Self {
+        count.fetch_add(1, Ordering::SeqCst);
+        Self(count)
+    }
+}
+
+impl Drop for ClientCount {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+pub(crate) async fn run<R, W>(
+    input: R,
+    output: W,
+    peer: Peer,
+    ctx: Arc<Context>,
+    mut stop: watch::Receiver<bool>,
+) where
+    R: AsyncRead + Unpin + Send + 'static,
+    W: AsyncWrite + Unpin + Send + 'static,
+{
+    let limits = ctx.limits.clone();
+    let (queue_tx, queue_rx) = mpsc::channel(QUEUED_MESSAGES);
+    let outbox = Outbox {
+        queue: queue_tx,
+        space: Arc::new(Semaphore::new(limits.outbox_bytes as usize)),
+        capacity: limits.outbox_bytes,
+    };
+    let mut writer = tokio::spawn(write_queue(output, queue_rx, limits.write_stall));
+    let (request_tx, mut requests) = mpsc::channel(READ_AHEAD);
+    let reader = tokio::spawn(read_requests(input, request_tx));
+    let mut session = Session {
+        ctx,
+        peer,
+        outbox,
+        slots: Arc::new(Semaphore::new(limits.calls_per_client)),
+        calls: JoinSet::new(),
+        waiting: HashMap::new(),
+        greeted: false,
+        counted: None,
+    };
+    let end = session.serve(&mut requests, &mut stop, &mut writer).await;
+    reader.abort();
+    session.close(end, writer, limits.stop_grace).await;
+}
+
+async fn write_queue<W: AsyncWrite + Unpin>(
+    mut output: W,
+    mut queue: mpsc::Receiver<Queued>,
+    stall: Duration,
+) -> io::Result<()> {
+    while let Some(message) = queue.recv().await {
+        let written = timeout(stall, async {
+            output.write_all(&message.bytes).await?;
+            output.flush().await
+        })
+        .await;
+        match written {
+            Ok(result) => result?,
+            Err(_) => {
+                return Err(io::Error::new(io::ErrorKind::TimedOut, "the client stopped reading"));
+            }
+        }
+    }
+    Ok(())
+}
+
+async fn read_requests<R: AsyncRead + Unpin>(input: R, requests: mpsc::Sender<Incoming>) {
+    let mut input = BufReader::new(input);
+    loop {
+        let incoming = match wire::read_line(&mut input).await {
+            Ok(ReadLine::Line(line)) => rpc::parse(&line),
+            Ok(ReadLine::TooLong) => {
+                let text = format!("a line may be at most {} bytes", wire::MAX_LINE);
+                let refused = rpc::error(&Value::Null, RpcError::new(rpc::INVALID_REQUEST, text));
+                // If the session is gone, nobody is left to read the refusal.
+                let _ = requests.send(Incoming::Fatal(refused)).await;
+                return;
+            }
+            // The end of the stream, or a read that failed: the client is gone.
+            Ok(ReadLine::Eof) | Err(_) => return,
+        };
+        if requests.send(incoming).await.is_err() {
+            return;
+        }
+    }
+}
+
+struct Session {
+    ctx: Arc<Context>,
+    peer: Peer,
+    outbox: Outbox,
+    /// Calls this connection may still start.
+    slots: Arc<Semaphore>,
+    calls: JoinSet<()>,
+    /// Calls that were asked for an answer and have not given one yet.
+    waiting: HashMap<Id, Value>,
+    greeted: bool,
+    counted: Option<ClientCount>,
+}
+
+impl Session {
+    async fn serve(
+        &mut self,
+        requests: &mut mpsc::Receiver<Incoming>,
+        stop: &mut watch::Receiver<bool>,
+        writer: &mut JoinHandle<io::Result<()>>,
+    ) -> End {
+        let hello_deadline = sleep(self.ctx.limits.hello_timeout);
+        tokio::pin!(hello_deadline);
+        let mut input_open = true;
+        loop {
+            if !input_open && self.calls.is_empty() {
+                return End::Finished;
+            }
+            tokio::select! {
+                biased;
+                _ = stopped(stop) => return End::Stopped,
+                _ = &mut *writer => return End::Gone,
+                _ = &mut hello_deadline, if !self.greeted => return End::Refused,
+                Some(joined) = self.calls.join_next_with_id(), if !self.calls.is_empty() => {
+                    self.call_ended(joined).await;
+                }
+                incoming = requests.recv(), if input_open => match incoming {
+                    Some(incoming) => {
+                        if let Err(end) = self.handle(incoming).await {
+                            return end;
+                        }
+                    }
+                    None => input_open = false,
+                },
+            }
+        }
+    }
+
+    async fn handle(&mut self, incoming: Incoming) -> Result<(), End> {
+        match incoming {
+            Incoming::Answer(message) => self.outbox.send(&message).await.map_err(|_| End::Gone),
+            Incoming::Fatal(message) => {
+                // Queued before the writer is closed, so the client still reads it. If the client
+                // is gone already, closing the connection is the same outcome.
+                let _ = self.outbox.send(&message).await;
+                Err(End::Refused)
+            }
+            Incoming::Call { id, method, params } if method == "hello" => {
+                self.greet(id, &params).await
+            }
+            Incoming::Call { id, .. } if !self.greeted => {
+                let text = "send hello first, with the protocol version";
+                self.answer(id, Err(RpcError::new(RpcError::NOT_ALLOWED, text))).await
+            }
+            Incoming::Call { id, method, params } => self.start_call(id, method, params).await,
+        }
+    }
+
+    async fn greet(&mut self, id: Option<Value>, params: &Value) -> Result<(), End> {
+        let outcome = rpc::check_hello(params);
+        if outcome.is_ok() {
+            self.greeted = true;
+            let count = self.ctx.clients.clone();
+            self.counted.get_or_insert_with(|| ClientCount::new(count));
+        }
+        self.answer(id, outcome).await
+    }
+
+    /// Answers a call that asked for one. A notification gets no answer, and its error is dropped.
+    async fn answer(&self, id: Option<Value>, outcome: Result<Value, RpcError>) -> Result<(), End> {
+        let Some(id) = id else {
+            return Ok(());
+        };
+        let message = match outcome {
+            Ok(value) => rpc::result(&id, value),
+            Err(error) => rpc::error(&id, error),
+        };
+        self.outbox.send(&message).await.map_err(|_| End::Gone)
+    }
+
+    async fn start_call(
+        &mut self,
+        id: Option<Value>,
+        method: String,
+        params: Value,
+    ) -> Result<(), End> {
+        // Refuse at once rather than wait: a client that is waiting on one call must still be able
+        // to send the call that releases it.
+        let Ok(permit) = self.slots.clone().try_acquire_owned() else {
+            let text = format!(
+                "this connection already has {} calls open; wait for one to finish",
+                self.ctx.limits.calls_per_client
+            );
+            return self.answer(id, Err(RpcError::new(rpc::TOO_MANY_CALLS, text))).await;
+        };
+        let handler = self.ctx.handler.clone();
+        let peer = self.peer.clone();
+        let outbox = self.outbox.clone();
+        let asked = id.clone();
+        let task = self.calls.spawn(async move {
+            let _permit = permit;
+            run_call(handler, peer, asked, method, params, outbox).await;
+        });
+        if let Some(id) = id {
+            self.waiting.insert(task.id(), id);
+        }
+        Ok(())
+    }
+
+    async fn call_ended(&mut self, joined: Result<(Id, ()), JoinError>) {
+        match joined {
+            Ok((id, ())) => {
+                self.waiting.remove(&id);
+            }
+            Err(error) if error.is_panic() => {
+                let Some(id) = self.waiting.remove(&error.id()) else {
+                    return;
+                };
+                let text = "the call failed inside the backend";
+                // A closed outbox means the client is gone, so there is no one to tell.
+                let _ = self.answer(Some(id), Err(RpcError::new(RpcError::INTERNAL, text))).await;
+            }
+            // Cancelled by close: it stays in `waiting` so that it gets a stopping answer.
+            Err(_) => {}
+        }
+    }
+
+    /// Waits for every call to end. A closed outbox does not stop the wait: the calls must still
+    /// end, and their answers are simply dropped.
+    async fn drain(&mut self) {
+        while let Some(joined) = self.calls.join_next_with_id().await {
+            self.call_ended(joined).await;
+        }
+    }
+
+    async fn abort_calls(&mut self) {
+        self.calls.abort_all();
+        self.drain().await;
+    }
+
+    async fn close(mut self, end: End, mut writer: JoinHandle<io::Result<()>>, grace: Duration) {
+        match end {
+            End::Finished => {}
+            End::Gone | End::Refused => self.abort_calls().await,
+            End::Stopped => {
+                if timeout(grace, self.drain()).await.is_err() {
+                    self.abort_calls().await;
+                }
+                let _ = timeout(grace, self.answer_stopping()).await;
+            }
+        }
+        // Dropping the last sender lets the writer send what is queued, then end.
+        drop(self.outbox);
+        if timeout(grace, &mut writer).await.is_err() {
+            writer.abort();
+        }
+    }
+
+    /// Tells every call that did not finish that the backend is stopping.
+    async fn answer_stopping(&mut self) {
+        let unfinished: Vec<Value> = self.waiting.drain().map(|(_, id)| id).collect();
+        for id in unfinished {
+            let text = "the backend is stopping; the call did not finish";
+            let _ = self.answer(Some(id), Err(RpcError::new(rpc::STOPPING, text))).await;
+        }
+    }
+}
+
+/// Resolves when the server stops. A server that was dropped counts as stopped.
+pub(crate) async fn stopped(stop: &mut watch::Receiver<bool>) {
+    let _ = stop.wait_for(|stopping| *stopping).await;
+}
+
+/// A connection task that panicked is a bug: pass the panic on instead of hiding it.
+pub(crate) fn resume_panics(joined: Result<(), JoinError>) {
+    if let Err(error) = joined
+        && let Ok(panic) = error.try_into_panic()
+    {
+        std::panic::resume_unwind(panic);
+    }
+}
+
+async fn run_call(
+    handler: Arc<dyn Handler>,
+    peer: Peer,
+    id: Option<Value>,
+    method: String,
+    params: Value,
+    outbox: Outbox,
+) {
+    let reply = handler.call(&peer, &method, params).await;
+    let Some(id) = id else {
+        return;
+    };
+    let sent = match reply {
+        Ok(Reply::Value(value)) => outbox.send(&rpc::result(&id, value)).await,
+        Ok(Reply::Stream(first, events)) => stream(&outbox, &id, first, events).await,
+        Err(error) => outbox.send(&rpc::error(&id, error)).await,
+    };
+    // A client that is gone has nobody left to answer.
+    let _ = sent;
+}
+
+/// Answers with the first value, then sends the rest as events until the handler ends the stream.
+async fn stream(
+    outbox: &Outbox,
+    id: &Value,
+    first: Value,
+    mut events: mpsc::Receiver<Value>,
+) -> Result<(), Gone> {
+    outbox.send(&rpc::result(id, first)).await?;
+    while let Some(event) = events.recv().await {
+        outbox.send(&rpc::event(id, event)).await?;
+    }
+    outbox.send(&rpc::stream_end(id)).await
+}
