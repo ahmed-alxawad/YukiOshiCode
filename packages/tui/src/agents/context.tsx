@@ -9,12 +9,13 @@ import { createSimpleContext } from "../context/helper"
 import { useDialog } from "../ui/dialog"
 import { DialogAlert } from "../ui/dialog-alert"
 import { useToast } from "../ui/toast"
+import { useSDK } from "../context/sdk"
 import { runInTerminal } from "../terminal-program"
 import { DialogAgentJobs } from "./dialog-jobs"
 import { DialogAgentUsage } from "./dialog-usage"
 import { formatPlan } from "./format"
 import { createAgentSession, type AgentSession } from "./session"
-import { runAgentPrompt, type AgentCommandUi } from "./dispatch"
+import { runAgentPrompt, type AgentCommandUi, type AgentPromptOutcome, type JobSetup } from "./dispatch"
 import type { AgentPrompt } from "./prefix"
 import { planOpen } from "./open"
 
@@ -27,6 +28,7 @@ export const { use: useAgentSession, provider: AgentsProvider } = createSimpleCo
       dataDir: props.dataDir,
       notify: (notice) => toast.show(notice),
     })
+    void session.watchRunning()
     onCleanup(() => void session.close())
     return session
   },
@@ -36,8 +38,8 @@ function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : String(error)
 }
 
-/** Runs a `%` prompt and reports back: true when the text was used up. */
-export function useAgentPrompt() {
+/** Runs a `%` prompt and reports what became of its text. A failure is shown and keeps the text. */
+export function useAgentPrompt(sessionID: () => string | undefined) {
   const session: AgentSession = useAgentSession()
   const toast = useToast()
   const dialog = useDialog()
@@ -45,7 +47,16 @@ export function useAgentPrompt() {
   const project = useProject()
   const paths = useTuiPaths()
   const renderer = useRenderer()
+  const sdk = useSDK()
   const directory = () => project.instance.directory() || paths.cwd
+
+  async function readSetup(): Promise<JobSetup> {
+    const agent = local.agent.current()
+    if (!agent) throw new Error("No agent is selected, so the policy of a job is not known.")
+    const { data, error } = await sdk.client.agents.setup({ agent: agent.name, sessionID: sessionID() })
+    if (!data) throw new Error(setupErrorMessage(error))
+    return data
+  }
 
   async function openTarget(target: string) {
     try {
@@ -75,18 +86,25 @@ export function useAgentPrompt() {
     open: (target) => (target === "" ? showJobs() : void openTarget(target)),
   }
 
-  return async (prompt: AgentPrompt): Promise<boolean> => {
+  return async (prompt: AgentPrompt, attachments: boolean): Promise<AgentPromptOutcome> => {
     try {
       return await runAgentPrompt(prompt, {
         session,
         ui,
         directory: directory(),
-        readOnly: local.permission.mode === "plan",
+        sessionID: sessionID(),
+        attachments,
+        setup: readSetup,
         newId: () => crypto.randomUUID(),
       })
     } catch (error) {
       toast.show({ variant: "error", title: "Agent prompt failed", message: errorMessage(error) })
-      return false
+      return "kept"
     }
   }
+}
+
+function setupErrorMessage(error: unknown) {
+  const message = (error as { message?: unknown } | undefined)?.message
+  return typeof message === "string" ? message : "The agent job setup could not be read from the server."
 }

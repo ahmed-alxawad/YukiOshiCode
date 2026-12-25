@@ -164,7 +164,7 @@ export function Prompt(props: PromptProps) {
   const tuiConfig = useTuiConfig()
   const dialog = useDialog()
   const toast = useToast()
-  const runAgentPrompt = useAgentPrompt()
+  const runAgentPrompt = useAgentPrompt(() => props.sessionID)
   const status = createMemo(() => sync.data.session_status?.[props.sessionID ?? ""] ?? { type: "idle" })
   const history = usePromptHistory()
   const stash = usePromptStash()
@@ -981,22 +981,14 @@ export function Prompt(props: PromptProps) {
   }
 
   async function submitAgentPrompt(prompt: AgentPrompt) {
-    const sendsText = prompt.kind === "task" || prompt.kind === "plan"
-    if (sendsText && store.prompt.parts.some((part) => part.type !== "text")) {
-      toast.show({
-        variant: "warning",
-        title: "Agents take text only",
-        message: "Remove the attachments to send this prompt.",
-      })
-      return false
-    }
-    if (!(await runAgentPrompt(prompt))) return false
+    const outcome = await runAgentPrompt(prompt, store.prompt.parts.some((part) => part.type !== "text"))
+    if (outcome !== "used") return outcome
     history.append({ ...store.prompt, mode: "normal" })
     input.extmarks.clear()
     setStore("prompt", { input: "", parts: [] })
     setStore("extmarkToPartIndex", new Map())
     input.clear()
-    return true
+    return outcome
   }
 
   async function submitInner() {
@@ -1014,7 +1006,10 @@ export function Prompt(props: PromptProps) {
     if (auto()?.visible) return false
     if (!store.prompt.input) return false
     const agentPrompt = store.mode === "normal" ? parseAgentPrompt(expandPastedText(store.prompt.input)) : undefined
-    if (agentPrompt) return submitAgentPrompt(agentPrompt)
+    if (agentPrompt) {
+      const outcome = await submitAgentPrompt(agentPrompt)
+      if (outcome !== "ordinary") return outcome === "used"
+    }
     const agent = local.agent.current()
     if (!agent) return false
     const trimmed = store.prompt.input.trim()

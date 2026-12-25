@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import type { AgentNotice } from "../../src/agents/notices"
+import { AgentsError } from "@yukioshi/agents"
 import { createAgentSession } from "../../src/agents/session"
 import { fakeClient } from "./fake-client"
 
@@ -70,6 +71,49 @@ describe("agent session", () => {
       },
     ])
     await session.close()
+  })
+
+  test("watching a running backend never starts one", async () => {
+    const seen: unknown[] = []
+    const session = createAgentSession({
+      dataDir: "/data",
+      notify() {},
+      connect: async (options) => {
+        seen.push(options)
+        if (!options.startIfMissing)
+          throw new AgentsError("not_running", "No agent backend answers at /data/agents.sock.")
+        return fakeClient({ "job.list": () => [] }) as any
+      },
+    })
+    await session.watchRunning()
+    expect(seen).toEqual([{ dataDir: "/data", startIfMissing: false }])
+    await session.client()
+    expect(seen).toEqual([
+      { dataDir: "/data", startIfMissing: false },
+      { dataDir: "/data", startIfMissing: true },
+    ])
+    await session.close()
+  })
+
+  test("watching a running backend reports its jobs before any % use", async () => {
+    const notices: AgentNotice[] = []
+    const client = fakeClient(
+      {
+        "job.list": () => [job("j1", "working", 0)],
+        "job.get": (params: { job: string }) => job(params.job, "waiting"),
+      },
+      [{ seq: 3, job: "j1", time: 0, type: "state", state: "waiting" }],
+    )
+    const session = createAgentSession({
+      dataDir: "/data",
+      notify: (notice) => notices.push(notice),
+      connect: async () => client as any,
+    })
+    await session.watchRunning()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(notices.map((notice) => notice.title)).toEqual(["Agent needs an answer"])
+    await session.close()
+    expect(client.closed).toBe(true)
   })
 
   test("close stops the event stream and closes the client", async () => {
