@@ -1,6 +1,7 @@
 import type {
   AgentChoice,
   AgentInfo,
+  AgentKind,
   Answer,
   Event,
   JobInfo,
@@ -60,6 +61,10 @@ export interface ConnectOptions {
   embedded?: EmbeddedProgram | null
   /** Do not start a backend when none is running. */
   startIfMissing?: boolean
+  /** A backend started now stays up with no client attached. One that is running keeps its setting. */
+  keepRunning?: boolean
+  /** A backend started now runs these programs for the agents. The others are found in PATH. */
+  programs?: Partial<Record<AgentKind, string>>
   signal?: AbortSignal
 }
 

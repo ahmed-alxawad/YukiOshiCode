@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process"
 import { closeSync, openSync } from "node:fs"
+import type { ConnectOptions } from "./api"
 import { AgentsError } from "./errors"
 import { Connection, type ConnectionHandlers } from "./connection"
 import { backendEnvironment } from "./env"
@@ -13,13 +14,26 @@ const PROBE_TIMEOUT_MS = 1000
 const EXIT_GRACE_MS = 1000
 
 /**
+ * The arguments of a backend that is started now. Its options are fixed at its start: a backend
+ * that is already running keeps the ones it was started with.
+ */
+export function backendArguments(options: Pick<ConnectOptions, "dataDir" | "keepRunning" | "programs">): string[] {
+  const args = ["--data-dir", options.dataDir]
+  if (options.keepRunning) args.push("--keep-running")
+  for (const [agent, program] of Object.entries(options.programs ?? {})) {
+    if (program !== undefined) args.push("--program", `${agent}=${program}`)
+  }
+  return args
+}
+
+/**
  * Starts the program detached, so it outlives this process. Its output goes to the log file. The
  * backend itself works out the socket from the data folder.
  */
-export function startBackend(program: string, dataDir: string): ChildProcess {
-  const log = openSync(logPath(dataDir), "a")
+export function startBackend(program: string, options: Pick<ConnectOptions, "dataDir" | "keepRunning" | "programs">): ChildProcess {
+  const log = openSync(logPath(options.dataDir), "a")
   try {
-    const child = spawn(program, ["--data-dir", dataDir], {
+    const child = spawn(program, backendArguments(options), {
       detached: true,
       stdio: ["ignore", log, log],
       env: backendEnvironment(),

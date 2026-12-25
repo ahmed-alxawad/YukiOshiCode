@@ -141,7 +141,7 @@ async function startSession(options: ConnectOptions, handlers: ConnectionHandler
   await ensureAgentsDir(options.dataDir)
   const socket = socketPath(options.dataDir)
   const program = await resolveProgram(options)
-  const child = startBackend(program, options.dataDir)
+  const child = startBackend(program, options)
   const connection = await waitUntilReachable(socket, child, options.dataDir, handlers, options.signal)
   const protocol = await negotiate(connection)
   if (protocol !== PROTOCOL_VERSION) {
