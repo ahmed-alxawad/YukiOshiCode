@@ -26,6 +26,7 @@ import { JobListTool, JobStopTool, MonitorTool, backgroundShell } from "./backgr
 import { SessionSearchTool } from "./session-search"
 import { SkillSaveTool } from "./skill-save"
 import { DelegateTool } from "./delegate"
+import { AgentsTool } from "../agents/tool"
 import { LearnedSkills } from "../skill/learned"
 import * as Tool from "./tool"
 import { Global } from "@yukioshi/core/global"
@@ -141,6 +142,7 @@ const layer = Layer.effect(
     const codeSearchTool = yield* CodeSearchTool
     const codeGraphTool = yield* CodeGraphTool
     const delegateTool = yield* DelegateTool
+    const agentsTool = yield* AgentsTool
     const monitorTool = yield* MonitorTool
     const jobListTool = yield* JobListTool
     const jobStopTool = yield* JobStopTool
@@ -242,6 +244,7 @@ const layer = Layer.effect(
         const codeGraphEnabled = cfg.code_graph?.enabled ?? false
         const learnEnabled = LearnedSkills.settings(cfg.skills?.learn).enabled
         const backgroundShellEnabled = backgroundShell(flags, cfg)
+        const agentsEnabled = cfg.agents?.enabled !== false
         const delegateConfig = cfg.delegate
         const delegateEnabled = Boolean(
           delegateConfig?.enabled &&
@@ -275,6 +278,7 @@ const layer = Layer.effect(
           ...(codeGraphEnabled ? { codeGraph: Tool.init(codeGraphTool) } : {}),
           ...(learnEnabled ? { skillSave: Tool.init(skillSaveTool) } : {}),
           ...(delegateEnabled ? { delegate: Tool.init(delegateTool) } : {}),
+          ...(agentsEnabled ? { agents: Tool.init(agentsTool) } : {}),
           ...(backgroundShellEnabled
             ? { monitor: Tool.init(monitorTool), jobList: Tool.init(jobListTool), jobStop: Tool.init(jobStopTool) }
             : {}),
@@ -311,6 +315,7 @@ const layer = Layer.effect(
             ...(tool.codeGraph ? [tool.codeGraph] : []),
             ...(tool.skillSave ? [tool.skillSave] : []),
             ...(tool.delegate ? [tool.delegate] : []),
+            ...(tool.agents ? [tool.agents] : []),
             ...(tool.monitor && tool.jobList && tool.jobStop ? [tool.monitor, tool.jobList, tool.jobStop] : []),
             ...(tool.execute ? [tool.execute] : []),
             ...(flags.experimentalLspTool || (cfg.lsp_tool === true && Boolean(cfg.lsp)) ? [tool.lsp] : []),
@@ -519,6 +524,7 @@ export const node = LayerNode.make({
     Git.node,
     InstanceStore.node,
     Session.node,
+    Permission.node,
     BackgroundJob.node,
     Provider.node,
     LSP.node,

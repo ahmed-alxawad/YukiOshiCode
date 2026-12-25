@@ -1,0 +1,9 @@
+Start and steer coding agents (Claude Code, Codex, Antigravity, OpenCode) that work in the background on this project.
+
+- start: begin a job with a prompt. It returns the job id at once and the agent keeps working on its own. The user is told when the job needs an answer or has ended.
+- send: give a running job a message, or queue one for after its current turn.
+- wait: return when one of the jobs needs an answer or has ended, or after the seconds given.
+- read: the state and the result of a job so far.
+- stop: end a job.
+
+Answers to a job's questions and permission requests come from the user only. Tell the user when a job needs an answer, and do not try to answer it yourself. Starting and messaging a job ask the user for permission first.

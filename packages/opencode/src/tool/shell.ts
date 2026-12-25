@@ -489,9 +489,11 @@ export const ShellTool = Tool.define(
         { cwd, sessionID: ctx.sessionID, callID: ctx.callID },
         { env: {} },
       )
+      // Lets `yukioshi agents` tell that a command came from the model, which may not answer or start jobs.
       return {
         ...process.env,
         ...extra.env,
+        YUKIOSHI_MODEL_SHELL: "1",
       }
     })
 

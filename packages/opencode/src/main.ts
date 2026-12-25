@@ -35,6 +35,7 @@ import { ScheduleCommand } from "./cli/cmd/schedule"
 import { WatchCommand } from "./cli/cmd/watch"
 import { SkillCommand } from "./cli/cmd/skill"
 import { WorktreeCommand } from "./cli/cmd/worktree"
+import { AgentsCommand } from "./agents/command"
 import { ChildRegistry } from "@yukioshi/core/child-registry"
 
 const args = hideBin(process.argv)
@@ -116,6 +117,7 @@ const cli = yargs(args)
   .command(WatchCommand)
   .command(SkillCommand)
   .command(WorktreeCommand)
+  .command(AgentsCommand)
   .command(DbCommand)
   .command(DoctorCommand)
   .fail((msg, err) => {
