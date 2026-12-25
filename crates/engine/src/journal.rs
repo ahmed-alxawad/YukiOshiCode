@@ -90,17 +90,65 @@ impl Journal {
 fn run(store: &dyn Store, op: Op, bus: &broadcast::Sender<Arc<Event>>) {
     match op {
         Op::Save(record, reply) => drop(reply.send(store.save(&record))),
-        Op::Append(event) => {
-            if let Err(error) = store.append(&event) {
-                tracing::error!(job = %event.job, %error, "cannot store an event");
-            }
+        Op::Append(event) => match store.append(&event) {
+            // Subscribers only see what is on disk, so that a replay shows the same events.
             // Fails only when nobody is subscribed.
-            let _ = bus.send(event);
-        }
+            Ok(()) => {
+                let _ = bus.send(event);
+            }
+            Err(error) => tracing::error!(job = %event.job, %error, "cannot store an event"),
+        },
         Op::Events { job, after, limit, reply } => {
             let result = if limit == 0 { Ok(Vec::new()) } else { store.events(&job, after, limit) };
             drop(reply.send(result));
         }
         Op::Sweep(now, reply) => drop(reply.send(store.sweep(&Retention::default(), now))),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use yukioshi_agent_protocol::{EventBody, Level};
+
+    use super::*;
+
+    /// A store whose disk is full: every append fails.
+    struct FullDisk;
+
+    impl Store for FullDisk {
+        fn load(&self) -> Result<(Vec<JobRecord>, u64), StoreError> {
+            Ok((Vec::new(), 0))
+        }
+        fn save(&self, _: &JobRecord) -> Result<(), StoreError> {
+            Ok(())
+        }
+        fn append(&self, _: &Event) -> Result<(), StoreError> {
+            Err(closed())
+        }
+        fn events(&self, _: &str, _: u64, _: usize) -> Result<Vec<Event>, StoreError> {
+            Ok(Vec::new())
+        }
+        fn sweep(&self, _: &Retention, _: Millis) -> Result<Vec<JobId>, StoreError> {
+            Ok(Vec::new())
+        }
+    }
+
+    fn event() -> Event {
+        Event {
+            seq: 1,
+            job: "job".into(),
+            time: 0,
+            parent_tool: None,
+            body: EventBody::Notice { level: Level::Warning, text: "hello".into() },
+        }
+    }
+
+    #[tokio::test]
+    async fn an_event_that_could_not_be_stored_is_not_sent_to_subscribers() {
+        let journal = Journal::start(Arc::new(FullDisk)).unwrap();
+        let mut live = journal.subscribe();
+        journal.append(event()).await;
+        journal.flush().await;
+        assert!(live.try_recv().is_err());
     }
 }
