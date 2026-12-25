@@ -36,6 +36,8 @@ pub(crate) struct Context {
     pub handler: Arc<dyn Handler>,
     pub limits: Limits,
     pub clients: Arc<AtomicUsize>,
+    /// Clients that said hello since the start, including those that have left.
+    pub served: Arc<AtomicUsize>,
     /// The supervisor's check of its children. Without it, callers are judged by marks only.
     pub members: Option<Arc<dyn Membership>>,
 }
@@ -259,8 +261,10 @@ impl Session {
         let outcome = rpc::check_hello(params);
         if outcome.is_ok() {
             self.greeted = true;
-            let count = self.ctx.clients.clone();
-            self.counted.get_or_insert_with(|| ClientCount::new(count));
+            if self.counted.is_none() {
+                self.ctx.served.fetch_add(1, Ordering::SeqCst);
+                self.counted = Some(ClientCount::new(self.ctx.clients.clone()));
+            }
         }
         self.answer(id, outcome).await
     }
@@ -511,6 +515,7 @@ mod tests {
             handler: Arc::new(Gated { gate }),
             limits: Limits::default(),
             clients: Arc::new(AtomicUsize::new(0)),
+            served: Arc::new(AtomicUsize::new(0)),
             members: None,
         });
         let peer = Peer { pid: None, is_agent_child: false };

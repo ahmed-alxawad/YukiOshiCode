@@ -439,3 +439,13 @@ async fn stop_does_not_wait_for_an_open_stream() {
         .expect("clean");
     drop(client);
 }
+
+#[tokio::test]
+async fn served_counts_a_client_that_left_before_anyone_looked() {
+    let harness = start(Limits::default()).await;
+    let client = hello_client(&harness.path).await;
+    drop(client);
+    wait_for_clients(&harness.server, 0).await;
+    assert_eq!(harness.server.served(), 1);
+    harness.server.stop().await.expect("stop");
+}

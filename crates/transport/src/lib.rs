@@ -77,6 +77,7 @@ pub enum TransportError {
 pub struct Server {
     stop: watch::Sender<bool>,
     clients: Arc<AtomicUsize>,
+    served: Arc<AtomicUsize>,
     task: JoinHandle<Result<(), TransportError>>,
 }
 
@@ -84,6 +85,12 @@ impl Server {
     /// Clients that said hello and are still connected.
     pub fn clients(&self) -> usize {
         self.clients.load(Ordering::SeqCst)
+    }
+
+    /// Clients that said hello since the server started, including those that have left. A client
+    /// that comes and goes between two looks is still counted.
+    pub fn served(&self) -> usize {
+        self.served.load(Ordering::SeqCst)
     }
 
     /// Stops accepting clients, gives open calls a short grace period, answers the rest with an
@@ -130,13 +137,20 @@ async fn start(
     members: Option<Arc<dyn Membership>>,
 ) -> Result<Server, TransportError> {
     let clients = Arc::new(AtomicUsize::new(0));
-    let ctx = Arc::new(connection::Context { handler, limits, clients: clients.clone(), members });
+    let served = Arc::new(AtomicUsize::new(0));
+    let ctx = Arc::new(connection::Context {
+        handler,
+        limits,
+        clients: clients.clone(),
+        served: served.clone(),
+        members,
+    });
     let (stop, stop_rx) = watch::channel(false);
     let task = match endpoint {
         Endpoint::Path(path) => platform_serve(&path, ctx, stop_rx).await?,
         Endpoint::Stdio => tokio::spawn(serve_stdio(ctx, stop_rx)),
     };
-    Ok(Server { stop, clients, task })
+    Ok(Server { stop, clients, served, task })
 }
 
 #[cfg(unix)]
