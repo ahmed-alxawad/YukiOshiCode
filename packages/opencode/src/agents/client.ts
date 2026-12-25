@@ -6,6 +6,8 @@ export interface OpenOptions {
   /** Replaces the backend connection, for tests. */
   readonly connect?: Connect
   readonly signal?: AbortSignal
+  /** Used when this call starts the backend. A backend that runs keeps the setting it started with. */
+  readonly keepRunning?: boolean
 }
 
 /** Connects to the agent backend of this user, starting it when no client has yet. */
@@ -16,5 +18,6 @@ export async function openClient(options: OpenOptions = {}): Promise<AgentsClien
     embedded: await embeddedBackend(),
     startIfMissing: true,
     signal: options.signal,
+    keepRunning: options.keepRunning,
   })
 }

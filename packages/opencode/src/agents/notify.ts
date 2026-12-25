@@ -69,6 +69,7 @@ export async function followJob(options: {
 export function followInBackground(options: {
   readonly job: string
   readonly after: number
+  readonly keepRunning: boolean
   readonly notify: (notice: Notice) => void
   readonly onError: (error: unknown) => void
 }): AbortController {
@@ -80,6 +81,7 @@ export function followInBackground(options: {
 async function follow(options: {
   readonly job: string
   readonly after: number
+  readonly keepRunning: boolean
   readonly signal: AbortSignal
   readonly notify: (notice: Notice) => void
   readonly onError: (error: unknown) => void
@@ -88,7 +90,7 @@ async function follow(options: {
   let failures = 0
   while (!options.signal.aborted) {
     try {
-      const client = await openClient({ signal: options.signal })
+      const client = await openClient({ signal: options.signal, keepRunning: options.keepRunning })
       const progress = await followJob({ ...options, client, after }).finally(() => client.close())
       after = progress.after
       if (progress.ended) return

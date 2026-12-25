@@ -132,9 +132,9 @@ export const AgentsTool = Tool.define(
         return policyFor(rules, mode)
       })
 
-    const connect = (signal: AbortSignal) =>
+    const connect = (signal: AbortSignal, keepRunning: boolean) =>
       Effect.tryPromise({
-        try: () => openClient({ signal }),
+        try: () => openClient({ signal, keepRunning }),
         catch: (error) => new Error(`Could not reach the agent backend: ${error instanceof Error ? error.message : String(error)}`),
       })
 
@@ -168,6 +168,7 @@ export const AgentsTool = Tool.define(
             followInBackground({
               job,
               after,
+              keepRunning: settings.value.keepRunning,
               notify,
               onError: (error) => void bridge.promise(Effect.logWarning("agents: following a job failed", { error })),
             }),
@@ -175,7 +176,7 @@ export const AgentsTool = Tool.define(
         },
       })
       const outputs = yield* Effect.acquireUseRelease(
-        connect(ctx.abort),
+        connect(ctx.abort, settings.value.keepRunning),
         (client) => Effect.forEach(requests, (request) => dispatch(context(client), request)),
         (client) => Effect.promise(() => client.close()).pipe(Effect.ignore),
       )

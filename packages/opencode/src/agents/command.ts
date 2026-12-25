@@ -110,7 +110,7 @@ export const AgentsCommand = effectCmd({
     const agent = yield* Agent.Service
     const directory = yield* InstanceState.directory
     return yield* Effect.acquireUseRelease(
-      connect(),
+      connect(settings.value.keepRunning),
       (client) => {
         const context: RunContext = { client, directory, settings: settings.value, policyFor: () => cliPolicy(agent) }
         return args.stdin ? Effect.promise(() => runStdin(context)) : runAction(context, args)
@@ -129,9 +129,9 @@ function cliPolicy(agent: Agent.Interface) {
   }).pipe(Effect.mapError((error) => new Error(String(error))))
 }
 
-function connect() {
+function connect(keepRunning: boolean) {
   return Effect.tryPromise({
-    try: () => openClient(),
+    try: () => openClient({ keepRunning }),
     catch: (error) => new CliError({ message: `Could not reach the agent backend: ${error instanceof Error ? error.message : String(error)}` }),
   })
 }
