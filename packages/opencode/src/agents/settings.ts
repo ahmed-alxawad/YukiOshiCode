@@ -10,7 +10,8 @@ export interface AgentsSettings {
   readonly programs: Partial<Record<AgentKind, string>>
 }
 
-export type Parsed = { readonly ok: true; readonly value: AgentsSettings } | { readonly ok: false; readonly message: string }
+type Failed = { readonly ok: false; readonly message: string }
+export type Parsed = { readonly ok: true; readonly value: AgentsSettings } | Failed
 
 const KINDS: readonly AgentKind[] = ["claude", "codex", "antigravity", "opencode"]
 const DEFAULT_RESERVE = 10
@@ -18,7 +19,7 @@ const DEFAULT_MAX_RUNNING = 8
 const DEFAULT_MINUTES = 60
 const DEFAULT_TURNS = 50
 
-function invalid(message: string): Parsed {
+function invalid(message: string): Failed {
   return { ok: false, message: `agents: ${message}. Fix the \`agents\` setting in the configuration.` }
 }
 
@@ -28,14 +29,14 @@ function positive(value: number | undefined, fallback: number) {
 
 type Programs = Partial<Record<AgentKind, string>>
 
-function programsOf(input: Record<string, string> | undefined): { readonly programs: Programs } | Exclude<Parsed, { ok: true }> {
+function programsOf(input: Record<string, string> | undefined): Failed | { readonly ok: true; readonly value: Programs } {
   const programs: Programs = {}
   for (const [name, program] of Object.entries(input ?? {})) {
     if (!KINDS.includes(name as AgentKind)) return invalid(`unknown agent "${name}" in programs`)
     if (program.trim() === "") return invalid(`programs.${name} is empty`)
     programs[name as AgentKind] = program
   }
-  return { programs }
+  return { ok: true, value: programs }
 }
 
 /**
@@ -53,8 +54,8 @@ export function parseSettings(input: ConfigAgentsV1.Info | undefined): Parsed {
   if (!Number.isInteger(turns) || turns < 1) return invalid("limits.turns must be a whole number of 1 or more")
   const costUsd = input?.limits?.cost_usd ?? null
   if (costUsd !== null && !(costUsd > 0)) return invalid("limits.cost_usd must be more than 0")
-  const parsedPrograms = programsOf(input?.programs)
-  if (!("programs" in parsedPrograms)) return parsedPrograms
+  const programs = programsOf(input?.programs)
+  if (!programs.ok) return programs
   return {
     ok: true,
     value: {
@@ -63,7 +64,7 @@ export function parseSettings(input: ConfigAgentsV1.Info | undefined): Parsed {
       keepRunning: input?.keep_running === true,
       maxRunning,
       limits: { minutes, turns, costUsd },
-      programs: parsedPrograms.programs,
+      programs: programs.value,
     },
   }
 }
