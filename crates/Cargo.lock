@@ -430,6 +430,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "yukioshi-agent-browser"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "thiserror",
+ "yukioshi-agent-protocol",
+]
+
+[[package]]
 name = "yukioshi-agent-claude"
 version = "0.1.0"
 dependencies = [

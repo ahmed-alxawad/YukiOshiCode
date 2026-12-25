@@ -1,3 +1,5 @@
 //! Starts and drives a browser for a session over the DevTools protocol.
 //!
 //! The permission decision is made by the client before a command arrives here.
+
+pub mod outline;
