@@ -26,7 +26,8 @@ New-SmbShare -Name $name -Path $profileFolder -FullAccess "$env:COMPUTERNAME\$na
 
 $script = Join-Path $work 'run.ps1'
 @'
-$name = $env:USERNAME
+# The inherited USERNAME is still the caller's.
+$env:USERNAME = $name = [Environment]::UserName
 $env:USERPROFILE = "C:\Users\$name"
 $env:HOMEDRIVE = 'C:'
 $env:HOMEPATH = "\Users\$name"

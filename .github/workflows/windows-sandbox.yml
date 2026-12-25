@@ -35,13 +35,22 @@ jobs:
 
       # One at a time: the tests wait for late processes and share the machine's task scheduler.
       - name: Test on real Windows
-        run: cargo test --locked --no-fail-fast -- --test-threads=1
+        run: cargo test --locked --no-fail-fast -- --test-threads=1 --nocapture
 
       # Hosted runners are administrators; the sandbox must work for an account that is not.
       - name: Test as a user without administrator rights
         if: ${{ !cancelled() }}
         run: ../../.github/scripts/windows-sandbox-standard-user.ps1
 
-      - name: Probe drives without file permissions
+      - name: Test with FAT and exFAT volumes attached
         if: ${{ !cancelled() }}
-        run: ../../.github/scripts/windows-sandbox-fat-probe.ps1
+        run: ../../.github/scripts/windows-sandbox-fat.ps1
+
+      # Temporary: would a level below Low also close the folders Windows labels Low?
+      - name: Experiment with a lower level
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          $file = 'src/windows/label.rs'
+          (Get-Content $file -Raw).Replace('S-1-16-4096', 'S-1-16-2048') | Set-Content $file
+          cargo test --locked --no-fail-fast -- --test-threads=1

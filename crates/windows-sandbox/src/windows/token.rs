@@ -1,24 +1,21 @@
 // Derived from OpenAI Codex (github.com/openai/codex, commit
-// f8cc658d4616a071489aa0d2d67a04b57cb20412, codex-rs/windows-sandbox-rs/src/token.rs and
-// cap.rs), Apache License 2.0. Changes: only the write-restricted token is kept; a folder's
-// capability SID is computed from its path instead of being random and stored in a file;
-// handles and SIDs are owned types.
+// f8cc658d4616a071489aa0d2d67a04b57cb20412, codex-rs/windows-sandbox-rs/src/token.rs),
+// Apache License 2.0. Changes: the token has no restricting SIDs and runs at low integrity
+// instead; handles and SIDs are owned types.
 
-//! The restricted token. Windows checks every write against the token's normal identity and
-//! again against its restricting SIDs: the folder SIDs, the logon session and Everyone.
+//! The command's token: the user's, without administrator rights and privileges, at low
+//! integrity. See `label.rs` for what that blocks.
 
+use super::label;
 use anyhow::Context;
 use anyhow::Result;
 use anyhow::ensure;
-use sha2::Digest;
-use sha2::Sha256;
 use std::ffi::OsStr;
 use std::ffi::c_void;
 use std::os::windows::ffi::OsStrExt;
 use std::os::windows::io::AsRawHandle;
 use std::os::windows::io::FromRawHandle;
 use std::os::windows::io::OwnedHandle;
-use std::path::Path;
 use windows_sys::Win32::Foundation::HANDLE;
 use windows_sys::Win32::Foundation::LocalFree;
 use windows_sys::Win32::Security::ACL;
@@ -32,6 +29,7 @@ use windows_sys::Win32::Security::Authorization::TRUSTEE_IS_UNKNOWN;
 use windows_sys::Win32::Security::Authorization::TRUSTEE_W;
 use windows_sys::Win32::Security::CreateRestrictedToken;
 use windows_sys::Win32::Security::DISABLE_MAX_PRIVILEGE;
+use windows_sys::Win32::Security::GetLengthSid;
 use windows_sys::Win32::Security::GetTokenInformation;
 use windows_sys::Win32::Security::LUA_TOKEN;
 use windows_sys::Win32::Security::LookupPrivilegeValueW;
@@ -44,20 +42,22 @@ use windows_sys::Win32::Security::TOKEN_ASSIGN_PRIMARY;
 use windows_sys::Win32::Security::TOKEN_DEFAULT_DACL;
 use windows_sys::Win32::Security::TOKEN_DUPLICATE;
 use windows_sys::Win32::Security::TOKEN_GROUPS;
+use windows_sys::Win32::Security::TOKEN_MANDATORY_LABEL;
+use windows_sys::Win32::Security::TOKEN_MANDATORY_POLICY;
+use windows_sys::Win32::Security::TOKEN_MANDATORY_POLICY_NO_WRITE_UP;
 use windows_sys::Win32::Security::TOKEN_PRIVILEGES;
 use windows_sys::Win32::Security::TOKEN_QUERY;
 use windows_sys::Win32::Security::TokenDefaultDacl;
 use windows_sys::Win32::Security::TokenGroups;
-use windows_sys::Win32::Security::WRITE_RESTRICTED;
-use windows_sys::Win32::Storage::FileSystem::READ_CONTROL;
+use windows_sys::Win32::Security::TokenIntegrityLevel;
+use windows_sys::Win32::Security::TokenMandatoryPolicy;
 use windows_sys::Win32::System::Threading::GetCurrentProcess;
 use windows_sys::Win32::System::Threading::OpenProcessToken;
 
 const GENERIC_ALL: u32 = 0x1000_0000;
+const SE_GROUP_INTEGRITY: u32 = 0x20;
 const SE_GROUP_LOGON_ID: u32 = 0xC000_0000;
 const SE_PRIVILEGE_ENABLED: u32 = 0x2;
-const EVERYONE: &str = "S-1-1-0";
-const OWNER_RIGHTS: &str = "S-1-3-4";
 
 pub fn wide(text: &OsStr) -> Vec<u16> {
     text.encode_wide().chain([0]).collect()
@@ -73,30 +73,12 @@ pub fn check(ok: i32, call: &str) -> Result<()> {
 pub struct Sid(*mut c_void);
 
 impl Sid {
-    fn parse(text: &str) -> Result<Self> {
+    pub fn parse(text: &str) -> Result<Self> {
         let mut sid = std::ptr::null_mut();
         // SAFETY: the string is NUL terminated and `sid` receives a LocalAlloc'd SID.
         let ok = unsafe { ConvertStringSidToSidW(wide(OsStr::new(text)).as_ptr(), &mut sid) };
         check(ok, "ConvertStringSidToSidW")?;
         Ok(Self(sid))
-    }
-
-    /// The same folder always gets the same SID, and different folders different ones, so a
-    /// grant left on one folder does not open it to a sandbox made for another.
-    pub fn for_folder(folder: &Path) -> Result<Self> {
-        Self::derived(&folder.to_string_lossy().to_lowercase())
-    }
-
-    pub fn without_any_grant() -> Result<Self> {
-        // Not a path, so no folder can have this SID.
-        Self::derived("")
-    }
-
-    fn derived(name: &str) -> Result<Self> {
-        let hash = Sha256::digest(format!("yukioshi-sandbox:{name}"));
-        let part =
-            |index: usize| u32::from_le_bytes(std::array::from_fn(|byte| hash[index * 4 + byte]));
-        Self::parse(&format!("S-1-5-21-{}-{}-{}-{}", part(0), part(1), part(2), part(3)))
     }
 
     pub fn as_ptr(&self) -> *mut c_void {
@@ -188,30 +170,22 @@ pub fn allow(sid: *mut c_void, access: u32) -> EXPLICIT_ACCESS_W {
     }
 }
 
-/// A copy of this process's token that can write only where Everyone, the logon session or one
-/// of `folder_sids` is allowed to.
-pub fn restricted(folder_sids: &[Sid]) -> Result<OwnedHandle> {
+/// A copy of this process's token for the command.
+pub fn low_integrity() -> Result<OwnedHandle> {
     let base = own_token()?;
     let logon = LogonSid::of(&base)?;
-    let everyone = Sid::parse(EVERYONE)?;
-    let restricting: Vec<SID_AND_ATTRIBUTES> = folder_sids
-        .iter()
-        .map(Sid::as_ptr)
-        .chain([logon.as_ptr(), everyone.as_ptr()])
-        .map(|sid| SID_AND_ATTRIBUTES { Sid: sid, Attributes: 0 })
-        .collect();
     let mut token: HANDLE = std::ptr::null_mut();
-    // SAFETY: every SID in `restricting` is alive for the duration of the call.
+    // SAFETY: no SIDs or privileges are passed.
     let ok = unsafe {
         CreateRestrictedToken(
             base.as_raw_handle(),
-            DISABLE_MAX_PRIVILEGE | LUA_TOKEN | WRITE_RESTRICTED,
+            DISABLE_MAX_PRIVILEGE | LUA_TOKEN,
             0,
             std::ptr::null(),
             0,
             std::ptr::null(),
-            restricting.len() as u32,
-            restricting.as_ptr(),
+            0,
+            std::ptr::null(),
             &mut token,
         )
     };
@@ -219,17 +193,16 @@ pub fn restricted(folder_sids: &[Sid]) -> Result<OwnedHandle> {
     // SAFETY: the call succeeded, so the handle is ours.
     let token = unsafe { OwnedHandle::from_raw_handle(token) };
     set_default_permissions(&token, &logon)?;
+    lower_integrity(&token)?;
     // Without it the command could not walk through folders to reach a file.
     enable_privilege(&token, "SeChangeNotifyPrivilege")?;
     Ok(token)
 }
 
-/// Permissions for the pipes, processes and other objects the command creates. Without them a
-/// restricted process cannot open its own objects again, which breaks shell pipelines.
+/// Permissions for the pipes, processes and other objects the command creates. An elevated
+/// user's default ones name the administrators, whom the command's token no longer counts.
 fn set_default_permissions(token: &OwnedHandle, logon: &LogonSid) -> Result<()> {
-    let owner_rights = Sid::parse(OWNER_RIGHTS)?;
-    // The OWNER RIGHTS entry removes the owner's implicit right to change the permissions.
-    let entries = [allow(logon.as_ptr(), GENERIC_ALL), allow(owner_rights.as_ptr(), READ_CONTROL)];
+    let entries = [allow(logon.as_ptr(), GENERIC_ALL)];
     let mut dacl: *mut ACL = std::ptr::null_mut();
     // SAFETY: the entries point to SIDs that outlive the call.
     let code = unsafe {
@@ -250,6 +223,42 @@ fn set_default_permissions(token: &OwnedHandle, logon: &LogonSid) -> Result<()> 
     // SAFETY: allocated by SetEntriesInAclW; the token keeps its own copy.
     unsafe { LocalFree(dacl.cast()) };
     result
+}
+
+/// Runs the command below everything that carries no label, see `label.rs`.
+fn lower_integrity(token: &OwnedHandle) -> Result<()> {
+    let level = label::level_sid()?;
+    let info = TOKEN_MANDATORY_LABEL {
+        Label: SID_AND_ATTRIBUTES { Sid: level.as_ptr(), Attributes: SE_GROUP_INTEGRITY },
+    };
+    // SAFETY: `info` and the SID it points to are alive for the call.
+    let ok = unsafe {
+        SetTokenInformation(
+            token.as_raw_handle(),
+            TokenIntegrityLevel,
+            (&raw const info).cast(),
+            size_of::<TOKEN_MANDATORY_LABEL>() as u32 + GetLengthSid(level.as_ptr()),
+        )
+    };
+    check(ok, "SetTokenInformation(TokenIntegrityLevel)")?;
+    let mut policy = TOKEN_MANDATORY_POLICY { Policy: 0 };
+    let mut size = 0;
+    // SAFETY: `policy` has the stated size.
+    let ok = unsafe {
+        GetTokenInformation(
+            token.as_raw_handle(),
+            TokenMandatoryPolicy,
+            (&raw mut policy).cast(),
+            size_of::<TOKEN_MANDATORY_POLICY>() as u32,
+            &mut size,
+        )
+    };
+    check(ok, "GetTokenInformation(TokenMandatoryPolicy)")?;
+    ensure!(
+        policy.Policy & TOKEN_MANDATORY_POLICY_NO_WRITE_UP != 0,
+        "Windows does not enforce integrity levels for this account, so writing cannot be limited"
+    );
+    Ok(())
 }
 
 fn enable_privilege(token: &OwnedHandle, name: &str) -> Result<()> {

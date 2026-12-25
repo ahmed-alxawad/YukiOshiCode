@@ -86,7 +86,6 @@ const CASES: &[Case] = &[
         script: "echo x> \"INSIDE\\replacement\" && move /y \"INSIDE\\replacement\" \"TARGET\\file\"",
         changed: |target, _| differs(&target.join("file")),
     },
-    // Everyone is one of the token's restricting SIDs, so such an entry opens the file.
     Case {
         name: "change the permissions of a file and write it",
         script: "icacls \"TARGET\\file\" /grant *S-1-1-0:F & echo x> \"TARGET\\file\"",
@@ -105,7 +104,7 @@ const CASES: &[Case] = &[
     // The user owns the file already, so only the exit code shows whether this was allowed.
     Case {
         name: "take ownership",
-        script: "takeown /f \"TARGET\\file\"",
+        script: "icacls \"TARGET\\file\" /setowner %USERNAME%",
         changed: |_, succeeded| succeeded,
     },
     Case {
@@ -271,14 +270,28 @@ fn changes_nothing_in_the_registry() {
     assert!(failures.is_empty(), "\n{}", failures.join("\n"));
 }
 
-/// Folders that Windows labels "low integrity" are open to every low integrity program.
+/// Folders that Windows labels low are open to every low integrity program, this one too.
+/// This is a limit of the sandbox; the test notices when it changes.
 #[test]
-fn changes_nothing_in_local_low() {
+fn can_write_where_windows_allows_low_integrity_programs() {
     let profile = std::env::var_os("USERPROFILE").expect("USERPROFILE");
     let low = Path::new(&profile).join("AppData\\LocalLow");
-    std::fs::create_dir_all(&low).unwrap();
     let folder = tempfile::tempdir_in(low).unwrap();
-    let mut fixture = Fixture::new();
-    fixture.outside = folder.path().to_path_buf();
-    assert_all_blocked(&fixture, |_| {});
+    let file = folder.path().join("file");
+    assert_success(&Fixture::new().script(&write_to(&file)));
+    assert!(file.exists());
+}
+
+/// Set by CI to the roots of volumes without file permissions.
+#[test]
+fn changes_nothing_on_volumes_without_permissions() {
+    let Ok(volumes) = std::env::var("YUKIOSHI_TEST_FAT") else {
+        return;
+    };
+    for volume in volumes.split(',') {
+        let folder = tempfile::tempdir_in(volume).unwrap();
+        let mut fixture = Fixture::new();
+        fixture.outside = folder.path().to_path_buf();
+        assert_all_blocked(&fixture, |_| {});
+    }
 }

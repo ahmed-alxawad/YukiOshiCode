@@ -1,14 +1,14 @@
-//! The no-administrator sandbox: a restricted token that may write only where a folder grants
-//! its capability SID, a private desktop, and a job that ends every process it started.
+//! The no-administrator sandbox: a low integrity token that may change only the writable
+//! folders, a private desktop, and a job that ends every process it started.
 
 use crate::settings::Settings;
 use anyhow::Result;
 use anyhow::ensure;
 use std::path::Path;
 
-mod acl;
 mod desktop;
 mod job;
+mod label;
 mod process;
 mod token;
 mod volume;
@@ -17,33 +17,26 @@ mod volume;
 /// fails.
 pub fn run(settings: &Settings, command: &[String]) -> Result<i32> {
     let command_line = crate::command_line::build(command)?;
-    volume::ensure_all_drives_enforce_permissions()?;
-    ensure_launcher_is_protected(&settings.writable)?;
+    let state = label::state_folder()?;
+    ensure_is_protected(&settings.writable, &std::env::current_exe()?.canonicalize()?)?;
+    ensure_is_protected(&settings.writable, &state)?;
 
-    let mut sids = Vec::with_capacity(settings.writable.len());
     for folder in &settings.writable {
         volume::ensure_folder_enforces_permissions(folder)?;
-        let sid = token::Sid::for_folder(folder)?;
-        acl::grant_write(folder, &sid)?;
-        sids.push(sid);
     }
-    // A restricted token needs at least one SID. This one is never granted anywhere.
-    if sids.is_empty() {
-        sids.push(token::Sid::without_any_grant()?);
-    }
-
-    let token = token::restricted(&sids)?;
+    // Held until the command has ended.
+    let _labels = label::Labels::set(state, &settings.writable)?;
+    let token = token::low_integrity()?;
     let desktop = desktop::PrivateDesktop::create()?;
     process::run(&token, &desktop, &command_line)
 }
 
-/// A command that could replace this program would choose what runs next time.
-fn ensure_launcher_is_protected(writable: &[std::path::PathBuf]) -> Result<()> {
-    let launcher = std::env::current_exe()?.canonicalize()?;
+/// A command that could change this program or its notes would choose what a later run does.
+fn ensure_is_protected(writable: &[std::path::PathBuf], own: &Path) -> Result<()> {
     ensure!(
-        !writable.iter().any(|folder| is_inside(&launcher, folder)),
-        "a writable folder contains the sandbox program itself ({})",
-        launcher.display()
+        !writable.iter().any(|folder| is_inside(own, folder)),
+        "a writable folder contains what the sandbox itself relies on ({})",
+        own.display()
     );
     Ok(())
 }
