@@ -30,10 +30,12 @@ pub fn command_approval(id: &str, params: &Value) -> Request {
 }
 
 /// Builds the request for a file change approval. The approval carries no paths, so they come from
-/// the `fileChange` item that started earlier. One path is the target; several make the target unknown.
+/// the `fileChange` item that started earlier. Only one named path is the target; several leave it
+/// unknown, so that the policy cannot judge one of them by mistake.
 pub fn file_change_approval(id: &str, params: &Value, files: &[PathBuf]) -> Request {
-    let target = match files {
-        [only] => Some(only.display().to_string()),
+    let named = named_paths(params, files);
+    let target = match named.as_slice() {
+        [only] => Some(only.clone()),
         _ => None,
     };
     let listed: Vec<String> = files.iter().map(|path| path.display().to_string()).collect();
@@ -41,18 +43,29 @@ pub fn file_change_approval(id: &str, params: &Value, files: &[PathBuf]) -> Requ
     permission(id, Action::Edit, target, "Change files".into(), detail)
 }
 
-/// The paths of a `fileChange` item, from its `item/started` notification.
+/// Every path a file change approval names, for the policy to judge. A grant of a whole folder
+/// reaches past the listed files, so it names nothing and only a deny rule can answer it.
+pub fn named_paths(params: &Value, files: &[PathBuf]) -> Vec<String> {
+    if params.get("grantRoot").is_some_and(|root| root.is_string()) {
+        return Vec::new();
+    }
+    files.iter().map(|path| path.display().to_string()).collect()
+}
+
+/// The paths of a `fileChange` item, from its `item/started` notification. A move names its
+/// destination as well as its source.
 pub fn file_change_paths(item: &Value) -> Vec<PathBuf> {
-    item.get("changes")
-        .and_then(Value::as_array)
-        .map(|changes| {
-            changes
-                .iter()
-                .filter_map(|c| c.get("path").and_then(Value::as_str))
-                .map(PathBuf::from)
-                .collect()
+    let Some(changes) = item.get("changes").and_then(Value::as_array) else {
+        return Vec::new();
+    };
+    changes
+        .iter()
+        .flat_map(|change| {
+            let source = change.get("path").and_then(Value::as_str);
+            let destination = change.pointer("/kind/move_path").and_then(Value::as_str);
+            source.into_iter().chain(destination).map(PathBuf::from)
         })
-        .unwrap_or_default()
+        .collect()
 }
 
 fn permission(
@@ -142,6 +155,22 @@ mod tests {
         let n = command_approval("1-1", &net);
         assert_eq!(n.action, Some(Action::Network));
         assert_eq!(n.target.as_deref(), Some("example.com"));
+    }
+
+    #[test]
+    fn a_move_names_its_destination_and_a_grant_names_nothing() {
+        let item = json!({"changes": [
+            {"path": "/w/a", "kind": {"type": "update", "move_path": "/w/b"}},
+            {"path": "/w/c", "kind": {"type": "add"}},
+        ]});
+        assert_eq!(
+            file_change_paths(&item),
+            vec![PathBuf::from("/w/a"), PathBuf::from("/w/b"), PathBuf::from("/w/c")]
+        );
+        let grant = json!({"grantRoot": "/w"});
+        assert!(named_paths(&grant, &[PathBuf::from("/w/a")]).is_empty());
+        let one = file_change_approval("1-4", &grant, &[PathBuf::from("/w/a")]);
+        assert!(one.target.is_none());
     }
 
     #[test]

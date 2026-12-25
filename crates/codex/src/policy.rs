@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use serde_json::{Value, json};
-use yukioshi_agent_protocol::{Access, Action, Effect, Policy};
+use yukioshi_agent_protocol::{Access, Effect, Policy, Request, decide_permission};
 
 /// Codex's settings for one job, in the forms the app-server takes them.
 #[derive(Debug, Clone, PartialEq)]
@@ -108,52 +108,20 @@ fn sandbox_rank(value: &Value) -> Rank {
     }
 }
 
-/// The first rule that matches decides. Without a match the answer belongs to the user.
-///
-/// A rule with `*` in it matches the empty target too, so that `Allow` rules cannot approve a change
-/// whose files are unknown: only `Deny` rules apply then.
-pub fn rule_effect(policy: &Policy, action: Action, target: Option<&str>) -> Option<Effect> {
-    policy.rules.iter().find_map(|rule| {
-        if rule.action != action {
-            return None;
-        }
-        match target {
-            Some(text) if matches_pattern(&rule.pattern, text) => Some(rule.effect),
-            None if rule.effect == Effect::Deny && matches_pattern(&rule.pattern, "") => {
-                Some(Effect::Deny)
-            }
-            _ => None,
-        }
-    })
-}
-
-/// `*` stands for any text, everything else is literal.
-pub fn matches_pattern(pattern: &str, text: &str) -> bool {
-    let parts: Vec<&str> = pattern.split('*').collect();
-    let (first, last) = (parts[0], parts[parts.len() - 1]);
-    if parts.len() == 1 {
-        return pattern == text;
-    }
-    let Some(rest) = text.strip_prefix(first) else {
-        return false;
-    };
-    let Some(rest) = rest.strip_suffix(last) else {
-        return false;
-    };
-    let mut remaining = rest;
-    for middle in &parts[1..parts.len() - 1] {
-        match remaining.find(middle) {
-            Some(at) => remaining = &remaining[at + middle.len()..],
-            None => return false,
-        }
-    }
-    true
+/// The effect the policy gives a request. `named` holds every path or command the request names;
+/// an empty list means the request names nothing, which only a deny rule can answer.
+pub fn rule_effect(policy: &Policy, request: &Request, named: &[String]) -> Option<Effect> {
+    let named: Vec<&str> = named.iter().map(String::as_str).collect();
+    decide_permission(policy, request.action?, &named)
 }
 
 #[cfg(test)]
 mod tests {
+    use std::path::PathBuf;
+
     use super::*;
-    use yukioshi_agent_protocol::PolicyRule;
+    use crate::requests;
+    use yukioshi_agent_protocol::{Action, PolicyRule};
 
     fn policy(access: Access, network: bool) -> Policy {
         Policy { access, network, rules: Vec::new() }
@@ -207,32 +175,56 @@ mod tests {
         assert!(check_reported(&asked, Some(&json!({"granular": {}})), None).is_err());
     }
 
-    #[test]
-    fn patterns_match_like_the_policy_describes() {
-        assert!(matches_pattern("git *", "git status"));
-        assert!(matches_pattern("*.rs", "src/main.rs"));
-        assert!(matches_pattern("a*c*e", "abcde"));
-        assert!(!matches_pattern("git *", "gitk"));
-        assert!(!matches_pattern("rm", "rm -rf"));
-        assert!(matches_pattern("*", ""));
-    }
-
     fn rule(action: Action, pattern: &str, effect: Effect) -> PolicyRule {
         PolicyRule { action, pattern: pattern.into(), effect }
     }
 
+    fn named(targets: &[&str]) -> Vec<String> {
+        targets.iter().map(|target| target.to_string()).collect()
+    }
+
     #[test]
-    fn first_matching_rule_decides_and_unknown_targets_cannot_be_allowed() {
+    fn a_chained_command_under_an_allow_rule_is_left_to_the_user() {
+        let mut p = policy(Access::Project, false);
+        p.rules = vec![rule(Action::Command, "git *", Effect::Allow)];
+        let plain = requests::command_approval("1", &json!({"command": "git status"}));
+        assert_eq!(rule_effect(&p, &plain, &named(&["git status"])), Some(Effect::Allow));
+        let chained = requests::command_approval(
+            "2",
+            &json!({"command": "/bin/bash -lc 'git status && rm -rf x'"}),
+        );
+        assert_eq!(rule_effect(&p, &chained, &named(&["git status && rm -rf x"])), None);
+    }
+
+    #[test]
+    fn a_change_is_allowed_only_when_every_path_it_names_is_allowed() {
         let mut p = policy(Access::Project, false);
         p.rules = vec![
-            rule(Action::Command, "rm *", Effect::Deny),
-            rule(Action::Command, "*", Effect::Allow),
-            rule(Action::Edit, "*", Effect::Allow),
+            rule(Action::Edit, "/w/*", Effect::Allow),
             rule(Action::Edit, "*.env", Effect::Deny),
         ];
-        assert_eq!(rule_effect(&p, Action::Command, Some("rm -rf x")), Some(Effect::Deny));
-        assert_eq!(rule_effect(&p, Action::Command, Some("ls")), Some(Effect::Allow));
-        assert_eq!(rule_effect(&p, Action::Edit, None), None);
-        assert_eq!(rule_effect(&p, Action::Read, Some("x")), None);
+        let change = requests::file_change_approval(
+            "3",
+            &json!({}),
+            &[PathBuf::from("/w/a"), PathBuf::from("/w/b.env")],
+        );
+        let paths =
+            requests::named_paths(&json!({}), &[PathBuf::from("/w/a"), PathBuf::from("/w/b.env")]);
+        assert_eq!(rule_effect(&p, &change, &paths), Some(Effect::Deny));
+        let moved = requests::named_paths(
+            &json!({}),
+            &[PathBuf::from("/w/a"), PathBuf::from("/elsewhere/b")],
+        );
+        assert_eq!(rule_effect(&p, &change, &moved), None);
+    }
+
+    #[test]
+    fn a_grant_of_a_folder_can_only_be_denied_by_a_rule() {
+        let mut p = policy(Access::Project, false);
+        p.rules = vec![rule(Action::Edit, "*", Effect::Allow)];
+        let params = json!({"grantRoot": "/w"});
+        let grant = requests::file_change_approval("4", &params, &[PathBuf::from("/w/a")]);
+        let paths = requests::named_paths(&params, &[PathBuf::from("/w/a")]);
+        assert_eq!(rule_effect(&p, &grant, &paths), None);
     }
 }

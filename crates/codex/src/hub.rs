@@ -394,11 +394,16 @@ impl Hub {
             return;
         };
         let key = format!("{}:{}", conn.generation, id_key(&id));
-        let request = match method {
-            "item/commandExecution/requestApproval" => requests::command_approval(&key, params),
+        let (request, named): (_, Vec<String>) = match method {
+            "item/commandExecution/requestApproval" => {
+                let request = requests::command_approval(&key, params);
+                let named = request.target.iter().cloned().collect();
+                (request, named)
+            }
             "item/fileChange/requestApproval" => {
                 let files = file_change_files(&target, params);
-                requests::file_change_approval(&key, params, &files)
+                let request = requests::file_change_approval(&key, params, &files);
+                (request, requests::named_paths(params, &files))
             }
             _ => {
                 conn.reply_error(id, "YukiOshi Code does not answer this request");
@@ -409,7 +414,7 @@ impl Hub {
                 return;
             }
         };
-        decide_permission(conn, &target, id, request).await;
+        decide_permission(conn, &target, id, request, &named).await;
     }
 
     /// Tells the sessions that their process ended, then restarts it in the background.
@@ -575,10 +580,14 @@ fn file_change_files(target: &Target, params: &Value) -> Vec<PathBuf> {
 }
 
 /// Decides a permission request by the policy rules, or keeps it open for the user.
-async fn decide_permission(conn: &Arc<Conn>, target: &Target, id: Value, request: Request) {
-    let effect = request.action.and_then(|action| {
-        policy::rule_effect(&target.route.config.policy, action, request.target.as_deref())
-    });
+async fn decide_permission(
+    conn: &Arc<Conn>,
+    target: &Target,
+    id: Value,
+    request: Request,
+    named: &[String],
+) {
+    let effect = policy::rule_effect(&target.route.config.policy, &request, named);
     match effect {
         Some(Effect::Allow) => {
             conn.reply(id, json!({"decision": "accept"}));
