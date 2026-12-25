@@ -71,3 +71,20 @@ test("SIGTERM also stops a child that a worker thread started", async () => {
   await new Promise((resolve) => setTimeout(resolve, 200))
   expect(alive(pid)).toBe(false)
 })
+
+test.skipIf(process.platform === "win32")("SIGINT still stops the process when a signal-exit hook listens too", async () => {
+  const script = `
+    import { ChildRegistry } from ${JSON.stringify(path.join(import.meta.dir, "../src/child-registry"))}
+    ChildRegistry.stopOnSignals(["SIGINT"])
+    process.__signal_exit_emitter__ = { count: 1 }
+    process.on("SIGINT", () => {})
+    console.log("ready")
+    setInterval(() => {}, 1000)
+  `
+  const proc = Bun.spawn([process.execPath, "-e", script], { stdout: "pipe", stderr: "inherit" })
+  await proc.stdout.getReader().read()
+  proc.kill("SIGINT")
+  const code = await Promise.race([proc.exited, Bun.sleep(8_000).then(() => "still running")])
+  proc.kill("SIGKILL")
+  expect(code).toBe(130)
+}, 15_000)

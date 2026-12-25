@@ -177,6 +177,16 @@ async function gracefulStop() {
 const exitCodes: Partial<Record<NodeJS.Signals, number>> = { SIGINT: 130, SIGTERM: 143, SIGHUP: 129 }
 
 /**
+ * The signal-exit package (versions 3 and 4, pulled in by dependencies) listens for SIGINT only to run cleanup
+ * hooks, and leaves the exit to someone else when other listeners exist. It does not own Ctrl-C.
+ */
+function exitHookListeners() {
+  const legacy = (process as { __signal_exit_emitter__?: { count: number } }).__signal_exit_emitter__
+  const current = (globalThis as { [key: symbol]: { count: number } | undefined })[Symbol.for("signal-exit emitter")]
+  return (legacy?.count ?? 0) + (current?.count ?? 0)
+}
+
+/**
  * Makes SIGTERM and SIGHUP (and SIGINT when asked) stop all registered children before exiting with the
  * conventional 128+n code. Stays silent: it adds no terminal output.
  */
@@ -186,7 +196,7 @@ export function stopOnSignals(signals: NodeJS.Signals[] = ["SIGTERM", "SIGHUP"],
   guard()
   for (const name of signals) {
     process.on(name, () => {
-      if (name === "SIGINT" && process.listenerCount("SIGINT") > 1) return
+      if (name === "SIGINT" && process.listenerCount("SIGINT") - exitHookListeners() > 1) return
       if (stopping) return
       stopping = true
       // SIGINT with another listener installed means an interactive screen owns Ctrl-C and decides itself.
