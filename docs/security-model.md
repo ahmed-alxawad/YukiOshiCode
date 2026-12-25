@@ -167,9 +167,12 @@ the signature. `yukioshi upgrade` on a script install runs the shell installer
 - **A malicious or misled model with `auto-all`** (or `allow` rules for `bash`)
   can run any command your user can, within only the hard blocks.
 - **A user who sets `auto-all`** has chosen to approve everything not denied.
-- **The sandbox is off by default**, so shell commands run unconfined, and it
-  does not stop reading secrets or sending them out while network is allowed.
-- **Windows** has no OS sandbox.
+- **Where the sandbox cannot start** or is turned off, shell commands run
+  unconfined. With the network allowed it does not stop sending out what a
+  command can read.
+- **On Windows** the sandbox limits writing only: secrets are not hidden and the
+  network is not blocked
+  ([Windows](permissions-and-safety.md#windows)).
 - **A compromised release host** (GitHub account, release assets and their
   `SHA256SUMS`) could ship a malicious update unless a release key is built in and the
   signature is required (see above); the shell installer never checks it.

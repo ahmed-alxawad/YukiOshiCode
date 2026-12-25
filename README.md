@@ -94,9 +94,10 @@ yukioshi run -c "now add a test for it"   # continue the last session
   [Features](docs/features.md#browser-automation)
 - **Safe in unfamiliar repositories.** A repository's hooks, plugins, local MCP
   servers, and custom LSP and formatter commands run only after you trust it,
-  and trust lapses when that configuration changes. On Linux and macOS, an OS
-  sandbox is on by default: shell commands write only to the project and caches
-  and cannot read private keys; there is no sandbox backend on Windows
+  and trust lapses when that configuration changes. An OS sandbox is on by
+  default: shell commands write only to the project and caches. On Linux and
+  macOS they also cannot read private keys; on Windows the sandbox limits
+  writing only
   ([platform support](docs/permissions-and-safety.md#platform-support)).
 - **Credentials stay in your OS keychain**, not in plain files.
 - **Evidence, not claims.** Optional post-turn verification runs your project's

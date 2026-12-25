@@ -146,9 +146,11 @@ personal skill.
 
 ## OS sandbox
 
-On Linux and macOS, shell commands the model starts run inside the operating
-system's sandbox by default: bubblewrap on Linux (the `bubblewrap` package) and
-`sandbox-exec` on macOS. YukiOshi finds out by starting it once in your project.
+Shell commands the model starts run inside a sandbox of the operating system by
+default: bubblewrap on Linux (the `bubblewrap` package), `sandbox-exec` on
+macOS, and on Windows a helper program that comes with YukiOshi and limits
+writing only (see [Windows](#windows)). YukiOshi finds out by starting it once in
+your project.
 
 | `sandbox.enabled` | Where the sandbox starts | Where it cannot start |
 | --- | --- | --- |
@@ -163,7 +165,7 @@ ssh shell backend the default does not apply.
 { "sandbox": { "network": "deny", "writablePaths": ["~/.cache/my-tool"] } }
 ```
 
-Inside the sandbox:
+Inside the sandbox on Linux and macOS:
 
 - **Writable:** the project, YukiOshi's own folders and temporary folder
   (`$TMPDIR` points there; the rest of `/tmp` is read-only), `writablePaths`,
@@ -208,16 +210,61 @@ mode (`!`) are not sandboxed.
 
 | | Linux | macOS | Windows |
 | --- | --- | --- | --- |
-| Backend | bubblewrap | `sandbox-exec` | none |
-| On by default | yes, where it starts | yes, where it starts | no |
-| Writes limited, private keys hidden | yes | yes | no |
-| `"network": "deny"` | yes | yes | no |
+| Backend | bubblewrap | `sandbox-exec` | `yukioshi-sandbox-windows.exe` |
+| On by default | yes, where it starts | yes, where it starts | yes, where it starts |
+| Writes limited | yes | yes | yes |
+| Private keys and sign-in data hidden | yes | yes | no |
+| Git hooks and config read-only | yes | yes | no |
+| `"network": "deny"` | yes | yes | no, commands are refused |
 
 `yukioshi debug sandbox` (or `--format json`) and `yukioshi doctor` show what
 applies on your machine and how to fix it. Ubuntu 24.04 and later block the
 user namespaces bubblewrap needs until
-`sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`. On Windows,
-run YukiOshi Code inside WSL to have a sandbox.
+`sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`.
+
+### Windows
+
+The sandbox runs a command with your own account at low integrity: Windows then
+refuses every change outside the folders it may write. Those are the project,
+YukiOshi's temporary folder (`%TEMP%` points there), its repository checkouts and
+your `writablePaths`. No administrator rights are needed.
+
+**It limits writing only.** Commands can read everything you can, private keys and
+sign-in data included, and use the network. `"network": "deny"` refuses commands
+instead of running them with the network open.
+
+While YukiOshi is open:
+
+- Programs in the project folder run restricted, also when you start them
+  yourself, and may behave oddly until you close YukiOshi.
+- Git hooks and `.git/config` in the project can be changed by a command.
+- Other programs that run at low integrity can write to the project folder.
+- Git's `sh`, so git hooks and Git Bash, fails inside the sandbox while another
+  MSYS program (a Git Bash window) runs outside it.
+
+Also:
+
+- Folders that Windows itself leaves open to restricted programs stay writable,
+  such as `AppData\LocalLow`.
+- Sandboxed commands of sessions running at the same time can change each other's
+  folders and processes.
+- Background processes end when the command ends, and `.bat` and `.cmd` files
+  need `cmd.exe /c`.
+- Folders on network drives, FAT or exFAT volumes, whole drives and links cannot
+  be writable folders.
+- A command can write to network shares you may write to.
+- bun and pnpm hard-link installed files to a cache all projects share. A
+  command can change such a file there too if it was installed before, outside
+  the sandbox. Installs inside the sandbox use caches in the temporary folder.
+  Other package caches (cargo, Go, NuGet) are not writable; add them to
+  `writablePaths` if a build has to download.
+
+The notes of the labelled folders are in `%LOCALAPPDATA%\YukiOshi\sandbox`.
+YukiOshi removes the restriction from the folders when it ends, and at the next
+start after a crash. To do it by hand, run
+`yukioshi-sandbox-windows.exe --release` from the folder YukiOshi is installed
+in. If the helper is missing, reinstall YukiOshi: until then commands run under
+the permission rules only, with a notice.
 
 What the sandbox does not do:
 

@@ -826,8 +826,9 @@ be started. Shell commands the model starts can write to the project, the
 temporary folder and package download caches, commit with git, and cannot read
 private keys or sign-in data. A command that needs more asks you first
 (permission `unsandboxed`). `"sandbox": { "enabled": false }` turns it off;
-`true` refuses commands when it cannot run. There is no Windows backend:
-commands there run under permission rules and review mode. Run
+`true` refuses commands when it cannot run. On Windows the sandbox limits
+writing only: private keys are not hidden and the network is not blocked
+([Windows](permissions-and-safety.md#windows)). Run
 `yukioshi debug sandbox` to see what applies on your machine. Details are in
 [Permissions and safety](permissions-and-safety.md#os-sandbox).
 
