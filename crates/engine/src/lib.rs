@@ -46,12 +46,21 @@ pub struct Parts {
     pub planner: Arc<dyn Planner>,
     /// Answers `terminal.*`.
     pub terminals: Option<Arc<dyn Handler>>,
+    /// Says which agent sessions a running terminal has open.
+    pub in_terminal: Option<Arc<dyn InTerminal>>,
     pub clock: Arc<dyn Clock>,
     /// Where job worktrees are made. Must be outside every folder that sandboxes hide.
     pub worktrees: PathBuf,
     /// The git program, looked up in the user's PATH.
     pub git: Option<PathBuf>,
     pub known: Known,
+}
+
+/// Tells whether a running terminal has an agent session open. The engine does not use such a
+/// session: two programs on one session would damage its history.
+#[async_trait]
+pub trait InTerminal: Send + Sync {
+    async fn holds(&self, session: &str) -> Result<bool, RpcError>;
 }
 
 /// What was last heard about the agents.
@@ -281,6 +290,7 @@ impl Engine {
         }
         let Some(job) = fields.remove("job") else { return Ok(params) };
         let job: String = params::read(job)?;
+        self.refuse_in_terminal(&job).await?;
         let taken = self.table.ask(|reply| Call::HandOver(job, reply)).await??;
         if let Some(closing) = taken.closing {
             let _ = closing.await;
@@ -296,6 +306,19 @@ impl Engine {
         fields.insert("cwd".into(), params::value(folder)?);
         fields.insert("resume".into(), params::value(info.native_session_id)?);
         Ok(params)
+    }
+
+    /// Refuses a job whose agent session a terminal has open: two programs on one session would
+    /// damage its history.
+    async fn refuse_in_terminal(&self, job: &str) -> Result<(), RpcError> {
+        let Some(terminals) = &self.parts.in_terminal else { return Ok(()) };
+        let info = self.job(job.to_string()).await?;
+        let Some(session) = info.native_session_id else { return Ok(()) };
+        if terminals.holds(&session).await? {
+            let message = "this job is open in a terminal; end the agent there first";
+            return Err(RpcError::new(RpcError::WRONG_STATE, message));
+        }
+        Ok(())
     }
 
     async fn jobs(&self, ids: Vec<JobId>) -> Result<Vec<JobInfo>, RpcError> {
@@ -402,6 +425,7 @@ impl Handler for Engine {
             "job.send" => {
                 let p: params::Send = params::read(params)?;
                 params::check_text(&p.text)?;
+                self.refuse_in_terminal(&p.job).await?;
                 let call = |reply| Call::Send(p.job, p.text, p.mode, reply);
                 params::value(self.table.ask(call).await??)?
             }
@@ -410,14 +434,18 @@ impl Handler for Engine {
                 let call = |reply| Call::Answer(p.job, p.request, p.answer, reply);
                 params::value(self.table.ask(call).await??)?
             }
-            "job.interrupt" | "job.stop" | "job.resume" => {
+            "job.interrupt" | "job.stop" => {
                 let p: params::Job = params::read(params)?;
                 let call = |reply| match method {
                     "job.interrupt" => Call::Interrupt(p.job, reply),
-                    "job.stop" => Call::Stop(p.job, reply),
-                    _ => Call::Resume(p.job, reply),
+                    _ => Call::Stop(p.job, reply),
                 };
                 params::value(self.table.ask(call).await??)?
+            }
+            "job.resume" => {
+                let p: params::Job = params::read(params)?;
+                self.refuse_in_terminal(&p.job).await?;
+                params::value(self.table.ask(|reply| Call::Resume(p.job, reply)).await??)?
             }
             "job.get" => params::value(self.job(params::read::<params::Job>(params)?.job).await?)?,
             "job.list" => {

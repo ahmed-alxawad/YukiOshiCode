@@ -16,7 +16,7 @@ use tokio::{
     sync::{mpsc, oneshot, watch},
     time::timeout,
 };
-use yukioshi_agent_engine::{Clock, Engine, Parts};
+use yukioshi_agent_engine::{Clock, Engine, InTerminal, Parts};
 use yukioshi_agent_protocol::*;
 
 pub const PATIENCE: Duration = Duration::from_secs(5);
@@ -272,7 +272,21 @@ pub struct Harness {
     pub store: Arc<MemStore>,
     pub clock: Arc<ManualClock>,
     pub folder: Arc<tempfile::TempDir>,
+    /// Whether a terminal has the agent session open.
+    pub terminal_open: Arc<AtomicBool>,
     agents: mpsc::UnboundedReceiver<Agent>,
+}
+
+/// Stands for the terminals: every session is in one while `open` is set.
+struct FakeTerminals {
+    open: Arc<AtomicBool>,
+}
+
+#[async_trait]
+impl InTerminal for FakeTerminals {
+    async fn holds(&self, _session: &str) -> Result<bool, RpcError> {
+        Ok(self.open.load(Ordering::SeqCst))
+    }
 }
 
 impl Harness {
@@ -288,6 +302,7 @@ impl Harness {
         folder: Arc<tempfile::TempDir>,
     ) -> Self {
         let (opened, agents) = mpsc::unbounded_channel();
+        let terminal_open = Arc::new(AtomicBool::new(false));
         let adapter = Arc::new(FakeAdapter {
             opened,
             fail_open: Mutex::default(),
@@ -302,6 +317,7 @@ impl Harness {
             adapters: vec![adapter.clone()],
             planner: Arc::new(FirstPlanner),
             terminals: None,
+            in_terminal: Some(Arc::new(FakeTerminals { open: terminal_open.clone() })),
             clock: clock.clone(),
             worktrees: folder.path().join("worktrees"),
             git: Some(PathBuf::from("git")),
@@ -309,7 +325,7 @@ impl Harness {
         })
         .await
         .unwrap();
-        Self { engine, adapter, store, clock, folder, agents }
+        Self { engine, adapter, store, clock, folder, terminal_open, agents }
     }
 
     /// The backend dies without a word: the next one finds what is on disk at this moment.

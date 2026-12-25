@@ -2,6 +2,8 @@
 
 mod support;
 
+use std::sync::atomic::Ordering;
+
 use serde_json::{Value, json};
 use support::*;
 use yukioshi_agent_protocol::*;
@@ -484,4 +486,32 @@ async fn an_approval_without_a_target_is_not_remembered() {
     agent.said().await;
     agent.ask("2", "").await;
     h.until(&job.id, JobState::Waiting).await;
+}
+
+#[tokio::test]
+async fn a_session_open_in_a_terminal_is_neither_sent_to_nor_resumed() {
+    let mut h = Harness::new().await;
+    let (job, mut agent) = h.working(h.spec("start")).await;
+    agent.turn_end(Outcome::Done, None).await;
+    h.until(&job.id, JobState::Idle).await;
+
+    h.terminal_open.store(true, Ordering::SeqCst);
+    let error = h.call("job.send", json!({"job": job.id, "text": "no"})).await.unwrap_err();
+    assert_eq!(error.code, RpcError::WRONG_STATE);
+    h.terminal_open.store(false, Ordering::SeqCst);
+    h.call("job.send", json!({"job": job.id, "text": "yes"})).await.unwrap();
+    assert!(matches!(agent.said().await, Said::Send(text, SendMode::Steer) if text == "yes"));
+    agent.turn_end(Outcome::Done, None).await;
+    h.until(&job.id, JobState::Idle).await;
+
+    h.call("job.stop", json!({"job": job.id})).await.unwrap();
+    agent.closed().await;
+    h.terminal_open.store(true, Ordering::SeqCst);
+    let error = h.call("job.resume", json!({"job": job.id})).await.unwrap_err();
+    assert_eq!(error.code, RpcError::WRONG_STATE);
+    h.terminal_open.store(false, Ordering::SeqCst);
+
+    h.call("job.resume", json!({"job": job.id})).await.unwrap();
+    let mut resumed = h.agent().await;
+    assert!(resumed.told().await.contains("Continue"));
 }
