@@ -121,7 +121,6 @@ async fn wait_for_end(
     let mut drained = engine.drained();
     let busy = engine.busy();
     let mut idle = Idle::default();
-    let mut had_client = false;
     let mut look = tokio::time::interval(LOOK);
     loop {
         tokio::select! {
@@ -130,8 +129,7 @@ async fn wait_for_end(
             _ = look.tick() => {}
         }
         let clients = server.clients();
-        had_client |= clients > 0;
-        if options.stdio && had_client && clients == 0 {
+        if options.stdio && server.served() > 0 && clients == 0 {
             return "the client is gone";
         }
         if !options.keep_running && idle.over(SystemClock.now(), *busy.borrow(), clients) {
