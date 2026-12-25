@@ -171,3 +171,126 @@ fn a_terminal_is_held_by_the_program_itself_and_outlives_it() {
     client.output_until(&mut String::new(), "got hi");
     assert!(client.call("terminal.close", json!({"terminal": id}))["error"].is_null());
 }
+
+/// A `claude` that speaks just enough of its protocol, in shell builtins only.
+const FAKE_CLAUDE: &str = r##"#!/bin/sh
+echo "$*" >> "$HOME/started"
+say() { echo "$1"; }
+init() { say '{"type":"system","subtype":"init","session_id":"s-1","model":"fake"}'; }
+finish() {
+  say '{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"all done"}]}}'
+  say '{"type":"result","subtype":"success","is_error":false,"result":"all done","session_id":"s-1"}'
+}
+while read -r line; do
+  case "$line" in
+    *'"subtype":"initialize"'*)
+      id=${line#*'"request_id":"'}; id=${id%%'"'*}
+      say '{"type":"control_response","response":{"subtype":"success","request_id":"'"$id"'","response":{}}}' ;;
+    *'"behavior":"allow"'*) finish ;;
+    *'spawn a stray'*)
+      init
+      # Cut loose from this process and without the mark: only the process group tells.
+      ( /usr/bin/env -i STRAY_SOCKET="$HOME/agents/agentd.sock" STRAY_REPLY="$HOME/reply" \
+          "@HELPER@" stray_client --exact --ignored --nocapture >/dev/null 2>&1 & ) ;;
+    *'ask me'*)
+      init
+      say '{"type":"control_request","request_id":"r-1","request":{"subtype":"can_use_tool","tool_name":"Bash","input":{"command":"make"},"tool_use_id":"t-1"}}' ;;
+    *'"content":"hang"'*) init ;;
+    *'"type":"user"'*) init; finish ;;
+  esac
+done
+"##;
+
+#[test]
+fn a_job_runs_over_the_socket_and_is_resumed_after_the_backend_is_killed() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let data = tempfile::tempdir().unwrap();
+    let fake = data.path().join("claude");
+    std::fs::write(&fake, FAKE_CLAUDE).unwrap();
+    std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
+
+    let mut backend = Backend::start(data.path());
+    let mut client = Client::connect(data.path());
+    let spec = |prompt: &str| json!({"agent": "claude", "prompt": prompt, "cwd": data.path()});
+
+    let job = client.call("job.start", spec("ask me"));
+    let job = job["result"]["id"].as_str().unwrap_or_else(|| panic!("{job}")).to_owned();
+    let waited = client.call("job.wait", json!({"jobs": [job], "seconds": 8}));
+    assert_eq!(waited["result"][0]["state"], "waiting", "{waited}");
+    let request = waited["result"][0]["requests"][0]["id"].clone();
+    let answer = json!({"job": job, "request": request, "answer": {"decision": "allow"}});
+    client.call("job.answer", answer);
+    let waited = client.call("job.wait", json!({"jobs": [job], "seconds": 8}));
+    assert_eq!(waited["result"][0]["state"], "idle", "{waited}");
+    let result = client.call("job.result", json!({"job": job}));
+    assert_eq!(result["result"]["text"], "all done", "{result}");
+
+    let job = client.call("job.start", spec("hang"));
+    let job = job["result"]["id"].as_str().unwrap().to_owned();
+    let deadline = Instant::now() + PATIENCE;
+    loop {
+        let info = client.call("job.get", json!({"job": job}))["result"].clone();
+        if info["state"] == "working" && info["native_session_id"] == "s-1" {
+            break;
+        }
+        assert!(Instant::now() < deadline, "{info}");
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    backend.0.kill().unwrap();
+    backend.0.wait().unwrap();
+
+    let _next = Backend::start(data.path());
+    let mut client = Client::connect(data.path());
+    let waited = client.call("job.wait", json!({"jobs": [job], "seconds": 8}));
+    assert_eq!(waited["result"][0]["state"], "idle", "{waited}");
+    let started = std::fs::read_to_string(data.path().join("started")).unwrap();
+    assert!(started.lines().last().unwrap().contains("--resume=s-1"), "{started}");
+}
+
+/// Run by the fake agent as a process of its own; does nothing in a normal test run.
+#[test]
+#[ignore = "a helper of another test"]
+fn stray_client() {
+    let (Ok(socket), Ok(reply)) = (std::env::var("STRAY_SOCKET"), std::env::var("STRAY_REPLY"))
+    else {
+        return;
+    };
+    let mut stream = BufReader::new(UnixStream::connect(socket).unwrap());
+    let hello = json!({"protocol_version": 1});
+    let start = json!({"agent": "claude", "prompt": "more of me", "cwd": "/"});
+    let mut answer = String::new();
+    for (id, method, params) in [(1, "hello", hello), (2, "job.start", start)] {
+        let call = json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params});
+        writeln!(stream.get_mut(), "{call}").unwrap();
+        answer.clear();
+        stream.read_line(&mut answer).unwrap();
+    }
+    // Renamed into place, so that the other test never reads half of it.
+    std::fs::write(format!("{reply}.part"), &answer).unwrap();
+    std::fs::rename(format!("{reply}.part"), reply).unwrap();
+}
+
+#[test]
+fn a_stray_process_of_an_agent_may_not_start_jobs() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let data = tempfile::tempdir().unwrap();
+    let fake = data.path().join("claude");
+    let helper = std::env::current_exe().unwrap();
+    std::fs::write(&fake, FAKE_CLAUDE.replace("@HELPER@", helper.to_str().unwrap())).unwrap();
+    std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
+
+    let _backend = Backend::start(data.path());
+    let mut client = Client::connect(data.path());
+    let spec = json!({"agent": "claude", "prompt": "spawn a stray", "cwd": data.path()});
+    client.call("job.start", spec);
+    let reply = data.path().join("reply");
+    let deadline = Instant::now() + PATIENCE;
+    while !reply.exists() {
+        assert!(Instant::now() < deadline, "the stray process did not call");
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    let reply: Value = serde_json::from_str(&std::fs::read_to_string(reply).unwrap()).unwrap();
+    assert_eq!(reply["error"]["code"], -32002, "{reply}");
+}

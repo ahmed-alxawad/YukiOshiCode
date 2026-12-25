@@ -2,12 +2,15 @@
 
 use std::{path::Path, sync::Arc, time::Duration};
 
+use yukioshi_agent_acp::{AcpAdapter, Launch};
+use yukioshi_agent_claude::ClaudeAdapter;
+use yukioshi_agent_codex::CodexAdapter;
 use yukioshi_agent_engine::{Clock, Engine, Parts, SystemClock};
 use yukioshi_agent_protocol::{Adapter, Spawner};
 use yukioshi_agent_router::QuotaPlanner;
 use yukioshi_agent_store::FileStore;
 use yukioshi_agent_supervisor::{Supervisor, find_program};
-use yukioshi_agent_transport::{Endpoint, Server, serve};
+use yukioshi_agent_transport::{Endpoint, Server, serve_checked};
 
 use crate::{
     idle::Idle,
@@ -21,9 +24,25 @@ use crate::{
 /// How often it is checked whether the backend is still needed.
 const LOOK: Duration = Duration::from_millis(200);
 
-/// The agents this build can drive.
-fn adapters(_spawner: Arc<dyn Spawner>) -> Vec<Arc<dyn Adapter>> {
-    Vec::new()
+/// The agents that are installed. `scratch` is a folder for processes that belong to no project.
+fn adapters(spawner: &Arc<dyn Spawner>, scratch: &Path) -> Vec<Arc<dyn Adapter>> {
+    let mut adapters: Vec<Arc<dyn Adapter>> = Vec::new();
+    if let Ok(program) = find_program("claude") {
+        let claude = ClaudeAdapter::new(spawner.clone(), program, scratch.to_path_buf());
+        adapters.push(Arc::new(claude));
+    }
+    if let Ok(program) = find_program("codex") {
+        adapters.push(Arc::new(CodexAdapter::new(spawner.clone(), program)));
+    }
+    if let Ok(program) = find_program("agy") {
+        let launch = Launch::antigravity(program, Vec::new());
+        adapters.push(Arc::new(AcpAdapter::new(launch, spawner.clone())));
+    }
+    if let Ok(program) = find_program("opencode") {
+        let launch = Launch::opencode(program, Vec::new());
+        adapters.push(Arc::new(AcpAdapter::new(launch, spawner.clone())));
+    }
+    adapters
 }
 
 fn socket(folder: &Path) -> Endpoint {
@@ -52,10 +71,12 @@ pub async fn run(options: Options) -> Result<(), String> {
     std::env::set_current_dir(&folder).map_err(|e| at("cannot enter the agents folder", &e))?;
     let supervisor = Supervisor::start(folder.join("processes"))
         .map_err(|e| at("cannot start the process supervisor", &e))?;
+    let members = supervisor.membership();
+    let supervisor: Arc<dyn Spawner> = Arc::new(supervisor);
 
     let engine = Engine::open(Parts {
         store: Arc::new(MaskingStore::new(store, masker)),
-        adapters: adapters(Arc::new(supervisor)),
+        adapters: adapters(&supervisor, &folder.join("scratch")),
         planner: Arc::new(QuotaPlanner),
         terminals: Some(Arc::new(Terminals::new(&folder.join("terminals"), program))),
         clock: Arc::new(SystemClock),
@@ -69,7 +90,7 @@ pub async fn run(options: Options) -> Result<(), String> {
 
     let mut signals = Signals::listen().map_err(|e| at("cannot listen for signals", &e))?;
     let endpoint = if options.stdio { Endpoint::Stdio } else { socket(&folder) };
-    let server = match serve(endpoint, engine.clone()).await {
+    let server = match serve_checked(endpoint, engine.clone(), members).await {
         Ok(server) => server,
         Err(error) => {
             // The jobs were resumed already.

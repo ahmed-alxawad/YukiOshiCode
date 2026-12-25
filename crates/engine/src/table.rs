@@ -59,10 +59,39 @@ enum Message {
         generation: u64,
         folder: Result<PathBuf, String>,
     },
-    Usage {
+    /// What the usage of a held job's agent says about its quota.
+    Quota {
         job: JobId,
-        reset: Millis,
+        generation: u64,
+        quota: Quota,
+        reason: String,
     },
+}
+
+enum Quota {
+    UsedUpUntil(Millis),
+    Left,
+    Unknown,
+}
+
+/// Only windows that count for the job's model can stop it.
+fn quota(report: &UsageReport, model: Option<&str>, now: Millis) -> Quota {
+    let mut windows = report
+        .windows
+        .iter()
+        .filter(|window| window.model.is_none() || window.model.as_deref() == model)
+        .peekable();
+    if windows.peek().is_none() {
+        return Quota::Unknown;
+    }
+    let used_up: Vec<_> = windows.filter(|window| window.percent_left <= 0.0).collect();
+    if used_up.is_empty() {
+        return Quota::Left;
+    }
+    match used_up.iter().filter_map(|window| window.resets_at).max() {
+        Some(reset) if reset > now => Quota::UsedUpUntil(reset),
+        _ => Quota::Unknown,
+    }
 }
 
 /// A handle to the task.
@@ -163,6 +192,8 @@ struct Job {
     restarts: VecDeque<Millis>,
     /// Restarts since the agent last got anything done.
     fruitless: u32,
+    /// Limits in a row for which no reset time could be found.
+    blind: u32,
 }
 
 impl Job {
@@ -175,6 +206,7 @@ impl Job {
             worked: 0,
             restarts: VecDeque::new(),
             fruitless: 0,
+            blind: 0,
         }
     }
 
@@ -331,7 +363,11 @@ impl Actor {
                         self.prepared(&job, folder).await;
                     }
                 }
-                Message::Usage { job, reset } => self.held_until(&job, reset).await,
+                Message::Quota { job, generation, quota, reason } => {
+                    if self.is_current(&job, generation) {
+                        self.quota_known(&job, quota, reason).await;
+                    }
+                }
             }
             if !self.stopping {
                 self.schedule().await;
@@ -461,8 +497,11 @@ impl Actor {
             return;
         }
         job.record.info.state = state;
-        if state != JobState::Held {
-            job.record.info.held_until = None;
+        if state != JobState::Held && job.record.info.held_until.take().is_some() {
+            // The reason for waiting says nothing about what follows.
+            if !state.is_final() {
+                job.record.info.error = None;
+            }
         }
         // Saved with the number of the event below, which follows the record.
         job.record.info.last_seq = self.seq + 1;
@@ -747,7 +786,9 @@ impl Actor {
 
     async fn failed(&mut self, id: &str, error: AgentError) {
         match error {
-            AgentError::Limit { resets_at } => self.hold(id, resets_at).await,
+            AgentError::Limit { resets_at } => {
+                self.hold(id, resets_at, error.to_string()).await;
+            }
             AgentError::NotInstalled(_) | AgentError::SignedOut(_) | AgentError::Unsupported(_) => {
                 self.finish(id, JobState::Failed, Some(error.to_string())).await;
             }
@@ -791,45 +832,68 @@ impl Actor {
         self.enqueue(id).await;
     }
 
-    async fn hold(&mut self, id: &str, resets_at: Option<Millis>) {
+    /// Waits for the quota. A held job always has a time at which it goes on.
+    async fn hold(&mut self, id: &str, resets_at: Option<Millis>, reason: String) {
         let now = self.now();
         self.close_requests(id).await;
         self.drop_session(id).await;
         let Some(job) = self.jobs.get_mut(id) else { return };
-        let until = resets_at.filter(|at| *at > now).unwrap_or(now + limits::COOLDOWN);
-        job.record.info.held_until = Some(until);
-        let agent = job.record.info.agent;
+        let reset = resets_at.filter(|at| *at > now);
+        job.record.info.held_until = Some(reset.unwrap_or(now + limits::BLIND_WAIT));
+        job.record.info.error = Some(reason.clone());
+        let (agent, model) = (job.record.info.agent, job.record.info.model.clone());
+        let generation = job.generation;
         self.queue.retain(|queued| queued != id);
         self.set_state(id, JobState::Held).await;
-        self.notice(id, Level::Warning, "the usage limit is reached; waiting for the reset").await;
-        if resets_at.is_none() {
-            self.look_up_reset(id, agent);
+        self.notice(id, Level::Warning, format!("waiting for the quota: {reason}")).await;
+        if reset.is_none() {
+            self.look_up_quota(id, generation, agent, model, reason);
         }
     }
 
-    fn look_up_reset(&self, id: &str, agent: AgentKind) {
+    fn look_up_quota(
+        &self,
+        id: &str,
+        generation: u64,
+        agent: AgentKind,
+        model: Option<String>,
+        reason: String,
+    ) {
         let Some(adapter) = self.parts.adapter(agent) else { return };
-        let inbox = self.inbox.clone();
-        let job = id.to_owned();
+        let (inbox, parts, job) = (self.inbox.clone(), self.parts.clone(), id.to_owned());
         tokio::spawn(async move {
-            let Ok(Ok(report)) = tokio::time::timeout(limits::PROBE_TIMEOUT, adapter.usage()).await
-            else {
-                return;
+            let read = tokio::time::timeout(limits::PROBE_TIMEOUT, adapter.usage()).await;
+            let quota = match read {
+                Ok(Ok(report)) => {
+                    let quota = quota(&report, model.as_deref(), parts.clock.now());
+                    parts.remember_usage(report);
+                    quota
+                }
+                _ => Quota::Unknown,
             };
-            let used_up = report.windows.iter().filter(|window| window.percent_left <= 0.0);
-            let reset = used_up.filter_map(|window| window.resets_at).max();
-            if let (Some(reset), Some(inbox)) = (reset, inbox.upgrade()) {
-                let _ = inbox.send(Message::Usage { job, reset }).await;
+            if let Some(inbox) = inbox.upgrade() {
+                let _ = inbox.send(Message::Quota { job, generation, quota, reason }).await;
             }
         });
     }
 
-    async fn held_until(&mut self, id: &str, reset: Millis) {
-        let now = self.now();
+    async fn quota_known(&mut self, id: &str, quota: Quota, reason: String) {
         let Some(job) = self.jobs.get_mut(id) else { return };
-        if job.state() == JobState::Held && reset > now {
-            job.record.info.held_until = Some(reset);
-            self.save(id).await;
+        if job.state() != JobState::Held {
+            return;
+        }
+        match quota {
+            Quota::UsedUpUntil(reset) => {
+                job.blind = 0;
+                job.record.info.held_until = Some(reset);
+                self.save(id).await;
+            }
+            // It was something else that only sounded like a limit.
+            Quota::Left => self.finish(id, JobState::Failed, Some(reason)).await,
+            Quota::Unknown if job.blind >= limits::BLIND_TRIES => {
+                self.finish(id, JobState::Failed, Some(reason)).await;
+            }
+            Quota::Unknown => job.blind += 1,
         }
     }
 
@@ -959,12 +1023,16 @@ impl Actor {
             live.tools.clear();
         }
         match end.outcome {
-            Outcome::Limit => self.hold(id, end.resets_at).await,
+            Outcome::Limit => {
+                let reason = end.error.unwrap_or_else(|| "the usage limit is reached".into());
+                self.hold(id, end.resets_at, reason).await;
+            }
             Outcome::Failed => {
                 let error = end.error.unwrap_or_else(|| "the agent's turn failed".into());
                 self.finish(id, JobState::Failed, Some(error)).await;
             }
             Outcome::Done | Outcome::Interrupted => {
+                job.blind = 0;
                 self.close_requests(id).await;
                 self.turn_over(id).await;
                 self.enforce_limits(id).await;

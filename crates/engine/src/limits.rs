@@ -14,8 +14,10 @@ pub const STALL_IN_TOOL: Millis = 60 * MINUTE;
 /// Restarts allowed within the window, and in a row without progress.
 pub const MAX_RESTARTS: usize = 3;
 pub const RESTART_WINDOW: Millis = 10 * MINUTE;
-/// How long a job is held when nobody knows the reset time (as in Hermes).
-pub const COOLDOWN: Millis = 5 * MINUTE;
+/// When neither the agent nor its usage gives a reset time, a held job tries again after this
+/// long, this many times.
+pub const BLIND_WAIT: Millis = 15 * MINUTE;
+pub const BLIND_TRIES: u32 = 3;
 pub const IDLE_CLOSE: Millis = 5 * MINUTE;
 /// Time between two ticks that means the computer slept.
 pub const SLEEP_GAP: Millis = 5 * MINUTE;

@@ -229,7 +229,7 @@ impl Engine {
             }
         };
         if self.parts.adapter(agent).is_none() {
-            let message = format!("this backend cannot run {agent:?}");
+            let message = format!("{agent:?} is not installed");
             return Err(RpcError::new(RpcError::INVALID_PARAMS, message));
         }
         self.table.ask(|reply| Call::Start(Box::new((spec, agent)), reply)).await?

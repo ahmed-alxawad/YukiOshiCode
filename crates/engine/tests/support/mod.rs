@@ -144,6 +144,8 @@ impl Agent {
 pub struct FakeAdapter {
     opened: mpsc::UnboundedSender<Agent>,
     pub fail_open: Mutex<Vec<AgentError>>,
+    /// What `usage` reports; without it the usage is unknown.
+    pub usage: Mutex<Option<UsageReport>>,
     /// Holds the next `open` back until the sender is used or dropped.
     pub slow_open: Mutex<Option<oneshot::Receiver<()>>>,
     native: AtomicU64,
@@ -196,7 +198,7 @@ impl Adapter for FakeAdapter {
     }
 
     async fn usage(&self) -> Result<UsageReport, AgentError> {
-        Err(AgentError::Unsupported("usage"))
+        self.usage.lock().unwrap().clone().ok_or(AgentError::Unsupported("usage"))
     }
 
     async fn shutdown(&self) {}
@@ -272,6 +274,7 @@ impl Harness {
         let adapter = Arc::new(FakeAdapter {
             opened,
             fail_open: Mutex::default(),
+            usage: Mutex::default(),
             slow_open: Mutex::default(),
             native: AtomicU64::new(1),
         });
@@ -398,6 +401,33 @@ impl Harness {
 
     pub fn now(&self) -> Millis {
         self.clock.now()
+    }
+
+    pub fn report_quota(&self, percent_left: f32, resets_at: Option<Millis>) {
+        let window = UsageWindow {
+            name: "5 hours".into(),
+            percent_left,
+            resets_at,
+            minutes: None,
+            model: None,
+        };
+        *self.adapter.usage.lock().unwrap() = Some(UsageReport {
+            agent: AgentKind::Claude,
+            windows: vec![window],
+            fetched: self.now(),
+            source: "test".into(),
+            note: None,
+        });
+    }
+
+    pub async fn limit_without_reset(&self, agent: &Agent) {
+        let end = TurnEnd {
+            outcome: Outcome::Limit,
+            structured: None,
+            error: Some("disk quota exceeded".into()),
+            resets_at: None,
+        };
+        agent.emit(EventBody::TurnEnd(end)).await;
     }
 
     pub fn stored(&self, job: &str) -> Vec<Value> {

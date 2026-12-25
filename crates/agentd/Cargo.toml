@@ -14,6 +14,9 @@ serde_json.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }
+yukioshi-agent-acp.workspace = true
+yukioshi-agent-claude.workspace = true
+yukioshi-agent-codex.workspace = true
 yukioshi-agent-engine.workspace = true
 yukioshi-agent-protocol.workspace = true
 yukioshi-agent-router.workspace = true
