@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test"
 import { chmod, copyFile, readFile, rename, stat, symlink, utimes, writeFile } from "node:fs/promises"
 import { join } from "node:path"
-import { installEmbedded, removeOldCopies, resolveProgram, sha256Hex } from "../src/program"
+import { installEmbedded, linkedPrograms, removeOldCopies, resolveProgram, sha256Hex } from "../src/program"
 import { logPath } from "../src/socket"
 import { makeDataDir, removeDataDir } from "./helpers"
 
@@ -157,6 +157,35 @@ describe("removeOldCopies", () => {
     })
     expect(await stat(old).then(() => true, () => false)).toBe(true)
     expect(await readFile(logPath(dataDir), "utf8")).toContain("ps is not installed")
+  })
+
+  test("deletes an unused copy and keeps the running one when some processes cannot be read", async () => {
+    const target = await installEmbedded(dataDir, embedded())
+    const binDir = join(dataDir, "agents", "bin")
+    const unused = join(binDir, "yukioshi-agentd-1111111111111111")
+    const running = join(binDir, "yukioshi-agentd-2222222222222222")
+    const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000)
+    for (const path of [unused, running]) {
+      await writeFile(path, "old release")
+      await utimes(path, twoHoursAgo, twoHoursAgo)
+    }
+    const fail = (code: string) => Object.assign(new Error(code), { code })
+    const exeOf = (pid: string) => {
+      if (pid === "1") return Promise.reject(fail("EACCES"))
+      if (pid === "2") return Promise.resolve(running)
+      return Promise.reject(fail("ESRCH"))
+    }
+    await removeOldCopies(dataDir, binDir, target, () => linkedPrograms(["1", "2", "3"], exeOf))
+    expect(await stat(unused).then(() => true, () => false)).toBe(false)
+    expect(await stat(running).then(() => true, () => false)).toBe(true)
+    expect(await stat(logPath(dataDir)).then(() => true, () => false)).toBe(false)
+  })
+
+  test("does not stop the start when the bin folder cannot be read", async () => {
+    const target = await installEmbedded(dataDir, embedded())
+    const missing = join(dataDir, "agents", "no-such-bin")
+    await removeOldCopies(dataDir, missing, target)
+    expect(await readFile(logPath(dataDir), "utf8")).toContain("could not be checked")
   })
 })
 

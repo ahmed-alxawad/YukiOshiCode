@@ -82,9 +82,9 @@ export async function installEmbedded(dataDir: string, embedded: EmbeddedProgram
 }
 
 /**
- * Deletes the copies of other releases that no process runs. Problems never stop the start: a copy
- * that cannot be deleted is kept and the reason goes to the log. Nothing is deleted when the running
- * programs cannot be listed. Temporary files stay: their install is still writing them.
+ * Deletes the copies of other releases that no process runs. Problems never stop the start: they
+ * are written to the backend log and the copy is kept. Nothing is deleted when the running programs
+ * cannot be listed. Temporary files stay: their install is still writing them.
  */
 export async function removeOldCopies(
   dataDir: string,
@@ -92,19 +92,28 @@ export async function removeOldCopies(
   target: string,
   listRunning: () => Promise<string[]> = runningPrograms,
 ): Promise<void> {
-  const current = basename(target)
+  const problems = await deleteUnusedCopies(binDir, basename(target), listRunning).catch((cause: unknown) => [
+    `the old copies could not be checked (${errorText(cause)})`,
+  ])
+  if (problems.length > 0) await reportCleanup(dataDir, problems.join("; "))
+}
+
+/** Returns the problems to report. Each copy is judged alone, so one failure does not stop the others. */
+async function deleteUnusedCopies(
+  binDir: string,
+  current: string,
+  listRunning: () => Promise<string[]>,
+): Promise<string[]> {
   const names = (await readdir(binDir)).filter(
     (name) => name.startsWith("yukioshi-agentd-") && !name.endsWith(".tmp") && name !== current,
   )
-  if (names.length === 0) return
+  if (names.length === 0) return []
 
   let running: string[]
   try {
     running = await listRunning()
   } catch (cause) {
-    const reason = `the running programs could not be listed (${errorText(cause)}), so nothing was deleted`
-    await reportCleanup(dataDir, reason)
-    return
+    return [`the running programs could not be listed (${errorText(cause)}), so nothing was deleted`]
   }
 
   const forms = await pathForms(binDir)
@@ -114,7 +123,7 @@ export async function removeOldCopies(
     const problem = await deleteOldCopy(join(binDir, name))
     if (problem !== null) problems.push(problem)
   }
-  if (problems.length > 0) await reportCleanup(dataDir, problems.join("; "))
+  return problems
 }
 
 /** The bin folder as given and, when it is reached through a link, as its real path. */
@@ -158,8 +167,7 @@ function errorText(cause: unknown): string {
 async function runningPrograms(): Promise<string[]> {
   if (process.platform === "linux") {
     const pids = (await readdir("/proc")).filter((name) => /^\d+$/.test(name))
-    const links = await Promise.all(pids.map(exePath))
-    return links.filter((link): link is string => link !== null)
+    return linkedPrograms(pids, (pid) => readlink(`/proc/${pid}/exe`))
   }
   if (process.platform === "darwin") {
     const { stdout } = await execFileAsync("ps", ["-axo", "command="], { timeout: 5000 })
@@ -168,12 +176,23 @@ async function runningPrograms(): Promise<string[]> {
   return []
 }
 
-/** A process that ended after it was listed has no link; any other failure stops the listing. */
-async function exePath(pid: string): Promise<string | null> {
-  return readlink(`/proc/${pid}/exe`).catch((cause: NodeJS.ErrnoException) => {
-    if (cause.code === "ENOENT" || cause.code === "ESRCH") return null
-    throw cause
-  })
+/**
+ * The program each process runs, as far as this user may read it. A process that has ended has no
+ * link. A process of another user cannot be read (EACCES, EPERM); it cannot run our copy, because
+ * the folder is private to this user (mode 0700). A root process could, but deleting a program
+ * that runs is still safe on Linux: the process keeps the file it runs until it ends.
+ */
+export async function linkedPrograms(
+  pids: string[],
+  exeOf: (pid: string) => Promise<string>,
+): Promise<string[]> {
+  const links = await Promise.all(pids.map((pid) => exeOf(pid).catch(unreadableProcess)))
+  return links.filter((link): link is string => link !== null)
+}
+
+function unreadableProcess(cause: unknown): null {
+  if (["ENOENT", "ESRCH", "EACCES", "EPERM"].includes(errorCode(cause))) return null
+  throw cause
 }
 
 async function fileHash(path: string): Promise<string | null> {
