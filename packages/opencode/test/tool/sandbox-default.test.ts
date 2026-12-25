@@ -28,7 +28,7 @@ describe("sandbox default", () => {
     const result = await state()
     if (process.platform === "win32") {
       expect(result.kind).toBe("unavailable")
-      if (result.kind === "unavailable") expect(result.notice).toContain("wsl --install")
+      if (result.kind === "unavailable") expect(result.notice).toContain("reinstall YukiOshi Code")
       return
     }
     const failure = await Effect.runPromise(Sandbox.startFailure(Sandbox.shellProfile({
