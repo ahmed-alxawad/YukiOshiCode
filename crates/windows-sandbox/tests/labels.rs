@@ -1,4 +1,5 @@
-//! The low labels on the writable folders: there while a command runs, gone afterwards.
+//! The low labels on the writable folders: kept for the next command, removed when other
+//! folders are used or on request.
 #![cfg(windows)]
 
 mod common;
@@ -41,13 +42,34 @@ fn long_run(fixture: &Fixture) -> Child {
 }
 
 #[test]
-fn leaves_no_label_behind() {
+fn removes_every_label_on_request() {
     let fixture = Fixture::new();
     std::fs::write(fixture.inside.join("existing"), "old").unwrap();
     assert_success(&fixture.script("echo x> made & mkdir sub & echo x> sub\\made"));
-    for path in ["", "existing", "made", "sub", "sub\\made"] {
+    let paths = ["", "existing", "made", "sub", "sub\\made"];
+    assert!(labelled(&fixture.inside), "the label is kept for the next command");
+    release();
+    for path in paths {
         assert!(!labelled(&fixture.inside.join(path)), "{path} is still labelled");
     }
+}
+
+#[test]
+fn labels_a_folder_again_that_was_deleted_and_made_anew() {
+    let fixture = Fixture::new();
+    let folder = fixture.outside.join("folder");
+    let write = || {
+        std::fs::create_dir(&folder).unwrap();
+        let output = fixture
+            .sandbox(&[&folder], &[], "allow")
+            .args(["cmd.exe", "/c", &write_to(&folder.join("file"))])
+            .output()
+            .unwrap();
+        assert_success(&output);
+    };
+    write();
+    std::fs::remove_dir_all(&folder).unwrap();
+    write();
 }
 
 #[test]
@@ -65,11 +87,13 @@ fn keeps_folders_writable_for_the_runs_that_still_use_them() {
         .output()
         .unwrap();
     assert_success(&third);
+    release();
 
     std::fs::write(fixture.inside.join("go"), "").unwrap();
     assert!(first.wait().unwrap().success());
     assert!(fixture.inside.join("late").exists());
     assert!(sub.join("late").exists());
+    release();
     assert!(!labelled(&fixture.inside));
 }
 
@@ -91,9 +115,9 @@ fn removes_the_label_of_a_run_that_was_killed() {
     assert!(!labelled(&fixture.inside));
 }
 
-/// Labelling walks the whole tree, so this shows what each command costs in a large project.
+/// Labelling walks the whole tree, so this shows what a large project costs.
 #[test]
-fn labels_a_large_folder_in_reasonable_time() {
+fn labels_a_large_folder_once() {
     let fixture = Fixture::new();
     for folder in 0..200 {
         let folder = fixture.inside.join(folder.to_string());
@@ -102,8 +126,14 @@ fn labels_a_large_folder_in_reasonable_time() {
             std::fs::write(folder.join(file.to_string()), "").unwrap();
         }
     }
-    let start = Instant::now();
-    assert_success(&fixture.script("echo started"));
-    println!("a command in a folder with 20000 files took {:?}", start.elapsed());
-    assert!(start.elapsed() < Duration::from_secs(120));
+    let run = || {
+        let start = Instant::now();
+        assert_success(&fixture.script("echo started"));
+        start.elapsed()
+    };
+    let first = run();
+    let second = run();
+    println!("with 20000 files the first command took {first:?}, the next {second:?}");
+    assert!(second < first / 2);
+    release();
 }

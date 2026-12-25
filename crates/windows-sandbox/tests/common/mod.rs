@@ -69,3 +69,10 @@ pub fn text(bytes: &[u8]) -> String {
 pub fn assert_success(output: &Output) {
     assert!(output.status.success(), "{}: {}", output.status, text(&output.stderr));
 }
+
+/// Removes the labels that commands left behind.
+pub fn release() {
+    let status =
+        Command::new(env!("CARGO_BIN_EXE_yukioshi-sandbox-windows")).arg("--release").status();
+    assert!(status.unwrap().success());
+}
