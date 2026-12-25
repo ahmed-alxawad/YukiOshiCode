@@ -185,7 +185,8 @@ Inside the sandbox:
 - **Network:** allowed by default; `"network": "deny"` cuts it.
 
 With `sandbox.enabled: true`, the file tools (`edit`, `write`, `apply_patch`)
-are held to the same write boundary.
+are held to the same write boundary, and may not
+write into `.git` at all.
 
 ### Running one command outside the sandbox
 

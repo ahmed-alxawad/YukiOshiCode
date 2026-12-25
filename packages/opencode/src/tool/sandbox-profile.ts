@@ -31,7 +31,9 @@ export function assertSandboxWrite(
   cfg: ConfigSandboxV1.Info | undefined,
 ): Effect.Effect<void> {
   if (!cfg?.enabled) return Effect.void
-  const profile = sandboxProfile(instance, cfg)
+  // The file tools have no reason to write into `.git` at all. Shell commands may, so that git works.
+  const shell = sandboxProfile(instance, cfg)
+  const profile = { ...shell, filesystem: { ...shell.filesystem, denyNames: [".git"] } }
   return Sandbox.run(profile, Sandbox.assertWrite(filepath)).pipe(
     Effect.mapError((err) => {
       const detail =
