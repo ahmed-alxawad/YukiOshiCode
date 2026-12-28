@@ -511,6 +511,10 @@ async fn grant_then_restore_twice_leaves_the_lists_byte_for_byte_the_same() {
     let f = fixture();
     let (claude, hooks) = protected_folders(&f);
     let git = hooks.parent().expect("git").to_path_buf();
+    // The runner's temp folder gives new folders their entries without the "inherited" mark, and Windows
+    // adds it at the first change of any kind. So the lists start in the form Windows writes itself.
+    let reset = Command::new("icacls").arg(&f.project).args(["/reset", "/T", "/Q"]).status();
+    assert!(reset.expect("icacls runs").success());
     let folders = [f.project.clone(), claude, git, hooks];
     let before: Vec<String> = folders.iter().map(|folder| sddl(&f, folder)).collect();
     for job in 1..=2 {

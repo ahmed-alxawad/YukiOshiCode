@@ -134,9 +134,21 @@ pub fn attach(holder: &Holder, id: &str, options: AttachOptions) -> Result<Attac
         return Err(unexpected(&reply));
     };
     // The attachment waits for output as long as it lasts, so the timeouts of the call go.
-    stream.set_read_timeout(None)?;
-    stream.set_write_timeout(None)?;
+    wait_without_limit(&stream)?;
     Ok(Attachment { stream, replay_len, controls })
+}
+
+/// Takes the timeouts of a call off its stream. macOS refuses that once the holder has closed its end,
+/// as it does right after the exit of the program. What the holder sent before can still be read, and
+/// a closed stream never waits, so this is no error.
+fn wait_without_limit(stream: &Stream) -> io::Result<()> {
+    let taken_off = stream.set_read_timeout(None).and_then(|()| stream.set_write_timeout(None));
+    match taken_off {
+        Err(error) if cfg!(target_os = "macos") && error.kind() == ErrorKind::InvalidInput => {
+            Ok(())
+        }
+        other => other,
+    }
 }
 
 /// An attachment to a terminal, before it is split into reading and writing.

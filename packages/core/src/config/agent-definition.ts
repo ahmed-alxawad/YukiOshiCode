@@ -14,6 +14,15 @@ const decodeAgent = SchemaParser.decodeUnknownResult(ConfigAgent.Info)
 const decodeLegacyAgent = SchemaParser.decodeUnknownResult(ConfigAgentV1.Info)
 const formatIssue = SchemaIssue.makeFormatterDefault()
 const agentKeys = new Set(["name", "variant", ...Object.keys(ConfigAgent.Info.fields)])
+/**
+ * Every frontmatter name an agent file may use and the loader reads, from the current and legacy schemas and the
+ * Claude-style mappings above. `agent validate` reports every other name as not carried over.
+ */
+export const FIELDS: ReadonlySet<string> = new Set([
+  ...agentKeys,
+  ...ConfigAgentV1.KNOWN_KEYS,
+  ...ConfigAgentTools.FIELDS,
+])
 // Fields only V2 understands. A definition that uses any of them is read as V2, whatever else it contains.
 const nativeKeys = ["permissions", "request", "system", "disabled"]
 

@@ -17,6 +17,7 @@ import { OpenCode } from "@yukioshi/client/promise"
 import { createWorktreeLocation, findSession } from "../../session-target"
 import { resolveRunAgent } from "../../run/agent-check"
 import { errorMessage } from "../../util/error"
+import { interactiveProblem } from "../../ui/prompt"
 
 export default Runtime.handler(Commands, (input) =>
   Effect.gen(function* () {
@@ -63,6 +64,13 @@ export default Runtime.handler(Commands, (input) =>
           errors: [new CliError.ValidationError({ message: `No directory or command named "${requestedDirectory}"` })],
         })
       process.chdir(requestedDirectory)
+    }
+    // Checked before any background service starts, so a script that pipes or redirects the output gets a clear error.
+    const terminal = interactiveProblem({ command: "yukioshi", stdin: !input.mini })
+    if (terminal) {
+      process.stderr.write(terminal + "\n")
+      process.exitCode = 1
+      return
     }
     // Mini looks the agent up itself. With --worktree it starts below, once the worktree exists.
     if (input.mini && worktree === undefined) return yield* mini(agentName)

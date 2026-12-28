@@ -25,7 +25,8 @@ carry over. Most people need only the steps below.
 
 ## Steps
 
-1. Run `yukioshi doctor` and read anything it reports.
+1. Run `yukioshi doctor` and read anything it reports. It is also where the settings
+   that "a message says so" about below are named, on a `hint` line for each.
 2. Run `yukioshi trust .` in each project you use, after you have looked at its
    `yukioshi.json`, hooks, MCP servers, formatters and language servers. Until
    then those do not run. Projects with their own local model provider (Ollama,
@@ -40,7 +41,8 @@ carry over. Most people need only the steps below.
    `yukioshi serve --port`, `--hostname`, `--mdns` and `--cors`.
 6. Replace `yukioshi plug` with `yukioshi plugin`.
 7. Check your agent files with `yukioshi agent validate`. Tool lists, permission
-   modes, `maxTurns`, `effort` and hooks in them now take effect.
+   modes, `maxTurns` and hooks in them now take effect; `effort` does only for agents
+   defined in the settings file, and `validate` names what is ignored.
 
 ## New and on by default
 

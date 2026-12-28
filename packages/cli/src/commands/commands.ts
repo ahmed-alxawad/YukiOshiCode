@@ -1255,7 +1255,7 @@ const Root = Spec.make(typeof YUKIOSHI_CLI_NAME === "string" ? YUKIOSHI_CLI_NAME
       description: "Manage the sign-ins the browser may fill on a website",
       commands: [
         Spec.make("login", {
-          description: "Sign-ins per website (stored in the OS keychain)",
+          description: "Sign-ins per website (switched off in this version)",
           commands: [
             Spec.make("add", {
               description:

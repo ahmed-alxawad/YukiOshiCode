@@ -3,7 +3,8 @@ import { fileURLToPath } from "node:url"
 import { collectNodeAssets } from "../script/node-assets"
 import { nodeTarget, photonWasmAsset } from "../src/node/target"
 
-test("collects each SEA asset key once", async () => {
+// The Node build is not made for Macs with an Intel processor, so its files are not installed there.
+test.skipIf(process.platform === "darwin" && process.arch === "x64")("collects each SEA asset key once", async () => {
   const assets = await collectNodeAssets(nodeTarget(process.platform, process.arch))
   const keys = assets.map((asset) => asset.key)
 

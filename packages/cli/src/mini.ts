@@ -232,6 +232,7 @@ function prepareTarget(requestedAgent?: string): SessionTargetPreparation {
 }
 
 function fail(message: string): never {
-  process.stderr.write(`\x1b[91m\x1b[1mError: \x1b[0m${message}\n`)
+  // Colour only on a terminal, so a redirected or piped run gets plain text.
+  process.stderr.write(process.stderr.isTTY ? `\x1b[91m\x1b[1mError: \x1b[0m${message}\n` : `Error: ${message}\n`)
   process.exit(1)
 }

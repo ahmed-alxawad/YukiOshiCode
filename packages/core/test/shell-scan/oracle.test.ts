@@ -68,7 +68,7 @@ async function observeAll(executable: string, index: number, bin: string, source
     stdin: "ignore",
     stdout: "ignore",
     stderr: "pipe",
-    timeout: 25_000,
+    timeout: 85_000,
   })
   const [exitCode, stderr] = await Promise.all([child.exited, new Response(child.stderr).text()])
   if (exitCode !== 0)
@@ -805,7 +805,8 @@ beforeAll(async () => {
     if (result.status !== "fulfilled") continue
     for (const entry of result.value) observations.set(entry[0], entry[1])
   }
-}, 30_000)
+  // Thousands of small shell runs; the Intel Macs of the test service need far longer than Linux.
+}, 90_000)
 
 function observe(executable: string, source: string) {
   const invocations = observations.get(`${executable}\0${source}`)

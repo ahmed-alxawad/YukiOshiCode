@@ -108,7 +108,9 @@ describe("CodeSearchTools", () => {
     }),
   )
 
-  it.live("indexes the project through the stub embedder and returns the file as a hit", () =>
+  // LanceDB has no build for Macs with an Intel processor.
+  const storeTest = process.platform === "darwin" && process.arch === "x64" ? it.live.skip : it.live
+  storeTest("indexes the project through the stub embedder and returns the file as a hit", () =>
     Effect.scoped(
       Effect.gen(function* () {
       const config = yield* Config.Test

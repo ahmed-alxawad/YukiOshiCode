@@ -126,19 +126,22 @@ test("CLI refuses to overwrite an invalid service.json on serve --service while 
   expect(await Bun.file(file).text()).toBe(raw)
   expect(await Bun.file(registration).exists()).toBe(false)
 
+  // Only a running process of this user is taken for the service.
+  await using running = Bun.spawn([process.execPath, "-e", "setInterval(() => {}, 1000)"])
   using server = Bun.serve({
     hostname: "127.0.0.1",
     port: 0,
-    fetch: () => Response.json({ version: YUKIOSHI_VERSION, pid: 2_147_483_647, urls: [] }),
+    fetch: () => Response.json({ version: YUKIOSHI_VERSION, pid: running.pid, urls: [] }),
   })
   const url = server.url.origin
   await fs.writeFile(
     registration,
-    JSON.stringify({ id: "running", version: YUKIOSHI_VERSION, url, pid: 2_147_483_647 }),
+    JSON.stringify({ id: "running", version: YUKIOSHI_VERSION, url, pid: running.pid }),
   )
 
   expect(await cli("service", "status")).toEqual({ stdout: url, stderr: "", exitCode: 0 })
   expect(await cli("service", "stop")).toEqual({ stdout: "", stderr: "", exitCode: 0 })
+  expect(await running.exited).not.toBe(0)
   expect(await Bun.file(registration).exists()).toBe(false)
   expect(await Bun.file(file).text()).toBe(raw)
 })

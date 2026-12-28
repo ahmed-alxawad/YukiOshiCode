@@ -71,6 +71,7 @@ mod tests {
             home: None,
             network: Network::Off,
             relay: None,
+            endpoint: None,
             roots: Vec::new(),
             hidden: Vec::new(),
             replaced: Vec::new(),

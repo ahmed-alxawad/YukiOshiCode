@@ -5,6 +5,7 @@ import { Effect, Schema } from "effect"
 import fs from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
+import { ServiceConfig } from "../src/services/service-config"
 import { YUKIOSHI_VERSION } from "../src/version"
 import { isolatedEnv } from "./fixture/environment"
 
@@ -36,6 +37,32 @@ serviceTest(
     expect(after.pid).not.toBe(before.pid)
     await exited(before.pid)
     await stopped(home)
+  },
+  120_000,
+)
+
+// Stands for another user's service: the default port is taken and the user chose none.
+serviceTest(
+  "a taken default port moves the service to another one that it keeps finding",
+  async () => {
+    const port = ServiceConfig.defaultPort("local")
+    // Whoever already listens there holds it just as well.
+    const holder = await Promise.resolve()
+      .then(() => Bun.serve({ hostname: "127.0.0.1", port, fetch: () => new Response(null, { status: 401 }) }))
+      .catch(() => undefined)
+    await using home = await serviceHome()
+    await fs.rm(path.join(home.root, "config", "service-local.json"))
+    try {
+      await cli(home, "service", "start")
+      const first = (await snapshot(home)).info!
+      expect(Number(new URL(first.url).port)).not.toBe(port)
+      await cli(home, "service", "start")
+      expect((await snapshot(home)).info?.pid).toBe(first.pid)
+      expect(await servers(home)).toEqual([first.pid])
+    } finally {
+      await Effect.runPromise(Service.stop({ file: home.registration }).pipe(Effect.provide(NodeFileSystem.layer)))
+      await holder?.stop(true)
+    }
   },
   120_000,
 )

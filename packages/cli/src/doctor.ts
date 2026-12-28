@@ -4,15 +4,18 @@ import { findProgram } from "@yukioshi/util/path-program"
 import { access, constants, readFile, unlink, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { Effect } from "effect"
-import { parse } from "jsonc-parser"
+import { parse, type ParseError } from "jsonc-parser"
 import type { ConfigSandbox } from "@yukioshi/schema/config/sandbox"
 import * as ShellSandbox from "../../core/src/shell-sandbox"
 import type { EmbeddedProgram, VmOptions } from "@yukioshi/agents"
 import { backendChecks, nestingCheck } from "./agents/doctor-lines"
 import { YUKIOSHI_VERSION } from "./version"
+import { ConfigVariable } from "@yukioshi/core/config/variable"
+import { ConfigNormalize } from "@yukioshi/core/config/normalize"
 import { windowsSystemProgram } from "@yukioshi/util/windows-system-program"
 
-export type DoctorStatus = "ok" | "problem" | "skipped"
+// "hint" is information plus a next step for the user; it never fails the run.
+export type DoctorStatus = "ok" | "problem" | "skipped" | "hint"
 export type DoctorCheck = { name: string; status: DoctorStatus; detail: string; path?: string }
 export type DoctorReport = { version: string; ok: boolean; checks: DoctorCheck[] }
 
@@ -116,6 +119,25 @@ function describeSandbox(state: ShellSandbox.State) {
   return state.notice
 }
 
+// Parsed the way the program loads them, so what is reported here is what it skips.
+async function readSettings(file: string): Promise<{ path: string; error?: string; value?: unknown }> {
+  const text = await readFile(file, "utf8").catch(() => undefined)
+  if (text === undefined) return { path: file, error: "it cannot be read" }
+  const substituted = ConfigVariable.substituteEnv(text)
+  const errors: ParseError[] = []
+  const value: unknown = parse(substituted, errors, { allowTrailingComma: true })
+  if (!errors.length) return { path: file, value }
+  const before = substituted.slice(0, errors[0]!.offset).split("\n")
+  return { path: file, error: `not valid JSON at line ${before.length}, column ${before.at(-1)!.length + 1}` }
+}
+
+// Settings the program leaves out when it loads the file. Only the names are shown, never the values.
+function skippedSettings(value: unknown) {
+  return ConfigNormalize.normalize(value)
+    .diagnostics.filter((item) => item.kind !== "conflict")
+    .map((item) => `${item.path.join(".")}: ${item.message} (see docs/upgrade-from-0.4.md)`)
+}
+
 // Looks for config files in the folder and its parents, then in the config folder itself.
 async function findConfigFiles(cwd: string, configDir: string) {
   const found: string[] = []
@@ -170,14 +192,36 @@ export async function runDoctor(input: DoctorInput): Promise<DoctorReport> {
     (executable.includes(path.join(".yukioshi", "bin")) || executable.includes(path.join(".local", "bin"))
       ? "curl"
       : (env.npm_config_user_agent?.split("/")[0] ?? "unknown"))
-  add("install method", installMethod === "unknown" ? "problem" : "ok", installMethod)
+  // Running a binary from another folder (a copy, a build, a package manager) is a valid setup, and the checks below
+  // still tell whether it works, so an unknown install method is a hint about updates rather than a failure.
+  add(
+    "install method",
+    installMethod === "unknown" ? "hint" : "ok",
+    installMethod === "unknown"
+      ? "unknown: the program is not running from the curl install folder or an npm install; updates must be done by the way it was installed"
+      : installMethod,
+  )
   // The user's container setting is read from the global config only (a project cannot set it).
   const globalSettings = await globalShellSettings(input.paths.config)
   const enginePath = globalSettings.vm && globalSettings.vm.engine !== "off" ? which(globalSettings.vm.engine) : null
   checks.push(...backendChecks(input.backend ?? null, { vm: globalSettings.vm, enginePath: enginePath ?? null }))
 
   const configs = await findConfigFiles(cwd, input.paths.config)
-  add("config files", configs.length ? "ok" : "problem", configs.length ? `${configs.length} found` : "none found", configs[0])
+  const settings = await Promise.all(configs.map(readSettings))
+  const broken = settings.filter((file) => file.error !== undefined)
+  // A settings file is optional: a fresh install has none and runs on defaults.
+  if (!broken.length)
+    add(
+      "config files",
+      "ok",
+      configs.length ? `${configs.length} found` : "none found (optional; defaults are used)",
+      configs[0],
+    )
+  for (const file of broken)
+    add("config files", "problem", `ignored, ${file.error}; fix the file and run doctor again`, file.path)
+
+  for (const file of settings.filter((item) => item.error === undefined))
+    for (const note of skippedSettings(file.value)) add("settings", "hint", note, file.path)
 
   const keyNames = Object.keys(env).filter((name) => providerEnvNames.has(name) && Boolean(env[name]?.trim()))
   let configured = keyNames.length > 0
@@ -187,10 +231,10 @@ export async function runDoctor(input: DoctorInput): Promise<DoctorReport> {
   }
   add(
     "provider keys",
-    configured ? "ok" : "problem",
+    configured ? "ok" : "hint",
     configured
       ? `${keyNames.length || 1} provider key(s) present`
-      : "no provider key in environment or config (a providers login is not checked here)",
+      : "no provider key in environment or config yet; run `yukioshi providers login` to add one (a login is not checked here)",
   )
 
   for (const tool of ["git", "rg"]) {
@@ -217,12 +261,23 @@ export async function runDoctor(input: DoctorInput): Promise<DoctorReport> {
   }
 
   const clipboardTool =
-    platform === "win32" ? windowsSystemProgram("clip.exe", { platform }) : platform === "darwin" ? "pbcopy" : (which("wl-copy") ? "wl-copy" : "xclip")
+    platform === "win32"
+      ? windowsSystemProgram("clip.exe", { platform })
+      : platform === "darwin"
+        ? "pbcopy"
+        : which("wl-copy")
+          ? "wl-copy"
+          : "xclip"
   const clipboard = which(clipboardTool)
   add("clipboard", clipboard ? "ok" : "problem", clipboard ? "available" : "not found", clipboard ?? undefined)
 
   const stateWritable = await isWritable(input.paths.state)
-  add("writable state", stateWritable ? "ok" : "problem", stateWritable ? "writable" : "not writable", input.paths.state)
+  add(
+    "writable state",
+    stateWritable ? "ok" : "problem",
+    stateWritable ? "writable" : "not writable",
+    input.paths.state,
+  )
 
   if (input.network) {
     const fetcher = input.fetch ?? ((url: string) => fetch(url, { method: "HEAD" }))

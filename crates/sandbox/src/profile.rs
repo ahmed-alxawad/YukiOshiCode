@@ -112,6 +112,9 @@ pub struct Profile {
     pub network: Network,
     /// The relay of the `service` level: the socket is reachable, and the loopback port.
     pub relay: Option<RelayEnd>,
+    /// The socket of the job's own tools, reachable at every network level. On Windows it is a named
+    /// pipe with its own permission list, and this is `None`.
+    pub endpoint: Option<PathBuf>,
     pub roots: Vec<Root>,
     pub hidden: Vec<Target>,
     /// Files that a job sees with other content: a filtered copy of a file of the home folder. Only the
@@ -250,6 +253,7 @@ pub(crate) fn resolve(
             placed,
         )?);
     }
+    let mut own_endpoint = None;
     if let Some(endpoint) = &jail.endpoint {
         // The endpoint is the job's socket. Its folder holds the job's own tool configuration, so the
         // folder stays read-only and only the socket itself may be written (to connect to it).
@@ -276,9 +280,11 @@ pub(crate) fn resolve(
         }
         roots.push(Root { path: folder, kind: TargetKind::Folder, writable: false });
         if !cfg!(windows) {
+            own_endpoint = Some(socket.clone());
             roots.push(Root { path: socket, kind: TargetKind::File, writable: true });
         }
     }
+    let mut own_relay = None;
     if let Some(relay) = &jail.relay {
         // The relay socket is written to by the forwarder, so only the socket itself is writable.
         let named = written_below(&job_tools, &relay.socket);
@@ -296,6 +302,7 @@ pub(crate) fn resolve(
             )));
         }
         roots.push(Root { path: folder, kind: TargetKind::Folder, writable: false });
+        own_relay = Some(RelayEnd { socket: socket.clone(), port: relay.port });
         roots.push(Root { path: socket, kind: TargetKind::File, writable: true });
     }
 
@@ -347,7 +354,8 @@ pub(crate) fn resolve(
     Ok(Profile {
         home,
         network: jail.network,
-        relay: jail.relay.clone(),
+        relay: own_relay,
+        endpoint: own_endpoint,
         roots,
         hidden,
         replaced,

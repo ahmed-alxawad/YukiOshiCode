@@ -2,9 +2,8 @@ import { existsSync, readFileSync, readdirSync } from "fs"
 import path from "path"
 import { parse as parseJsonc } from "jsonc-parser"
 import { ConfigAgentDefinition } from "@yukioshi/core/config/agent-definition"
+import { ConfigAgentTools } from "@yukioshi/core/config/agent-tools"
 import { ConfigMarkdown } from "@yukioshi/core/config/markdown"
-import { ConfigAgentV1 } from "@yukioshi/core/v1/config/agent"
-import { ConfigAgent } from "@yukioshi/schema/config/agent"
 
 // `yukioshi agent validate`: checks the agent markdown files the config loader would read and reports what it
 // would reject or ignore, and which of two files with one name wins. It reads the same sources as config loading
@@ -14,8 +13,8 @@ import { ConfigAgent } from "@yukioshi/schema/config/agent"
 
 const CONFIG_FILES = ["opencode.json", "opencode.jsonc", "yukioshi.json", "yukioshi.jsonc"]
 const SOURCE_FOLDERS = ["agent", "agents"]
-// Fields of both the legacy and the current agent schema.
-const knownKeys = new Set([...ConfigAgentV1.KNOWN_KEYS, "name", "variant", ...Object.keys(ConfigAgent.Info.fields)])
+// The names the loader reads come from core, the same place the loader reads them.
+const knownKeys = ConfigAgentDefinition.FIELDS
 
 export type AgentFileReport = {
   readonly file: string
@@ -152,9 +151,14 @@ function checkFile(file: string, folder: string, claude: boolean): AgentFileRepo
   for (const key of Object.keys(data)) {
     if (!knownKeys.has(key)) warnings.push(`unknown frontmatter field "${key}"`)
   }
-  if (typeof data.permissionMode === "string" && data.permissionMode.trim().toLowerCase() === "bypasspermissions") {
-    const note = 'permissionMode "bypassPermissions" is not supported and is ignored'
-    if (!warnings.includes(note)) warnings.push(note)
+  if (typeof data.permissionMode === "string") {
+    const mode = data.permissionMode.trim().toLowerCase()
+    if (mode === "bypasspermissions") {
+      const note = 'permissionMode "bypassPermissions" is not supported and is ignored'
+      if (!warnings.includes(note)) warnings.push(note)
+    } else if (!ConfigAgentTools.APPLIED_PERMISSION_MODES.has(mode)) {
+      warnings.push(`permissionMode "${data.permissionMode}" is not supported and is ignored`)
+    }
   }
   // A rejected file defines no agent, so it cannot clash with another file's name.
   return { file, name: errors.length === 0 ? name : undefined, errors, warnings }
@@ -168,6 +172,9 @@ export function formatText(report: ValidationReport): string {
     for (const warning of file.warnings) lines.push(`${file.file}: warning: ${warning}`)
   }
   if (report.files.length === 0) lines.push("No agent files found.")
-  else lines.push(`Checked ${report.files.length} agent ${report.files.length === 1 ? "file" : "files"}: ${report.errors} ${report.errors === 1 ? "error" : "errors"}, ${report.warnings} ${report.warnings === 1 ? "warning" : "warnings"}.`)
+  else
+    lines.push(
+      `Checked ${report.files.length} agent ${report.files.length === 1 ? "file" : "files"}: ${report.errors} ${report.errors === 1 ? "error" : "errors"}, ${report.warnings} ${report.warnings === 1 ? "warning" : "warnings"}.`,
+    )
   return lines.join("\n") + "\n"
 }

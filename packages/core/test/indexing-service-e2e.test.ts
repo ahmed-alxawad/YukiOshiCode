@@ -143,6 +143,9 @@ const exists = (target: string) =>
     () => false,
   )
 
+// LanceDB has no build for Macs with an Intel processor.
+const storeTest = test.skipIf(process.platform === "darwin" && process.arch === "x64")
+
 describe("Indexing service end to end", () => {
   test("standby before any search, with no request to the embedder", async () => {
     const program = Effect.gen(function* () {
@@ -158,7 +161,7 @@ describe("Indexing service end to end", () => {
     expect(server.requests.count).toBe(0)
   })
 
-  test("first search starts indexing, then returns the file", async () => {
+  storeTest("first search starts indexing, then returns the file", async () => {
     const program = Effect.gen(function* () {
       const indexing = yield* Indexing.Service
       const first = yield* indexing.search({ location: locationInfo(), query: "greet", limit: 5 })
@@ -177,7 +180,7 @@ describe("Indexing service end to end", () => {
     expect(server.requests.model).toBe(MODEL)
   })
 
-  test("the legacy LanceDB folder from the old version is removed before the first build", async () => {
+  storeTest("the legacy LanceDB folder from the old version is removed before the first build", async () => {
     const legacy = legacyFolder()
     await mkdir(legacy, { recursive: true })
     await writeFile(path.join(legacy, "old.lance"), "old data")
@@ -196,7 +199,7 @@ describe("Indexing service end to end", () => {
     expect(await exists(legacy)).toBe(false)
   })
 
-  test("a failing embedder leads to error, and a later search recovers", async () => {
+  storeTest("a failing embedder leads to error, and a later search recovers", async () => {
     server.fail = true
     const program = Effect.gen(function* () {
       const indexing = yield* Indexing.Service

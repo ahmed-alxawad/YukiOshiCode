@@ -607,15 +607,26 @@ mod tests {
     }
 }
 
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod full_disk_tests {
-    use std::{io::ErrorKind, path::Path};
+    use std::io::{Error, ErrorKind};
 
-    use super::append_line;
+    use super::explain_full_disk;
 
     #[test]
+    fn a_full_disk_is_explained() {
+        let err = explain_full_disk(Error::from(ErrorKind::StorageFull));
+
+        assert_eq!(err.kind(), ErrorKind::StorageFull);
+        assert!(err.to_string().contains("disk is full"), "unclear message: {err}");
+    }
+
+    // Only Linux has a device that is always full.
+    #[cfg(target_os = "linux")]
+    #[test]
     fn a_full_disk_is_reported_as_such() {
-        let err = append_line(Path::new("/dev/full"), b"{}\n").expect_err("a full disk");
+        let path = std::path::Path::new("/dev/full");
+        let err = super::append_line(path, b"{}\n").expect_err("a full disk");
 
         assert_eq!(err.kind(), ErrorKind::StorageFull);
         assert!(err.to_string().contains("disk is full"), "unclear message: {err}");

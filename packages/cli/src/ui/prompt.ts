@@ -15,6 +15,17 @@ export function requireInteractive(message: string) {
   return Effect.fail(new Error(message))
 }
 
+/**
+ * Why a full-screen interface cannot start here, or undefined when it can. The interface draws with escape codes
+ * and waits for keys, so it needs a terminal on stdin and stdout; `stdin: false` (mini) only needs stdout, because
+ * mini reads piped stdin as context. The message has no escape codes, so it is safe to write to a file or a pipe.
+ */
+export function interactiveProblem(input: { readonly command: string; readonly stdin: boolean }) {
+  const ready = input.stdin ? Boolean(process.stdin.isTTY && process.stdout.isTTY) : Boolean(process.stdout.isTTY)
+  if (ready) return undefined
+  return `${input.command} needs an interactive terminal${input.stdin ? " on stdin and stdout" : " on stdout"}. For scripts, use \`yukioshi run "<prompt>"\` instead.`
+}
+
 export const openUrl = Effect.fn("cli.prompt.open-url")(function* (url: string) {
   const browser = yield* Effect.promise(() => import("@yukioshi/util/open"))
   // Best effort: headless environments may lack a browser opener, and the caller already printed the URL.

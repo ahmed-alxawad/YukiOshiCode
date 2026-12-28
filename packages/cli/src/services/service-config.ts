@@ -84,6 +84,14 @@ function channelPort(channel: string) {
   return 10_000 + (Number.parseInt(Hash.fast(channel).slice(0, 8), 16) % 50_000)
 }
 
+// Where the service goes when the default port is taken. Derived from the registration file, so each user and home has
+// its own ports, and two starts for one home still meet on the same one.
+export function fallbackPorts(registrationFile: string) {
+  return [0, 1, 2].map(
+    (attempt) => 10_000 + (Number.parseInt(Hash.fast(`${registrationFile}:${attempt}`).slice(0, 8), 16) % 20_000),
+  )
+}
+
 export function legacyFilename(channel = YUKIOSHI_CHANNEL) {
   if (channel === "latest" || channel === "local") return
   return `service-${Hash.fast(channel)}.json`

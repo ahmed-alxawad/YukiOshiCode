@@ -69,6 +69,8 @@ export function same(left: Info, right: Info) {
 
 /** Ask a registered owner for its health and classify the answer. */
 export async function probeResult(info: Info, timeout = defaultEnsureTiming.requestTimeout) {
+  // After a crash the port may belong to another user's program, which must not receive the password.
+  if (!runsAsThisUser(info.pid)) return { service: undefined, timedOut: false }
   const endpoint = {
     url: info.url,
     auth: info.password === undefined ? undefined : { type: "basic", username: "yukioshi", password: info.password },
@@ -108,6 +110,16 @@ export async function probeResult(info: Info, timeout = defaultEnsureTiming.requ
       compatible: true,
     } satisfies LocalService,
     timedOut: false,
+  }
+}
+
+/** Whether the process is running and may be signalled, which only its own user (or an administrator) may do. */
+function runsAsThisUser(pid: number) {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch {
+    return false
   }
 }
 

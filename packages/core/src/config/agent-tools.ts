@@ -68,6 +68,12 @@ const PLAN_DENY = [
   "skill",
 ]
 
+/** Frontmatter names that `permissionFromFrontmatter` and the agent loader read and map. */
+export const FIELDS: ReadonlySet<string> = new Set(["tools", "disallowedTools", "permissionMode", "maxTurns"])
+
+/** permissionMode values that change the permission record. Others (bypassPermissions) are not applied. */
+export const APPLIED_PERMISSION_MODES: ReadonlySet<string> = new Set(["acceptedits", "plan", "default"])
+
 /** Model values that mean "no own model": the agent inherits the parent model. */
 export const INHERIT_MODELS: ReadonlySet<string> = new Set(["inherit", "sonnet", "opus", "haiku"])
 

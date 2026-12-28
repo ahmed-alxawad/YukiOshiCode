@@ -634,6 +634,8 @@ test.concurrent.each([
 // Not concurrent, like the next test: each waits for its contender's first probes, which come only after a cold CLI
 // start, and the other service processes this file starts together slowed that start past 20s on a 4-vCPU Windows runner.
 test("the original managed service contender binds when the occupied port is released", async () => {
+  // The port is only asked while the registered process runs; this one is no service.
+  await using other = Bun.spawn([process.execPath, "-e", "setInterval(() => {}, 1000)"])
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-bind-retry-"))
   const recognizing = Promise.withResolvers<void>()
   const requests: string[] = []
@@ -658,7 +660,7 @@ test("the original managed service contender binds when the occupied port is rel
       id: "stale",
       version: YUKIOSHI_VERSION,
       url: "http://127.0.0.1:1",
-      pid: 2_147_483_647,
+      pid: other.pid,
       password: "stale",
     }),
   )
@@ -706,6 +708,8 @@ test("the original managed service contender binds when the occupied port is rel
 
 
 test("port contender recognizes an incumbent registered during the bind race", async () => {
+  // The port is only asked while the registered process runs; this one is no service.
+  await using other = Bun.spawn([process.execPath, "-e", "setInterval(() => {}, 1000)"])
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-bind-race-"))
   const recognizing = Promise.withResolvers<void>()
   const requests = { count: 0 }
@@ -733,7 +737,7 @@ test("port contender recognizes an incumbent registered during the bind race", a
       id: "stale",
       version: YUKIOSHI_VERSION,
       url: "http://127.0.0.1:1",
-      pid: 2_147_483_647,
+      pid: other.pid,
       password: "stale",
     }),
   )

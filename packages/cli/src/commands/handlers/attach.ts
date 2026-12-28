@@ -10,6 +10,7 @@ import { Service } from "@yukioshi/client/effect/service"
 import { OpenCode } from "@yukioshi/client/promise"
 import { resolveSessionTarget } from "../../session-target"
 import { errorMessage } from "../../util/error"
+import { interactiveProblem } from "../../ui/prompt"
 
 // `attach <url>` is the root command pointed at a server that is already running. -p and -u set the login
 // for this process only (Env.setLogin), so the password never reaches a log or a child process's arguments.
@@ -23,6 +24,13 @@ export default Runtime.handler(Commands.commands.attach, (input) =>
       return yield* Effect.fail(new Error("--fork requires --continue or --session"))
     if (!input.mini && (input.noReplay || Option.isSome(input.replayLimit)))
       return yield* Effect.fail(new Error("--no-replay and --replay-limit require --mini"))
+    // After the argument checks, and before the fork below, which already talks to the server.
+    const terminal = interactiveProblem({ command: "yukioshi attach", stdin: !input.mini })
+    if (terminal) {
+      process.stderr.write(terminal + "\n")
+      process.exitCode = 1
+      return
+    }
     Env.setLogin({ password: Option.getOrUndefined(input.password), username: Option.getOrUndefined(input.username) })
 
     let session = input.session

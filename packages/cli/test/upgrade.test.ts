@@ -35,6 +35,13 @@ describe.concurrent("upgrade command", () => {
     expect(result.stdout).toContain("Up to date")
   })
 
+  test("--check offers no update to a version newer than the newest release", async () => {
+    const result = await cli(["--check"], { UPGRADE_TEST_LATEST: "v0.4.2" }, "fixture/upgrade.ts", "0.5.0")
+    expect(result.exitCode).toBe(0)
+    expect(result.stdout).toContain("newer than the newest release")
+    expect(result.stdout).not.toContain("Update available")
+  })
+
   test("--check reports a failed lookup without installing", async () => {
     const result = await cli(["--check"], { UPGRADE_TEST_LATEST_ERROR: "1" })
     expect(result.exitCode).toBe(1)
@@ -91,11 +98,16 @@ describe.concurrent("upgrade command", () => {
   })
 })
 
-async function cli(args: string[], env: Record<string, string> = {}, entry = "fixture/upgrade.ts") {
+async function cli(
+  args: string[],
+  env: Record<string, string> = {},
+  entry = "fixture/upgrade.ts",
+  version = "0.0.0-beta-old",
+) {
   const root = await mkdtemp(path.join(os.tmpdir(), "opencode-upgrade-"))
   try {
     const child = Bun.spawn(
-      [process.execPath, "--define", 'YUKIOSHI_VERSION="0.0.0-beta-old"', path.join(import.meta.dir, entry), ...args],
+      [process.execPath, "--define", `YUKIOSHI_VERSION="${version}"`, path.join(import.meta.dir, entry), ...args],
       {
         cwd: path.join(import.meta.dir, ".."),
         env: {

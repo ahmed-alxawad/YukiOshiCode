@@ -160,7 +160,7 @@ Manage recurring prompts run by your operating system's background scheduler (cr
 | `yukioshi stats`                | token use and cost (`--days`, `--models`, `--tools`, `--project`) |
 | `yukioshi tasks`                | background shell jobs and background subagents of a session (`--session`, `--format json`; read-only) |
 | `yukioshi tasks --all`          | all your sessions with id, folder and whether one is running (`--format json`; read-only) |
-| `yukioshi browser login add <origin>`, `login list`, `login remove <origin>` | save, list or remove the sign-ins the browser may fill on a website (`https://` origin, or `http://` to this computer); the password is asked hidden and kept in the OS keychain |
+| `yukioshi browser login add <origin>`, `login list`, `login remove <origin>` | switched off in this version: each command says so, saves nothing and exits 1 |
 
 In the TUI, `/diff` shows the files changed by the latest turn. `/loop 5m <prompt>`
 runs a prompt again on an interval, and `/loop <prompt>` lets the agent pick the

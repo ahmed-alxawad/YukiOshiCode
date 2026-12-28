@@ -1,6 +1,11 @@
 import { Agent } from "@yukioshi/core/agent"
 import { expect } from "bun:test"
-import { DateTime, Effect, Layer } from "effect"
+import { mkdtemp } from "node:fs/promises"
+import os from "node:os"
+import path from "node:path"
+import { DateTime, Effect, Layer, Stream } from "effect"
+import { Config } from "@yukioshi/core/config"
+import { Document, Info } from "@yukioshi/schema/config"
 import { AppNodeBuilder } from "@yukioshi/core/effect/app-node-builder"
 import { LayerNode } from "@yukioshi/util/effect/layer-node"
 import { Location } from "@yukioshi/core/location"
@@ -117,4 +122,68 @@ it.effect("a model's speeds are offered only while the model is", () =>
     yield* models.transform((editor) => editor.update(other, base, (model) => void (model.enabled = false)))
     expect(yield* available()).toEqual([])
   }).pipe(Effect.provide(layer)),
+)
+
+it.effect("no model says how to sign in, and asks for a trust when a project provider was left out", () =>
+  Effect.gen(function* () {
+    const session = Session.Info.make({
+      id: Session.ID.make("ses_no_model"),
+      projectID: Project.ID.global,
+      title: "test",
+      cost: Money.USD.zero,
+      tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
+      time: { created: DateTime.makeUnsafe(0), updated: DateTime.makeUnsafe(0) },
+      location: ref,
+    })
+    const runner = yield* SessionRunnerModel.Service
+    const models = yield* Model.Service
+    const signedOut = yield* runner.select(session, models.available).pipe(Effect.flip)
+    expect(signedOut.message).toContain("yukioshi providers login")
+    expect(signedOut.message).not.toContain("yukioshi trust")
+  }).pipe(Effect.provide(layer)),
+)
+
+it.effect("an untrusted project's provider is named with the trust command", () =>
+  Effect.gen(function* () {
+    const directory = yield* Effect.promise(() => mkdtemp(path.join(os.tmpdir(), "yukioshi-untrusted-")))
+    const folder = AbsolutePath.make(directory)
+    const projectLayer = AppNodeBuilder.build(
+      LayerNode.group([Provider.node, Model.node, ModelResolver.node, SessionRunnerModel.node]),
+      [
+        Location.node.replace(Layer.succeed(Location.Service, Location.Service.of(location({ directory: folder })))),
+        Config.node.replace(
+          Layer.succeed(
+            Config.Service,
+            Config.Service.of({
+              entries: () =>
+                Effect.succeed([
+                  new Document({
+                    type: "document",
+                    path: AbsolutePath.make(path.join(directory, "yukioshi.json")),
+                    info: Info.make({ providers: { acme: {} } }),
+                  }),
+                ]),
+              changes: () => Stream.empty,
+            }),
+          ),
+        ),
+      ],
+    )
+    return yield* Effect.gen(function* () {
+      const session = Session.Info.make({
+        id: Session.ID.make("ses_untrusted"),
+        projectID: Project.ID.global,
+        title: "test",
+        cost: Money.USD.zero,
+        tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
+        time: { created: DateTime.makeUnsafe(0), updated: DateTime.makeUnsafe(0) },
+        location: location({ directory: folder }),
+      })
+      const runner = yield* SessionRunnerModel.Service
+      const models = yield* Model.Service
+      const failure = yield* runner.select(session, models.available).pipe(Effect.flip)
+      expect(failure.message).toContain("yukioshi providers login")
+      expect(failure.message).toContain("`yukioshi trust`")
+    }).pipe(Effect.provide(projectLayer))
+  }),
 )

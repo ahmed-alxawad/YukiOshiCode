@@ -290,7 +290,8 @@ repository is split along symbol boundaries for about 25 languages and
 embedded with the provider you choose: OpenAI, Ollama, any OpenAI-compatible
 server, Gemini, Mistral, Vercel AI Gateway, Bedrock, OpenRouter, or Voyage.
 Vectors are stored in an embedded LanceDB database (`"vectorStore": "lancedb"`,
-the default) or a Qdrant server (`"vectorStore": "qdrant"`). Files listed in
+the default) or a Qdrant server (`"vectorStore": "qdrant"`). A Mac with an
+Intel processor needs Qdrant: LanceDB has no version for it. Files listed in
 `.yukioshiignore`, `.kilocodeignore`, `.opencodeignore` (and `.gitignore`,
 `.git/info/exclude` and your global git ignore file) are
 skipped, as are files and folders you may not read; the status names them. If
@@ -748,7 +749,7 @@ If nothing is found, or Node.js is missing, YukiOshi writes a warning to its log
 ### Profile and cleanup
 
 - The browser uses its own temporary profile, never your Brave, Chrome, Chromium or Edge profile, and never your signed-in windows.
-- Sign-ins: `yukioshi browser login add <origin>` saves a sign-in for one website (the password is asked hidden and kept in the OS keychain); `login list` and `login remove <origin>` manage them. See [commands](commands.md).
+- Sign-ins: saving website sign-ins is switched off in this version. `yukioshi browser login` says so and saves nothing. See [commands](commands.md).
 - When the session ends, the browser process is stopped and its profile is removed. If YukiOshi is killed, the browser process is stopped with it, but the profile folder can stay in the temporary folder until removed by hand. Removing it at the next start is not done yet.
 
 ## GitHub Actions

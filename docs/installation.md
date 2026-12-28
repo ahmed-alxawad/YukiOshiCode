@@ -1,6 +1,6 @@
 # Installation
 
-After installing, run `yukioshi doctor` to verify the install, local tools, provider configuration, sandbox, clipboard, and writable state. Add `--network` when you also want provider-host reachability checked. Run it after you sign in (`yukioshi providers login`): before that, the `config files` and `provider keys` lines show `problem`, which is normal.
+After installing, run `yukioshi doctor` to verify the install, local tools, provider configuration, sandbox, clipboard, and writable state. Add `--network` when you also want provider-host reachability checked. Before you sign in (`yukioshi providers login`) the `provider keys` line shows `hint` with that next step; a `hint` does not fail the check. The exit code is 1 only when a line shows `problem`.
 
 YukiOshi Code ships as one self-contained binary per platform. Nothing else
 needs to be installed.

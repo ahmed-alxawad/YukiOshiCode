@@ -1,6 +1,7 @@
 import { AppProcess } from "@yukioshi/util/process"
 import { Effect } from "effect"
 import { ChildProcess } from "effect/process"
+import { interactiveProblem } from "../../ui/prompt"
 import { spawn } from "node:child_process"
 import { Commands } from "../commands"
 import { Runtime } from "../../framework/runtime"
@@ -32,6 +33,13 @@ function parseInfo(text: string): PullRequestInfo | undefined {
 export default Runtime.handler(
   Commands.commands.pr,
   Effect.fn("cli.pr")(function* (input) {
+    // Checked before the checkout, which changes the branch of the repository.
+    const terminal = interactiveProblem({ command: `${CLI} pr`, stdin: true })
+    if (terminal) {
+      process.stderr.write(terminal + "\n")
+      process.exitCode = 1
+      return
+    }
     if (!/^[1-9]\d*$/.test(input.number))
       return yield* Effect.fail(
         new Error(`"${input.number}" is not a pull request number. Pass the number, for example \`${CLI} pr 123\`.`),

@@ -1,26 +1,40 @@
 export * as SessionRunnerModel from "./model.js"
 
 import * as Mode from "../../agent/mode.js"
+import path from "node:path"
 import { makeLocationNode } from "@yukioshi/util/effect/app-node"
+import { Global } from "@yukioshi/util/global"
 import type { LanguageModel } from "@yukioshi/ai/effect"
 import { Model } from "@yukioshi/schema/model"
 import { Context, Effect, Layer, Schema } from "effect"
 import type { SessionRequestKind } from "@yukioshi/plugin/effect/session"
 import { Agent } from "../../agent.js"
+import { Config } from "../../config.js"
+import { ConfigUntrusted } from "../../config/untrusted.js"
 import { Identity } from "../../identity.js"
 import { Integration } from "../../integration.js"
+import { Location } from "../../location.js"
 import { ModelResolver } from "../../model-resolver.js"
 import { PluginHooks } from "../../plugin/hooks.js"
+import { Project } from "../../project.js"
+import { ProjectTrust } from "../../project/trust.js"
 import { Provider } from "../../provider.js"
 import { SessionSchema } from "../schema.js"
 import { SessionStore } from "../store.js"
 
 export class ModelNotSelectedError extends Schema.TaggedError<ModelNotSelectedError>()(
   "SessionRunnerModel.ModelNotSelectedError",
-  { sessionID: SessionSchema.ID },
+  {
+    sessionID: SessionSchema.ID,
+    // Set when the project's own providers were left out because the folder is not trusted yet.
+    untrustedProject: Schema.optional(Schema.Boolean),
+  },
 ) {
   override get message() {
-    return `No model is available for session ${this.sessionID}`
+    const next = `Sign in with \`yukioshi providers login\`, or pick a model with --model.`
+    const base = `No model is available for session ${this.sessionID}. ${next}`
+    if (!this.untrustedProject) return base
+    return `${base} This project defines a provider that is left out until the project is trusted: run \`yukioshi trust\` in that folder.`
   }
 }
 
@@ -93,6 +107,9 @@ const layer = Layer.effect(
     const store = yield* SessionStore.Service
     const providers = yield* Provider.Service
     const identities = yield* Identity.Service
+    const config = yield* Config.Service
+    const global = yield* Global.Service
+    const location = yield* Location.Service
     // Location plugins populate and filter the catalog asynchronously during layer startup.
     const select = Effect.fn("SessionRunnerModel.select")(function* (
       session: SessionSchema.Info,
@@ -121,7 +138,32 @@ const layer = Layer.effect(
       if (previous) return { info: previous, variant: ran.variant }
       const info = yield* resolver.fallback()
       if (info) return { info, variant: undefined }
-      return yield* new ModelNotSelectedError({ sessionID: session.id })
+      const untrustedProject = yield* leftOutByTrust()
+      return yield* new ModelNotSelectedError({
+        sessionID: session.id,
+        ...(untrustedProject ? { untrustedProject } : {}),
+      })
+    })
+    // An untrusted project's providers are kept out of the catalog, so a missing model may be the project's fault.
+    const leftOutByTrust = Effect.fnUntraced(function* () {
+      const root = ConfigUntrusted.trustRoot(
+        location.directory,
+        location.project.id === Project.ID.global ? undefined : location.project.directory,
+      )
+      const status = yield* Effect.promise(() => ProjectTrust.status(root, global.state)).pipe(
+        Effect.catch(() => Effect.succeed("untrusted" as const)),
+      )
+      if (status === "trusted") return false
+      const entries = yield* config.entries()
+      return entries.some(
+        (entry) =>
+          entry.type === "document" &&
+          entry.path !== undefined &&
+          !path.relative(root, entry.path).startsWith("..") &&
+          // The user's own settings need no trust, also when the folder that is not trusted contains them.
+          path.relative(global.config, entry.path).startsWith("..") &&
+          Object.keys(entry.info.providers ?? {}).length > 0,
+      )
     })
     return Service.of({
       select,
@@ -154,5 +196,15 @@ const layer = Layer.effect(
 export const node = makeLocationNode({
   service: Service,
   layer,
-  deps: [ModelResolver.node, Agent.node, PluginHooks.node, SessionStore.node, Provider.node, Identity.node],
+  deps: [
+    ModelResolver.node,
+    Agent.node,
+    PluginHooks.node,
+    SessionStore.node,
+    Provider.node,
+    Identity.node,
+    Config.node,
+    Global.node,
+    Location.node,
+  ],
 })

@@ -1,5 +1,6 @@
 import { confirm, intro, log, outro, spinner } from "@clack/prompts"
 import { Service } from "@yukioshi/client/effect/service"
+import { childEnvironment } from "@yukioshi/util/child-env"
 import { Global } from "@yukioshi/util/global"
 import { Effect, FileSystem, Schedule } from "effect"
 import { spawnSync } from "node:child_process"
@@ -123,7 +124,7 @@ const sweepSandboxGrants = Effect.fnUntraced(function* (data: string) {
   const launcher = path.join(data, "agents", "bin", "yukioshi-sandbox-windows.exe")
   const state = path.join(data, "windows-launch")
   if (!(yield* fs.exists(launcher)) || !(yield* fs.exists(state))) return
-  const result = yield* Effect.sync(() => spawnSync(launcher, ["--sweep", state], { encoding: "utf8", windowsHide: true }))
+  const result = yield* Effect.sync(() => spawnSync(launcher, ["--sweep", state], { encoding: "utf8", windowsHide: true, env: childEnvironment() }))
   // Uninstall goes on: it keeps the records and the launcher, so the sweep can be run again.
   if (result.status !== 0 || result.stderr)
     log.warn(

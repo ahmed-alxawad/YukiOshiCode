@@ -11,7 +11,7 @@ import { Global } from "@yukioshi/util/global"
 import { YUKIOSHI_ARTIFACT, YUKIOSHI_CHANNEL, YUKIOSHI_VERSION } from "./version"
 import { AppProcess } from "@yukioshi/util/process"
 import { randomBytes, randomUUID } from "node:crypto"
-import { Effect, Option, Redacted, Schema } from "effect"
+import { Effect, FileSystem, Option, Redacted, Schema } from "effect"
 import { PersistentPty } from "@yukioshi/schema/persistent-pty"
 import { HttpServer } from "effect/http"
 import { NetAddress } from "effect/net"
@@ -79,10 +79,14 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
       const registrationFile = options.mode === "service" ? yield* ServiceConfig.registrationFile() : undefined
       const config = options.mode === "service" ? yield* ServiceConfig.read() : {}
       const hostname = options.hostname ?? config.hostname ?? (options.mdns ? "0.0.0.0" : "127.0.0.1")
-      const port = options.port ?? config.port ?? (options.mode === "service" ? ServiceConfig.defaultPort() : undefined)
+      const chosenPort = options.port ?? config.port
+      const port = chosenPort ?? (options.mode === "service" ? ServiceConfig.defaultPort() : undefined)
+      // Another person on this computer may hold the default port. A port the user chose is never replaced.
+      const fallbacks =
+        registrationFile !== undefined && chosenPort === undefined ? ServiceConfig.fallbackPorts(registrationFile) : []
       const findIncumbent =
         registrationFile !== undefined && port !== undefined
-          ? Service.incumbent({ file: registrationFile, url: serviceURL(hostname, port) })
+          ? incumbentOn(registrationFile, hostname, port, fallbacks)
           : undefined
       if (findIncumbent !== undefined && (yield* findIncumbent) !== undefined) return
       // Older Desktop builds launch the service without its saved environment. This covers variables read at runtime;
@@ -109,99 +113,112 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
       const instanceID = randomUUID()
       const transform = yield* WebUi.handler()
       const remote = { urls: [] as ReadonlyArray<string> }
-      const launch = start(
-        {
-          app: {
-            name: process.env.YUKIOSHI_CLIENT ?? YUKIOSHI_ARTIFACT,
-            version: YUKIOSHI_VERSION,
-            channel: YUKIOSHI_CHANNEL,
-          },
-          hostname,
-          port,
-          cors: options.cors ?? config.cors,
-          password,
-          username: environmentUsername,
-          pty: { handoff },
-          simulation: truthy(process.env.YUKIOSHI_SIMULATE),
-          database: {
-            path: databasePath(global.data),
-          },
-          models: {
-            url: process.env.YUKIOSHI_MODELS_URL,
-            file: process.env.YUKIOSHI_MODELS_PATH,
-            fetch: !truthy(process.env.YUKIOSHI_DISABLE_MODELS_FETCH),
-          },
-          config: {
-            directory: process.env.YUKIOSHI_CONFIG_DIR,
-            project: !truthy(
-              process.env.YUKIOSHI_CONFIG_PROJECT_DISABLE ?? process.env.YUKIOSHI_DISABLE_PROJECT_CONFIG,
-            ),
-            // Config reads .claude only for skills; CLAUDE.md is gated under instructions.
-            claude: !(
-              truthy(process.env.YUKIOSHI_DISABLE_CLAUDE_CODE) ||
-              truthy(process.env.YUKIOSHI_DISABLE_CLAUDE_CODE_SKILLS)
-            ),
-            file: process.env.YUKIOSHI_CONFIG,
-            content: process.env.YUKIOSHI_CONFIG_CONTENT,
-          },
-          instructions: {
-            claude: !(
-              truthy(process.env.YUKIOSHI_DISABLE_CLAUDE_CODE) ||
-              truthy(process.env.YUKIOSHI_DISABLE_CLAUDE_CODE_PROMPT)
-            ),
-          },
-          windows: {
-            gitbash: process.env.YUKIOSHI_GIT_BASH_PATH,
-          },
-          fs: {
-            filewatcher: !truthy(process.env.YUKIOSHI_DISABLE_FILEWATCHER),
-            fff:
-              process.env.YUKIOSHI_DISABLE_FFF === undefined
-                ? process.platform !== "win32"
-                : !truthy(process.env.YUKIOSHI_DISABLE_FFF),
-          },
-        },
-        registrationFile === undefined
-          ? undefined
-          : {
-              onListen: (address, shutdown) =>
-                Effect.gen(function* () {
-                  if (!config.password) yield* ServiceConfig.password(password)
-                  const registrationInterval = process.env.YUKIOSHI_TEST_HOME
-                    ? Number(process.env.YUKIOSHI_SERVICE_REGISTRATION_INTERVAL_MS)
-                    : Number.NaN
-                  return yield* ServiceRegistration.register({
-                    address,
-                    password,
-                    id: instanceID,
-                    file: registrationFile,
-                    shutdown,
-                    checkInterval:
-                      Number.isFinite(registrationInterval) && registrationInterval > 0
-                        ? registrationInterval
-                        : undefined,
-                  })
-                }),
+      const launch = (port: number | undefined) =>
+        start(
+          {
+            app: {
+              name: process.env.YUKIOSHI_CLIENT ?? YUKIOSHI_ARTIFACT,
+              version: YUKIOSHI_VERSION,
+              channel: YUKIOSHI_CHANNEL,
             },
-        transform,
-        () => remote.urls,
-      )
-      const server = yield* launch.pipe(
+            hostname,
+            port,
+            cors: options.cors ?? config.cors,
+            password,
+            username: environmentUsername,
+            pty: { handoff },
+            simulation: truthy(process.env.YUKIOSHI_SIMULATE),
+            database: {
+              path: databasePath(global.data),
+            },
+            models: {
+              url: process.env.YUKIOSHI_MODELS_URL,
+              file: process.env.YUKIOSHI_MODELS_PATH,
+              fetch: !truthy(process.env.YUKIOSHI_DISABLE_MODELS_FETCH),
+            },
+            config: {
+              directory: process.env.YUKIOSHI_CONFIG_DIR,
+              project: !truthy(
+                process.env.YUKIOSHI_CONFIG_PROJECT_DISABLE ?? process.env.YUKIOSHI_DISABLE_PROJECT_CONFIG,
+              ),
+              // Config reads .claude only for skills; CLAUDE.md is gated under instructions.
+              claude: !(
+                truthy(process.env.YUKIOSHI_DISABLE_CLAUDE_CODE) ||
+                truthy(process.env.YUKIOSHI_DISABLE_CLAUDE_CODE_SKILLS)
+              ),
+              file: process.env.YUKIOSHI_CONFIG,
+              content: process.env.YUKIOSHI_CONFIG_CONTENT,
+            },
+            instructions: {
+              claude: !(
+                truthy(process.env.YUKIOSHI_DISABLE_CLAUDE_CODE) ||
+                truthy(process.env.YUKIOSHI_DISABLE_CLAUDE_CODE_PROMPT)
+              ),
+            },
+            windows: {
+              gitbash: process.env.YUKIOSHI_GIT_BASH_PATH,
+            },
+            fs: {
+              filewatcher: !truthy(process.env.YUKIOSHI_DISABLE_FILEWATCHER),
+              fff:
+                process.env.YUKIOSHI_DISABLE_FFF === undefined
+                  ? process.platform !== "win32"
+                  : !truthy(process.env.YUKIOSHI_DISABLE_FFF),
+            },
+          },
+          registrationFile === undefined
+            ? undefined
+            : {
+                onListen: (address, shutdown) =>
+                  Effect.gen(function* () {
+                    if (!config.password) yield* ServiceConfig.password(password)
+                    const registrationInterval = process.env.YUKIOSHI_TEST_HOME
+                      ? Number(process.env.YUKIOSHI_SERVICE_REGISTRATION_INTERVAL_MS)
+                      : Number.NaN
+                    return yield* ServiceRegistration.register({
+                      address,
+                      password,
+                      id: instanceID,
+                      file: registrationFile,
+                      shutdown,
+                      checkInterval:
+                        Number.isFinite(registrationInterval) && registrationInterval > 0
+                          ? registrationInterval
+                          : undefined,
+                    })
+                  }),
+              },
+          transform,
+          () => remote.urls,
+        )
+      const server = yield* launch(port).pipe(
         Effect.catch((error) => {
           if (findIncumbent === undefined || !addressInUse(error)) return Effect.fail(error)
           return Effect.gen(function* () {
             const bindTimeout = process.env.YUKIOSHI_TEST_HOME
               ? Number(process.env.YUKIOSHI_SERVICE_BIND_TIMEOUT_MS)
               : Number.NaN
-            const deadline = Date.now() + (Number.isFinite(bindTimeout) && bindTimeout > 0 ? bindTimeout : 15_000)
+            // With a fallback at hand, waiting only has to outlast another start of our own that is about to register.
+            const patience = fallbacks.length > 0 ? 3_000 : 15_000
+            const deadline = Date.now() + (Number.isFinite(bindTimeout) && bindTimeout > 0 ? bindTimeout : patience)
             while (Date.now() < deadline) {
               const found = yield* findIncumbent.pipe(Effect.timeoutOption(deadline - Date.now()))
               if (Option.isSome(found) && found.value !== undefined) return
               yield* Effect.sleep("100 millis")
               if (Date.now() >= deadline) break
               // Failed binds close their scope; a successful bind may take longer than this window to boot.
-              const server = yield* launch.pipe(Effect.catchIf(addressInUse, () => Effect.void))
+              const server = yield* launch(port).pipe(Effect.catchIf(addressInUse, () => Effect.void))
               if (server !== undefined) return server
+            }
+            for (const fallback of fallbacks) {
+              const server = yield* launch(fallback).pipe(Effect.catchIf(addressInUse, () => Effect.void))
+              if (server !== undefined) {
+                yield* Effect.logWarning("default service port is taken; listening on another one", { port, fallback })
+                return server
+              }
+              // Another start of ours may just have taken this one and not registered yet.
+              yield* Effect.sleep("500 millis")
+              if ((yield* findIncumbent) !== undefined) return
             }
             const owner = port === undefined ? undefined : yield* PortOwner.describe(port, hostname)
             const range =
@@ -252,6 +269,24 @@ const processEffect = Effect.fnUntraced(function* (options: Options) {
           : Effect.never
     }).pipe(Effect.annotateLogs({ role: "server" })),
   )
+})
+
+// Our own running service: on a fallback port when the registration names one, otherwise on the usual port. The
+// password in that file is never sent to a fallback port this user's service did not register.
+const incumbentOn = Effect.fnUntraced(function* (
+  file: string,
+  hostname: string,
+  port: number,
+  fallbacks: ReadonlyArray<number>,
+) {
+  const fs = yield* FileSystem.FileSystem
+  const registered = yield* fs
+    .readFileString(file)
+    .pipe(Effect.flatMap(Schema.decodeUnknownEffect(Schema.fromJsonString(Service.Info))), Effect.option)
+  const fallback = fallbacks.find(
+    (candidate) => Option.isSome(registered) && Number(new URL(registered.value.url).port) === candidate,
+  )
+  return yield* Service.incumbent({ file, url: serviceURL(hostname, fallback ?? port) })
 })
 
 function serviceURL(hostname: string, port: number) {

@@ -46,8 +46,6 @@ pub(crate) fn rules(profile: &Profile) -> String {
         // nothing else: no other address, and no DNS.
         Network::Service => {
             if let Some(relay) = &profile.relay {
-                let socket =
-                    relay.socket.to_string_lossy().replace('\\', "\\\\").replace('"', "\\\"");
                 let _ =
                     writeln!(text, "(allow network-bind (local ip \"localhost:{0}\"))", relay.port);
                 let _ = writeln!(
@@ -60,15 +58,23 @@ pub(crate) fn rules(profile: &Profile) -> String {
                     "(allow network-outbound (remote ip \"localhost:{0}\"))",
                     relay.port
                 );
-                let _ = writeln!(
-                    text,
-                    "(allow network-outbound (remote unix-socket (path-literal \"{socket}\")))"
-                );
+                allow_socket(&mut text, &relay.socket);
             }
         }
         Network::Off => {}
     }
+    // A write permission on the socket's file is not enough to connect to it.
+    if let Some(endpoint) = &profile.endpoint {
+        allow_socket(&mut text, endpoint);
+    }
     text
+}
+
+/// Lets the program connect to one Unix socket, named by its real path.
+fn allow_socket(text: &mut String, socket: &std::path::Path) {
+    let socket = socket.to_string_lossy().replace('\\', "\\\\").replace('"', "\\\"");
+    let _ =
+        writeln!(text, "(allow network-outbound (remote unix-socket (path-literal \"{socket}\")))");
 }
 
 /// The home folder is denied for reading first. The roots of the profile are read again after it (the
@@ -129,6 +135,7 @@ mod tests {
             home: None,
             network,
             relay: None,
+            endpoint: None,
             roots,
             hidden,
             replaced: Vec::new(),
@@ -173,6 +180,22 @@ mod tests {
         assert!(!text.contains("(remote ip \"localhost:*\")"), "{text}");
         let off = rules(&profile(Vec::new(), Vec::new(), Network::Off));
         assert!(!off.contains("network"), "{off}");
+    }
+
+    #[test]
+    fn the_jobs_own_tools_are_reachable_without_a_network() {
+        for network in [Network::Off, Network::Service] {
+            let mut job = profile(Vec::new(), Vec::new(), network);
+            job.endpoint = Some("/work/jobs/j1/job.sock".into());
+            let text = rules(&job);
+            let allowed: Vec<_> = text.lines().filter(|line| line.contains("network")).collect();
+            assert_eq!(
+                allowed,
+                [
+                    "(allow network-outbound (remote unix-socket (path-literal \"/work/jobs/j1/job.sock\")))"
+                ]
+            );
+        }
     }
 
     #[test]
@@ -282,6 +305,7 @@ mod launcher_tests {
             home: None,
             network: Network::Off,
             relay: None,
+            endpoint: None,
             roots: Vec::<Root>::new(),
             hidden: Vec::new(),
             replaced: Vec::new(),
@@ -298,6 +322,7 @@ mod launcher_tests {
             home: None,
             network: Network::Off,
             relay: None,
+            endpoint: None,
             roots: Vec::<Root>::new(),
             hidden: Vec::new(),
             replaced: Vec::new(),

@@ -706,6 +706,7 @@ mod tests {
             home: None,
             network,
             relay: None,
+            endpoint: None,
             roots: vec![
                 Root { path: project.clone(), kind: TargetKind::Folder, writable: true },
                 Root { path: project.join(".git"), kind: TargetKind::Folder, writable: false },

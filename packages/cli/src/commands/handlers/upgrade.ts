@@ -3,6 +3,7 @@ import { Effect, Option } from "effect"
 import { Commands } from "../commands"
 import { Runtime } from "../../framework/runtime"
 import { Updater } from "../../services/updater"
+import { isNewer } from "../../services/updater-action"
 import { handlePromptErrors } from "../../ui/prompt"
 import { YUKIOSHI_VERSION } from "../../version"
 import { stripVTControlCharacters } from "node:util"
@@ -24,6 +25,7 @@ export default Runtime.handler(
         log.info(`Current: ${YUKIOSHI_VERSION}`)
         log.info(`Newest: ${newest}`)
         if (newest === YUKIOSHI_VERSION) log.success("Up to date")
+        else if (isNewer(YUKIOSHI_VERSION, newest)) log.success("This version is newer than the newest release")
         else log.info("Update available: run yukioshi upgrade to install it")
         outro("Done")
         return
