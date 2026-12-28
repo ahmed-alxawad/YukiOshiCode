@@ -48,6 +48,13 @@ const X32_BIT: u32 = 0x4000_0000;
 const FAMILIES: [u32; 4] =
     [libc::AF_UNIX as u32, libc::AF_INET as u32, libc::AF_INET6 as u32, libc::AF_NETLINK as u32];
 
+/// `libc` does not name this call for musl on aarch64. The number there is the one of the kernel's
+/// generic table (include/uapi/asm-generic/unistd.h).
+#[cfg(target_arch = "aarch64")]
+const SYS_KEXEC_FILE_LOAD: libc::c_long = 294;
+#[cfg(not(target_arch = "aarch64"))]
+const SYS_KEXEC_FILE_LOAD: libc::c_long = libc::SYS_kexec_file_load;
+
 /// The calls that fail with EPERM for every job.
 const DENIED: &[libc::c_long] = &[
     // Kernel modules, kernel replacement, reboot, swap and process accounting.
@@ -55,7 +62,7 @@ const DENIED: &[libc::c_long] = &[
     libc::SYS_finit_module,
     libc::SYS_delete_module,
     libc::SYS_kexec_load,
-    libc::SYS_kexec_file_load,
+    SYS_KEXEC_FILE_LOAD,
     libc::SYS_reboot,
     libc::SYS_swapon,
     libc::SYS_swapoff,

@@ -14,6 +14,12 @@ yukioshi-agent-protocol.workspace = true
 yukioshi-agent-resolve.workspace = true
 yukioshi-agent-sandbox.workspace = true
 
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Threading"] }
+
 [[bin]]
 name = "yukioshi-relay-forward"
 path = "src/bin/relay_forward.rs"

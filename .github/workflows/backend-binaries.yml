@@ -24,7 +24,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     strategy:
-      fail-fast: true
+      # A fault on one system must not hide those on the others.
+      fail-fast: false
       matrix:
         include:
           - key: linux-x64

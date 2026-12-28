@@ -18,6 +18,7 @@ use std::time::Duration;
 use std::time::Instant;
 use time_limit::time_limit;
 use windows_sys::Win32::Foundation::CloseHandle;
+use windows_sys::Win32::Foundation::ERROR_ACCESS_DENIED;
 use windows_sys::Win32::Foundation::LocalFree;
 use windows_sys::Win32::Foundation::WAIT_TIMEOUT;
 use windows_sys::Win32::Security::ACL;
@@ -195,9 +196,15 @@ impl Grant {
 
 impl Drop for Grant {
     fn drop(&mut self) {
+        // Windows keeps the mark "filled by inheritance" (0x0400) only when it is asked to (0x0100).
+        // Both are in the control word, bytes 2 and 3 of a self-relative descriptor.
+        let mut original = self.original.clone();
+        if original[3] & 0x04 != 0 {
+            original[3] |= 0x01;
+        }
         // SAFETY: the path is NUL terminated; the bytes are a descriptor read before the grant.
         let ok = unsafe {
-            SetFileSecurityW(self.path.as_ptr(), DACL, self.original.as_ptr() as *mut c_void)
+            SetFileSecurityW(self.path.as_ptr(), DACL, original.as_mut_ptr().cast::<c_void>())
         };
         assert_ne!(ok, 0, "SetFileSecurityW");
     }
@@ -219,9 +226,13 @@ impl<'a> ParentGrant<'a> {
         // The drive root is left as Windows has it.
         for parent in folder.ancestors().skip(1).take_while(|part| part.parent().is_some()) {
             let path = wide(parent.to_str().expect("utf-8 path"));
-            // Recorded first: a failed change still gets its removal when this value is dropped.
-            grant.paths.push(path.clone());
-            change_entry(&path, profile.sid, GRANT_ACCESS, TRAVERSE_AND_ATTRIBUTES, 0);
+            // A user without administrator rights may not change C:\Users. The program passes over
+            // such a folder too.
+            if change_entry(&path, profile.sid, GRANT_ACCESS, TRAVERSE_AND_ATTRIBUTES, 0) {
+                grant.paths.push(path);
+            } else {
+                eprintln!("not allowed to change {}", parent.display());
+            }
         }
         grant
     }
@@ -230,14 +241,20 @@ impl<'a> ParentGrant<'a> {
 impl Drop for ParentGrant<'_> {
     fn drop(&mut self) {
         for path in &self.paths {
-            change_entry(path, self.profile.sid, REVOKE_ACCESS, 0, 0);
+            assert!(change_entry(path, self.profile.sid, REVOKE_ACCESS, 0, 0), "undo was denied");
         }
     }
 }
 
 /// Adds the entries of `sid` to one folder's access list, or with REVOKE_ACCESS removes them. The
-/// rest of the list is kept, and inheritance is not changed.
-fn change_entry(path: &[u16], sid: *mut c_void, mode: ACCESS_MODE, access: u32, inheritance: u32) {
+/// rest of the list is kept, and inheritance is not changed. False when this user may not change it.
+fn change_entry(
+    path: &[u16],
+    sid: *mut c_void,
+    mode: ACCESS_MODE,
+    access: u32,
+    inheritance: u32,
+) -> bool {
     let mut old_acl: *mut ACL = null_mut();
     let mut descriptor = null_mut();
     // SAFETY: the path is NUL terminated; the descriptor is freed below.
@@ -282,12 +299,13 @@ fn change_entry(path: &[u16], sid: *mut c_void, mode: ACCESS_MODE, access: u32, 
             null_mut(),
         )
     };
-    assert_eq!(code, 0, "SetNamedSecurityInfoW");
     // SAFETY: both were allocated by the calls above.
     unsafe {
         LocalFree(new_acl.cast());
         LocalFree(descriptor);
     }
+    assert!(code == 0 || code == ERROR_ACCESS_DENIED, "SetNamedSecurityInfoW: {code}");
+    code == 0
 }
 
 /// The folder's DACL as the self-relative descriptor bytes Windows keeps.

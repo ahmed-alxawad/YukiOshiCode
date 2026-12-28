@@ -27,7 +27,9 @@ fn fake_engine(image_exit: i32, run_body: &str) -> Fake {
 /// The same fake engine, with `create_body` as what `create` does. In the bodies, `PROJECT` and
 /// `OTHER` stand for the project folder and a second folder of the test.
 fn fake_engine_with(image_exit: i32, create_body: &str, run_body: &str) -> Fake {
-    let dir = tempfile::tempdir().unwrap();
+    // The real path: on macOS the temporary folder is reached through a link, and a job mounts the
+    // folder the link leads to.
+    let dir = tempfile::tempdir_in(std::env::temp_dir().canonicalize().unwrap()).unwrap();
     let log = dir.path().join("calls.log");
     let program = dir.path().join("podman");
     let project = dir.path().join("project");

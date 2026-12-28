@@ -668,10 +668,12 @@ name = "yukioshi-agent-vm"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "libc",
  "serde_json",
  "tempfile",
  "thiserror",
  "tokio",
+ "windows-sys",
  "yukioshi-agent-protocol",
  "yukioshi-agent-resolve",
  "yukioshi-agent-sandbox",
