@@ -1091,7 +1091,7 @@ describe("ConfigProviderPlugin.Plugin", () => {
           type: "document",
           info: decode({
             providers: {
-              yukioshi: {
+              opencode: {
                 package: "aisdk:@ai-sdk/openai",
                 settings: { baseURL: "https://yukioshi.test/v1" },
                 models: {
@@ -1140,7 +1140,7 @@ describe("ConfigProviderPlugin.Plugin", () => {
           type: "document",
           info: decode({
             providers: {
-              yukioshi: {
+              opencode: {
                 package: "aisdk:@ai-sdk/openai",
                 settings: { baseURL: "https://yukioshi.test/v1" },
               },
@@ -1151,7 +1151,7 @@ describe("ConfigProviderPlugin.Plugin", () => {
           type: "document",
           info: decode({
             providers: {
-              yukioshi: {
+              opencode: {
                 models: {
                   "alpha-gpt-next": {
                     variants: [{ id: "high", body: { reasoningEffort: "high" } }],
