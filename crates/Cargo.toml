@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["protocol", "store", "sandbox", "supervisor", "transport", "codex", "claude", "acp", "browser", "router", "terminal", "engine", "agentd", "screen", "handbook", "jobtools", "vm", "resolve", "permission"]
+members = ["protocol", "store", "sandbox", "supervisor", "transport", "codex", "claude", "acp", "browser", "router", "terminal", "engine", "agentd", "screen", "handbook", "jobtools", "vm", "resolve", "permission", "database"]
 exclude = ["windows-sandbox"]
 
 [workspace.package]

@@ -17,7 +17,7 @@ concurrency:
 
 env:
   RUST_VERSION: "1.100.0"
-  PACKAGES: -p yukioshi-permission
+  PACKAGES: -p yukioshi-permission -p yukioshi-database
 
 jobs:
   test:
