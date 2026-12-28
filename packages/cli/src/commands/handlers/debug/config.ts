@@ -11,6 +11,9 @@ export default Runtime.handler(
   Commands.commands.debug.commands.config,
   Effect.fn("cli.debug.config")(function* () {
     // The updater runs this to see that a downloaded binary works, so it must not leave a background service behind.
+    // The settings are not in the database. Without this, the new version would import the sessions while the old one
+    // is still in use.
+    process.env.YUKIOSHI_DB = ":memory:"
     const { endpoint } = yield* ServerConnection.resolve({ autostart: false })
     const client = OpenCode.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
     const entries = yield* Effect.promise(() => client.config.get({ location: { directory: process.cwd() } }))

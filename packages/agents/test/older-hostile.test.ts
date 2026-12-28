@@ -5,7 +5,7 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 import type { Connection } from "../src/connection"
 import { AgentsError } from "../src/errors"
-import { busyJobs, endBackend } from "../src/older"
+import { busyJobs, endBackend, isBackendOf } from "../src/older"
 
 // Backends started by these tests: a script named like the backend, which keeps running until it is ended.
 const started: ChildProcess[] = []
@@ -64,6 +64,33 @@ test("endBackend matches a relative spelling of the data folder", async () => {
 
   expect(await endBackend(relative)).toBe(true)
   await exited(child)
+})
+
+test("endBackend ends the backend of a data folder whose path has spaces", async () => {
+  const root = await tempRoot()
+  const data = path.join(root, "my data")
+  await mkdir(data, { recursive: true })
+  const child = await fakeBackend(data)
+
+  expect(await endBackend(data)).toBe(true)
+  await exited(child)
+})
+
+test("isBackendOf matches a data folder with spaces, followed by the end of the line or an option", async () => {
+  const folder = "/tmp/my data/folder"
+  expect(await isBackendOf(`/usr/bin/bun /tmp/my data/bin/yukioshi-agentd --data-dir ${folder}`, folder)).toBe(true)
+  expect(await isBackendOf(`/tmp/my data/bin/yukioshi-agentd --data-dir ${folder} --max-running 4`, folder)).toBe(true)
+})
+
+test("isBackendOf does not match another folder that starts the same way, or a folder followed by other text", async () => {
+  expect(await isBackendOf("bun /x/yukioshi-agentd --data-dir /a/data2", "/a/data")).toBe(false)
+  expect(await isBackendOf("bun /x/yukioshi-agentd --data-dir /a/data other", "/a/data")).toBe(false)
+  expect(await isBackendOf("bun /x/yukioshi-agentd --data-dir /a/data --max-running 4", "/a/data")).toBe(true)
+})
+
+test("isBackendOf does not match a process that is not a backend", async () => {
+  expect(await isBackendOf("/usr/bin/bun /tmp/server.js --data-dir /tmp/my data", "/tmp/my data")).toBe(false)
+  expect(await isBackendOf("/usr/bin/yukioshi-agentd --data-dir", "/tmp/my data")).toBe(false)
 })
 
 test("endBackend reports false when no backend of the folder runs", async () => {

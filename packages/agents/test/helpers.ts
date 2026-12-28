@@ -16,7 +16,11 @@ export async function removeDataDir(dataDir: string): Promise<void> {
   await rm(dataDir, { recursive: true, force: true })
 }
 
-/** A program that runs the fake backend: connect() can start it like the real one. */
+/**
+ * A program that runs the fake backend: connect() can start it like the real one.
+ * It is a #!/bin/sh file, so it cannot run on Windows: tests that call it are skipped there
+ * (test.skipIf(process.platform === "win32")).
+ */
 export function fakeProgram(dataDir: string): string {
   const fixture = join(import.meta.dir, "fixtures", "fake-backend.ts")
   const script = join(dataDir, "fake-yukioshi-agentd")

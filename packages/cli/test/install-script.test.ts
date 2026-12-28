@@ -87,4 +87,86 @@ describe("install script", () => {
       await fs.rm(root, { recursive: true, force: true })
     }
   }, INSTALL_TIMEOUT_MS)
+
+  // A fake uname makes the installer believe it runs on Windows under Git Bash (MINGW64) on the given machine.
+  const fakeWindowsBin = async (root: string, machine: string) => {
+    const bin = path.join(root, "bin")
+    await fs.mkdir(bin, { recursive: true })
+    await Bun.write(
+      path.join(bin, "uname"),
+      `#!/bin/sh\nif [ "$1" = "-m" ]; then echo ${machine}; else echo MINGW64_NT-10.0-19045; fi\n`,
+    )
+    // The installer wants unzip on Windows; the download itself is what these tests look at.
+    await Bun.write(path.join(bin, "unzip"), "#!/bin/sh\nexit 1\n")
+    await fs.chmod(path.join(bin, "uname"), 0o755)
+    await fs.chmod(path.join(bin, "unzip"), 0o755)
+    return bin
+  }
+
+  const runInstaller = async (root: string, bin: string, args: string[], extra: Record<string, string> = {}) => {
+    const tmp = path.join(root, "tmp")
+    await fs.mkdir(tmp, { recursive: true })
+    const proc = Bun.spawn([BASH, INSTALL, ...args], {
+      env: {
+        ...(process.platform === "win32" ? hostEnvironment() : {}),
+        PATH: [bin, ...(process.platform === "win32" ? [GIT_TOOLS] : []), process.env.PATH ?? ""].join(path.delimiter),
+        HOME: path.join(root, "home"),
+        SHELL: "/bin/sh",
+        TMPDIR: posix(tmp),
+        TERM: "dumb",
+        ...extra,
+      },
+      stdin: "ignore",
+      stdout: "pipe",
+      stderr: "pipe",
+    })
+    const [exit, stdout, stderr] = await Promise.all([
+      proc.exited,
+      new Response(proc.stdout).text(),
+      new Response(proc.stderr).text(),
+    ])
+    return { exit, stdout, stderr }
+  }
+
+  test("accepts windows-arm64 and downloads its release archive", async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "install-script-"))
+    try {
+      const bin = await fakeWindowsBin(root, "aarch64")
+      await Bun.write(path.join(bin, "curl"), FAKE_CURL)
+      await fs.chmod(path.join(bin, "curl"), 0o755)
+      const log = path.join(root, "curl.log")
+      const result = await runInstaller(root, bin, ["--version", "0.3.6"], { FAKE_CURL_LOG: posix(log) })
+      expect(result.stdout + result.stderr).not.toContain("Unsupported OS/Arch")
+      if (!(await Bun.file(log).exists()))
+        throw new Error(`the installer never reached its download (exit ${result.exit})\n${result.stdout}\n${result.stderr}`)
+      const [download] = (await fs.readFile(log, "utf8")).trim().split(" ")
+      expect(path.basename(download)).toBe("yukioshi-windows-arm64.zip")
+    } finally {
+      await fs.rm(root, { recursive: true, force: true })
+    }
+  }, INSTALL_TIMEOUT_MS)
+
+  test("installs a Windows binary as yukioshi.exe and keeps the old one as yukioshi.exe.old", async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "install-script-"))
+    try {
+      const bin = await fakeWindowsBin(root, "x86_64")
+      const installDir = path.join(root, "home", ".yukioshi", "bin")
+      await fs.mkdir(installDir, { recursive: true })
+      await Bun.write(path.join(installDir, "yukioshi.exe"), "previous\n")
+      // A fake release binary: answers --version the way the health check expects.
+      const source = path.join(root, "yukioshi-new.exe")
+      await Bun.write(source, "#!/bin/sh\necho 9.9.9\n")
+      await fs.chmod(source, 0o755)
+
+      const result = await runInstaller(root, bin, ["--binary", source, "--no-modify-path"])
+      if (result.exit !== 0) throw new Error(`installer failed (exit ${result.exit})\n${result.stdout}\n${result.stderr}`)
+
+      expect(await Bun.file(path.join(installDir, "yukioshi.exe")).text()).toContain("9.9.9")
+      expect(await Bun.file(path.join(installDir, "yukioshi.exe.old")).text()).toBe("previous\n")
+      expect(await Bun.file(path.join(installDir, "yukioshi")).exists()).toBe(false)
+      expect(await Bun.file(path.join(installDir, "yukioshi.old")).exists()).toBe(false)
+    } finally {
+      await fs.rm(root, { recursive: true, force: true })
+    }
+  }, INSTALL_TIMEOUT_MS)
 })

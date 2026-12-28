@@ -20,7 +20,7 @@ concurrency:
 jobs:
   macos-targeted:
     name: Sandbox, terminal, git and links
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 15
     defaults:
       run:
@@ -94,7 +94,7 @@ jobs:
 
   macos-service-install:
     name: Service, first start, recurring jobs and install
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 15
     defaults:
       run:

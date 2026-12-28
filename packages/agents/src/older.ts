@@ -45,7 +45,7 @@ export async function endBackend(dataDir: string): Promise<boolean> {
   const folder = await folderKey(dataDir)
   let ended = false
   for (const item of await processes()) {
-    if (item.pid === process.pid || !(await isBackendOf(item.args, folder))) continue
+    if (item.pid === process.pid || !(await isBackendOf(item.command, folder))) continue
     // The process may have ended since it was listed (ESRCH), or belong to another user (EPERM): it is not ended then.
     try {
       process.kill(item.pid, "SIGTERM")
@@ -57,11 +57,23 @@ export async function endBackend(dataDir: string): Promise<boolean> {
   return ended
 }
 
-async function isBackendOf(args: string[], folder: string): Promise<boolean> {
-  const at = args.indexOf("--data-dir")
-  if (at <= 0 || !args.slice(0, 2).some((arg) => /agentd|backend/.test(basename(arg)))) return false
-  const given = args[at + 1]
-  return given !== undefined && given !== "" && (await folderKey(given)) === folder
+/**
+ * Whether a command line is the backend of this data folder. The folder is the text after "--data-dir", up to the end
+ * of the line or the next " --" option, so a folder with spaces is matched whole, and /a/data does not match /a/data2.
+ */
+export async function isBackendOf(command: string, folder: string): Promise<boolean> {
+  const flag = " --data-dir "
+  for (let at = command.indexOf(flag); at !== -1; at = command.indexOf(flag, at + 1)) {
+    if (!/agentd|backend/.test(basename(command.slice(0, at)))) continue
+    const rest = command.slice(at + flag.length)
+    const ends = [rest.length]
+    for (let cut = rest.indexOf(" --"); cut !== -1; cut = rest.indexOf(" --", cut + 1)) ends.push(cut)
+    for (const end of ends) {
+      const given = rest.slice(0, end)
+      if (given !== "" && (await folderKey(given)) === folder) return true
+    }
+  }
+  return false
 }
 
 /** The folder as the backend sees it: absolute, with links followed, so a relative or linked spelling still matches. */
@@ -70,20 +82,23 @@ async function folderKey(dir: string): Promise<string> {
   return realpath(absolute).catch(() => absolute)
 }
 
-async function processes(): Promise<{ pid: number; args: string[] }[]> {
+async function processes(): Promise<{ pid: number; command: string }[]> {
   if (process.platform === "linux") {
     const pids = (await readdir("/proc")).filter((name) => /^\d+$/.test(name))
     return Promise.all(
       pids.map(async (pid) => ({
         pid: Number(pid),
-        args: (await readFile(`/proc/${pid}/cmdline`, "utf8").catch(() => "")).split("\0"),
+        // The arguments are separated by NUL bytes; they become spaces, so the command line reads like ps gives it.
+        command: (await readFile(`/proc/${pid}/cmdline`, "utf8").catch(() => ""))
+          .replace(/\0$/, "")
+          .replaceAll("\0", " "),
       })),
     )
   }
-  // Elsewhere ps gives one line per process; a data folder with spaces is then not matched.
-  const { stdout } = await promisify(execFile)("ps", ["-axo", "pid=,args="])
-  return stdout.split("\n").map((line) => {
-    const [pid, ...args] = line.trim().split(/\s+/)
-    return { pid: Number(pid), args }
+  // Elsewhere ps gives one line per process. -ww keeps long command lines whole.
+  const { stdout } = await promisify(execFile)("ps", ["-axww", "-o", "pid=,args="])
+  return stdout.split("\n").flatMap((line) => {
+    const match = /^\s*(\d+)\s+(.*)$/.exec(line)
+    return match ? [{ pid: Number(match[1]), command: match[2] }] : []
   })
 }

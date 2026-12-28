@@ -218,11 +218,23 @@ impl Drop for Grant {
 struct ParentGrant<'a> {
     paths: Vec<Vec<u16>>,
     profile: &'a Profile,
+    /// A folder above could not be changed, as for every user without administrator rights.
+    denied: bool,
+}
+
+/// What the command sandbox puts before a PowerShell script (packages/sandbox/src/appcontainer.ts): a
+/// drive rooted at the folder needs nothing of the folders above it.
+fn move_to(folder: &str) -> String {
+    let quoted = format!("'{}'", folder.replace('\'', "''"));
+    format!(
+        "if ((Get-Location).ProviderPath -ne {quoted}) {{ $null = New-PSDrive -Name Project \
+         -PSProvider FileSystem -Root {quoted} -Scope Global; Set-Location Project:\\ }}; "
+    )
 }
 
 impl<'a> ParentGrant<'a> {
     fn new(folder: &Path, profile: &'a Profile) -> Self {
-        let mut grant = Self { paths: Vec::new(), profile };
+        let mut grant = Self { paths: Vec::new(), profile, denied: false };
         // The drive root is left as Windows has it.
         for parent in folder.ancestors().skip(1).take_while(|part| part.parent().is_some()) {
             let path = wide(parent.to_str().expect("utf-8 path"));
@@ -232,6 +244,7 @@ impl<'a> ParentGrant<'a> {
                 grant.paths.push(path);
             } else {
                 eprintln!("not allowed to change {}", parent.display());
+                grant.denied = true;
             }
         }
         grant
@@ -474,7 +487,9 @@ fn container_runs_powershell_and_msys_shell_next_to_an_outside_one() {
     let layout = Layout::new();
     let profile = Profile::create();
     let _grant = Grant::new(&layout.granted, &profile, READ_WRITE_EXECUTE);
-    let _parents = ParentGrant::new(&layout.granted, &profile);
+    let parents = ParentGrant::new(&layout.granted, &profile);
+    let start =
+        if parents.denied { move_to(&layout.granted.display().to_string()) } else { String::new() };
     let mut outside = Command::new(git_program(r"usr\bin\sh.exe"))
         .args(["-c", "read line"])
         .stdin(Stdio::piped())
@@ -490,7 +505,7 @@ fn container_runs_powershell_and_msys_shell_next_to_an_outside_one() {
         &profile,
         false,
         &layout.granted,
-        "powershell.exe -NoProfile -Command \"'ps' > ps-done\" > ps-out 2> ps-err",
+        &format!("powershell.exe -NoProfile -Command \"{start}'ps' > ps-done\" > ps-out 2> ps-err"),
     );
     outside.kill().unwrap();
     outside.wait().unwrap();
@@ -515,14 +530,33 @@ fn container_starts_each_shell_in_the_working_folder() {
     let layout = Layout::new();
     let profile = Profile::create();
     let _grant = Grant::new(&layout.granted, &profile, READ_WRITE_EXECUTE);
-    let _parents = ParentGrant::new(&layout.granted, &profile);
+    let parents = ParentGrant::new(&layout.granted, &profile);
     let granted = layout.granted.display().to_string();
+    // With every folder above open, PowerShell must start there by itself. Otherwise it is moved.
+    let start = if parents.denied {
+        eprintln!("a folder above is closed to this user: PowerShell is checked with the move");
+        move_to(&granted)
+    } else {
+        String::new()
+    };
+    let sh = format!("\"{}\" -c \"pwd -W > cwd-sh\"", git_program(r"usr\bin\sh.exe"));
+    // STATUS_DLL_INIT_FAILED: the known limit while an MSYS program runs outside, as the other test's does.
+    match run_in(&profile, false, &layout.granted, &sh) {
+        Some(0xC000_0142) => eprintln!("an MSYS program runs outside: sh is not tested"),
+        code => {
+            assert_eq!(code, Some(0), "sh in the container");
+            let written =
+                std::fs::read_to_string(layout.granted.join("cwd-sh")).unwrap_or_default();
+            let written = written.trim().replace('/', "\\");
+            assert!(written.eq_ignore_ascii_case(&granted), "sh started in {written:?}");
+        }
+    }
     let mut shells = vec![
         ("cmd", format!("cd > \"{granted}\\cwd-cmd\"")),
         (
             "powershell",
             format!(
-                "powershell.exe -NoProfile -Command \"[IO.File]::WriteAllText('{granted}\\cwd-powershell', (Get-Location).ProviderPath)\""
+                "powershell.exe -NoProfile -Command \"{start}[IO.File]::WriteAllText('{granted}\\cwd-powershell', (Get-Location).ProviderPath)\""
             ),
         ),
     ];
@@ -532,7 +566,7 @@ fn container_starts_each_shell_in_the_working_folder() {
         shells.push((
             "pwsh",
             format!(
-                "\"{pwsh}\" -NoProfile -Command \"[IO.File]::WriteAllText('{granted}\\cwd-pwsh', (Get-Location).ProviderPath)\""
+                "\"{pwsh}\" -NoProfile -Command \"{start}[IO.File]::WriteAllText('{granted}\\cwd-pwsh', (Get-Location).ProviderPath)\""
             ),
         ));
     } else {
@@ -544,7 +578,7 @@ fn container_starts_each_shell_in_the_working_folder() {
         let written =
             std::fs::read_to_string(layout.granted.join(format!("cwd-{name}"))).unwrap_or_default();
         assert!(
-            written.trim().eq_ignore_ascii_case(&granted),
+            written.trim().trim_end_matches('\\').eq_ignore_ascii_case(&granted),
             "{name} started in {written:?}, not in {granted}"
         );
     }

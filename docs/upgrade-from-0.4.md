@@ -7,6 +7,9 @@ carry over. Most people need only the steps below.
 
 - **Sessions and database.** `yukioshi.db` is upgraded in place. Sessions still
   list and continue.
+- **A 0.4.2 window that is still open** can be used to the end. What you do there is
+  brought over the next time 0.5.0 starts its background service. Do not continue the same session
+  in both versions: 0.5.0 then keeps its own copy, and the later replies stay in 0.4.2 only.
 - **Sign-ins.** Credentials in the old `auth.json` are imported.
 - **Settings.** `yukioshi.json` and `opencode.json` are read as before. 0.4.2
   names still work: `web_search`, `lsp_tool`, `subagent_depth`, the `shell`
@@ -75,7 +78,8 @@ same name defined in another file.
 
 Follow [Rolling back](installation.md#rolling-back) and switch automatic updates off
 first. 0.4.2 still opens your data after 0.5.0 has upgraded it, but it does not show
-sessions or replies you made with 0.5.0. They come back when you upgrade again.
+sessions or replies you made with 0.5.0. They come back when you upgrade again, together
+with what you did in 0.4.2 meanwhile.
 
 ## If something does not work
 

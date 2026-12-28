@@ -52,7 +52,7 @@ export class Info extends Schema.Class<Info>("Config.BackgroundAgents")({
   }),
   require_agent_sandbox: Schema.Boolean.pipe(optional).annotate({
     description:
-      "Refuse background jobs of Claude Code and Codex unless their own sandbox can run inside YukiOshi's sandbox. Off by default. A project can only turn it on.",
+      "Refuse background jobs of Claude Code and Codex unless their own sandbox can run inside YukiOshi's sandbox. Off by default. A project can only turn it on. A running agent backend that demands it keeps doing so until it stops.",
   }),
   env_keep: Schema.Record(Schema.String, Schema.Array(Schema.String)).pipe(optional).annotate({
     description:

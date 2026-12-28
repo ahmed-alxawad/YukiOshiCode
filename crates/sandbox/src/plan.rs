@@ -298,23 +298,114 @@ pub(crate) struct GrantRecord {
     pub paths: Vec<String>,
     /// The paths among `paths` whose inheritance was on before the launch stopped it, in the order they
     /// were changed. Taking the grant back turns inheritance on again for these, and only these.
-    pub restore: Vec<String>,
+    pub restore: Vec<Restore>,
+}
+
+/// A path whose inheritance a launch stopped.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Restore {
+    pub path: String,
+    /// The entries the path inherited before, as the explicit copies that stopping inheritance left.
+    /// Turning inheritance on again removes them, or each job would leave a second set.
+    pub copied: Vec<Vec<u8>>,
 }
 
 /// The mark of a record line for a path whose inheritance must be turned on again when the grant is
 /// taken back. A record line for any other path has no mark.
 pub(crate) const RESTORE_MARK: char = '+';
 
-/// The record line of a path that is about to be changed. `restore` says that its inheritance is on
-/// now, so it is turned on again when the grant is taken back.
-pub(crate) fn record_line(path: &Path, restore: bool) -> String {
-    let mark = if restore { RESTORE_MARK.to_string() } else { String::new() };
-    format!("{mark}{}", path_text(path))
+/// Parts the path of a marked line from its copied entries. No Windows path holds it.
+const ENTRIES_MARK: char = '|';
+
+/// The record line of a path that is about to be changed. `restore` holds the copied entries when the
+/// path's inheritance is on now, so it is turned on again when the grant is taken back.
+pub(crate) fn record_line(path: &Path, restore: Option<&[Vec<u8>]>) -> String {
+    let Some(copied) = restore else { return path_text(path) };
+    let entries: Vec<String> = copied
+        .iter()
+        .map(|entry| entry.iter().map(|byte| format!("{byte:02x}")).collect())
+        .collect();
+    format!("{RESTORE_MARK}{}{ENTRIES_MARK}{}", path_text(path), entries.join(";"))
+}
+
+/// Reads one path line of a record.
+fn path_line(line: &str) -> Result<(String, Option<Restore>), String> {
+    let Some(marked) = line.strip_prefix(RESTORE_MARK) else {
+        check_change_path(line)?;
+        return Ok((line.to_owned(), None));
+    };
+    let (path, entries) = marked.split_once(ENTRIES_MARK).unwrap_or((marked, ""));
+    check_change_path(path)?;
+    let copied = entries
+        .split(';')
+        .filter(|entry| !entry.is_empty())
+        .map(entry_bytes)
+        .collect::<Result<_, _>>()?;
+    Ok((path.to_owned(), Some(Restore { path: path.to_owned(), copied })))
+}
+
+fn entry_bytes(text: &str) -> Result<Vec<u8>, String> {
+    let damaged = || "the grant record holds a damaged access entry".to_owned();
+    if !text.is_ascii() || !text.len().is_multiple_of(2) {
+        return Err(damaged());
+    }
+    (0..text.len())
+        .step_by(2)
+        .map(|at| u8::from_str_radix(&text[at..at + 2], 16).map_err(|_| damaged()))
+        .collect()
+}
+
+/// Whether this launcher makes profiles with this name: its own, or one of a job's containers.
+pub(crate) fn is_profile_name(name: &str) -> bool {
+    let made = name.starts_with("YukiOshi-") || name.starts_with("yk.");
+    made && name.len() <= 64
+        && name.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'.')
+}
+
+/// What can still be taken back with a damaged record: every line that still reads as a path. The
+/// profile name comes from the record's file name. Inheritance is turned on again only from whole
+/// lines, since a cut list of entries would leave copies behind.
+pub(crate) fn salvage_record(name: &str, text: &str) -> GrantRecord {
+    let mut record = GrantRecord {
+        name: name.to_owned(),
+        launcher: 0,
+        created: 0,
+        paths: Vec::new(),
+        restore: Vec::new(),
+    };
+    for line in text.split_inclusive('\n') {
+        let whole = line.ends_with('\n');
+        let Ok((path, restore)) = path_line(line.trim_end_matches(['\r', '\n'])) else { continue };
+        record.paths.push(path);
+        record.restore.extend(restore.filter(|_| whole));
+    }
+    record
+}
+
+/// Which of the explicit `entries` of a path are the copies that stopping inheritance made: one for
+/// each of `copied`, taken from the end, where the copies are. The second value is false when a copy
+/// is not there any more, so the list was changed after the copying.
+pub(crate) fn copies_among(entries: &[Vec<u8>], copied: &[Vec<u8>]) -> (Vec<bool>, bool) {
+    let mut is_copy = vec![false; entries.len()];
+    let mut all_found = true;
+    for copy in copied {
+        let found = (0..entries.len()).rev().find(|&at| !is_copy[at] && entries[at] == *copy);
+        match found {
+            Some(at) => is_copy[at] = true,
+            None => all_found = false,
+        }
+    }
+    (is_copy, all_found)
 }
 
 /// Reads a grant record. A damaged record refuses as a whole, before any access list changes: its
 /// name must be one this launcher makes, and every path must pass `check_change_path`.
 pub(crate) fn parse_grant_record(text: &str) -> Result<GrantRecord, String> {
+    // Every line is written with its end. Without it the record was cut, and its last path may be
+    // the start of a longer one.
+    if !text.ends_with('\n') {
+        return Err("the grant record is cut off".to_owned());
+    }
     let mut lines = text.lines();
     let name = lines.next().unwrap_or_default().to_owned();
     // The second line is the launcher's process id and the start time of that process.
@@ -324,24 +415,15 @@ pub(crate) fn parse_grant_record(text: &str) -> Result<GrantRecord, String> {
     let (Some(launcher), Some(created)) = (launcher, created) else {
         return Err("the grant record has no launcher process id and start time".to_owned());
     };
-    let well_formed = name.starts_with("YukiOshi-")
-        && name.len() <= 64
-        && name.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-');
-    if !well_formed {
+    if !is_profile_name(&name) {
         return Err(format!("the grant record names {name}, which this launcher did not make"));
     }
     let mut paths = Vec::new();
     let mut restore = Vec::new();
     for line in lines {
-        let (marked, path) = match line.strip_prefix(RESTORE_MARK) {
-            Some(rest) => (true, rest),
-            None => (false, line),
-        };
-        check_change_path(path)?;
-        if marked {
-            restore.push(path.to_owned());
-        }
-        paths.push(path.to_owned());
+        let (path, stopped) = path_line(line)?;
+        paths.push(path);
+        restore.extend(stopped);
     }
     Ok(GrantRecord { name, launcher, created, paths, restore })
 }
@@ -997,18 +1079,63 @@ mod shield_tests {
     }
 
     #[test]
+    fn a_record_of_a_job_container_is_read() {
+        let record = parse_grant_record("yk.job-1-ab.0\n4242 1\nC:\\Users\\me\\project\n");
+        assert_eq!(record.expect("a job's container").name, "yk.job-1-ab.0");
+    }
+
+    #[test]
+    fn a_record_cut_in_half_is_refused_and_still_gives_its_whole_paths() {
+        let line = record_line(Path::new(r"C:\a\.git"), Some(&[vec![7, 8]]));
+        let whole = format!("yk.job.0\n4242 1\n{line}\nC:\\a\n{line}\n");
+        for length in 0..whole.len() {
+            let cut = &whole[..length];
+            let parsed = parse_grant_record(cut);
+            // A cut at the end of a line leaves a valid, shorter record.
+            assert_eq!(parsed.is_ok(), cut.ends_with('\n') && cut.lines().count() > 1, "{cut:?}");
+        }
+        let salvaged = salvage_record("yk.job.0", &whole[..whole.len() - 3]);
+        assert_eq!(
+            salvaged.paths,
+            [r"C:\a\.git", r"C:\a", r"C:\a\.git"],
+            "a cut path is still revoked"
+        );
+        assert_eq!(salvaged.restore.len(), 1, "only whole lines turn inheritance on again");
+        let zeros = salvage_record("yk.job.0", "\0\0\0\0");
+        assert!(zeros.paths.is_empty() && zeros.restore.is_empty());
+    }
+
+    #[test]
+    fn only_the_copies_are_dropped_and_a_removed_copy_is_noticed() {
+        let own = vec![1];
+        let copy = vec![2];
+        // The user's own entry looks like a copy: only one of the two, the later one, is a copy.
+        let entries = [copy.clone(), own, copy.clone()];
+        let (is_copy, all_found) = copies_among(&entries, std::slice::from_ref(&copy));
+        assert_eq!((is_copy, all_found), (vec![false, false, true], true));
+        let (is_copy, all_found) = copies_among(&[vec![1]], &[copy]);
+        assert_eq!((is_copy, all_found), (vec![false], false));
+    }
+
+    #[test]
     fn a_record_line_with_the_restore_mark_is_read_back_as_a_restore_path() {
         let text = format!(
             "YukiOshi-42-1f\n4242 1000\n{}\n{}\n",
-            record_line(Path::new(r"C:\Users\me\project\.git"), true),
-            record_line(Path::new(r"C:\Users\me\project"), false),
+            record_line(Path::new(r"C:\Users\me\project\.git"), Some(&[vec![0, 3, 255], vec![1]])),
+            record_line(Path::new(r"C:\Users\me\project"), None),
         );
         let record = parse_grant_record(&text).expect("a valid record");
         assert_eq!(
             record.paths,
             vec![r"C:\Users\me\project\.git".to_owned(), r"C:\Users\me\project".to_owned()]
         );
-        assert_eq!(record.restore, vec![r"C:\Users\me\project\.git".to_owned()]);
+        assert_eq!(
+            record.restore,
+            vec![Restore {
+                path: r"C:\Users\me\project\.git".to_owned(),
+                copied: vec![vec![0, 3, 255], vec![1]],
+            }]
+        );
         assert!(
             parse_grant_record("YukiOshi-42-1f\n4242 1000\n+C:\\a\\..\\b\n").is_err(),
             "a marked dotdot path"

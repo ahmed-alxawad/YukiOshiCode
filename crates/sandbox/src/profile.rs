@@ -254,6 +254,7 @@ pub(crate) fn resolve(
         // The endpoint is the job's socket. Its folder holds the job's own tool configuration, so the
         // folder stays read-only and only the socket itself may be written (to connect to it).
         // A link in the job tools folder must not reach another job's socket: links are refused first.
+        let endpoint = &written_below(&job_tools, endpoint);
         if inside(endpoint, &job_tools, IGNORE_CASE) {
             refuse_links_below(&job_tools, endpoint)?;
         }
@@ -280,8 +281,9 @@ pub(crate) fn resolve(
     }
     if let Some(relay) = &jail.relay {
         // The relay socket is written to by the forwarder, so only the socket itself is writable.
-        if inside(&relay.socket, &job_tools, IGNORE_CASE) {
-            refuse_links_below(&job_tools, &relay.socket)?;
+        let named = written_below(&job_tools, &relay.socket);
+        if inside(&named, &job_tools, IGNORE_CASE) {
+            refuse_links_below(&job_tools, &named)?;
         }
         let socket = existing_file(&relay.socket, "the relay socket")?;
         let folder = socket.parent().map(Path::to_path_buf).unwrap_or_default();
@@ -857,6 +859,19 @@ fn real_location(path: &Path) -> PathBuf {
     }
 }
 
+/// `path` written from the real folder `base`, when a folder above it leads there. A home folder that
+/// is itself a link gives one place two names, and the checks for links below `base` need the real one.
+fn written_below(base: &Path, path: &Path) -> PathBuf {
+    if path.starts_with(base) {
+        return path.to_path_buf();
+    }
+    path.ancestors()
+        .filter(|above| fs::canonicalize(above).is_ok_and(|real| real == base))
+        .last()
+        .and_then(|above| path.strip_prefix(above).ok())
+        .map_or_else(|| path.to_path_buf(), |rest| base.join(rest))
+}
+
 /// The read-only root of one named path inside the project. A path outside the project is not a root
 /// unless a link in it leads into the project, and then the place it leads to is protected. A missing
 /// hooks folder is made as an empty read-only folder; a missing included file is refused.
@@ -866,6 +881,7 @@ fn named_place(
     project: &Path,
     placed: &mut Placed,
 ) -> Result<Option<Root>, SandboxError> {
+    let path = &written_below(project, path);
     let lexically_inside = path.starts_with(project);
     if lexically_inside {
         refuse_links_below(project, path)?;
@@ -1250,6 +1266,25 @@ fn claude_config_copy(home: &Path, backend: &Path) -> Result<Vec<Replacement>, S
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// On Fedora Silverblue and many servers /home is a link.
+    #[cfg(unix)]
+    #[test]
+    fn a_path_through_a_linked_home_folder_is_written_from_the_real_project() {
+        let dir = tempfile::tempdir().unwrap();
+        let base = fs::canonicalize(dir.path()).unwrap();
+        let project = base.join("home/project");
+        fs::create_dir_all(project.join("real")).unwrap();
+        std::os::unix::fs::symlink(base.join("home"), base.join("linked-home")).unwrap();
+        std::os::unix::fs::symlink("real", project.join("link")).unwrap();
+
+        let named = written_below(&project, &base.join("linked-home/project/link/hooks"));
+        assert_eq!(named, project.join("link/hooks"));
+        assert!(refuse_links_below(&project, &named).is_err(), "the link inside is refused");
+
+        let outside = base.join("elsewhere/hooks");
+        assert_eq!(written_below(&project, &outside), outside);
+    }
 
     #[test]
     fn a_submodule_with_a_slash_in_its_name_is_listed_and_links_are_not_followed() {

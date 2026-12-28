@@ -193,6 +193,23 @@ impl HostNotes {
         Self { events, pause, state: Arc::default() }
     }
 
+    /// Tells the job `text` as a warning, once however often it is called.
+    pub fn warn_once(&self, text: &str) {
+        let first = {
+            let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+            let new = !state.told.iter().any(|told| told == text);
+            if new {
+                state.told.push(text.to_owned());
+            }
+            new
+        };
+        if first {
+            let body = EventBody::Notice { level: Level::Warning, text: text.to_owned() };
+            // A full or closed event channel drops the notice.
+            let _ = self.events.try_send(body.into());
+        }
+    }
+
     /// Notes that the relay refused `host`. The name is shown without control characters and cut
     /// to a length limit. A name that is empty after that is not shown.
     pub fn refused_host(&self, host: &str) {
@@ -659,6 +676,16 @@ mod tests {
 
 #[cfg(test)]
 mod host_notes_tests {
+    #[test]
+    fn a_warning_is_told_once() {
+        let (sender, mut events) = tokio::sync::mpsc::channel(4);
+        let notes = super::HostNotes::new(sender);
+        notes.warn_once("text");
+        notes.clone().warn_once("text");
+        assert!(events.try_recv().is_ok());
+        assert!(events.try_recv().is_err(), "told twice");
+    }
+
     use super::*;
 
     /// The notices that arrive within `wait`, read until it is over.

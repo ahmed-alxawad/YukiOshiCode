@@ -169,18 +169,25 @@ fn final_path(handle: HANDLE, path: &Path) -> Result<String, String> {
     }
 }
 
+/// Whether this user may change the access list of `path`. Nothing is changed. Only a plain refusal
+/// by Windows is `false`; other errors are left to the change itself, which reports them.
+pub fn may_change(path: &Path) -> bool {
+    let denied = wide(path).and_then(|wide| open_checked(path, &wide, READ_CONTROL | WRITE_DAC));
+    !matches!(denied, Err(error) if error.ends_with(": error 5"))
+}
+
 /// Adds (`add`) or removes the entry that lets `sid` pass through one folder and read its attributes.
 /// Only this folder's list is written: `SetSecurityInfo` would pass the inherited entries down the
 /// whole tree again, which above a project can be all of the user's profile. A folder whose list the
-/// user may not change (access denied) is left as it is, and `Ok` is returned.
+/// user may not change (access denied) is left as it is, and `Ok(false)` is returned.
 ///
 /// `sid` must be a valid SID that outlives the call.
-pub fn pass_through(path: &Path, sid: *mut c_void, add: bool) -> Result<(), String> {
+pub fn pass_through(path: &Path, sid: *mut c_void, add: bool) -> Result<bool, String> {
     let path_wide = wide(path)?;
     let opened = match open_checked(path, &path_wide, READ_CONTROL | WRITE_DAC) {
         Ok(opened) => opened,
         // ERROR_ACCESS_DENIED, as `open_checked` words it.
-        Err(error) if error.ends_with(": error 5") => return Ok(()),
+        Err(error) if error.ends_with(": error 5") => return Ok(false),
         Err(error) => return Err(error),
     };
     let (descriptor, old_acl) = read_dacl(opened.0, path)?;
@@ -233,7 +240,7 @@ pub fn pass_through(path: &Path, sid: *mut c_void, add: bool) -> Result<(), Stri
     let outcome = if set { Ok(()) } else { Err(failed("set")) };
     // SAFETY: allocated by SetEntriesInAclW and freed exactly once, after its last use.
     unsafe { LocalFree(new_acl.cast()) };
-    outcome
+    outcome.map(|()| true)
 }
 
 /// Applies one change to the access list of `path` for `sid`.
@@ -345,30 +352,32 @@ fn read_dacl(handle: HANDLE, path: &Path) -> Result<(Descriptor, *mut ACL), Stri
     Ok((Descriptor(descriptor), old_acl))
 }
 
-/// A copy of the entries of `old` as a new access list with room for one more entry. The entries of
-/// `sid` are left out. Inherited entries are kept as explicit ones, unless `drop_inherited` leaves them
-/// out too (then Windows gives the path its inherited entries again).
-fn rebuilt(
-    old: *const ACL,
-    sid: *mut c_void,
-    drop_inherited: bool,
-    path: &Path,
-) -> Result<Vec<u32>, String> {
-    // SAFETY: `old` is an access list from GetSecurityInfo, which lives while the caller holds its
-    // descriptor; the size field is read only.
-    let size = unsafe { u32::from((*old).AclSize) } + 512;
-    let mut words = vec![0u32; size.div_ceil(4) as usize];
-    let list = words.as_mut_ptr().cast::<ACL>();
-    // SAFETY: the buffer is `size` bytes and 4-byte aligned, as an access list needs.
-    if unsafe { InitializeAcl(list, size, ACL_REVISION) } == 0 {
-        return Err(format!(
-            "cannot start an access list for {}: error {}",
-            path.display(),
-            last_error()
-        ));
+/// One allow or deny entry of an access list, as its bytes.
+struct Entry {
+    bytes: Vec<u8>,
+    /// The entry is for the SID that is being changed.
+    ours: bool,
+}
+
+impl Entry {
+    fn inherited(&self) -> bool {
+        u32::from(self.bytes[1]) & INHERITED_ACE != 0
     }
-    // SAFETY: the count is read from the access list above.
+
+    /// The entry as an explicit one of this path: what stopping inheritance keeps of an inherited one.
+    fn as_explicit(&self) -> Vec<u8> {
+        let mut bytes = self.bytes.clone();
+        // The flags are the second byte of the entry's header.
+        bytes[1] &= !(INHERITED_ACE as u8);
+        bytes
+    }
+}
+
+fn entries(old: *const ACL, sid: *mut c_void, path: &Path) -> Result<Vec<Entry>, String> {
+    // SAFETY: `old` is an access list from GetSecurityInfo, which lives while the caller holds its
+    // descriptor; the count is read only.
     let count = unsafe { u32::from((*old).AceCount) };
+    let mut all = Vec::new();
     for index in 0..count {
         let mut ace: *mut c_void = null_mut();
         // SAFETY: the index is below the count; `ace` is an out pointer into `old`.
@@ -380,15 +389,9 @@ fn rebuilt(
             ));
         }
         // SAFETY: GetAce gave a pointer to a valid entry, whose header comes first.
-        let (kind, flags, bytes, entry_sid) = unsafe {
+        let (kind, size) = unsafe {
             let header = ace.cast::<ACE_HEADER>();
-            // The allowed and denied entries have the SID after the header and the access mask.
-            (
-                (*header).AceType,
-                (*header).AceFlags,
-                u32::from((*header).AceSize),
-                (ace as *mut u8).add(8).cast::<c_void>(),
-            )
+            ((*header).AceType, usize::from((*header).AceSize))
         };
         if kind > 1 {
             return Err(format!(
@@ -396,39 +399,57 @@ fn rebuilt(
                 path.display()
             ));
         }
-        // SAFETY: both are SIDs read from valid entries.
-        if unsafe { EqualSid(entry_sid, sid) } != 0 {
-            continue;
-        }
-        let inherited = u32::from(flags) & INHERITED_ACE != 0;
-        if inherited && drop_inherited {
-            continue;
-        }
-        // SAFETY: the entry is copied whole into the list, which has room for it (the size is the old list plus 512 bytes).
-        if unsafe { AddAce(list, ACL_REVISION, u32::MAX, ace, bytes) } == 0 {
+        // SAFETY: the allowed and denied entries have the SID after the header and the access mask,
+        // and the whole entry is `size` bytes long.
+        let (ours, bytes) = unsafe {
+            let entry_sid = (ace as *mut u8).add(8).cast::<c_void>();
+            (
+                EqualSid(entry_sid, sid) != 0,
+                std::slice::from_raw_parts(ace.cast::<u8>(), size).to_vec(),
+            )
+        };
+        all.push(Entry { bytes, ours });
+    }
+    Ok(all)
+}
+
+/// A new access list of these entries, with room for two more.
+fn list_of(entries: &[Vec<u8>], path: &Path) -> Result<Vec<u32>, String> {
+    let size = entries.iter().map(Vec::len).sum::<usize>() as u32 + 512;
+    let mut words = vec![0u32; size.div_ceil(4) as usize];
+    let list = words.as_mut_ptr().cast::<ACL>();
+    // SAFETY: the buffer is `size` bytes and 4-byte aligned, as an access list needs.
+    if unsafe { InitializeAcl(list, size, ACL_REVISION) } == 0 {
+        return Err(format!(
+            "cannot start an access list for {}: error {}",
+            path.display(),
+            last_error()
+        ));
+    }
+    for entry in entries {
+        // SAFETY: the bytes are one whole entry, and the list has room for all of them.
+        let added = unsafe {
+            AddAce(list, ACL_REVISION, u32::MAX, entry.as_ptr().cast(), entry.len() as u32)
+        };
+        if added == 0 {
             return Err(format!(
                 "cannot copy an entry of {}: error {}",
                 path.display(),
                 last_error()
             ));
         }
-        if inherited {
-            // The copy is an explicit entry of this path now; it is not inherited from the parent.
-            let mut copied: *mut c_void = null_mut();
-            // SAFETY: the list has at least one entry, the one just added.
-            let last = unsafe { u32::from((*list).AceCount) } - 1;
-            if unsafe { GetAce(list, last, &mut copied) } == 0 {
-                return Err(format!(
-                    "cannot change an entry of {}: error {}",
-                    path.display(),
-                    last_error()
-                ));
-            }
-            // SAFETY: the copied entry lives in `words`, which the caller owns.
-            unsafe { (*copied.cast::<ACE_HEADER>()).AceFlags &= !(INHERITED_ACE as u8) };
-        }
     }
     Ok(words)
+}
+
+/// A copy of `old` without the entries of `sid`. Inherited entries are kept as explicit ones.
+fn without_sid(old: *const ACL, sid: *mut c_void, path: &Path) -> Result<Vec<u32>, String> {
+    let kept: Vec<Vec<u8>> = entries(old, sid, path)?
+        .iter()
+        .filter(|entry| !entry.ours)
+        .map(Entry::as_explicit)
+        .collect();
+    list_of(&kept, path)
 }
 
 fn set_dacl(handle: HANDLE, path: &Path, list: *mut ACL, control: u32) -> Result<(), String> {
@@ -455,11 +476,8 @@ fn last_error() -> u32 {
     unsafe { GetLastError() }
 }
 
-/// Whether the path takes its access list from its parent (its list is not protected).
-pub fn inherits(path: &Path) -> Result<bool, String> {
-    let path_wide = wide(path)?;
-    let opened = open_checked(path, &path_wide, READ_CONTROL)?;
-    let (descriptor, _) = read_dacl(opened.0, path)?;
+/// Whether the access list of the descriptor takes entries from the parent (it is not protected).
+fn inheriting(descriptor: &Descriptor, path: &Path) -> Result<bool, String> {
     let mut control: u16 = 0;
     let mut revision: u32 = 0;
     // SAFETY: the descriptor is valid while `descriptor` lives; both out pointers are valid.
@@ -471,6 +489,23 @@ pub fn inherits(path: &Path) -> Result<bool, String> {
         ));
     }
     Ok(control & SE_DACL_PROTECTED == 0)
+}
+
+/// What stopping inheritance on `path` will copy: `None` when its inheritance is already off,
+/// otherwise the inherited entries in their explicit form, without those of `sid`.
+pub fn entries_to_copy(path: &Path, sid: *mut c_void) -> Result<Option<Vec<Vec<u8>>>, String> {
+    let path_wide = wide(path)?;
+    let opened = open_checked(path, &path_wide, READ_CONTROL)?;
+    let (descriptor, old) = read_dacl(opened.0, path)?;
+    if !inheriting(&descriptor, path)? {
+        return Ok(None);
+    }
+    let copied = entries(old, sid, path)?
+        .iter()
+        .filter(|entry| !entry.ours && entry.inherited())
+        .map(Entry::as_explicit)
+        .collect();
+    Ok(Some(copied))
 }
 
 /// Whether an entry of the path's access list is for an AppContainer (a job's package SID, which has
@@ -538,7 +573,7 @@ pub fn protect(
     let path_wide = wide(path)?;
     let opened = open_checked(path, &path_wide, READ_CONTROL | WRITE_DAC)?;
     let (_descriptor, old) = read_dacl(opened.0, path)?;
-    let mut words = rebuilt(old, sid, false, path)?;
+    let mut words = without_sid(old, sid, path)?;
     let list = words.as_mut_ptr().cast::<ACL>();
     if let Some(access) = access {
         // SAFETY: the list has room for one more entry; the SID outlives the call.
@@ -560,7 +595,7 @@ pub fn guard(path: &Path, sid: *mut c_void) -> Result<(), String> {
     let path_wide = wide(path)?;
     let opened = open_checked(path, &path_wide, READ_CONTROL | WRITE_DAC)?;
     let (_descriptor, old) = read_dacl(opened.0, path)?;
-    let mut words = rebuilt(old, sid, false, path)?;
+    let mut words = without_sid(old, sid, path)?;
     let list = words.as_mut_ptr().cast::<ACL>();
     // SAFETY: the list has room for two more entries; the SID outlives the call.
     if unsafe { AddAccessAllowedAceEx(list, ACL_REVISION, NOT_INHERITED, GUARD_SELF, sid) } == 0 {
@@ -573,20 +608,40 @@ pub fn guard(path: &Path, sid: *mut c_void) -> Result<(), String> {
     set_dacl(opened.0, path, list, PROTECTED_DACL_SECURITY_INFORMATION)
 }
 
-/// Turns inheritance on again for `path` and removes the entries of `sid`. Windows gives the path the
-/// inherited entries of its parent again. The caller checks first that no other job's entry is on the
-/// path or above it.
-pub fn restore(path: &Path, sid: *mut c_void) -> Result<(), String> {
+/// Turns inheritance on again for `path`, removes the entries of `sid` and the `copied` entries that
+/// stopping inheritance made. Windows gives the path the inherited entries of its parent again. The
+/// caller checks first that no other job's entry is on the path or above it.
+///
+/// `false` when the list is left as it is: a copied entry was removed or changed while inheritance was
+/// off, and turning it on would give that access back.
+pub fn restore(path: &Path, sid: *mut c_void, copied: &[Vec<u8>]) -> Result<bool, String> {
     let path_wide = wide(path)?;
     let opened = open_checked(path, &path_wide, READ_CONTROL | WRITE_DAC)?;
-    let (_descriptor, old) = read_dacl(opened.0, path)?;
-    let mut words = rebuilt(old, sid, true, path)?;
+    let (descriptor, old) = read_dacl(opened.0, path)?;
+    let explicit: Vec<Vec<u8>> = entries(old, sid, path)?
+        .into_iter()
+        .filter(|entry| !entry.ours && !entry.inherited())
+        .map(|entry| entry.bytes)
+        .collect();
+    let (is_copy, all_found) = plan::copies_among(&explicit, copied);
+    // A list that already inherits has no copies to miss: the launch ended before it stopped that.
+    if !all_found && !inheriting(&descriptor, path)? {
+        return Ok(false);
+    }
+    let kept: Vec<Vec<u8>> = explicit
+        .into_iter()
+        .zip(is_copy)
+        .filter(|(_, is_copy)| !is_copy)
+        .map(|(entry, _)| entry)
+        .collect();
+    let mut words = list_of(&kept, path)?;
     set_dacl(
         opened.0,
         path,
         words.as_mut_ptr().cast::<ACL>(),
         UNPROTECTED_DACL_SECURITY_INFORMATION,
-    )
+    )?;
+    Ok(true)
 }
 
 #[cfg(test)]

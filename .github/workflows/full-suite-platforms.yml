@@ -6,7 +6,7 @@ on:
     inputs:
       system:
         type: choice
-        options: [both, windows-latest, macos-15]
+        options: [both, windows-latest, macos-15-intel, macos-15]
         default: both
       packages:
         description: Space-separated packages out of core cli tui server sandbox
@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(inputs.system == 'both' && '["windows-latest","macos-15"]' || format('["{0}"]', inputs.system)) }}
+        os: ${{ fromJSON(inputs.system == 'both' && '["windows-latest","macos-15-intel"]' || format('["{0}"]', inputs.system)) }}
     timeout-minutes: 120
     defaults:
       run:

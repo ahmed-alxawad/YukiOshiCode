@@ -197,6 +197,20 @@ describe("protection of a running backend", () => {
     await expect(start(client)).rejects.toThrow("too old")
   })
 
+  test("a second client that does not demand the agent sandbox leaves the first one's demand in force", async () => {
+    const started = await serve({ ...defaults(), require_agent_sandbox: true })
+    const notices: SettingsNotice[][] = []
+    const onSettings = (list: readonly SettingsNotice[]) => notices.push([...list])
+    await open({ ...unset, onSettings })
+    await open({ ...unset, requireAgentSandbox: false, onSettings })
+    expect(applied(started)).toEqual([])
+    expect(notices).toEqual([])
+    // Another setting of the second client still counts, and is sent with the demand kept.
+    await open({ ...unset, requireAgentSandbox: false, allowHosts: ["x.example"], onSettings })
+    expect(applied(started).map((call) => call.params)).toMatchObject([{ require_agent_sandbox: true }])
+    expect(notices).toEqual([[{ kind: "next_session" }]])
+  })
+
   test("a backend without the asked container starts no job, and still lists them", async () => {
     for (const has of [{}, { agent_vm: "off" }, { agent_vm: "docker", vm_image: "other:1" }]) {
       await backend?.close()

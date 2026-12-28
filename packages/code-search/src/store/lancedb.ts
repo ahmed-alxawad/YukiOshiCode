@@ -1,5 +1,6 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises"
+import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { join } from "node:path"
+import { type ReplaceOps, replaceFile } from "@yukioshi/util/atomic-replace"
 import type { SearchHit, StoredChunk, VectorStore } from "../types.ts"
 
 type LanceModule = typeof import("@lancedb/lancedb")
@@ -204,10 +205,10 @@ function isMissingFile(error: unknown): boolean {
 }
 
 /** Write to a temp file and rename, so a crash never leaves a half-written manifest. */
-async function writeAtomically(path: string, content: string): Promise<void> {
+export async function writeAtomically(path: string, content: string, ops?: ReplaceOps): Promise<void> {
   const temp = `${path}.${process.pid}.tmp`
   await writeFile(temp, content, "utf8")
-  await rename(temp, path)
+  await replaceFile(temp, path, ops)
 }
 
 function toRow(chunk: StoredChunk) {

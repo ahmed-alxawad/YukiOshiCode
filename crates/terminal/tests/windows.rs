@@ -190,7 +190,7 @@ fn a_failed_start_is_an_error_and_leaves_nothing_behind() {
 #[test]
 fn a_marker_without_a_holder_is_removed_by_list() {
     let harness = Harness::new();
-    let stale = harness.dir.path().join(format!("{}.sock", "0".repeat(32)));
+    let stale = harness.dir.path().join(format!("{}.sock", "0".repeat(16)));
     std::fs::write(&stale, b"").expect("a marker without a holder");
 
     assert!(list(&harness.holder).expect("list").is_empty());

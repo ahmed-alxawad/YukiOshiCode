@@ -1147,7 +1147,7 @@ describe("V1Migration database workflow", () => {
           worktree: AbsolutePath.make(process.platform === "win32" ? "C:\\Users\\sewer" : "C:/Users/sewer"),
         })
         expect(yield* db.get(sql`SELECT value FROM kv WHERE key = 'migration.v1-v2'`)).toEqual({
-          value: '{"phase":"completed"}',
+          value: '{"phase":"completed","upTo":0}',
         })
       }),
     )
@@ -1281,7 +1281,7 @@ describe("V1Migration database workflow", () => {
           directory: directory === "." ? path.parse(global.data).root.replaceAll("\\", "/") : directory,
         })
         expect(yield* db.get(sql`SELECT value FROM kv WHERE key = 'migration.v1-v2'`)).toEqual({
-          value: '{"phase":"completed"}',
+          value: '{"phase":"completed","upTo":2}',
         })
       }),
     )
@@ -1421,10 +1421,105 @@ describe("V1Migration database workflow", () => {
           time_compacting: 3,
         })
         expect(yield* db.get(sql`SELECT value FROM kv WHERE key = 'migration.v1-v2'`)).toEqual({
-          value: '{"phase":"completed"}',
+          value: '{"phase":"completed","upTo":11}',
         })
       }),
     )
+  })
+
+  describe("a V1 program that stays open after the import", () => {
+    const insertSession = (db: Database.Interface["db"], id: string, time: number, title = id) =>
+      db.run(sql`
+        INSERT INTO session (id, project_id, slug, directory, title, version, time_created, time_updated)
+        VALUES (${id}, 'saved-project', ${id}, '/repo', ${title}, '1', ${time}, ${time})
+      `)
+    const insertText = (db: Database.Interface["db"], sessionID: string, id: string, text: string, time: number) =>
+      Effect.gen(function* () {
+        const message = user(id, {}, time)
+        const content = part(`prt_${id}`, id, { type: "text", text })
+        yield* db.run(sql`
+          INSERT INTO message (id, session_id, time_created, time_updated, data)
+          VALUES (${id}, ${sessionID}, ${time}, ${time}, ${message.data})
+        `)
+        yield* db.run(sql`
+          INSERT INTO part (id, message_id, session_id, time_created, time_updated, data)
+          VALUES (${content.id}, ${id}, ${sessionID}, ${time}, ${time}, ${content.data})
+        `)
+      })
+    const messageIDs = (db: Database.Interface["db"], sessionID: string) =>
+      db
+        .all<{ id: string }>(sql`SELECT id FROM session_message WHERE session_id = ${sessionID} ORDER BY seq`)
+        .pipe(Effect.map((rows) => rows.map((row) => row.id)))
+    const imported = Effect.gen(function* () {
+      const { db } = yield* Database.Service
+      yield* db.run(sql`
+        INSERT INTO project (id, worktree, time_created, time_updated, sandboxes)
+        VALUES ('saved-project', '/repo', 1, 2, '[]')
+      `)
+      yield* insertSession(db, "ses_a", 10)
+      yield* insertText(db, "ses_a", "msg_a1", "first", 10)
+      yield* V1Migration.run()
+      return db
+    })
+
+    test("has its later sessions and messages imported by the next start", async () => {
+      await database(
+        Effect.gen(function* () {
+          const db = yield* imported
+          yield* insertText(db, "ses_a", "msg_a2", "second", 20)
+          yield* db.run(sql`UPDATE session SET title = 'Named later', time_updated = 20 WHERE id = 'ses_a'`)
+          yield* insertSession(db, "ses_b", 21)
+          yield* insertText(db, "ses_b", "msg_b1", "new session", 21)
+
+          yield* V1Migration.run()
+
+          expect(yield* messageIDs(db, "ses_a")).toEqual(["msg_a1", "msg_a2"])
+          expect(yield* messageIDs(db, "ses_b")).toEqual(["msg_b1"])
+          expect(yield* db.get(sql`SELECT title, time_updated FROM session_v2 WHERE id = 'ses_a'`)).toEqual({
+            title: "Named later",
+            time_updated: 20,
+          })
+        }),
+      )
+    })
+
+    test("has a message imported although the session row did not change", async () => {
+      await database(
+        Effect.gen(function* () {
+          const db = yield* imported
+          yield* insertText(db, "ses_a", "msg_a2", "second", 20)
+          yield* V1Migration.run()
+          expect(yield* messageIDs(db, "ses_a")).toEqual(["msg_a1", "msg_a2"])
+        }),
+      )
+    })
+
+    test("does not replace a session that was continued in V2", async () => {
+      await database(
+        Effect.gen(function* () {
+          const db = yield* imported
+          yield* db.run(sql`
+            INSERT INTO session_message (id, session_id, type, seq, time_created, time_updated, data)
+            VALUES ('msg_v2', 'ses_a', 'user', 1, 15, 15, '{"text":"written in V2","time":{"created":15}}')
+          `)
+          yield* insertText(db, "ses_a", "msg_a2", "second", 20)
+          yield* V1Migration.run()
+          expect(yield* messageIDs(db, "ses_a")).toEqual(["msg_a1", "msg_v2"])
+        }),
+      )
+    })
+
+    test("does not bring back a session that was deleted in V2", async () => {
+      await database(
+        Effect.gen(function* () {
+          const db = yield* imported
+          yield* db.run(sql`DELETE FROM session_v2 WHERE id = 'ses_a'`)
+          yield* insertSession(db, "ses_b", 21)
+          yield* V1Migration.run()
+          expect(yield* db.all(sql`SELECT id FROM session_v2`)).toEqual([{ id: "ses_b" }])
+        }),
+      )
+    })
   })
 
   test("rolls back one session atomically and resumes from the committed cursor", async () => {

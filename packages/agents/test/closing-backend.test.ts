@@ -21,7 +21,8 @@ function busyFirstProgram(dataDir: string): string {
   return script
 }
 
-describe("connect while the old backend is closing", () => {
+// Both tests start a #!/bin/sh program, which Windows cannot run.
+describe.skipIf(process.platform === "win32")("connect while the old backend is closing", () => {
   test("a greeting cut by a closing backend waits for it to go, then starts the current one", async () => {
     const dataDir = await makeDataDir()
     try {

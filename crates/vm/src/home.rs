@@ -55,12 +55,12 @@ usable() {
   )
 }
 for rel in "$@"; do
-  if usable "$rel"; then
+  if usable "$rel" && { [ -z "${NEWER_ONLY:-}" ] || { [ -f "$to/$rel" ] && [ "$from/$rel" -nt "$to/$rel" ]; }; }; then
     parent=${rel%/*}
     if [ -L "$to/$parent" ]; then echo "a link is in the target" >&2; exit 1; fi
     mkdir -p "$to/$parent"
     rm -f -- "${to:?}/${rel:?}.part"
-    cp -- "$from/$rel" "$to/$rel.part"
+    cp -p -- "$from/$rel" "$to/$rel.part"
     chmod 600 "$to/$rel.part"
     mv -f -- "$to/$rel.part" "$to/$rel"
   fi
@@ -204,19 +204,36 @@ impl Home {
     /// Copies the allowlisted files back to the sign-in volume and removes the job's volume. Only
     /// called after the job's container is removed, so nothing writes to the volume any more.
     /// A file that is missing after the job is kept as it was: a job cannot empty a sign-in.
+    /// When the copy fails the volume is kept, as it may hold the only good sign-in: the sweep of a
+    /// later backend tries again.
     pub async fn finish(&self, engine: &Path) {
         let paths = allowlist(self.agent);
-        if !paths.is_empty()
-            && output(
-                engine,
-                &copy_args(&self.image, self.user, &self.volume, &self.sign_in, paths),
-            )
-            .await
-            .is_none()
-        {
-            eprintln!("the sign-in of {} was not stored; the previous one is kept", self.agent);
+        let args = copy_args(&self.image, self.user, &self.volume, &self.sign_in, paths);
+        if !paths.is_empty() && output(engine, &args).await.is_none() {
+            eprintln!(
+                "the sign-in of {} was not stored; the job's home volume {} is kept and the copy is \
+                 tried again at the next start",
+                self.agent, self.volume
+            );
+            return;
         }
         let _ = output(engine, &remove_args(&self.volume)).await;
+    }
+
+    /// Like `finish` for a job whose backend died. Only a file that is newer than the stored one is
+    /// copied: a later job or sign-in may have replaced it since. Says whether the volume is gone.
+    pub async fn recover(&self, engine: &Path) -> bool {
+        let paths = allowlist(self.agent);
+        let mut args = copy_args(&self.image, self.user, &self.volume, &self.sign_in, paths);
+        args.insert(1, "--env=NEWER_ONLY=1".into());
+        if output(engine, &args).await.is_none() {
+            eprintln!(
+                "the sign-in of {} could not be stored from the home volume {}; it is kept",
+                self.agent, self.volume
+            );
+            return false;
+        }
+        output(engine, &remove_args(&self.volume)).await.is_some()
     }
 }
 

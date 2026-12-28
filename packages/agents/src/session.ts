@@ -102,8 +102,12 @@ async function syncSettings(connection: Connection, answer: HelloResult, options
   // overwrite each other. A refusal as stale brings the present ones: compare again with those.
   let revision = answer["revision"]
   const notices: SettingsNotice[] = []
-  const wanted = safetyOf(options)
-  for (let attempt = 0; !sameSafety(current, wanted); attempt++) {
+  const own = safetyOf(options)
+  for (let attempt = 0; ; attempt++) {
+    // The backend is shared, and a project may demand the agent's own sandbox where another says nothing. So a
+    // connection never lowers the demand of a running backend: it holds until the backend stops.
+    const wanted = { ...own, require_agent_sandbox: own.require_agent_sandbox || current.require_agent_sandbox }
+    if (sameSafety(current, wanted)) break
     try {
       await connection.call(
         "settings.apply",

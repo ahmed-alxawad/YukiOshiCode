@@ -132,6 +132,17 @@ test("links on the way to a protected place are reported with their target", () 
   ])
 })
 
+// On Fedora Silverblue and many servers /home is a link, and a config can name the project through it.
+test("a link in the project is reported when the config names the project through a linked home folder", () => {
+  const { dir, work } = area()
+  symlinkSync(dir, path.join(base, "linked-home"))
+  repository(path.join(work, ".git"), `[core]\n\thooksPath = ${path.join(base, "linked-home/work/tools/hooks")}\n`)
+  mkdirSync(path.join(work, "real/hooks"), { recursive: true })
+  symlinkSync("real", path.join(work, "tools"))
+  const protection = gitProtection([work], dir)
+  expect(protection.links).toEqual([{ path: path.join(work, "tools"), target: "real" }])
+})
+
 test("macOS refuses every change of the link itself", () => {
   const { dir, work, outside } = area()
   repository(outside)

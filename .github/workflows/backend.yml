@@ -30,12 +30,13 @@ jobs:
     name: ${{ matrix.system }} / ${{ matrix.suite }}
     # Every system and suite runs as its own job, all at the same time.
     runs-on: ${{ matrix.system }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
+        # The Intel runners are free much sooner than the arm64 ones; the tests are the same on both.
         # A job's `if` cannot read the matrix, so macOS is added to the list only when it was asked for.
-        system: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.run-macos && '["windows-latest","ubuntu-latest","macos-15"]' || '["windows-latest","ubuntu-latest"]') }}
+        system: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.run-macos && '["windows-latest","ubuntu-latest","macos-15-intel"]' || '["windows-latest","ubuntu-latest"]') }}
         suite: [core, agents, sandbox, terminal, server]
         include:
           - suite: core

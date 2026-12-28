@@ -130,6 +130,20 @@ function external(entry: string) {
   return owns ? dir : undefined
 }
 
+/**
+ * The target written from the root that a folder above it leads to. A home folder that is itself a link gives one
+ * place two names, and links inside a root are found by the name of the root.
+ */
+function writtenBelow(roots: ReadonlyArray<string>, target: string) {
+  if (roots.some((root) => beneath(root, target))) return target
+  for (const above of parents(target)) {
+    const place = real(above)
+    const root = place && roots.find((root) => real(root) === place)
+    if (root) return path.join(root, path.relative(above, target))
+  }
+  return target
+}
+
 export function gitProtection(roots: ReadonlyArray<string>, home: string): GitProtection {
   if (roots.length === 0) return NONE
   const writable = new Set<string>()
@@ -142,7 +156,7 @@ export function gitProtection(roots: ReadonlyArray<string>, home: string): GitPr
 
   // Each symlink between the root and the place itself.
   const follow = (target: string) => {
-    for (let current = target; ; current = path.dirname(current)) {
+    for (let current = writtenBelow(roots, target); ; current = path.dirname(current)) {
       if (!roots.some((root) => root !== current && beneath(root, current))) return
       const to = linkTarget(current)
       if (to !== undefined) links.set(current, to)

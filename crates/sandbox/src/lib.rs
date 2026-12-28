@@ -19,6 +19,8 @@ mod placeholder;
 #[cfg_attr(not(windows), allow(dead_code))]
 mod plan;
 mod profile;
+#[cfg(any(test, windows))]
+mod record;
 #[cfg(unix)]
 mod relay;
 mod sandbox;
@@ -58,4 +60,9 @@ pub fn run_launcher(_args: &[std::ffi::OsString]) -> i32 {
         "yukioshi-sandbox-windows: the launcher runs only on Windows; the program was not run"
     );
     125
+}
+
+/// Where the Windows launcher keeps its grant records, inside the backend's data folder.
+pub fn windows_state_folder(backend: &std::path::Path) -> std::path::PathBuf {
+    backend.join("windows-launch")
 }

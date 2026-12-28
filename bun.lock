@@ -176,6 +176,7 @@
         "@aws-sdk/client-bedrock-runtime": "3.1005.0",
         "@lancedb/lancedb": "0.26.2",
         "@parcel/watcher": "2.5.1",
+        "@yukioshi/util": "workspace:*",
         "apache-arrow": "18.1.0",
         "ignore": "7.0.5",
         "tree-sitter-wasms": "0.1.13",

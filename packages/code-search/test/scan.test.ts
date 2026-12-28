@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test"
+import { realpathSync } from "node:fs"
 import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
@@ -196,10 +197,12 @@ describe("git's rules outside the tree", () => {
 
 describe("folders that are never indexed", () => {
   test("refuses the root, the home folder and its parents, not a project inside it", () => {
-    const home = path.join(root, "users", "me")
-    for (const folder of [path.parse(root).root, root, path.join(root, "users"), home])
+    // The real path: these folders do not exist, so a link above them (the temporary folder of macOS) stays unresolved.
+    const top = realpathSync(root)
+    const home = path.join(top, "users", "me")
+    for (const folder of [path.parse(top).root, top, path.join(top, "users"), home])
       expect(refusedRoot(folder, home)).toContain("Open a project folder")
     expect(refusedRoot(path.join(home, "project"), home)).toBeUndefined()
-    expect(refusedRoot(path.join(root, "elsewhere"), home)).toBeUndefined()
+    expect(refusedRoot(path.join(top, "elsewhere"), home)).toBeUndefined()
   })
 })

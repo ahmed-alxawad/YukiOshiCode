@@ -1,17 +1,26 @@
 //! The only path to the store. One thread does all calls in order, so an event is on disk before a
 //! subscriber sees it and a read sees every write that was asked for before it.
 
-use std::{sync::Arc, thread};
+use std::{
+    collections::{HashMap, hash_map::Entry},
+    sync::Arc,
+    thread,
+};
 
 use tokio::sync::{broadcast, mpsc, oneshot};
 use yukioshi_agent_protocol::{
-    Event, JobId, JobRecord, Millis, PageQuery, Retention, SessionMemory, Store, StoreError,
-    SweepMark,
+    Event, EventBody, JobId, JobRecord, Level, Millis, PageQuery, Retention, SessionMemory, Store,
+    StoreError, SweepMark,
 };
 
 /// Events a subscriber can fall behind before it is told that it missed some.
 const BUS_EVENTS: usize = 1024;
 const QUEUED_WRITES: usize = 1024;
+const EVENTS_LOST: &str =
+    "some of this job's output could not be stored and is lost; check the free space on the disk";
+
+/// The jobs that lost events, each with the warning that is still to be stored.
+type Lost = HashMap<JobId, Event>;
 
 type Reply<T> = oneshot::Sender<Result<T, StoreError>>;
 
@@ -43,8 +52,9 @@ impl Journal {
         let (bus, _) = broadcast::channel(BUS_EVENTS);
         let publish = bus.clone();
         thread::Builder::new().name("journal".into()).spawn(move || {
+            let mut lost = Lost::new();
             while let Some(op) = queue.blocking_recv() {
-                run(&*store, op, &publish);
+                run(&*store, op, &publish, &mut lost);
             }
         })?;
         Ok(Self { ops, bus })
@@ -128,30 +138,56 @@ impl Journal {
     }
 }
 
-fn run(store: &dyn Store, op: Op, bus: &broadcast::Sender<Arc<Event>>) {
-    match op {
-        Op::Save(record, reply) => drop(reply.send(store.save(&record))),
-        Op::Append(event) => match store.append(&event) {
-            // Subscribers only see what is on disk, so that a replay shows the same events. The store
-            // may write a masked copy, so the subscribers get what the store returns for this event.
-            Ok(()) => {
-                let after = event.seq.saturating_sub(1);
-                match store.events(&event.job, after, 1) {
-                    Ok(found) => {
-                        if let Some(stored) =
-                            found.into_iter().find(|stored| stored.seq == event.seq)
-                        {
-                            // Fails only when nobody is subscribed.
-                            let _ = bus.send(Arc::new(stored));
-                        }
-                    }
-                    Err(error) => {
-                        tracing::error!(job = %event.job, %error, "cannot read back a stored event");
+/// The warning cannot wait for the store, which has just refused a write: it goes to the live
+/// subscribers directly, once, under the number of the first lost event.
+fn warn_of_loss(event: &Event, bus: &broadcast::Sender<Arc<Event>>, lost: &mut Lost) {
+    let Entry::Vacant(entry) = lost.entry(event.job.clone()) else { return };
+    let body = EventBody::Notice { level: Level::Warning, text: EVENTS_LOST.into() };
+    let warning = entry.insert(Event { body, parent_tool: None, ..event.clone() });
+    // Fails only when nobody is subscribed.
+    let _ = bus.send(Arc::new(warning.clone()));
+}
+
+/// Puts the warning into the log once the store takes writes again, ahead of the event that
+/// follows the gap, so that a replay shows the gap too.
+fn store_warning(store: &dyn Store, job: &str, lost: &mut Lost) {
+    if lost.get(job).is_some_and(|warning| store.append(warning).is_ok()) {
+        lost.remove(job);
+    }
+}
+
+fn append(store: &dyn Store, event: &Event, bus: &broadcast::Sender<Arc<Event>>, lost: &mut Lost) {
+    match store.append(event) {
+        // Subscribers only see what is on disk, so that a replay shows the same events. The store
+        // may write a masked copy, so the subscribers get what the store returns for this event.
+        Ok(()) => {
+            let after = event.seq.saturating_sub(1);
+            match store.events(&event.job, after, 1) {
+                Ok(found) => {
+                    if let Some(stored) = found.into_iter().find(|stored| stored.seq == event.seq) {
+                        // Fails only when nobody is subscribed.
+                        let _ = bus.send(Arc::new(stored));
                     }
                 }
+                Err(error) => {
+                    tracing::error!(job = %event.job, %error, "cannot read back a stored event");
+                }
             }
-            Err(error) => tracing::error!(job = %event.job, %error, "cannot store an event"),
-        },
+        }
+        Err(error) => {
+            tracing::error!(job = %event.job, %error, "cannot store an event");
+            warn_of_loss(event, bus, lost);
+        }
+    }
+}
+
+fn run(store: &dyn Store, op: Op, bus: &broadcast::Sender<Arc<Event>>, lost: &mut Lost) {
+    match op {
+        Op::Save(record, reply) => drop(reply.send(store.save(&record))),
+        Op::Append(event) => {
+            store_warning(store, &event.job, lost);
+            append(store, &event, bus, lost);
+        }
         Op::Events { job, after, limit, reply } => {
             let result = if limit == 0 { Ok(Vec::new()) } else { store.events(&job, after, limit) };
             drop(reply.send(result));
@@ -167,9 +203,7 @@ fn run(store: &dyn Store, op: Op, bus: &broadcast::Sender<Arc<Event>>) {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::atomic::{AtomicUsize, Ordering};
-
-    use yukioshi_agent_protocol::{EventBody, Level};
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
     use super::*;
 
@@ -304,11 +338,63 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn an_event_that_could_not_be_stored_is_not_sent_to_subscribers() {
+    async fn subscribers_are_told_once_of_events_that_could_not_be_stored() {
         let journal = Journal::start(Arc::new(FullDisk)).unwrap();
         let mut live = journal.subscribe();
         journal.append(event()).await;
+        journal.append(Event { seq: 2, ..event() }).await;
         journal.flush().await;
-        assert!(live.try_recv().is_err());
+        let seen = live.try_recv().expect("a warning is sent");
+        assert_eq!((seen.seq, seen.job.as_str()), (1, "job"));
+        assert!(matches!(&seen.body, EventBody::Notice { text, .. } if text == EVENTS_LOST));
+        assert!(live.try_recv().is_err(), "the lost events are not sent, the warning only once");
+    }
+
+    /// A disk that is full until it is freed.
+    #[derive(Default)]
+    struct Freed {
+        full: AtomicBool,
+        log: Masking,
+    }
+
+    impl Store for Freed {
+        fn load(&self) -> Result<(Vec<JobRecord>, u64), StoreError> {
+            self.log.load()
+        }
+        fn save(&self, record: &JobRecord) -> Result<(), StoreError> {
+            self.log.save(record)
+        }
+        fn append(&self, event: &Event) -> Result<(), StoreError> {
+            if self.full.load(Ordering::SeqCst) {
+                return Err(closed());
+            }
+            self.log.append(event)
+        }
+        fn events(&self, job: &str, after: u64, limit: usize) -> Result<Vec<Event>, StoreError> {
+            self.log.events(job, after, limit)
+        }
+        fn sweep(&self, retention: &Retention, now: Millis) -> Result<Vec<JobId>, StoreError> {
+            self.log.sweep(retention, now)
+        }
+        fn sessions(&self) -> Result<Vec<SessionMemory>, StoreError> {
+            self.log.sessions()
+        }
+        fn save_sessions(&self, sessions: &[SessionMemory]) -> Result<(), StoreError> {
+            self.log.save_sessions(sessions)
+        }
+    }
+
+    #[tokio::test]
+    async fn the_log_shows_the_gap_once_the_store_takes_writes_again() {
+        let store = Arc::new(Freed::default());
+        let journal = Journal::start(store.clone()).unwrap();
+        store.full.store(true, Ordering::SeqCst);
+        journal.append(event()).await;
+        journal.flush().await;
+        store.full.store(false, Ordering::SeqCst);
+        journal.append(Event { seq: 2, ..event() }).await;
+        let log = journal.events("job", 0, 10).await.unwrap();
+        assert_eq!(log.iter().map(|event| event.seq).collect::<Vec<_>>(), [1, 2]);
+        assert!(matches!(&log[0].body, EventBody::Notice { text, .. } if text == EVENTS_LOST));
     }
 }

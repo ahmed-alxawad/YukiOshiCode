@@ -492,3 +492,43 @@ async fn two_jobs_at_once_on_one_project_keep_the_protected_folders_protected() 
         "an AppContainer entry is left on the project"
     );
 }
+
+/// The access list of a path as its SDDL text: every entry in order, with its flags and the list's
+/// own marks. Two equal texts are the same list, byte for byte.
+fn sddl(f: &Fixture, path: &Path) -> String {
+    let saved = f.root.join("acl.txt");
+    let status =
+        Command::new("icacls").arg(path).arg("/save").arg(&saved).status().expect("icacls runs");
+    assert!(status.success(), "icacls cannot save the list of {}", path.display());
+    let bytes = std::fs::read(&saved).expect("the saved list");
+    let wide: Vec<u16> =
+        bytes.as_chunks::<2>().0.iter().map(|pair| u16::from_le_bytes(*pair)).collect();
+    String::from_utf16_lossy(&wide)
+}
+
+#[tokio::test]
+async fn grant_then_restore_twice_leaves_the_lists_byte_for_byte_the_same() {
+    let f = fixture();
+    let (claude, hooks) = protected_folders(&f);
+    let git = hooks.parent().expect("git").to_path_buf();
+    let folders = [f.project.clone(), claude, git, hooks];
+    let before: Vec<String> = folders.iter().map(|folder| sddl(&f, folder)).collect();
+    for job in 1..=2 {
+        assert!(run(&f, Network::Off, "exit 0").await.success());
+        for (folder, expected) in folders.iter().zip(&before) {
+            assert_eq!(&sddl(&f, folder), expected, "{} after job {job}", folder.display());
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_grant_record_cut_in_half_is_set_aside_and_jobs_go_on() {
+    let f = fixture();
+    let state = f.layout.backend.join("windows-launch");
+    std::fs::create_dir_all(&state).expect("state folder");
+    let record = state.join("YukiOshi-cut-test.grant");
+    std::fs::write(&record, "YukiOshi-cut-test\n42").expect("record");
+    assert!(run(&f, Network::Off, "exit 0").await.success(), "a damaged record stopped the job");
+    assert!(!record.exists());
+    assert!(state.join("YukiOshi-cut-test.grant.bad").exists(), "the record was not kept");
+}

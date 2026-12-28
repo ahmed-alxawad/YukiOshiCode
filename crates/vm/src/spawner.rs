@@ -177,10 +177,48 @@ impl VmSpawner {
             .map(str::to_owned)
             .collect();
         let homes = home::leftovers(&names, cfg.backend, pid_alive);
+        let mut removed = gone.len();
         for name in &homes {
-            let _ = output(&cfg.engine_program, &home::remove_args(name)).await;
+            removed += usize::from(self.remove_home(name).await);
         }
-        Ok(gone.len() + homes.len())
+        Ok(removed)
+    }
+
+    /// Removes the home volume of a dead backend's job, after the sign-in in it is stored. A volume
+    /// whose sign-in cannot be stored now is kept. Says whether it is gone.
+    async fn remove_home(&self, name: &str) -> bool {
+        let cfg = &self.config;
+        let engine = &cfg.engine_program;
+        let Ok(Some(found)) = signin::find(engine, name).await else {
+            return false;
+        };
+        let label = found.pointer("/Labels/yukioshi.agent").and_then(serde_json::Value::as_str);
+        let Some(agent) = ["claude", "codex"].into_iter().find(|agent| label == Some(*agent))
+        else {
+            // No sign-in is kept for other agents.
+            return output(engine, &home::remove_args(name)).await.is_some();
+        };
+        let Some((owner, _)) = owner_ids(&cfg.home) else { return false };
+        let sign_in = signin::volume_name(owner, agent, self.signin_test_tag.as_deref());
+        match signin::for_job(engine, &sign_in, owner, agent).await {
+            Ok(Some(sign_in)) => {
+                let home = Home {
+                    volume: name.to_owned(),
+                    sign_in,
+                    agent,
+                    backend: cfg.backend,
+                    image: cfg.image.clone(),
+                    user: cfg.user,
+                };
+                home.recover(engine).await
+            }
+            // The sign-in volume was removed: the user signed out.
+            Ok(None) => output(engine, &home::remove_args(name)).await.is_some(),
+            Err(error) => {
+                eprintln!("the home volume {name} is kept: {error}");
+                false
+            }
+        }
     }
 
     fn next_name(&self) -> String {

@@ -97,7 +97,10 @@ type Options = {
   readonly nextDatabasePath?: string
 }
 
-type MigrationState = { readonly phase: "sessions"; readonly cursor?: string } | { readonly phase: "completed" }
+/** `upTo` is the time of the newest V1 change that was imported. A V1 program left open can write later ones. */
+type MigrationState =
+  | { readonly phase: "sessions"; readonly cursor?: string }
+  | { readonly phase: "completed"; readonly upTo?: number }
 
 type RuntimeState =
   | { readonly status: "idle" }
@@ -546,8 +549,12 @@ export function run(
       const db = (yield* Database.Service).db
       const global = yield* Global.Service
       const state = yield* readState(db)
-      if (state?.phase === "completed") return { status: "completed" as const }
       if (!(yield* hasLegacySessions(db))) return { status: "completed" as const }
+      // The first import takes every session. Later starts only take what a V1 program wrote after it.
+      const changed = state?.phase === "completed" ? yield* changedSessions(db, state.upTo) : undefined
+      if (changed?.length === 0) return { status: "completed" as const }
+      // Read before the import, so that a change made while it runs is found by the next start.
+      const upTo = yield* newestLegacyChange(db)
       const now = Date.now()
       yield* db.run(sql`
           INSERT OR IGNORE INTO project (id, worktree, time_created, time_updated, time_active, sandboxes)
@@ -576,8 +583,12 @@ export function run(
       const apiMessages = yield* db.get(
         sql`SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'migration_v1_api_message'`,
       )
-      const sourceTotal = yield* countNextSessions(nextPath(options, global.data))
-      const legacyTotal = (yield* db.get<{ value: number }>(sql`SELECT COUNT(*) AS value FROM session`))?.value ?? 0
+      const sourcePath = changed ? undefined : nextPath(options, global.data)
+      const sourceTotal = yield* countNextSessions(sourcePath)
+      const legacyTotal =
+        changed?.length ??
+        (yield* db.get<{ value: number }>(sql`SELECT COUNT(*) AS value FROM session`))?.value ??
+        0
       const cursor = state?.phase === "sessions" ? state.cursor : undefined
       const migrated =
         cursor !== undefined
@@ -586,7 +597,7 @@ export function run(
           : 0
       const denominator = sourceTotal + legacyTotal
       updateProgress({ label: "Migrating sessions", numerator: migrated, denominator })
-      yield* importNextDatabase(db, nextPath(options, global.data), (completed) => {
+      yield* importNextDatabase(db, sourcePath, (completed) => {
         updateProgress({ label: "Migrating sessions", numerator: migrated + completed, denominator })
       })
       updateProgress({ label: "Migrating sessions", numerator: migrated + sourceTotal, denominator })
@@ -599,6 +610,8 @@ export function run(
       const directories = new Map<string, { project: Project.Resolved; path: string } | undefined>()
       let lookupTimedOut = false
       while (true) {
+        const changedID = changed?.shift()
+        if (changed && changedID === undefined) break
         const state = yield* readState(db)
         const cursorValue = state?.phase === "sessions" ? state.cursor : undefined
         const nextID = yield* db.get<{
@@ -607,15 +620,24 @@ export function run(
           workspace_id: string | null
           directory: string
           path: string | null
+          title: string
           time_updated: number
           imported: number
         }>(sql`
-          SELECT id, project_id, workspace_id, directory, path, time_updated,
+          SELECT id, project_id, workspace_id, directory, path, title, time_updated,
             EXISTS (SELECT 1 FROM session_v2 WHERE session_v2.id = session.id) AS imported
           FROM session
-          ${cursorValue === undefined ? sql`` : sql`WHERE id < ${cursorValue}`}
+          ${
+            changedID !== undefined
+              ? sql`WHERE id = ${changedID}`
+              : cursorValue === undefined
+                ? sql``
+                : sql`WHERE id < ${cursorValue}`
+          }
           ORDER BY id DESC LIMIT 1
         `)
+        // A changed session can be deleted before its turn; the full import ends when none is left.
+        if (!nextID && changed) continue
         if (!nextID) break
         const projectID = projects.has(nextID.project_id) ? nextID.project_id : Project.ID.global
         // Legacy ACP sessions can store a cwd relative to an unknown process directory.
@@ -642,14 +664,15 @@ export function run(
         yield* db
           .transaction((tx) =>
             Effect.gen(function* () {
-              yield* tx
-                .insert(KVTable)
-                .values({ key: MIGRATION_STATE_KEY, value: { phase: "sessions", cursor: nextID.id } })
-                .onConflictDoUpdate({
-                  target: KVTable.key,
-                  set: { value: { phase: "sessions", cursor: nextID.id }, time_updated: Date.now() },
-                })
-                .run()
+              if (!changed)
+                yield* tx
+                  .insert(KVTable)
+                  .values({ key: MIGRATION_STATE_KEY, value: { phase: "sessions", cursor: nextID.id } })
+                  .onConflictDoUpdate({
+                    target: KVTable.key,
+                    set: { value: { phase: "sessions", cursor: nextID.id }, time_updated: Date.now() },
+                  })
+                  .run()
               if (projectID !== nextID.project_id)
                 yield* Effect.logWarning("Reassigned V1 session with missing project", {
                   sessionID: nextID.id,
@@ -725,6 +748,21 @@ export function run(
                 sql`SELECT id, message_id, session_id, time_created, time_updated, data FROM part WHERE session_id = ${next.id}`,
               )
               const transformed = transformSession({ session: next, messages: sourceMessages, parts: sourceParts })
+              if (changed && nextID.imported) {
+                const known = new Set(transformed.messages.map((message) => message.id))
+                const stored = yield* tx
+                  .select({ id: SessionMessageTable.id })
+                  .from(SessionMessageTable)
+                  .where(eq(SessionMessageTable.session_id, next.id))
+                  .all()
+                // Messages that V1 does not have were written here after the import. They must not be lost.
+                if (stored.some((message) => !known.has(message.id))) {
+                  yield* Effect.logWarning("Kept a session that was continued both here and in the V1 program", {
+                    sessionID: next.id,
+                  })
+                  return
+                }
+              }
               yield* Effect.forEach(transformed.warnings, (warning) =>
                 Effect.logWarning("Skipped V1 migration row", warning),
               )
@@ -745,7 +783,11 @@ export function run(
               )
               yield* tx
                 .update(SessionTable)
-                .set({ ...transformed.session, time_updated: next.time_updated })
+                .set({
+                  ...transformed.session,
+                  ...(changed ? { title: nextID.title } : {}),
+                  time_updated: Math.max(next.time_updated, nextID.time_updated),
+                })
                 .where(eq(SessionTable.id, next.id))
                 .run()
               yield* tx
@@ -777,10 +819,10 @@ export function run(
             if (apiMessages) yield* tx.run(sql`DROP TABLE migration_v1_api_message`)
             yield* tx
               .insert(KVTable)
-              .values({ key: MIGRATION_STATE_KEY, value: { phase: "completed" } })
+              .values({ key: MIGRATION_STATE_KEY, value: { phase: "completed", upTo } })
               .onConflictDoUpdate({
                 target: KVTable.key,
-                set: { value: { phase: "completed" }, time_updated: Date.now() },
+                set: { value: { phase: "completed", upTo }, time_updated: Date.now() },
               })
               .run()
           }),
@@ -1248,10 +1290,46 @@ function readState(db: Database.Interface["db"]): Effect.Effect<MigrationState |
 
 function parseState(input: unknown): MigrationState | undefined {
   if (!input || typeof input !== "object" || !("phase" in input)) return
-  if (input.phase === "completed") return { phase: "completed" }
+  if (input.phase === "completed")
+    return "upTo" in input && typeof input.upTo === "number"
+      ? { phase: "completed", upTo: input.upTo }
+      : { phase: "completed" }
   if (input.phase !== "sessions") return
   if (!("cursor" in input) || input.cursor === undefined) return { phase: "sessions" }
   if (typeof input.cursor === "string") return { phase: "sessions", cursor: input.cursor }
+}
+
+/** The V1 sessions with a change after `upTo`, newest first. */
+function changedSessions(db: Database.Interface["db"], upTo: number | undefined) {
+  if (upTo === undefined) return Effect.succeed<string[]>([])
+  return db
+    .all<{ id: string }>(
+      sql`
+        SELECT id FROM session
+        WHERE time_updated > ${upTo} OR id IN (SELECT session_id FROM message WHERE time_updated > ${upTo})
+        ORDER BY id DESC
+      `,
+    )
+    .pipe(
+      Effect.map((rows) => rows.map((row) => row.id)),
+      Effect.orDie,
+    )
+}
+
+function newestLegacyChange(db: Database.Interface["db"]) {
+  return db
+    .get<{ value: number }>(
+      sql`
+        SELECT max(
+          coalesce((SELECT max(time_updated) FROM session), 0),
+          coalesce((SELECT max(time_updated) FROM message), 0)
+        ) AS value
+      `,
+    )
+    .pipe(
+      Effect.map((row) => row?.value ?? 0),
+      Effect.orDie,
+    )
 }
 
 function hasLegacySessions(db: Database.Interface["db"]) {

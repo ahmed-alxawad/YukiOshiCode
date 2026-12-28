@@ -746,8 +746,8 @@ mod tests {
             exit,
             outdated: None,
         };
-        let live = "a".repeat(32);
-        let ended = "b".repeat(32);
+        let live = "a".repeat(16);
+        let ended = "b".repeat(16);
         fs::write(terminals.record_path(&live), "session-live").unwrap();
         fs::write(terminals.record_path(&ended), "session-ended").unwrap();
         let listed = [info(&live, None), info(&ended, Some(Exit { code: Some(0), signal: None }))];
@@ -760,7 +760,7 @@ mod tests {
     #[tokio::test]
     async fn the_record_of_an_ended_terminal_is_removed_and_others_stay() {
         let folder = tempfile::tempdir().unwrap();
-        let gone = "0".repeat(32);
+        let gone = "0".repeat(16);
         fs::write(folder.path().join(format!("{gone}.session")), "session-1").unwrap();
         fs::write(folder.path().join("notes.txt"), "keep").unwrap();
         let terminals = Terminals::new(
@@ -778,7 +778,7 @@ mod tests {
     #[tokio::test]
     async fn a_start_removes_the_records_of_terminals_that_have_ended() {
         let folder = tempfile::tempdir().unwrap();
-        let gone = "1".repeat(32);
+        let gone = "1".repeat(16);
         fs::write(folder.path().join(format!("{gone}.session")), "session-2").unwrap();
         let terminals = Terminals::new(
             folder.path(),
@@ -850,7 +850,7 @@ mod tests {
         };
         let (_, lease) =
             terminals.wrap(spec, AgentKind::Claude, Access::Project, Network::Off).await.unwrap();
-        let id = "c".repeat(32);
+        let id = "c".repeat(16);
         terminals.keep(&id, lease);
 
         terminals.release_ended(&[terminal_info(&id, false)]);

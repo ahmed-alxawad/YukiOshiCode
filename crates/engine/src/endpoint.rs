@@ -65,10 +65,11 @@ fn write_marker(root: &Path) -> Result<(), String> {
 }
 
 /// The file name of a job's socket. On Windows it names the pipe and the job's AppContainer, so it
-/// ends in random digits that nothing else can name ahead of time.
+/// holds the job's name and ends in random digits that nothing else can name ahead of time. On Unix
+/// the folder already has the job's name, and the path must stay short.
 fn socket_name(job: &JobId, windows: bool) -> Result<String, String> {
     if !windows {
-        return Ok(format!("{job}.sock"));
+        return Ok("job.sock".into());
     }
     let mut bytes = [0u8; 16];
     getrandom::fill(&mut bytes).map_err(|error| format!("cannot make a pipe name: {error}"))?;
@@ -76,8 +77,7 @@ fn socket_name(job: &JobId, windows: bool) -> Result<String, String> {
     Ok(format!("{job}-{random}.sock"))
 }
 
-/// The job's own folder, made new and private, and the socket path inside it. The socket is
-/// named after the job, since a Windows named pipe takes its name from the file name.
+/// The job's own folder, made new and private, and the socket path inside it.
 pub fn job_socket(root: &Path, job: &JobId) -> Result<(PathBuf, PathBuf), String> {
     let folder = root.join(job);
     let socket = folder.join(socket_name(job, cfg!(windows))?);
@@ -138,7 +138,7 @@ mod tests {
         assert!(first.starts_with("job-1a-2-") && first.len() == "job-1a-2-.sock".len() + 32);
         let container = yukioshi_agent_protocol::job_container_name(Path::new(&first)).unwrap();
         assert!(container.len() <= 64 && container.ends_with(&first[9..41]), "{container}");
-        assert_eq!(socket_name(&job, false).unwrap(), "job-1a-2.sock");
+        assert_eq!(socket_name(&job, false).unwrap(), "job.sock");
     }
 
     #[test]
@@ -155,7 +155,7 @@ mod tests {
         }
         #[cfg(unix)]
         {
-            assert_eq!(socket.file_name().unwrap(), "job-1a-2.sock");
+            assert_eq!(socket.file_name().unwrap(), "job.sock");
             let long = dir.path().join("x".repeat(90));
             let refused = job_socket(&long, &job).unwrap_err();
             assert!(refused.contains("too long for a socket"), "{refused}");

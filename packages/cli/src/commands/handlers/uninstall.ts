@@ -2,6 +2,7 @@ import { confirm, intro, log, outro, spinner } from "@clack/prompts"
 import { Service } from "@yukioshi/client/effect/service"
 import { Global } from "@yukioshi/util/global"
 import { Effect, FileSystem, Schedule } from "effect"
+import { spawnSync } from "node:child_process"
 import path from "node:path"
 import { Commands } from "../commands"
 import { Runtime } from "../../framework/runtime"
@@ -73,6 +74,10 @@ export default Runtime.handler(
       )
     }
 
+    // A Windows job that was stopped by force leaves permissions on the project's folders. Only the launcher,
+    // which stays with the session data, can take them back, so this is the last sure moment.
+    if (process.platform === "win32") yield* sweepSandboxGrants(global.data)
+
     // Links that keep an older YukiOshi replaceable may still run; move them so the cache can go.
     if (process.platform === "win32") yield* RetainedImage.relocate(global.cache, global.tmp)
     const errors: string[] = []
@@ -111,6 +116,20 @@ export default Runtime.handler(
     outro("Done")
   }, handlePromptErrors),
 )
+
+// The same places as installLauncher (@yukioshi/agents) and windows_state_folder (crates/sandbox).
+const sweepSandboxGrants = Effect.fnUntraced(function* (data: string) {
+  const fs = yield* FileSystem.FileSystem
+  const launcher = path.join(data, "agents", "bin", "yukioshi-sandbox-windows.exe")
+  const state = path.join(data, "windows-launch")
+  if (!(yield* fs.exists(launcher)) || !(yield* fs.exists(state))) return
+  const result = yield* Effect.sync(() => spawnSync(launcher, ["--sweep", state], { encoding: "utf8", windowsHide: true }))
+  // Uninstall goes on: it keeps the records and the launcher, so the sweep can be run again.
+  if (result.status !== 0 || result.stderr)
+    log.warn(
+      `Not every sandbox permission was taken back: ${result.stderr || errorMessage(result.error)}\nRun again: "${launcher}" --sweep "${state}"`,
+    )
+})
 
 const shellConfigs = Effect.fnUntraced(function* (home: string) {
   const fs = yield* FileSystem.FileSystem

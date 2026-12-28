@@ -121,3 +121,23 @@ export function findProgram(name: string, search: ReadonlyArray<string>, kind: (
     throw new Error(`The AppContainer sandbox cannot find ${name} as a program (.exe); .bat and .cmd files need cmd.exe /c`)
   return found
 }
+
+/**
+ * PowerShell starts in the drive root when it may not read the folders above its own folder, and an account
+ * without administrator rights cannot open C:\\Users to it. A drive rooted at the folder needs nothing above
+ * it, so the script first moves there. Other programs, and scripts that must begin with their own statement,
+ * are left as they are.
+ */
+export function startInFolder(program: string, args: ReadonlyArray<string>, cwd: string): string[] {
+  const name = path.win32.parse(program).name.toLowerCase()
+  const at = args.findIndex((arg) => arg.toLowerCase() === "-command") + 1
+  const script = args[at]
+  if ((name !== "pwsh" && name !== "powershell") || at === 0 || script === undefined) return [...args]
+  if (/^\s*(using\s|param\s*\(|\[CmdletBinding)/i.test(script)) return [...args]
+  // PowerShell ends a single-quoted string at typographic quotes too; each is written twice.
+  const folder = `'${path.win32.resolve(cwd).replace(/['\u2018\u2019\u201a\u201b]/g, "$&$&")}'`
+  const move =
+    `if ((Get-Location).ProviderPath -ne ${folder}) ` +
+    `{ $null = New-PSDrive -Name Project -PSProvider FileSystem -Root ${folder} -Scope Global; Set-Location Project:\\ }`
+  return args.map((arg, index) => (index === at ? `${move}; ${script}` : arg))
+}

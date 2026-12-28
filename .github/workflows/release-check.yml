@@ -177,7 +177,10 @@ jobs:
         run: |
           grep " ${ARCHIVE}\$" SHA256SUMS | (sha256sum -c - 2>/dev/null || shasum -a 256 -c -)
           mkdir -p "$RUNNER_TEMP/unpack"
-          if [[ "$ARCHIVE" == *.zip ]]; then unzip -qo "$ARCHIVE" -d "$RUNNER_TEMP/unpack"; else tar -xzf "$ARCHIVE" -C "$RUNNER_TEMP/unpack"; fi
+          # The Windows runners have no unzip; the tar of Windows itself reads zip files.
+          if [[ "$RUNNER_OS" == Windows ]]; then "$SYSTEMROOT/System32/tar.exe" -xf "$ARCHIVE" -C "$RUNNER_TEMP/unpack"
+          elif [[ "$ARCHIVE" == *.zip ]]; then unzip -qo "$ARCHIVE" -d "$RUNNER_TEMP/unpack"
+          else tar -xzf "$ARCHIVE" -C "$RUNNER_TEMP/unpack"; fi
           chmod +x "$RUNNER_TEMP/unpack/$BINARY" || true
 
       - name: Backend smoke from the archive

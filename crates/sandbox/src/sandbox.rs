@@ -501,7 +501,7 @@ impl Sandbox {
         } else {
             None
         };
-        #[cfg(not(unix))]
+        #[cfg(not(any(unix, windows)))]
         let _ = notes;
         #[cfg(not(unix))]
         if jail.network == Network::Service {
@@ -630,7 +630,7 @@ impl Sandbox {
             lease.keep_temp(temp);
         }
         #[cfg(windows)]
-        let spec = self.wrap_windows(&profile, spec, jail.endpoint.as_deref())?;
+        let spec = self.wrap_windows(&profile, spec, jail.endpoint.as_deref(), notes.as_ref())?;
         #[cfg(not(windows))]
         let spec = platform::wrap(&profile, spec, &self.tool_dirs, &self.layout.backend).await?;
         Ok(Wrapped { spec, lease })
@@ -644,11 +644,12 @@ impl Sandbox {
         profile: &Profile,
         spec: ProcessSpec,
         endpoint: Option<&std::path::Path>,
+        notes: Option<&HostNotes>,
     ) -> Result<ProcessSpec, SandboxError> {
         let Some(options) = &self.windows else {
             return Err(windows_not_turned_on());
         };
-        crate::windows::wrap(options, profile, spec, &self.layout.backend, endpoint)
+        crate::windows::wrap(options, profile, spec, &self.layout.backend, endpoint, notes)
     }
 }
 

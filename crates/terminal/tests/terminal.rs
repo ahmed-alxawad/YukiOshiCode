@@ -217,7 +217,7 @@ fn the_folder_is_private_and_a_stale_socket_is_removed_by_list() {
     use std::os::unix::fs::PermissionsExt;
 
     let harness = Harness::new();
-    let stale = harness.dir.path().join(format!("{}.sock", "0".repeat(32)));
+    let stale = harness.dir.path().join(format!("{}.sock", "0".repeat(16)));
     drop(std::os::unix::net::UnixListener::bind(&stale).expect("a socket file without a holder"));
     assert!(stale.exists());
 

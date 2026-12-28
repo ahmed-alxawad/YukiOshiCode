@@ -18,7 +18,7 @@ use yukioshi_agent_protocol::{
 };
 use yukioshi_agent_router::QuotaPlanner;
 use yukioshi_agent_sandbox::{
-    HiddenFolders, Layout, RelayOptions, Sandbox, Setting, WindowsOptions,
+    HiddenFolders, Layout, RelayOptions, Sandbox, Setting, WindowsOptions, windows_state_folder,
 };
 use yukioshi_agent_store::FileStore;
 use yukioshi_agent_supervisor::{KeptEnv, Supervisor, find_program};
@@ -210,6 +210,47 @@ fn launcher_beside(exe: &Path) -> PathBuf {
     exe.with_file_name(name)
 }
 
+/// The launcher's call that takes back what earlier jobs left, or `None` when there is nothing to do
+/// it with or nothing was ever granted.
+fn sweep_command(launcher: PathBuf, data_dir: &Path) -> Option<std::process::Command> {
+    let state = windows_state_folder(data_dir);
+    if !launcher.is_file() || !state.is_dir() {
+        return None;
+    }
+    let mut command = std::process::Command::new(launcher);
+    command.arg("--sweep").arg(state);
+    #[cfg(windows)]
+    {
+        // Without it a console window opens for a moment.
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        std::os::windows::process::CommandExt::creation_flags(&mut command, CREATE_NO_WINDOW);
+    }
+    Some(command)
+}
+
+/// Runs the sweep beside the start, which it must not delay. A job that starts meanwhile waits for
+/// the launcher's own lock. A failure is logged: the next job's start sweeps again.
+fn sweep_grants(launcher: PathBuf, data_dir: &Path) {
+    let Some(mut command) = sweep_command(launcher, data_dir) else { return };
+    let swept =
+        std::thread::Builder::new().name("sweep-grants".into()).spawn(move || {
+            match command.output() {
+                Ok(output) if output.status.success() && output.stderr.is_empty() => {}
+                Ok(output) => tracing::warn!(
+                    status = %output.status,
+                    message = %String::from_utf8_lossy(&output.stderr).trim(),
+                    "not every Windows grant of an earlier job was taken back"
+                ),
+                Err(error) => {
+                    tracing::warn!(%error, "cannot take back the Windows grants of earlier jobs")
+                }
+            }
+        });
+    if let Err(error) = swept {
+        tracing::warn!(%error, "cannot take back the Windows grants of earlier jobs");
+    }
+}
+
 /// How long a start waits for a backend that is ending to release the job store.
 const STORE_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
 const STORE_LOOK: std::time::Duration = std::time::Duration::from_millis(50);
@@ -264,6 +305,11 @@ pub async fn run(options: Options, ready: Ready) -> Result<(), String> {
         .as_ref()
         .map(PathBuf::clone)
         .map_err(|e| at("cannot find the backend program", e))?;
+    // Windows only: a job that was stopped by force, or with its backend, left its grants behind. This
+    // runs even with the Windows sandbox turned off now, since they were made while it was on.
+    if cfg!(windows) {
+        sweep_grants(launcher_beside(&backend), &options.data_dir);
+    }
     // So that no program or file is ever taken from a project.
     std::env::set_current_dir(&folder).map_err(|e| at("cannot enter the agents folder", &e))?;
     let supervisor = Supervisor::start(folder.join("processes"), sandbox.clone())
@@ -449,6 +495,23 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn grants_are_swept_only_with_a_launcher_and_a_state_folder() {
+        let folder = tempfile::tempdir().expect("temporary folder");
+        let launcher = folder.path().join("launcher");
+        let data = folder.path().join("data");
+        std::fs::write(&launcher, "").expect("launcher");
+        assert!(sweep_command(launcher.clone(), &data).is_none(), "nothing was granted yet");
+        std::fs::create_dir_all(windows_state_folder(&data)).expect("state folder");
+        assert!(sweep_command(folder.path().join("missing"), &data).is_none());
+        let command = sweep_command(launcher, &data).expect("a sweep");
+        let args: Vec<_> = command.get_args().collect();
+        assert_eq!(
+            args,
+            [std::ffi::OsStr::new("--sweep"), windows_state_folder(&data).as_os_str()]
+        );
+    }
 
     #[test]
     fn the_launcher_is_looked_for_next_to_the_backend() {

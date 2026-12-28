@@ -64,7 +64,7 @@ fn fake(run_body: &str) -> Fake {
            *) exit 0 ;;\n\
            esac ;;\n\
          create) exit 0 ;;\n\
-         run) exit 0 ;;\n\
+         run) case \"$*\" in *source=yukioshi-home-*target=/from*) [ -f \"$D/copyfail\" ] && exit 1 ;; esac; exit 0 ;;\n\
          start) {run_body} ;;\n\
          ps) case \"$*\" in *volume=*) cat \"$D/users.txt\" 2>/dev/null || true ;; *) echo 'yukioshi-agent-999999-1-1' ;; esac ;;\n\
          stop|rm|network) exit 0 ;;\n\
@@ -242,4 +242,51 @@ async fn a_job_of_another_agent_runs_next_to_a_running_job() {
     let _claude = spawner.spawn_for(spec(&fake.project), &plan(AgentKind::Claude)).await.unwrap();
     let codex = spawner.spawn_for(spec(&fake.project), &plan(AgentKind::Codex)).await;
     assert!(codex.is_ok(), "one job per agent, not one job in all");
+}
+
+/// Waits until the engine was asked for `wanted`, or fails.
+async fn called(fake: &Fake, wanted: &str) {
+    for _ in 0..200 {
+        if fake.log().contains(wanted) {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(25)).await;
+    }
+    panic!("never called with {wanted}: {}", fake.log());
+}
+
+#[tokio::test]
+async fn a_home_volume_is_kept_when_the_sign_in_cannot_be_copied_back() {
+    let fake = fake("exit 0");
+    let claude = format!("yukioshi-signin-{}-claude", fake.uid);
+    fake.volume(&claude, good(&claude, fake.uid, "claude"));
+    fake.set("copyfail", "");
+    let spawner = VmSpawner::new(config(&fake));
+    let _io = spawner.spawn_for(spec(&fake.project), &plan(AgentKind::Claude)).await.unwrap();
+    called(&fake, "source=yukioshi-home-").await;
+    called(&fake, "target=/from").await;
+    // Time for the removal that must not happen.
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    assert!(!fake.log().contains("volume rm"), "the only good sign-in stays: {}", fake.log());
+}
+
+#[tokio::test]
+async fn the_sweep_stores_the_sign_in_of_a_dead_backends_job_before_it_removes_its_home() {
+    let fake = fake("exit 0");
+    let claude = format!("yukioshi-signin-{}-claude", fake.uid);
+    fake.volume(&claude, good(&claude, fake.uid, "claude"));
+    // No process has this id, so the volume belongs to a backend that is gone.
+    let left = "yukioshi-home-999999999-1-1";
+    fake.volume(left, json!({"Name": left, "Labels": {"yukioshi.agent": "claude"}}));
+    fake.set("copyfail", "");
+    let spawner = VmSpawner::new(config(&fake));
+    spawner.sweep().await.unwrap();
+    assert!(!fake.log().contains("volume rm"), "kept while the copy fails: {}", fake.log());
+
+    std::fs::remove_file(fake.dir.path().join("copyfail")).unwrap();
+    spawner.sweep().await.unwrap();
+    let log = fake.log();
+    let copy = log.rfind(&format!("source={left},target=/from")).expect("copied back");
+    let removal = log.find(&format!("volume rm {left}")).expect("removed");
+    assert!(copy < removal && log.contains("--env=NEWER_ONLY=1"), "{log}");
 }

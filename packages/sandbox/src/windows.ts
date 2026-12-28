@@ -4,7 +4,7 @@ import { existsSync, lstatSync, mkdirSync, renameSync, writeFileSync } from "nod
 import os from "node:os"
 import path from "node:path"
 import { Effect, PlatformError } from "effect"
-import { appContainerPlan, findProgram, type EntryKind } from "./appcontainer"
+import { appContainerPlan, findProgram, startInFolder, type EntryKind } from "./appcontainer"
 import type { Backend, Launch } from "./backend"
 import { embeddedHelper } from "./embedded-helper"
 import { gitProtection } from "./git"
@@ -78,9 +78,10 @@ function contained(profile: Profile, launch: Launch, helper: string, state: stri
   const [name, ...args] = argv(launch)
   const program = findProgram(name!, search, entryKind)
   mkdirSync(state, { recursive: true })
+  const cwd = launch.cwd ?? writable[0]!
   const plan = appContainerPlan({
     program,
-    cwd: launch.cwd ?? writable[0]!,
+    cwd,
     state,
     launcher: helper,
     home,
@@ -92,7 +93,7 @@ function contained(profile: Profile, launch: Launch, helper: string, state: stri
     search,
     kind: entryKind,
   })
-  return ["--plan", JSON.stringify(plan), "--", program, ...args]
+  return ["--plan", JSON.stringify(plan), "--", program, ...startInFolder(program, args, cwd)]
 }
 
 function refusal(profile: Profile) {

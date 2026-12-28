@@ -95,6 +95,28 @@ describe("debug config command", () => {
       await fs.rm(root, { recursive: true, force: true })
     }
   })
+
+  // The updater of the installed version runs this with the user's own folders before it switches programs.
+  test("leaves the database and the sign-ins of the installed version alone", async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-debug-config-"))
+    const data = path.join(root, "data", "yukioshi")
+    try {
+      await fs.mkdir(data, { recursive: true })
+      await fs.writeFile(path.join(data, "auth.json"), "{}")
+      const result = await cli(["debug", "config"], undefined, {
+        HOME: root,
+        XDG_CONFIG_HOME: path.join(root, "config"),
+        XDG_DATA_HOME: path.join(root, "data"),
+        XDG_STATE_HOME: path.join(root, "state"),
+        XDG_CACHE_HOME: path.join(root, "cache"),
+      })
+      expect({ exitCode: result.exitCode, stderr: result.stderr }).toEqual({ exitCode: 0, stderr: "" })
+      expect((await fs.readdir(data)).filter((name) => name.includes(".db"))).toEqual([])
+      expect(await fs.readFile(path.join(data, "auth.json"), "utf8")).toBe("{}")
+    } finally {
+      await fs.rm(root, { recursive: true, force: true })
+    }
+  }, 60_000)
 })
 
 test("redacts URL credentials and credential environment variables without mutating config", () => {

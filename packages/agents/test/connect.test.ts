@@ -126,7 +126,8 @@ describe("connect to a running backend", () => {
 })
 
 describe("start the backend", () => {
-  test("starts the program given, then connects to it", async () => {
+  // Starts a #!/bin/sh program, which Windows cannot run.
+  test.skipIf(process.platform === "win32")("starts the program given, then connects to it", async () => {
     const program = fakeProgram(dataDir)
     const client = await open({ program, startIfMissing: true })
     const [first] = (await client.call("agents.list", {})) as unknown as { pid: number }[]
@@ -171,7 +172,8 @@ describe("start the backend", () => {
     }
   })
 
-  test("asks an older backend to finish and starts the new one", async () => {
+  // Starts a #!/bin/sh program, which Windows cannot run.
+  test.skipIf(process.platform === "win32")("asks an older backend to finish and starts the new one", async () => {
     const old = await serve({ protocol: PROTOCOL_VERSION - 1 })
     const program = fakeProgram(dataDir)
     const client = await open({ program, startIfMissing: true })

@@ -120,11 +120,12 @@ pub fn run_holder(dir: &Path, id: &str) -> crate::Result<()> {
 /// Like `run_holder`, but an ended terminal is kept for `linger` instead of the default.
 pub fn run_holder_with_linger(dir: &Path, id: &str, linger: Duration) -> crate::Result<()> {
     if !is_id(id) {
-        return Err(TerminalError::Invalid("a terminal id is 32 lower-case hex digits".into()));
+        return Err(TerminalError::Invalid("a terminal id is 16 lower-case hex digits".into()));
     }
     ensure_private_dir(dir)?;
     let socket = dir.join(format!("{id}.sock"));
-    let staging = dir.join(format!("{id}.sock.new"));
+    // Not longer than the socket's own name, which was checked against the limit.
+    let staging = dir.join(format!("{id}.new"));
     check_socket_path(&socket)?;
     remove_if_exists(&staging)?;
     // Until publish, clients see no terminal; a failed start removes what was staged.
@@ -731,7 +732,7 @@ mod tests {
         keep_running: bool,
     ) -> (Arc<Shared>, platform::pty::Process) {
         let spawn = Spawn {
-            id: "0".repeat(32),
+            id: "0".repeat(16),
             program: test_program(),
             args: test_args(),
             cwd: std::env::temp_dir(),
@@ -756,7 +757,7 @@ mod tests {
     #[test]
     fn a_program_whose_group_is_not_claimed_is_ended() {
         let spawn = Spawn {
-            id: "0".repeat(32),
+            id: "0".repeat(16),
             program: test_program(),
             args: test_args(),
             cwd: std::env::temp_dir(),
@@ -986,7 +987,7 @@ mod tests {
     fn input_to_a_program_that_never_reads_ends_when_the_client_leaves() {
         let size = Size { cols: 80, rows: 24 };
         let spawn = Spawn {
-            id: "0".repeat(32),
+            id: "0".repeat(16),
             // Raw mode, as full-screen programs set it: a canonical terminal drops input instead of
             // holding it, so a write would never wait. The shell is found on PATH.
             program: PathBuf::from("sh"),
@@ -1012,6 +1013,9 @@ mod tests {
         let (server, mut client) = platform::ipc::pair().expect("a connected pair");
         let (connection, _, _) = shared.register(true);
         shared.start_input().expect("a writer");
+        // On macOS a program ends only after its output was read, as the holder always does.
+        let output = shared.clone();
+        spawn_thread(move || pump_output(&output)).expect("a thread");
         let (sender, receiver) = mpsc::channel();
         let reading = shared.clone();
         spawn_thread(move || {

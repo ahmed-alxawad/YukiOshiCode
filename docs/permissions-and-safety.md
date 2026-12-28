@@ -327,6 +327,9 @@ Known limits:
   keep inheritance off until all of them have ended.
 - A folder whose permissions you may not change (owned by an administrator)
   cannot be listed, and the command is refused.
+- Without administrator rights, Windows does not let YukiOshi open `C:\Users`
+  to the sandbox, so a PowerShell that a command or an agent starts by itself may
+  begin in `C:\`. The PowerShell that runs your command is moved to the project.
 
 ### What the sandbox does not do
 

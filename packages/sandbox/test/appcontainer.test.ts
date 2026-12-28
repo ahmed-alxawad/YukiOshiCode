@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { appContainerPlan, findProgram, within, type EntryKind, type PlanInput } from "../src/appcontainer"
+import { appContainerPlan, findProgram, within, type EntryKind, type PlanInput, startInFolder } from "../src/appcontainer"
 
 // The plan is made from Windows paths and an injected view of the disk, so these run on every system.
 const home = "C:\\Users\\me"
@@ -98,4 +98,14 @@ describe("the AppContainer plan", () => {
     expect(() => findProgram(".\\cmd.exe", [], kind)).toThrow("cannot find")
     expect(() => findProgram("cmd", [".", "relative"], () => "file")).toThrow("cannot find")
   })
+})
+
+test("PowerShell is moved to the folder of the command, with quotes and brackets kept", () => {
+  const args = ["-NoProfile", "-Command", "ls"]
+  const [, , script] = startInFolder("C:\\x\\pwsh.exe", args, "C:\\Users\\o'brien\\a [1]")
+  expect(script).toContain("-Root 'C:\\Users\\o''brien\\a [1]'")
+  expect(script!.endsWith("; ls")).toBe(true)
+  expect(startInFolder("C:\\x\\cmd.exe", ["/c", "dir"], "C:\\a")).toEqual(["/c", "dir"])
+  const own = ["-Command", "param($a) $a"]
+  expect(startInFolder("powershell.exe", own, "C:\\a")).toEqual(own)
 })

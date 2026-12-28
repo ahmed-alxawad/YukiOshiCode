@@ -88,6 +88,20 @@ done
 INSTALL_DIR=$HOME/.yukioshi/bin
 mkdir -p "$INSTALL_DIR"
 
+raw_os=$(uname -s)
+os=$(echo "$raw_os" | tr '[:upper:]' '[:lower:]')
+case "$raw_os" in
+  Darwin*) os="darwin" ;;
+  Linux*) os="linux" ;;
+  MINGW*|MSYS*|CYGWIN*) os="windows" ;;
+esac
+# Windows runs the binary by its .exe name only (PowerShell and cmd do not add the extension), so it is installed as yukioshi.exe.
+exe_suffix=""
+if [ "$os" = "windows" ]; then
+  exe_suffix=".exe"
+fi
+installed_command="${APP}${exe_suffix}"
+
 # If --binary is provided, skip all download/detection logic
 if [ -n "$binary_path" ]; then
     if [ ! -f "$binary_path" ]; then
@@ -96,14 +110,6 @@ if [ -n "$binary_path" ]; then
     fi
     specific_version="local"
 else
-    raw_os=$(uname -s)
-    os=$(echo "$raw_os" | tr '[:upper:]' '[:lower:]')
-    case "$raw_os" in
-      Darwin*) os="darwin" ;;
-      Linux*) os="linux" ;;
-      MINGW*|MSYS*|CYGWIN*) os="windows" ;;
-    esac
-
     arch=$(uname -m)
     if [[ "$arch" == "aarch64" ]]; then
       arch="arm64"
@@ -121,7 +127,7 @@ else
 
     combo="$os-$arch"
     case "$combo" in
-      linux-x64|linux-arm64|darwin-x64|darwin-arm64|windows-x64)
+      linux-x64|linux-arm64|darwin-x64|darwin-arm64|windows-x64|windows-arm64)
         ;;
       *)
         echo -e "${RED}Unsupported OS/Arch: $os/$arch${NC}"
@@ -193,7 +199,8 @@ else
              echo -e "${RED}Error: 'tar' is required but not installed.${NC}"
              exit 1
         fi
-    else
+    # The tar of Windows itself reads zip files, and Git Bash can come without unzip.
+    elif [ "$os" != "windows" ] || [ ! -x "${SYSTEMROOT:-}/System32/tar.exe" ]; then
         if ! command -v unzip >/dev/null 2>&1; then
             echo -e "${RED}Error: 'unzip' is required but not installed.${NC}"
             exit 1
@@ -251,9 +258,9 @@ print_message() {
 }
 
 check_version() {
-    if command -v yukioshi >/dev/null 2>&1; then
+    if command -v "$installed_command" >/dev/null 2>&1; then
         ## Check the installed version
-        installed_version=$(yukioshi --version 2>/dev/null || echo "")
+        installed_version=$("$installed_command" --version 2>/dev/null || echo "")
 
         if [[ "$installed_version" != "$specific_version" ]]; then
             print_message info "${MUTED}Installed version: ${NC}$installed_version."
@@ -397,9 +404,9 @@ verify_archive_checksum() {
 
 install_candidate() {
     local source="$1"
-    local destination="${INSTALL_DIR}/yukioshi"
-    local backup="${INSTALL_DIR}/yukioshi.old"
-    local staged="${INSTALL_DIR}/.yukioshi.new.$$"
+    local destination="${INSTALL_DIR}/${installed_command}"
+    local backup="${destination}.old"
+    local staged="${INSTALL_DIR}/.${APP}.new.$$${exe_suffix}"
     local candidate_version=""
     local had_previous=false
 
@@ -487,6 +494,8 @@ download_and_install() {
 
     if [ "$os" = "linux" ]; then
         tar -xzf "$tmp_dir/$filename" -C "$tmp_dir"
+    elif ! command -v unzip >/dev/null 2>&1; then
+        "$SYSTEMROOT/System32/tar.exe" -xf "$tmp_dir/$filename" -C "$tmp_dir"
     else
         unzip -q "$tmp_dir/$filename" -d "$tmp_dir"
     fi

@@ -30,11 +30,12 @@ use windows_sys::Win32::UI::Shell::{
     FOLDERID_ProgramFiles, FOLDERID_ProgramFilesX86, FOLDERID_Windows, SHGetKnownFolderPath,
 };
 use windows_sys::core::{GUID, PWSTR};
-use yukioshi_agent_protocol::{Network, ProcessSpec};
+use yukioshi_agent_protocol::{HostNotes, Network, ProcessSpec};
 
 use crate::error::SandboxError;
 use crate::plan::{self, Launcher, Plan, PlanRoot, plain_path};
 use crate::profile::Profile;
+use crate::record;
 use crate::sandbox::WindowsOptions;
 
 use acl::Change;
@@ -53,6 +54,7 @@ pub(crate) fn wrap(
     mut spec: ProcessSpec,
     backend: &Path,
     endpoint: Option<&Path>,
+    notes: Option<&HostNotes>,
 ) -> Result<ProcessSpec, SandboxError> {
     let unavailable = |why: String| {
         SandboxError::Unavailable {
@@ -74,7 +76,7 @@ pub(crate) fn wrap(
         .map(Path::to_path_buf)
         .ok_or_else(|| unavailable("the program has no folder".to_owned()))?;
 
-    let state = backend.join("windows-launch");
+    let state = crate::windows_state_folder(backend);
     fs::create_dir_all(state.join("temp"))?;
 
     let mut plan = Plan::from_profile(profile, &spec.cwd, &state)?;
@@ -100,6 +102,14 @@ pub(crate) fn wrap(
     }
     plan::add_read_only_folder(&mut plan.roots, plain_path(&program_folder));
     plan.check_state().map_err(SandboxError::Refused)?;
+    // The launcher cannot speak to the job, so what it will not be able to do is looked at here.
+    if let Some(notes) = notes {
+        let system = system_folders().map_err(&unavailable)?;
+        let above = folders_above(&plan.roots, &system).map_err(SandboxError::Refused)?;
+        if above.into_iter().any(|folder| !acl::may_change(folder)) {
+            notes.warn_once(PASS_DENIED_NOTE);
+        }
+    }
     // The scratch folder is made last: nothing after this can refuse and leave it behind.
     let scratch = state.join("temp").join(appcontainer::new_name());
     fs::create_dir(&scratch)?;
@@ -210,7 +220,7 @@ fn launch(args: &[OsString]) -> Result<u32, String> {
 fn start_container(plan: &Plan, names: &[String]) -> Result<(PathBuf, Container), String> {
     let mut refused = String::from("every container of this job is in use");
     for name in names {
-        if plan.state.join(format!("{name}.grant")).exists() {
+        if record::name_is_taken(&plan.state, name) {
             continue;
         }
         let record = write_record(&plan.state, name, plan)?;
@@ -258,7 +268,7 @@ struct Session {
     passed: Vec<PathBuf>,
     /// The paths whose inheritance this launch stopped, outer folders first. Their inheritance is turned
     /// on again when the grant is taken back, and only then.
-    restore: Vec<PathBuf>,
+    restore: Vec<plan::Restore>,
 }
 
 impl Session {
@@ -310,27 +320,13 @@ impl Session {
         }
         // The folders above each granted path, so that the program can pass through them to it: PowerShell
         // starts in the drive root when it cannot read the attributes of the folders above its own folder.
-        // Given after the shields, which would take the entry away again. A folder that is granted, or
-        // lies in a granted one, has its rights already; the drive root and the system folders are left.
-        let mut above: Vec<&Path> = Vec::new();
-        for root in &plan.roots {
-            for part in root.path.ancestors().skip(1).take_while(|part| part.parent().is_some()) {
-                let granted = plan.roots.iter().any(|other| {
-                    plan::same_path(part, &other.path) || plan::strictly_within(part, &other.path)
-                });
-                if granted
-                    || above.iter().any(|seen| plan::same_path(seen, part))
-                    || plan::in_system_folder(&part.to_string_lossy(), &system)?
-                {
-                    continue;
-                }
-                above.push(part);
-            }
-        }
+        // Given after the shields, which would take the entry away again.
+        let above = folders_above(&plan.roots, &system)?;
         for folder in above {
             // Written down first, so that a sweep takes the entry back after a crash.
-            note_passed(&self.record, folder)?;
+            add_to_record(&passed_file(&self.record), &folder.display().to_string())?;
             self.passed.push(folder.to_path_buf());
+            // `false` (denied) is told to the job by `wrap`.
             acl::pass_through(folder, sid, true)?;
         }
         // The program may not create or change anything directly in the state folder, where the
@@ -343,11 +339,11 @@ impl Session {
     /// Stops inheritance on one path and gives the program what the shield allows. The record is written
     /// before the change, with the mark that says whether inheritance must be turned on again.
     fn shield(&mut self, shield: &plan::Shield, sid: *mut std::ffi::c_void) -> Result<(), String> {
-        let inheriting = acl::inherits(&shield.path)?;
-        note_change(&self.record, &shield.path, inheriting)?;
+        let copied = acl::entries_to_copy(&shield.path, sid)?;
+        add_to_record(&self.record, &plan::record_line(&shield.path, copied.as_deref()))?;
         self.applied.push(shield.path.clone());
-        if inheriting {
-            self.restore.push(shield.path.clone());
+        if let Some(copied) = copied {
+            self.restore.push(plan::Restore { path: plan::path_text(&shield.path), copied });
         }
         match shield.access {
             plan::ShieldAccess::Nothing => acl::protect(&shield.path, sid, None, shield.folder),
@@ -398,8 +394,8 @@ impl Session {
         }
         // Inheritance comes back only after every entry of this job is gone, outer folders first.
         if failures.is_empty() {
-            for path in self.restore.iter().filter(|path| !gone(path)) {
-                if let Err(error) = restore_inheritance(path, container.sid()) {
+            for stopped in self.restore.iter().filter(|stopped| !gone(Path::new(&stopped.path))) {
+                if let Err(error) = restore_inheritance(stopped, container.sid()) {
                     failures.push(error);
                 }
             }
@@ -420,6 +416,31 @@ impl Drop for Session {
     fn drop(&mut self) {
         let _ = self.release();
     }
+}
+
+const PASS_DENIED_NOTE: &str = "Windows does not let this account add the sandbox's pass-through \
+    permission to a folder above the project, such as C:\\Users. PowerShell started inside the job may \
+    begin in the drive root: change to the project folder first (cmd and Git Bash start there).";
+
+/// The folders above the granted paths that the program must pass through. A folder that is granted,
+/// or lies in a granted one, has its rights already; the drive root and the system folders are left.
+fn folders_above<'a>(roots: &'a [PlanRoot], system: &[String]) -> Result<Vec<&'a Path>, String> {
+    let mut above: Vec<&Path> = Vec::new();
+    for root in roots {
+        for part in root.path.ancestors().skip(1).take_while(|part| part.parent().is_some()) {
+            let granted = roots.iter().any(|other| {
+                plan::same_path(part, &other.path) || plan::strictly_within(part, &other.path)
+            });
+            if granted
+                || above.iter().any(|seen| plan::same_path(seen, part))
+                || plan::in_system_folder(&part.to_string_lossy(), system)?
+            {
+                continue;
+            }
+            above.push(part);
+        }
+    }
+    Ok(above)
 }
 
 /// The Windows folder and the program folders, as Windows reports them. An error here refuses the
@@ -497,21 +518,15 @@ fn write_record(state: &Path, name: &str, plan: &Plan) -> Result<PathBuf, String
         text.push('\n');
     }
     let record = state.join(format!("{name}.grant"));
-    fs::write(&record, text).map_err(|error| format!("cannot write the grant record: {error}"))?;
+    record::write_atomically(&record, &text)
+        .map_err(|error| format!("cannot write the grant record: {error}"))?;
     Ok(record)
 }
 
-/// Adds the line of a path that is about to be changed to the record, so that a crash leaves the change
-/// for `sweep` to take back.
-fn note_change(record: &Path, path: &Path, restore: bool) -> Result<(), String> {
-    use std::io::Write;
-    let mut file = fs::OpenOptions::new()
-        .append(true)
-        .open(record)
-        .map_err(|error| format!("cannot write the grant record: {error}"))?;
-    writeln!(file, "{}", plan::record_line(path, restore))
-        .and_then(|()| file.sync_data())
-        .map_err(|error| format!("cannot write the grant record: {error}"))
+/// Adds a line to a record before the change it names is made, so that a crash leaves the change for
+/// `sweep` to take back.
+fn add_to_record(file: &Path, line: &str) -> Result<(), String> {
+    record::add_line(file, line).map_err(|error| format!("cannot write the grant record: {error}"))
 }
 
 /// The file beside a grant record that lists the folders with a pass-through entry. They are taken
@@ -520,22 +535,11 @@ fn passed_file(record: &Path) -> PathBuf {
     record.with_extension("passed")
 }
 
-fn note_passed(record: &Path, folder: &Path) -> Result<(), String> {
-    use std::io::Write;
-    let mut file = fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(passed_file(record))
-        .map_err(|error| format!("cannot write the grant record: {error}"))?;
-    writeln!(file, "{}", folder.display())
-        .and_then(|()| file.sync_data())
-        .map_err(|error| format!("cannot write the grant record: {error}"))
-}
-
 /// Turns inheritance on again for a path whose inheritance a launch stopped. It is done only when no
 /// other job's entry is on the path or above it: that entry would then reach the path with inheritance.
 /// Otherwise the path stays protected (fail closed) and the caller keeps the record.
-fn restore_inheritance(path: &Path, sid: *mut std::ffi::c_void) -> Result<(), String> {
+fn restore_inheritance(stopped: &plan::Restore, sid: *mut std::ffi::c_void) -> Result<(), String> {
+    let path = Path::new(&stopped.path);
     for part in path.ancestors().take_while(|part| part.parent().is_some()) {
         if acl::has_container_entry(part, part != path)? {
             return Err(format!(
@@ -545,7 +549,14 @@ fn restore_inheritance(path: &Path, sid: *mut std::ffi::c_void) -> Result<(), St
             ));
         }
     }
-    acl::restore(path, sid)
+    if !acl::restore(path, sid, &stopped.copied)? {
+        eprintln!(
+            "yukioshi-sandbox-windows: the permissions of {} were changed while a job ran, so its inheritance stays off; to turn it on: icacls \"{}\" /inheritance:e",
+            path.display(),
+            path.display()
+        );
+    }
+    Ok(())
 }
 
 fn remove_record(record: &Path) -> io::Result<()> {
@@ -560,7 +571,8 @@ fn remove_record(record: &Path) -> io::Result<()> {
 }
 
 /// Takes back the grants of launches that did not end. A record whose launcher still runs is left
-/// alone: its grants are in use. Each path is checked before its access list is changed.
+/// alone: its grants are in use. A record that cannot be taken back is reported and does not stop the
+/// others, nor the job that is starting: its grants are for another SID, and its name is not reused.
 fn sweep(state: &Path) -> Result<(), String> {
     let entries = match fs::read_dir(state) {
         Ok(entries) => entries,
@@ -572,76 +584,94 @@ fn sweep(state: &Path) -> Result<(), String> {
         if record.extension() != Some(OsStr::new("grant")) {
             continue;
         }
-        let text = fs::read_to_string(&record)
-            .map_err(|error| format!("cannot read {}: {error}", record.display()))?;
-        let Some(dead) = plan::sweep_decision(&text, launcher_state)
-            .map_err(|why| format!("{}: {why}", record.display()))?
-        else {
-            continue;
-        };
-        let container = appcontainer::sid_of(&dead.name)?;
-        let mut failures = Vec::new();
-        for line in &dead.paths {
-            let target = Path::new(line);
-            if fs::symlink_metadata(target).is_err() {
-                continue;
-            }
-            // A link is not changed through, and it must not stop every later launch.
-            if let Err(error) = check_path(target)
-                .and_then(|()| acl::apply(target, container.sid(), Change::Revoke))
-            {
-                failures.push(error);
-            }
+        if let Err(error) = sweep_record(state, &record) {
+            eprintln!("yukioshi-sandbox-windows: {error}; the record {} is kept", record.display());
         }
-        let passed = match fs::read_to_string(passed_file(&record)) {
-            Ok(passed) => passed,
-            Err(error) if error.kind() == io::ErrorKind::NotFound => String::new(),
-            Err(error) => return Err(format!("cannot read the grant record: {error}")),
-        };
-        for line in passed.lines() {
-            let target = Path::new(line);
-            if fs::symlink_metadata(target).is_err() {
-                continue;
-            }
-            if let Err(error) =
-                check_path(target).and_then(|()| acl::pass_through(target, container.sid(), false))
-            {
-                failures.push(error);
-            }
-        }
-        // The record stays, so its container name is not used again while an entry may be left.
-        if !failures.is_empty() {
-            eprintln!(
-                "yukioshi-sandbox-windows: {}; the record {} is kept",
-                failures.join("; "),
-                record.display()
-            );
-            continue;
-        }
-        // A path whose inheritance cannot be turned on yet keeps its record: the next start tries again.
-        let mut kept = false;
-        for line in &dead.restore {
-            let target = Path::new(line);
-            if fs::symlink_metadata(target).is_err() {
-                continue;
-            }
-            if let Err(error) = restore_inheritance(target, container.sid()) {
-                eprintln!("yukioshi-sandbox-windows: {error}; the record is kept");
-                kept = true;
-            }
-        }
-        if kept {
-            drop(container);
-            continue;
-        }
-        let scratch: Vec<PathBuf> = dead.paths.iter().map(PathBuf::from).collect();
-        if let Err(error) = plan::remove_scratch(state, &scratch) {
-            eprintln!("yukioshi-sandbox-windows: {error}");
-        }
-        remove_record(&record).map_err(|error| error.to_string())?;
-        drop(container);
     }
     Ok(())
+}
+
+fn sweep_record(state: &Path, record: &Path) -> Result<(), String> {
+    let bytes = match fs::read(record) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(format!("cannot read the record: {error}")),
+    };
+    let text = String::from_utf8_lossy(&bytes);
+    let dead = match plan::sweep_decision(&text, launcher_state) {
+        Ok(None) => return Ok(()),
+        Ok(Some(dead)) => dead,
+        Err(why) => return set_damaged_record_aside(record, &text, &why),
+    };
+    // Dropping it deletes the profile; the record is removed first, and stays when anything is left.
+    let container = appcontainer::sid_of(&dead.name)?;
+    take_back(record, &dead, container.sid())?;
+    let scratch: Vec<PathBuf> = dead.paths.iter().map(PathBuf::from).collect();
+    if let Err(error) = plan::remove_scratch(state, &scratch) {
+        eprintln!("yukioshi-sandbox-windows: {error}");
+    }
+    remove_record(record).map_err(|error| error.to_string())
+}
+
+/// Takes back what a damaged record still names, then renames it. What it no longer names cannot be
+/// found out, so the user is told where to look.
+fn set_damaged_record_aside(record: &Path, text: &str, why: &str) -> Result<(), String> {
+    let name = record.file_stem().and_then(OsStr::to_str).unwrap_or_default();
+    if plan::is_profile_name(name) {
+        let salvaged = plan::salvage_record(name, text);
+        let container = appcontainer::sid_of(name)?;
+        if let Err(error) = take_back(record, &salvaged, container.sid()) {
+            eprintln!("yukioshi-sandbox-windows: {error}");
+        }
+    }
+    let aside = record::set_aside(record)
+        .map_err(|error| format!("{why}, and it cannot be renamed: {error}"))?;
+    eprintln!(
+        "yukioshi-sandbox-windows: {why}; it is set aside as {}. What it still named was taken back. A permission entry of the profile {name} may be left, and inheritance may stay off, on a path it no longer names: check the job's project with icacls",
+        aside.display()
+    );
+    Ok(())
+}
+
+/// Removes the entries of `sid` from what the record and its pass-through list name, and turns
+/// inheritance on again where the launch stopped it. Each path is checked before its access list is
+/// changed.
+fn take_back(
+    record: &Path,
+    dead: &plan::GrantRecord,
+    sid: *mut std::ffi::c_void,
+) -> Result<(), String> {
+    let passed = match fs::read_to_string(passed_file(record)) {
+        Ok(passed) => passed,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => String::new(),
+        Err(error) => return Err(format!("cannot read the pass-through list: {error}")),
+    };
+    let there = |line: &&str| fs::symlink_metadata(line).is_ok();
+    let mut failures = Vec::new();
+    for target in dead.paths.iter().map(String::as_str).filter(there).map(Path::new) {
+        // A link is not changed through.
+        if let Err(error) =
+            check_path(target).and_then(|()| acl::apply(target, sid, Change::Revoke))
+        {
+            failures.push(error);
+        }
+    }
+    for target in passed.lines().filter(there).map(Path::new) {
+        if let Err(error) = check_path(target).and_then(|()| acl::pass_through(target, sid, false))
+        {
+            failures.push(error);
+        }
+    }
+    // Inheritance comes back only after every entry is gone. A path where it cannot yet keeps the
+    // record: the next start tries again.
+    if failures.is_empty() {
+        for stopped in dead.restore.iter().filter(|stopped| there(&stopped.path.as_str())) {
+            if let Err(error) = restore_inheritance(stopped, sid) {
+                failures.push(error);
+            }
+        }
+    }
+    if failures.is_empty() { Ok(()) } else { Err(failures.join("; ")) }
 }
 
 /// What Windows says about the launcher with this process id. The id alone is not enough: an id can be

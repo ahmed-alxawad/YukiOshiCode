@@ -598,14 +598,16 @@ mod tests {
     fn a_link_inside_the_folder_to_a_file_outside_leaves_it() {
         let folder = tempfile::tempdir().expect("a folder");
         let outside = tempfile::tempdir().expect("a folder");
+        // The root is canonical, as a session makes it. On macOS the temporary folder is behind a link.
+        let root = std::fs::canonicalize(folder.path()).expect("canonical folder");
         let target = outside.path().join("secret.txt");
         std::fs::write(&target, "x").expect("a file");
         let link = folder.path().join("link.txt");
         std::os::unix::fs::symlink(&target, &link).expect("a link");
         let through_link = vec![link.to_string_lossy().into_owned()];
-        assert!(leaves_folder(folder.path(), Action::Read, &through_link));
+        assert!(leaves_folder(&root, Action::Read, &through_link));
         let inside = vec![folder.path().join("notes.txt").to_string_lossy().into_owned()];
-        assert!(!leaves_folder(folder.path(), Action::Read, &inside));
+        assert!(!leaves_folder(&root, Action::Read, &inside));
     }
 
     /// Every name of a change is listed, so that the engine can judge each one.
