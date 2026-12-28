@@ -20,6 +20,13 @@ afterEach(async () => {
   await removeDataDir(dataDir)
 })
 
+/** Runs a copy of the shell until it is killed. Right after a spawn the process may not be the copy yet, so this waits for its first output. */
+async function startCopy(program: string) {
+  const child = Bun.spawn([program, "-c", "echo started; read line"], { stdin: "pipe", stdout: "pipe", stderr: "ignore" })
+  await child.stdout.getReader().read()
+  return child
+}
+
 const embedded = () => ({ file: sourceFile, sha256: digest, version: "0.0.0" })
 
 describe("installEmbedded", () => {
@@ -133,9 +140,9 @@ describe("installEmbedded cleans up old copies", () => {
   test.skipIf(process.platform === "win32")("keeps an old copy that a process runs", async () => {
     await installEmbedded(dataDir, embedded())
     const running = join(binDir(), oldName)
-    await copyFile("/bin/sleep", running)
+    await copyFile("/bin/sh", running)
     await ageFile(running)
-    const child = Bun.spawn([running, "30"], { stdout: "ignore", stderr: "ignore" })
+    const child = await startCopy(running)
     try {
       await installEmbedded(dataDir, embedded())
       expect(await exists(running)).toBe(true)
@@ -167,9 +174,9 @@ describe("installEmbedded cleans up old copies", () => {
     await rename(binDir(), realBin)
     await symlink(realBin, binDir())
     const running = join(realBin, oldName)
-    await copyFile("/bin/sleep", running)
+    await copyFile("/bin/sh", running)
     await ageFile(running)
-    const child = Bun.spawn([running, "30"], { stdout: "ignore", stderr: "ignore" })
+    const child = await startCopy(running)
     try {
       await installEmbedded(dataDir, embedded())
       expect(await exists(running)).toBe(true)

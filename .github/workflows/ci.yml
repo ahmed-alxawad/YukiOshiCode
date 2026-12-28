@@ -109,7 +109,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15, windows-latest]
+        # The Mac build is in macos-targeted.yml: without a free Mac this run would count as failed.
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -128,7 +129,6 @@ jobs:
         run: |
           case "${{ runner.os }}" in
             Linux) bin=./packages/cli/dist/cli-linux-x64/bin/yukioshi ;;
-            macOS) bin=./packages/cli/dist/cli-darwin-arm64/bin/yukioshi ;;
             Windows) bin=./packages/cli/dist/cli-windows-x64/bin/yukioshi.exe ;;
             *) echo "Unsupported runner: ${{ runner.os }}" >&2; exit 1 ;;
           esac

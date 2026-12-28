@@ -122,7 +122,12 @@ describe("ConfigNormalize", () => {
       Arbitrary.checkEffect(
         Arbitrary.schema(Info),
         (info) => {
-          const source = JSON.parse(JSON.stringify(Schema.encodeSync(Info)(info)))
+          // JSON has no NaN or Infinity and would write null, which no number setting accepts.
+          const source = JSON.parse(
+            JSON.stringify(Schema.encodeSync(Info)(info), (_, value) =>
+              typeof value === "number" && !Number.isFinite(value) ? 1 : value,
+            ),
+          )
           // A switch (no type) is only written by the 0.4.2 `enabled` form, so a native servers entry must not carry one.
           const servers = (source as { mcp?: { servers?: Record<string, { type?: string }> } }).mcp?.servers
           for (const [name, entry] of Object.entries(servers ?? {}))

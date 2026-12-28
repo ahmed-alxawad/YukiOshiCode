@@ -1,6 +1,6 @@
 name: macOS Targeted Tests
 
-# The sandbox, terminal (pty), git, service, first start and install test files on macOS, in two jobs at the same time.
+# The sandbox, terminal (pty), git, service, first start and install test files on macOS, and a start of the built program.
 # Started by hand, or by a push to a backend-test/macos-267 branch. It holds no secrets and only reads the repository.
 # Each job's summary lists its failing tests; the full logs are in the artifacts of the job.
 
@@ -144,3 +144,24 @@ jobs:
           path: test-output-*.log
           retention-days: 3
           if-no-files-found: ignore
+
+  binary-smoke:
+    name: Binary smoke
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - name: Build native binary
+        working-directory: packages/cli
+        env:
+          YUKIOSHI_CHANNEL: ci
+          YUKIOSHI_VERSION: 0.0.0-ci
+        run: bun run script/build.ts --single --skip-web-ui
+      - name: Smoke test it
+        run: bun packages/cli/script/smoke.ts ./packages/cli/dist/cli-darwin-arm64/bin/yukioshi
