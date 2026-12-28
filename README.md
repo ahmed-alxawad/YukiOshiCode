@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> ·
+  <a href="#install-update-uninstall">Install</a> ·
   <a href="#your-first-task">First task</a> ·
   <a href="#run-other-coding-agents">Other agents</a> ·
   <a href="#choose-how-it-works">Modes</a> ·
@@ -37,21 +37,38 @@ the result.
 - **Put your other agents to work.** Claude Code, Codex, Antigravity and OpenCode can work
   for you in the background.
 
-## Install
+## Install, update, uninstall
 
-**Linux and macOS**
+**Install on Linux and macOS**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ahmed-alxawad/YukiOshiCode/main/install | bash
 ```
 
-**Windows** (PowerShell, no administrator rights needed)
+**Install on Windows** (PowerShell, no administrator rights needed)
 
 ```powershell
 irm https://raw.githubusercontent.com/ahmed-alxawad/YukiOshiCode/main/install.ps1 | iex
 ```
 
-Open a new terminal and check that it works:
+**Update** (all systems)
+
+```bash
+yukioshi upgrade
+```
+
+**Uninstall** (all systems)
+
+```bash
+yukioshi uninstall
+```
+
+At the end, `yukioshi uninstall` prints one more command. Run that too: it deletes the
+program file itself. Your settings, sign-ins and sessions stay on your computer until you
+[delete their folders](docs/installation.md#uninstalling). To only see what would be
+removed, add `--dry-run`.
+
+After installing, open a new terminal and check that it works:
 
 ```bash
 yukioshi doctor
@@ -60,17 +77,6 @@ yukioshi doctor
 The installer picks the right build for x64 or arm64 and checks the download before it
 installs anything. To download it yourself or pick a version, see
 [Installation](docs/installation.md).
-
-### Uninstall
-
-```bash
-yukioshi uninstall --dry-run   # only show what would be removed
-yukioshi uninstall             # remove YukiOshi
-```
-
-At the end it prints one more command. Run that too: it deletes the program file itself.
-Your settings, sign-ins and sessions stay on your computer until you
-[delete their folders](docs/installation.md#uninstalling).
 
 ## Your first task
 
@@ -282,8 +288,6 @@ Your settings are in `~/.config/yukioshi/yukioshi.json`. A project can have its 
 
 **Updates:** if you used the installer above, YukiOshi checks once a day and installs new
 minor versions by itself. To update now, run `yukioshi upgrade`.
-
-**Remove it:** see [Uninstall](#uninstall).
 
 ## Help
 
