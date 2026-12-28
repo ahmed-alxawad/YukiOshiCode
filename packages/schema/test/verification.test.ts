@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { Verification } from "../src/verification"
+import { Verification } from "../src/verification.js"
 import { Schema } from "effect"
 
 describe("Verification schema contract", () => {

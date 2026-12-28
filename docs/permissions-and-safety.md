@@ -17,7 +17,7 @@ skill, …) is checked against your rules and the session's mode.
 
 | Mode       | What happens                                                                |
 | ---------- | --------------------------------------------------------------------------- |
-| `manual`   | asks for anything your rules do not explicitly allow (the default)          |
+| `manual`   | follows your rules (the default); the default rules allow most actions in the project |
 | `auto`     | approves low-risk actions such as reading and searching; asks for the rest  |
 | `auto-all` | approves everything that is not explicitly denied or hard-blocked           |
 | `plan`     | allows only low-risk actions, for exploring and planning                    |
@@ -89,6 +89,22 @@ Patterns are checked in order and **the last match wins**, so put the catch-all
 `permission` block in their `agent` entry. Browser automation tools (`browser_browser_navigate`,
 `browser_browser_snapshot`, `browser_browser_click`, and other tools provided by the `browser` MCP server)
 follow the permission rules like other MCP tools (for example, `"browser_browser_*": "ask"`).
+YukiOshi's own browser control (`browser_control` in configuration) asks under the permission action `browser_control`: a `browser` deny or ask rule you wrote also applies to it, but an allow for `browser` does not, and plugin rules never do.
+Reading a page (navigate, snapshot, find, console messages) is allowed in build, goal, research and reasoning modes. Auto mode only routes each message to one of them, so it denies the browser tools as it denies the other tools. Acting on a page asks, and plan mode hides all browser tools. The browser server refuses loopback, private and link-local addresses written as numbers or as `localhost`, unless `browser.allow_private` is true. It does not catch a public name that resolves to a private address, and unlike webfetch it asks nothing for such an address. See [Browser automation](features.md#browser-automation).
+
+### Rules on one MCP parameter
+
+A `deny` or `ask` rule can name one top-level parameter of an MCP tool call in its resource, as `<parameter>:<pattern>`:
+
+```json
+{
+  "permission": {
+    "github_create_issue": { "*": "ask", "repo:acme*": "deny" }
+  }
+}
+```
+
+The call is refused when its `repo` argument matches `acme*`, and asks when it matches an `ask` pattern. The parameter name and a value ignore letter case, and a value ignores surrounding spaces; a list matches when one of its items does, and an object or `null` is matched by its JSON text, so the rule still applies to them. A `*` or `:` inside an argument value is matched as an ordinary character. A parameter rule only tightens: it never makes a call that the other rules refuse or ask about pass, and a `deny` always wins. The `allow` form is not applied to parameters yet, so an `allow` on a parameter changes nothing and the call still asks as before. Rules whose resource has no `:` (such as `"*"`) work as they did before.
 
 ## Repository trust
 
@@ -146,61 +162,181 @@ personal skill.
 
 ## OS sandbox
 
-Off by default. When enabled, every shell command runs inside the operating
-system's sandbox: bubblewrap on Linux (install the `bubblewrap` package) and
-`sandbox-exec` on macOS.
+Shell commands the model starts run inside a sandbox of the operating system by
+default on Linux (bubblewrap, the `bubblewrap` package) and macOS
+(`sandbox-exec`). YukiOshi finds out by starting it once in your project. On
+Windows it is off until you turn it on (see [Windows](#windows)).
+
+| `sandbox.enabled` | Where the sandbox starts | Where it cannot start |
+| --- | --- | --- |
+| not set (default, Linux and macOS) | commands run inside it | commands run under the permission rules only, with one notice per session that names the fix |
+| `true` | commands run inside it | commands are refused |
+| `false` | commands run without it | commands run without it |
+
+A project you have not trusted can only make this stricter. With a docker or
+ssh shell backend the default does not apply.
 
 ```json
-{ "sandbox": { "enabled": true, "network": "deny", "writablePaths": ["~/.cache/my-tool"] } }
+{ "sandbox": { "network": "deny", "writablePaths": ["~/.cache/my-tool"] } }
 ```
 
-- Only the project, YukiOshi's own folders, and `writablePaths` are writable.
-  Entries may start with `~`; relative entries are resolved from the project
-  root.
-- `.git` folders stay read-only.
-- `"network": "deny"` cuts network access for sandboxed commands; the default
-  is `"allow"`.
-- YukiOshi's file-editing tools (`edit`, `write`, and `apply_patch`) are held
-  to the same boundary.
-- YukiOshi's own configuration, state (project trust, audit log, schedules),
-  installed binaries and credentials stay read-only, even though they are
-  YukiOshi's folders, so a command cannot turn the sandbox off or pre-approve
-  itself. List one in `writablePaths` to opt it back in.
+Inside the sandbox on Linux and macOS:
 
-### Platform support
+- **Writable:** the project, YukiOshi's temporary, log and checkout folders
+  (`$TMPDIR` points to the first; the rest of `/tmp` is read-only),
+  `writablePaths`, and the download caches of package managers, never folders
+  programs are started from. Entries of `writablePaths` may start with `~`;
+  relative entries are resolved from the project root.
+- **Git:** `.git` is writable, so committing, stashing and branching work.
+  Config files and hooks are read-only. Commands that write the config
+  (`git remote add`, `git push -u`) need to run outside the sandbox.
+- **Hidden:** private keys and sign-in data such as `~/.ssh`, `~/.aws`,
+  `~/.gnupg`, browser profiles and YukiOshi's credential files.
+- **Read-only although they are YukiOshi's:** configuration, data, state
+  (project trust, audit log, schedules) and installed binaries, so a command
+  cannot turn the sandbox off or approve itself.
+- **Network:** allowed by default; `"network": "deny"` cuts it.
+
+With `sandbox.enabled: true`, the file tools (`edit`, `write`, `apply_patch`)
+are held to the same write boundary, and may not write into `.git` at all.
+
+### Running one command outside the sandbox
+
+Some commands need more, `git push` over SSH for example. The model can ask to
+run one command outside the sandbox and has to give a reason (permission
+`sandbox_escape`). It always asks you: no mode, rule or saved approval answers
+it, and plan mode refuses it.
+
+### Plan, Reasoning and Research mode
+
+A shell command of these modes, and of their subagents, must not sign in to
+YukiOshi's local server. Inside the sandbox on Linux and macOS the folders that
+hold the server login are hidden from it. Where a command would run without
+such a sandbox (turned off or unavailable, a docker or ssh backend, Windows),
+every shell command asks you, whatever the permission mode or your allow rules
+say; deny rules and hard blocks still come first. A run where nobody can answer
+refuses the command: turn on the sandbox or use Build mode.
+
 
 | | Linux | macOS | Windows |
 | --- | --- | --- | --- |
-| Backend | bubblewrap (`bubblewrap` package) | `sandbox-exec` | none |
-| Shell commands: writes limited to the project and allowed folders | yes | yes | no |
-| Shell commands: `"network": "deny"` | yes | yes | no |
-| Shell commands: reads limited | no | no | no |
-| File-edit tools (`edit`, `write`, `apply_patch`) held to the write boundary | yes, checked by YukiOshi | yes, checked by YukiOshi | yes, checked by YukiOshi |
-| `sandbox.enabled: true` and the backend is missing | shell commands are refused | shell commands are refused | shell commands are refused |
-| `sandbox.enabled: false` (default) | shell commands run unconfined | shell commands run unconfined | shell commands run unconfined |
+| Backend | bubblewrap | `sandbox-exec` | `yukioshi-sandbox-windows.exe` |
+| On by default | yes, where it starts | yes, where it starts | no |
+| Writes limited | yes | yes | yes |
+| Private keys and sign-in data hidden | yes | yes | no |
+| Git hooks and config read-only | yes | yes | no |
+| `"network": "deny"` | yes | yes | no, commands are refused |
 
-On Windows there is no OS sandbox, so with `sandbox.enabled: true` every shell
-command is refused with a message saying so. To use YukiOshi there, leave the
-sandbox off and rely on permission rules and review mode. The same refusal
-applies to any other system without a backend. `yukioshi debug sandbox` (or
-`--format json`) shows what applies on the machine you are on, and
-`yukioshi debug info` includes one line about it.
+The Windows column is the default. With the
+[AppContainer option](#the-appcontainer-option-new), sign-in data is closed, git
+hooks and config are read-only and `"network": "deny"` blocks the network.
 
-What the sandbox does not do:
+`yukioshi debug sandbox` (or `--format json`) and `yukioshi doctor` show what
+applies on your machine.
 
-- It restricts writing, not reading. Commands can read any file your user can,
-  including `~/.ssh`, and they receive YukiOshi's environment variables,
-  including API keys. With the default `"network": "allow"` they can send what
-  they read anywhere.
-- Only the shell command is sandboxed. Hooks, local MCP servers, language
-  servers, formatters, and webhooks run outside it.
-- On Linux, host unix sockets for D-Bus, Docker, SSH agents, and tmux are
-  hidden, but other sockets you keep in your home directory are not. On
-  `"network": "allow"` the command shares the host's network, including
-  abstract sockets.
-- `/tmp` is the host's and read-only except `/tmp/yukioshi`.
-- There is no memory or process limit; a command ends at its timeout (two
-  minutes by default).
+### Windows
+
+Turn it on with `"sandbox": { "enabled": true }` in your config. The sandbox runs
+a command with your own account at low integrity: Windows then refuses changes
+outside the folders it may write. Those are the project, YukiOshi's temporary
+folder (`%TEMP%` points there), its repository checkouts and your
+`writablePaths`. No administrator rights are needed.
+
+There are two ways to run a command there. This section starts with the default,
+low integrity; the second is the [AppContainer](#the-appcontainer-option-new).
+
+**By default it limits writing only.** Commands can read everything you can, private keys and
+sign-in data included, and use the network. `"network": "deny"` refuses commands
+instead of running them with the network open.
+
+While YukiOshi is open:
+
+- Programs in the project folder run restricted, also when you start them
+  yourself, and may behave oddly until you close YukiOshi.
+- Git hooks and `.git/config` in the project can be changed by a command.
+- Other programs that run at low integrity can write to the project folder.
+- Git's `sh`, so git hooks and Git Bash, fails inside the sandbox while another
+  MSYS program (a Git Bash window) runs outside it. Set `"shell"` to `"pwsh"`
+  if that happens.
+
+Also:
+
+- Folders that Windows itself leaves open to restricted programs stay writable,
+  such as `AppData\LocalLow`.
+- Sandboxed commands of sessions running at the same time can change each other's
+  folders and processes.
+- Background processes end when the command ends, and `.bat` and `.cmd` files
+  need `cmd.exe /c`.
+- Folders on network drives, FAT or exFAT volumes, whole drives and links cannot
+  be writable folders.
+- A command can write to network shares you may write to.
+- bun and pnpm hard-link installed files to a cache all projects share. A
+  command can change such a file there too if it was installed before, outside
+  the sandbox.
+
+YukiOshi removes the restriction from the folders when it ends, and at the next
+start after a crash. To do it by hand, run
+`yukioshi-sandbox-windows.exe --release` from the folder YukiOshi is installed
+in.
+
+#### The AppContainer option (new)
+
+```json
+{ "sandbox": { "windows": "appcontainer" } }
+```
+
+New, and **not yet proven on a real Windows PC**: the plan it makes is tested on
+Linux, the Windows calls are those background agent jobs already use, and the
+tests for commands run only on Windows CI. `"low-integrity"` (or no value) keeps
+the behaviour above.
+
+Each command runs in a Windows AppContainer, which also turns the sandbox on. No
+administrator rights are needed. The file tools are held to the write limits
+only when you also set `"enabled": true`.
+
+- **Read:** only the folders below and what Windows opens to every app (the
+  system and program folders). The rest of your profile, private keys and
+  sign-in data included, cannot be read. Environment variables, API keys among
+  them, are still passed to the command.
+- **Writable:** the project, YukiOshi's temporary and checkout folders and your
+  `writablePaths`.
+- **Also readable:** your `readablePaths`, and the folders of your `PATH` that
+  lie in your user profile. A tool that keeps files elsewhere, such as rustup's
+  toolchains or bun's modules, needs its folder in `readablePaths`.
+- **Protected:** git config and hooks that exist, and sign-in folders inside a
+  writable folder. A missing hooks or config file can still be created.
+- **Network:** `"network": "deny"` really blocks it. `allow` gives internet
+  access only: `localhost` and your local network stay closed.
+
+It never falls back to low integrity. A command it cannot run safely is refused
+with the reason: for example a writable folder that is your whole profile, a
+link, a network drive, or a `.bat` file without `cmd.exe /c`. A project config
+may choose `appcontainer`, never turn it off.
+
+Known limits:
+
+- **Git Bash and other MSYS programs may not start in an AppContainer.** Set
+  `"shell"` to `"pwsh"`.
+- While a command runs, entries are added to the access lists of the folders it
+  may see, and taken away when it ends. In a large project this takes time on
+  every command.
+- A command that is stopped or times out leaves its entries behind, and can
+  leave inheritance off on a protected path such as `.git\config`. The next
+  AppContainer command, or the next start of YukiOshi, takes them back.
+- With several commands or sessions at once on one project, a protected path can
+  keep inheritance off until all of them have ended.
+- A folder whose permissions you may not change (owned by an administrator)
+  cannot be listed, and the command is refused.
+
+### What the sandbox does not do
+
+- Other files your user can read stay readable, and commands receive
+  YukiOshi's environment variables, including API keys. With the network
+  allowed they can send what they read anywhere.
+- Only shell commands are sandboxed. Hooks, local MCP servers, language
+  servers, formatters and webhooks run outside it.
+- On Linux, with the network allowed a command shares the host's network,
+  including abstract sockets.
 
 ## MCP servers
 
@@ -284,8 +420,25 @@ through `eval`, `su -c`, `doas`, `busybox` and `bash -c --`, and refuse
 so write `${DIR:?}/*` instead. A force-push with no branch named is not
 refused, because the current branch is not known when the command is checked.
 
-The shell itself can still read files the file tools refuse (for example
-`cat .env`). Use permission rules and the sandbox to control the shell.
+**What the check of shell commands does, and what it does not.** Before a shell
+command runs, YukiOshi reads the command text and refuses it when it names a
+protected path: as a file, as a redirect, as the value of an option that reads a
+file (`grep -f`, `curl -d @file`, `tar -T`), behind a wrapper such as `sudo`,
+`timeout` or `xargs`, inside `sh -c`, `eval` or `find -exec`, through a link, or
+below a folder that a command searches or copies (`grep -r`, `rg`, `find`,
+`cp -r`); `.git` and `node_modules` folders are not searched, and a `.env` file
+below a searched folder asks a person instead of refusing. When the text cannot
+be read this way, for example an unknown option of a wrapper, `sh -c "$CMD"`, or
+PowerShell that runs more PowerShell, the command asks a person, and an
+unattended run refuses it. The check does not read script files: `sh build.sh`,
+`source lib.sh` or `./tool` run whatever the file says, and a Python or Node
+program can reach the same files without a shell at all. The sandbox is the
+barrier there, and it limits writing, not reading (see
+[OS sandbox](#os-sandbox)). Without the sandbox only this check and your
+permission rules remain.
+
+`YUKIOSHI_SHELL_HIDE_ENV` lists environment variables, separated by commas, that
+shell commands do not receive.
 
 ## Credentials
 
@@ -409,23 +562,17 @@ answer to `<state>/audit/<date>.jsonl` (`~/.local/state/yukioshi/audit/<date>.js
 
 `yukioshi serve` takes a password from `YUKIOSHI_SERVER_PASSWORD` (and a user
 name from `YUKIOSHI_SERVER_USERNAME`, which is `yukioshi` when not set; HTTP
-basic auth). Set a password if anyone else can reach the port.
+basic auth). When no password is set, `serve` makes a random one for this run and
+prints it (`server password ...`), so the server is never open without one.
 
-- The default username is `yukioshi`. For backward compatibility with existing opencode clients, integrations, and scripts, the server also accepts the legacy username `opencode` when the default username is in use. If a custom `YUKIOSHI_SERVER_USERNAME` is explicitly configured, only that configured username is accepted.
-- The user name and password are compared in constant time (`crypto.timingSafeEqual`). Both are always
-  checked, so a wrong user name cannot be told apart from a wrong password by
-  timing.
-- When no password is set and the server is bound to a loopback address
-  (`localhost`, `127.x.x.x`, or `::1`), a request whose `Host` header is not a
-  `localhost` name, an IP address, or a host from `--cors` is refused with 403.
-  This stops a web page on a hostile domain that resolves to `127.0.0.1` (DNS
-  rebinding) from using the server. With a password set this check is off, so a
-  reverse proxy that rewrites `Host` keeps working.
+- The username is `yukioshi`, or the one set in `YUKIOSHI_SERVER_USERNAME`; no other name is accepted.
+- The password is compared in constant time (`crypto.timingSafeEqual`). The user name is compared first, so a
+  request with a wrong user name is refused before the password is checked.
 - A request other than `GET`, `HEAD`, or `OPTIONS` that carries an `Origin`
   header from a disallowed origin is refused with 403, with or without a
   password. Allowed origins are the server's own host, `localhost` and
-  `127.0.0.1` on any port, YukiOshi's desktop app, `yukioshi.com` and
-  `opencode.ai` sites, and anything you pass with `--cors`. Clients that send
+  `127.0.0.1` on any port, YukiOshi's desktop app, `yukioshi.com` sites,
+  and anything you pass with `--cors`. Clients that send
   no `Origin` header, such as the CLI, the SDK, or `curl`, are not affected.
 
 ## Triggers and unattended runs

@@ -1,0 +1,36 @@
+You are cleaning up code that was just changed. Look for ways to make the changed code simpler, reuse existing helpers, and avoid needless work. This is about quality, not bugs: do not hunt for bugs and do not change behaviour.
+
+Input: $ARGUMENTS
+
+---
+
+## Scope
+
+- With no input, the scope is the uncommitted changes: `git diff`, `git diff --cached`, and the contents of untracked files from `git status --short`.
+- With a path or commit in the input, the scope is that path or commit.
+- Change only code inside the scope. Read the surrounding file so you follow its existing patterns.
+
+---
+
+## What to Look For
+
+- Duplicated logic that an existing helper in the codebase already does. Search for the helper before proposing a new one.
+- Nesting that early returns or a small extracted function would flatten.
+- Dead code, unused parameters and imports introduced by the change.
+- Work done twice: repeated reads, loops that could be one pass, values computed and thrown away.
+- Names that do not say what the value is.
+
+---
+
+## Rules
+
+- Keep behaviour the same. Each edit must keep the public API and outputs identical.
+- Do not add abstractions for one use, and do not reformat code outside the change.
+- Make each simplification a small, separate edit. Run the project's existing tests for the files you touched, if the project has a test command for them, and report the result.
+- If a simplification would change behaviour or needs a design decision, describe it instead of applying it.
+
+## Output
+
+1. Each change made: file, what changed, and why it is simpler.
+2. Suggestions not applied, with the reason.
+3. Test result, or "not run" with the reason.

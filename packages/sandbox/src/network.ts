@@ -1,5 +1,5 @@
 import { Effect, Layer, PlatformError, Stream } from "effect"
-import { HttpClient, HttpClientError, HttpClientResponse, type HttpClientRequest } from "effect/unstable/http"
+import { HttpClient, HttpClientError, HttpClientResponse, type HttpClientRequest } from "effect/http"
 import { current } from "./context"
 import type { Profile } from "./profile"
 import { currentProxy, type ProxyRuntime } from "./proxy"
@@ -106,7 +106,7 @@ function requestError(request: HttpClientRequest.HttpClientRequest, description:
 }
 
 function proxied(request: HttpClientRequest.HttpClientRequest, url: URL, signal: AbortSignal, runtime: ProxyRuntime) {
-  const send = (body: BodyInit | undefined) =>
+  const send = (body: RequestInit["body"]) =>
     Effect.tryPromise({
       try: () =>
         fetch(url, {
@@ -122,7 +122,7 @@ function proxied(request: HttpClientRequest.HttpClientRequest, url: URL, signal:
   switch (request.body._tag) {
     case "Raw":
     case "Uint8Array":
-      return send(request.body.body as BodyInit)
+      return send(request.body.body as RequestInit["body"])
     case "FormData":
       return send(request.body.formData)
     case "Stream":

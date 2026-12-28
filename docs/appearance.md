@@ -15,17 +15,21 @@ and dark on its own.
 
 | Do                               | How                                                        |
 | -------------------------------- | ---------------------------------------------------------- |
-| switch theme                     | `ctrl+x t`, or **Switch theme** in the command palette (`ctrl+p`) |
+| switch theme                     | **Switch theme** in the command palette (`ctrl+p`)         |
 | switch between light and dark    | **Switch to light mode** / **Switch to dark mode** in the command palette |
 | keep the current mode            | **Lock theme mode** in the command palette                 |
 
 Over thirty other themes are included (for example Catppuccin, Dracula, Gruvbox,
-Nord, Tokyo Night, and Solarized). To choose the default, put it in `tui.json`
-next to `yukioshi.json`, for example `~/.config/yukioshi/tui.json`:
+Nord, Tokyo Night, and Solarized). To choose the default, put it in `cli.json`
+next to `yukioshi.json`, for example `~/.config/yukioshi/cli.json`:
 
 ```json
-{ "theme": "yukioshi" }
+{ "theme": { "name": "yukioshi" } }
 ```
+
+A `tui.json` from an earlier release is copied into `cli.json` the first time,
+and so are the `theme`, `keybinds` and `tui` settings of a global
+`yukioshi.json`. Neither file is changed.
 
 Custom themes are JSON files with a `dark` and a `light` colour for each role;
 see `packages/tui/src/theme/assets/yukioshi.json` for a complete example.
@@ -47,5 +51,5 @@ the emblem.
 
 ## Keybindings
 
-The leader key is `ctrl+x`. Keybindings can be changed in `tui.json` under
+The leader key is `ctrl+x`. Keybindings can be changed in `cli.json` under
 `keybinds`; open **Help** from the command palette to see the current ones.

@@ -28,9 +28,6 @@ URLs. opencode's web and desktop apps are not part of this repository.
 
 - `packages/sandbox` is ported from Kilo Code's sandbox package (bubblewrap
   on Linux, `sandbox-exec` on macOS), with identifiers renamed.
-- `packages/indexing` is ported from Kilo Code's indexing package. Kilo Code's
-  hosted embedding service was removed because it cannot work outside Kilo's
-  backend.
 - The project memory tools and `task_parallel` follow Kilo Code's designs but
   are smaller reimplementations on top of opencode's services.
 
@@ -41,10 +38,10 @@ URLs. opencode's web and desktop apps are not part of this repository.
 - License: Apache License 2.0, Copyright Anthropic, PBC
 
 The `design`, `engineering`, `productivity`, `skill-creator`, and
-`web-artifacts-builder` skills in `packages/opencode/skills` are distributed
+`web-artifacts-builder` skills in `packages/core/skills` are distributed
 under the Apache License 2.0. The license text and the list of modifications
-are in [`packages/opencode/skills/LICENSES`](packages/opencode/skills/LICENSES)
-and [`packages/opencode/skills/NOTICE`](packages/opencode/skills/NOTICE).
+are in [`packages/core/skills/LICENSES`](packages/core/skills/LICENSES)
+and [`packages/core/skills/NOTICE`](packages/core/skills/NOTICE).
 
 ## Other dependencies
 

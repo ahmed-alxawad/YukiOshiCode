@@ -6,9 +6,19 @@ Input: $ARGUMENTS
 
 ---
 
+## Review Depth
+
+The input may start with a depth word. Take it off the input before you pick a target below:
+
+- `quick`: report only high-confidence bugs, a short list.
+- `standard`: the default when no depth word is given. Bugs first, then structure.
+- `deep`: also check performance and behaviour changes, and read more of the surrounding code before you flag anything.
+
+A depth word only changes how many findings you report, never what counts as a bug.
+
 ## Determining What to Review
 
-Based on the input provided, determine which type of review to perform:
+Based on the input provided (after any depth word), determine which type of review to perform:
 
 1. **No arguments (default)**: Review all uncommitted changes
    - Run: `git diff` for unstaged changes
@@ -83,7 +93,7 @@ Use best judgement when processing input.
 Use these to inform your review:
 
 - **Explore agent** - Find how existing code handles similar problems. Check patterns, conventions, and prior art before claiming something doesn't fit.
-- **Exa Code Context** - Verify correct usage of libraries/APIs before flagging something as wrong.
+- **Available documentation and code-search tools** - Verify correct usage of libraries/APIs before flagging something as wrong.
 - **Web Search** - Research best practices if you're unsure about a pattern.
 
 If you're uncertain about something and can't verify it with these tools, say "I'm not sure about X" rather than flagging it as a definite issue.
@@ -98,3 +108,4 @@ If you're uncertain about something and can't verify it with these tools, say "I
 4. Your tone should be matter-of-fact and not accusatory or overly positive. It should read as a helpful AI assistant suggestion without sounding too much like a human reviewer.
 5. Write so the reader can quickly understand the issue without reading too closely.
 6. AVOID flattery, do not give any comments that are not helpful to the reader.
+7. Do not post comments on a pull request. Only write comments on a PR when the user asks for it and confirms the exact comments; otherwise give the findings in this reply.

@@ -8,7 +8,8 @@
   "description": "OS-level sandbox profiles and launch preparation for bash/shell tool execution (ported from Kilo Code's @kilocode/sandbox, itself MIT-licensed)",
   "exports": {
     ".": "./src/index.ts",
-    "./destination": "./src/destination.ts"
+    "./destination": "./src/destination.ts",
+    "./embedded-helper": "./src/embedded-helper.ts"
   },
   "files": [
     "src"

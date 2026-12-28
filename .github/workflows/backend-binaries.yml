@@ -1,0 +1,105 @@
+name: Backend binaries
+
+# Builds the agent backend (yukioshi-agentd), the browser control (yukioshi-browser) and, on Windows, the
+# AppContainer launcher (yukioshi-sandbox-windows) for every release system. Called by release.yml and
+# release-check.yml. Each system is built on its own native runner. It holds no secrets and publishes nothing.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Git ref or tag to build"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  # Same as backend.yml, so a change that passes there builds here.
+  RUST_VERSION: "1.100.0"
+
+jobs:
+  build:
+    name: ${{ matrix.key }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - key: linux-x64
+            runner: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            ext: ""
+          - key: linux-arm64
+            runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+            ext: ""
+          - key: darwin-arm64
+            runner: macos-15
+            target: aarch64-apple-darwin
+            ext: ""
+          - key: darwin-x64
+            runner: macos-15-intel
+            target: x86_64-apple-darwin
+            ext: ""
+          - key: windows-x64
+            runner: windows-latest
+            target: x86_64-pc-windows-msvc
+            ext: ".exe"
+          - key: windows-arm64
+            runner: windows-latest
+            target: aarch64-pc-windows-msvc
+            ext: ".exe"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Install Rust
+        shell: bash
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal --target "$TARGET"
+        env:
+          TARGET: ${{ matrix.target }}
+
+      # The musl targets link with musl-gcc; no crate in crates/ needs another C toolchain.
+      - name: Install musl tools
+        if: startsWith(matrix.key, 'linux-')
+        shell: bash
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
+      - name: Build
+        shell: bash
+        working-directory: crates
+        env:
+          KEY: ${{ matrix.key }}
+          TARGET: ${{ matrix.target }}
+          EXT: ${{ matrix.ext }}
+          # The Windows builds do not need the Visual C++ runtime installed on the PC they run on.
+          RUSTFLAGS: ${{ startsWith(matrix.key, 'windows-') && '-C target-feature=+crt-static' || '' }}
+          CC_x86_64_unknown_linux_musl: musl-gcc
+          CC_aarch64_unknown_linux_musl: musl-gcc
+        run: |
+          set -euo pipefail
+          cargo "+$RUST_VERSION" build --locked --release --target "$TARGET" -p yukioshi-agentd --bin yukioshi-agentd
+          cargo "+$RUST_VERSION" build --locked --release --target "$TARGET" -p yukioshi-agent-browser --bin yukioshi-browser
+          if [[ "$EXT" == ".exe" ]]; then
+            cargo "+$RUST_VERSION" build --locked --release --target "$TARGET" -p yukioshi-agent-sandbox --bin yukioshi-sandbox-windows
+          fi
+          out="$GITHUB_WORKSPACE/backend-out"
+          mkdir -p "$out"
+          rel="target/$TARGET/release"
+          cp "$rel/yukioshi-agentd$EXT" "$out/yukioshi-agentd-$KEY$EXT"
+          cp "$rel/yukioshi-browser$EXT" "$out/yukioshi-browser-$KEY$EXT"
+          if [[ "$EXT" == ".exe" ]]; then
+            cp "$rel/yukioshi-sandbox-windows.exe" "$out/yukioshi-sandbox-windows-$KEY.exe"
+          fi
+          ls -l "$out"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backend-${{ matrix.key }}
+          path: backend-out/*
+          if-no-files-found: error
+          retention-days: 7

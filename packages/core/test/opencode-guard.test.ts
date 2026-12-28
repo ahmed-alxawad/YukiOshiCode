@@ -4,8 +4,14 @@ import {
   assertNotOpencodeRequest,
   guardFetch,
   isOpencodeHost,
+  isRemovedProviderID,
   stripOpencodeProviders,
 } from "../src/opencode-guard"
+
+test("removed provider IDs cover opencode services and the Google AI plan", () => {
+  for (const id of ["opencode", "opencode-zen", "opencode-go", "google-ai-plan"]) expect(isRemovedProviderID(id)).toBe(true)
+  expect(isRemovedProviderID("openai")).toBe(false)
+})
 
 test("isOpencodeHost matches opencode.ai and subdomains only", () => {
   for (const url of [

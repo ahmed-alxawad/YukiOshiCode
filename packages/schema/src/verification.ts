@@ -1,7 +1,7 @@
-export * as Verification from "./verification"
+export * as Verification from "./verification.js"
 
 import { Schema } from "effect"
-import { optional } from "./schema"
+import { optional } from "./schema.js"
 
 export const STATUSES = [
   "VERIFIED",

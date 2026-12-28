@@ -1,3 +1,4 @@
+import { programFile } from "@yukioshi/util/path-program"
 import fs from "node:fs"
 import path from "node:path"
 import { spawn } from "node:child_process"
@@ -11,7 +12,12 @@ import {
   type ProjectCommandInput,
   type PlannedCheck,
   type ToolExecutionResult,
-} from "./index"
+} from "./index.js"
+import { childEnvironment } from "@yukioshi/util/child-env"
+import { internalGitArgs, internalGitEnvironment, internalGitTimeout } from "../git-internal.js"
+import { Global } from "@yukioshi/util/global"
+import { windowsSystemProgram } from "@yukioshi/util/windows-system-program"
+import { ProjectTrust } from "../project/trust.js"
 
 function splitCommandLine(value: string, variable: string): string[] {
   const result: string[] = []
@@ -73,16 +79,48 @@ function commandOverride(kind: ProjectCommandInput["kind"], variable: string): P
   return { kind, label: value, command, args }
 }
 
-/** Minimal client contract needed for post-turn diff and message detection. */
+/**
+ * Minimal client contract needed for post-turn diff and message detection. It matches the 2.6.7 client:
+ * `session.diff` answers the file list itself, `message.list` answers `{ data, cursor }`.
+ */
 export interface VerificationClient {
   readonly session?: {
-    diff?(input: { sessionID: string; messageID?: string }): Promise<any>
-    messages?(input: { sessionID: string; limit?: number }): Promise<any>
+    diff?(input: { sessionID: string; from?: string; to?: string; context?: number }): Promise<any>
+  }
+  readonly message?: {
+    list?(input: { sessionID: string; limit?: number; order?: "asc" | "desc" }): Promise<any>
+  }
+}
+
+/** The list an SDK answer carries, whether it is the array itself or `{ data: [...] }`. */
+function listOf(value: any): any[] | undefined {
+  if (Array.isArray(value)) return value
+  if (Array.isArray(value?.data)) return value.data
+  return undefined
+}
+
+/** Adds the file paths named by completed edit, write and patch tool parts and patch parts. */
+function inspectParts(parts: any[], diffFiles: string[]) {
+  for (const part of parts) {
+    if (part.type === "patch" && Array.isArray(part.files)) {
+      diffFiles.push(...part.files)
+    }
+    if (part.type === "tool" && part.state?.status === "completed") {
+      const input = part.state?.input
+      const pathVal = input?.filePath ?? input?.path ?? input?.file
+      if (typeof pathVal === "string" && ["edit", "write", "apply_patch"].includes(part.tool)) {
+        diffFiles.push(pathVal)
+      }
+    }
   }
 }
 
 /** Discovers how to test, lint, and type-check the project based on package/project metadata. */
-export async function discoverProjectCommands(cwd: string): Promise<ProjectCommandInput[]> {
+export async function discoverProjectCommands(cwd: string, trusted: boolean): Promise<ProjectCommandInput[]> {
+  // Automatic verification runs project code: its scripts, its own binaries, and the toolchains that build and test it
+  // (cargo, go, python, make). Until the user trusts the project, none of them starts.
+  if (!trusted) return []
+
   // If a single full verify command override is provided, use it directly
   const verify = commandOverride("test", "YUKIOSHI_VERIFY_COMMAND")
   if (verify) return [verify]
@@ -193,7 +231,7 @@ export async function discoverProjectCommands(cwd: string): Promise<ProjectComma
   return commands
 }
 
-/** Detects changed files for the turn by checking session diffs, message parts, and git status. */
+/** Detects changed files for the turn by checking the session diff, then the prompt result, then git status. */
 export async function detectTurnChangedFiles(
   client: VerificationClient,
   sessionID: string,
@@ -202,115 +240,46 @@ export async function detectTurnChangedFiles(
 ): Promise<FileChangeInput[]> {
   const diffFiles: string[] = []
 
-  // 1. Try querying session diff for the parent user message
+  // The turn's user message: named by the prompt result, otherwise the newest user message of the session.
   const promptInfo = promptResult?.data?.info ?? promptResult?.info ?? promptResult
-  const assistantMsgID = typeof promptInfo?.id === "string" ? promptInfo.id : undefined
-  const userMsgID = typeof promptInfo?.parentID === "string" ? promptInfo.parentID : undefined
-  const readTurnDiff = async () => {
-    if (!userMsgID || !client.session?.diff) return
+  let userMsgID = typeof promptInfo?.parentID === "string" ? promptInfo.parentID : undefined
+  if (!userMsgID && client.message?.list) {
     try {
-      const diffRes = await client.session.diff({ sessionID, messageID: userMsgID })
-      if (diffRes && "data" in diffRes && Array.isArray(diffRes.data)) {
-        for (const item of diffRes.data) {
-          if (item?.file) diffFiles.push(item.file)
-        }
-      }
+      const latest = listOf(await client.message.list({ sessionID, limit: 20, order: "desc" }))?.find(
+        (message) => message?.type === "user" && typeof message.id === "string",
+      )
+      userMsgID = latest?.id
     } catch {}
   }
-  await readTurnDiff()
 
-  // 2. Inspect parts returned in the promptResult / assistant message
-  let sawCompletedTool = false
-  const inspectParts = (parts: any[]) => {
-    for (const part of parts) {
-      if (part.type === "patch" && Array.isArray(part.files)) {
-        diffFiles.push(...part.files)
+  // A turn whose diff query answers is scoped: an empty answer means the turn changed nothing, so no fallback.
+  let scoped = false
+  if (userMsgID && client.session?.diff) {
+    try {
+      const diffs = listOf(await client.session.diff({ sessionID, from: userMsgID, to: userMsgID, context: 0 }))
+      if (diffs) {
+        scoped = true
+        for (const item of diffs) if (item?.file) diffFiles.push(item.file)
       }
-      if (part.type === "tool" && part.state?.status === "completed") {
-        sawCompletedTool = true
-        const input = part.state?.input
-        const pathVal = input?.filePath ?? input?.path ?? input?.file
-        if (typeof pathVal === "string" && ["edit", "write", "apply_patch"].includes(part.tool)) {
-          diffFiles.push(pathVal)
-        }
-      }
-    }
+    } catch {}
   }
 
   if (promptResult?.data?.parts && Array.isArray(promptResult.data.parts)) {
-    inspectParts(promptResult.data.parts)
+    inspectParts(promptResult.data.parts, diffFiles)
   } else if (promptResult?.parts && Array.isArray(promptResult.parts)) {
-    inspectParts(promptResult.parts)
-  }
-
-  // Snapshot summaries are finalized asynchronously after the assistant turn.
-  // The prompt response contains only the final assistant message, so inspect
-  // this turn's full user/assistant pair to find tools used in earlier steps.
-  // Briefly retry only when the current turn actually used a tool rather than
-  // falling back to unrelated Git state.
-  if (diffFiles.length === 0 && promptResult != null) {
-    const inspectCurrentTurn = async () => {
-      if (!client.session?.messages) return
-      try {
-        const response = await client.session.messages({ sessionID, limit: 20 })
-        if (!response || !("data" in response) || !Array.isArray(response.data)) return
-        for (const message of response.data) {
-          const info = message?.info
-          const isUser = userMsgID !== undefined && info?.id === userMsgID
-          const isAssistant =
-            (assistantMsgID !== undefined && info?.id === assistantMsgID) ||
-            (userMsgID !== undefined && info?.role === "assistant" && info?.parentID === userMsgID)
-          if (!isUser && !isAssistant) continue
-          if (isUser && Array.isArray(info?.summary?.diffs)) {
-            for (const diff of info.summary.diffs) {
-              if (diff?.file) diffFiles.push(diff.file)
-            }
-          }
-          if (isAssistant && Array.isArray(message.parts)) inspectParts(message.parts)
-        }
-      } catch {}
-    }
-
-    await inspectCurrentTurn()
-    for (const delayMs of [25, 50, 100, 200, 250]) {
-      if (diffFiles.length > 0 || !sawCompletedTool) break
-      await new Promise((resolve) => setTimeout(resolve, delayMs))
-      await readTurnDiff()
-      if (diffFiles.length > 0) break
-      await inspectCurrentTurn()
-    }
-  }
-
-  // 3. Without a concrete turn result, inspect only the latest assistant
-  // message. Scanning the whole session replays old edits on every later turn.
-  if (diffFiles.length === 0 && promptResult == null && client.session?.messages) {
-    try {
-      const msgs = await client.session.messages({ sessionID, limit: 1 })
-      if (msgs && "data" in msgs && Array.isArray(msgs.data)) {
-        const latest = msgs.data[0]
-        if (latest) {
-          const m = latest
-          if (m.info?.summary?.diffs && Array.isArray(m.info.summary.diffs)) {
-            for (const d of m.info.summary.diffs) {
-              if (d.file) diffFiles.push(d.file)
-            }
-          }
-          if (Array.isArray(m.parts)) {
-            inspectParts(m.parts)
-          }
-        }
-      }
-    } catch {}
+    inspectParts(promptResult.parts, diffFiles)
   }
 
   // 4. A whole-worktree fallback is useful only when there is no completed
   // turn to scope against. A concrete no-edit turn must remain a no-edit turn.
-  if (diffFiles.length === 0 && promptResult == null) {
+  if (!scoped && diffFiles.length === 0 && promptResult == null) {
     try {
-      const { execSync } = await import("node:child_process")
-      const statusOut = execSync("git status --porcelain", {
+      const { execFileSync } = await import("node:child_process")
+      const statusOut = execFileSync(programFile("git"), internalGitArgs(["status", "--porcelain"]), {
         cwd,
         encoding: "utf8",
+        env: internalGitEnvironment(),
+        timeout: internalGitTimeout(),
         stdio: ["ignore", "pipe", "ignore"],
       })
       for (const line of statusOut.split(/\r?\n/)) {
@@ -349,7 +318,7 @@ export async function executeVerificationCommand(
 
     const proc = spawn(cmd.command ?? "", cmd.args ? [...cmd.args] : [], {
       cwd,
-      env: process.env,
+      env: childEnvironment(),
       stdio: ["ignore", "pipe", "pipe"],
       shell: false,
       // A separate POSIX process group lets timeout cleanup reach test-runner
@@ -361,7 +330,8 @@ export async function executeVerificationCommand(
       if (!proc.pid) return
       if (process.platform === "win32") {
         if (signal !== "SIGKILL") return
-        const killer = spawn("taskkill", ["/pid", String(proc.pid), "/T", "/F"], {
+        const killer = spawn(windowsSystemProgram("taskkill.exe"), ["/pid", String(proc.pid), "/T", "/F"], {
+          env: childEnvironment(),
           stdio: "ignore",
           windowsHide: true,
         })
@@ -458,11 +428,7 @@ export interface RunVerificationOptions {
  * 6. Returns the derived Verification.Summary
  */
 export async function runVerificationPipeline(options: RunVerificationOptions): Promise<Verification.Summary> {
-  if (
-    options.skip ||
-    process.env.YUKIOSHI_SKIP_VERIFY === "1" ||
-    process.env.YUKIOSHI_SKIP_VERIFY === "true"
-  ) {
+  if (options.skip || process.env.YUKIOSHI_SKIP_VERIFY === "1" || process.env.YUKIOSHI_SKIP_VERIFY === "true") {
     return {
       status: "SKIPPED_BY_USER",
       checks: [],
@@ -480,7 +446,21 @@ export async function runVerificationPipeline(options: RunVerificationOptions): 
   }
 
   // Discover project commands
-  const commands = options.commandsOverride ?? (await discoverProjectCommands(options.cwd))
+  const trusted = await ProjectTrust.trustedProject(options.cwd, Global.Path.state).catch((error: unknown) => {
+    if (error instanceof ProjectTrust.ProjectFilesUnchecked) return error
+    throw error
+  })
+  if (trusted instanceof Error) return { status: "UNAVAILABLE", checks: [], explanation: trusted.message }
+  // An explicit command list is the caller's own choice; automatic discovery waits for trust.
+  if (!trusted && options.commandsOverride === undefined) {
+    return {
+      status: "UNAVAILABLE",
+      checks: [],
+      explanation:
+        "The project is not trusted, so none of its checks ran. To let them run, trust the project once with `yukioshi trust` in its folder.",
+    }
+  }
+  const commands = options.commandsOverride ?? (await discoverProjectCommands(options.cwd, trusted))
 
   // Plan verification
   const planned = planVerification(changedFiles, commands, false)

@@ -8,7 +8,7 @@ import {
   VerificationEngine,
   type ProjectCommandInput,
   type ToolExecutionResult,
-} from "../src/verification"
+} from "../src/verification/index.js"
 import { Effect } from "effect"
 
 describe("Verification status and results", () => {

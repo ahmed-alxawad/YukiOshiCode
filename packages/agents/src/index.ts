@@ -1,0 +1,8 @@
+export * from "./types"
+export type { AgentsClient, Connect, ConnectOptions, EmbeddedProgram, Methods, VmOptions } from "./api"
+export { connect } from "./connect"
+export { widerNetwork } from "./client"
+export { installEmbedded, recordServiceProgram } from "./program"
+export { AgentsError, isConnectionLost, type AgentsErrorCode } from "./errors"
+export { PROTOCOL_VERSION } from "./protocol"
+export type { SettingsNotice } from "./settings"

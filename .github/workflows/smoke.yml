@@ -22,29 +22,29 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Build binaries
-        working-directory: packages/opencode
+        working-directory: packages/cli
         env:
           YUKIOSHI_CHANNEL: latest
           YUKIOSHI_VERSION: "0.3.5"
-        run: bun run script/build.ts --skip-embed-web-ui
+        run: bun run script/build.ts --skip-web-ui
 
       - name: Upload Linux x64 binary
         uses: actions/upload-artifact@v4
         with:
           name: yukioshi-linux-x64
-          path: packages/opencode/dist/yukioshi-linux-x64/bin/yukioshi
+          path: packages/cli/dist/cli-linux-x64/bin/yukioshi
 
       - name: Upload Windows x64 binary
         uses: actions/upload-artifact@v4
         with:
           name: yukioshi-windows-x64
-          path: packages/opencode/dist/yukioshi-windows-x64/bin/yukioshi.exe
+          path: packages/cli/dist/cli-windows-x64/bin/yukioshi.exe
 
       - name: Upload macOS ARM64 binary
         uses: actions/upload-artifact@v4
         with:
           name: yukioshi-darwin-arm64
-          path: packages/opencode/dist/yukioshi-darwin-arm64/bin/yukioshi
+          path: packages/cli/dist/cli-darwin-arm64/bin/yukioshi
 
   smoke:
     needs: build
@@ -83,4 +83,7 @@ jobs:
           if [ -f "$BIN" ]; then
             chmod +x "$BIN"
           fi
-          bun packages/opencode/script/smoke.ts "$BIN"
+          "$BIN" --version
+          "$BIN" --help > /dev/null
+          "$BIN" debug config
+          bun packages/cli/script/smoke.ts "$BIN"

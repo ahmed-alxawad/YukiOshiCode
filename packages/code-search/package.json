@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@yukioshi/code-search",
+  "version": "0.0.0",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "description": "Semantic code search: scan, split, embed, store and watch",
+  "exports": {
+    ".": "./src/index.ts",
+    "./config": "./src/config.ts",
+    "./files": "./src/files.ts",
+    "./legacy": "./src/legacy.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "typecheck": "tsgo --noEmit",
+    "test": "bun test --timeout 30000"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "3.1005.0",
+    "@lancedb/lancedb": "0.26.2",
+    "@parcel/watcher": "2.5.1",
+    "apache-arrow": "18.1.0",
+    "ignore": "7.0.5",
+    "tree-sitter-wasms": "0.1.13",
+    "web-tree-sitter": "0.25.10",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@tsconfig/bun": "catalog:",
+    "@types/bun": "catalog:",
+    "@typescript/native-preview": "catalog:"
+  }
+}

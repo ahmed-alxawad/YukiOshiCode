@@ -1,78 +1,56 @@
-/** @jsxImportSource @opentui/solid */
-import { Show } from "solid-js"
-import {
-  runVerificationPipeline,
-  type Verification,
-  type VerificationClient,
-} from "@yukioshi/core/verification"
+import type { RGBA } from "@opentui/core"
+import type { Verification } from "@yukioshi/schema/verification"
 import { useTheme } from "../context/theme"
-import { type Theme, DEFAULT_THEMES, resolveTheme as resolveThemeJson } from "../theme"
-import { RGBA } from "@opentui/core"
 
-export type TurnVerificationState =
-  | { readonly status: "running" }
-  | { readonly status: "completed"; readonly summary: Verification.Summary }
+/** The check that runs after a finished turn under `--verify`: running, or its summary. */
+export type TurnVerification = { status: "running" } | { status: "done"; summary: Verification.Summary }
 
-const DEFAULT_THEME_FALLBACK: Theme = resolveThemeJson(DEFAULT_THEMES.opencode, "dark")
-
-function resolveTheme(customTheme?: Theme): Theme {
-  if (customTheme) return customTheme
-  try {
-    return useTheme().theme
-  } catch {
-    return DEFAULT_THEME_FALLBACK
-  }
+type BadgeColors = {
+  muted: RGBA
+  success: RGBA
+  error: RGBA
+  warning: RGBA
 }
 
-/** Maps canonical verification status to appropriate theme color matching main UX. */
-export function getVerificationColor(status: Verification.Status, theme: Theme): RGBA {
+/** Green when verified, red when failed, amber when partly verified, grey otherwise. */
+export function getVerificationColor(status: Verification.Status, colors: BadgeColors): RGBA {
   switch (status) {
     case "VERIFIED":
-      return theme.success
+      return colors.success
     case "FAILED":
-      return theme.error
+      return colors.error
     case "PARTIALLY_VERIFIED":
-      return theme.warning
+      return colors.warning
     case "SKIPPED_BY_USER":
     case "UNAVAILABLE":
     default:
-      return theme.textMuted
+      return colors.muted
   }
 }
 
-/**
- * Renders a post-turn verification status element matching main's UX:
- * Shows running indicator while checks execute, and a colored status badge
- * with explanation upon completion.
- */
-export function VerificationBadge(props: {
-  readonly state?: TurnVerificationState
-  readonly theme?: Theme
-}) {
-  const currentTheme = () => resolveTheme(props.theme)
-
-  const completed = () =>
-    props.state?.status === "completed" ? props.state : undefined
-
+/** One line under the transcript: the running checks, or the status and explanation of the last turn's checks. */
+export function VerificationBadge(props: { state: TurnVerification }) {
+  const theme = useTheme()
+  const colors = (): BadgeColors => ({
+    muted: theme.text.muted,
+    success: theme.text.feedback.success.base,
+    error: theme.text.feedback.error.base,
+    warning: theme.text.feedback.warning.base,
+  })
   return (
-    <Show when={props.state}>
-      <box marginTop={0}>
-        <text>
-          <Show when={props.state?.status === "running"}>
-            <span style={{ fg: currentTheme().info }}>⟳ Verifying changes...</span>
-          </Show>
-          <Show when={completed()}>
-            {(state) => (
-              <>
-                <span style={{ fg: getVerificationColor(state().summary.status, currentTheme()) }}>
-                  ▣ {state().summary.status}
-                </span>
-                <span style={{ fg: currentTheme().textMuted }}> — {state().summary.explanation}</span>
-              </>
-            )}
-          </Show>
-        </text>
-      </box>
-    </Show>
+    <box flexShrink={0} paddingLeft={2}>
+      <text>
+        {props.state.status === "running" ? (
+          <span style={{ fg: theme.text.feedback.info.base }}>⟳ Verifying changes...</span>
+        ) : (
+          <>
+            <span style={{ fg: getVerificationColor(props.state.summary.status, colors()) }}>
+              ▣ {props.state.summary.status}
+            </span>
+            <span style={{ fg: theme.text.muted }}> — {props.state.summary.explanation}</span>
+          </>
+        )}
+      </text>
+    </box>
   )
 }

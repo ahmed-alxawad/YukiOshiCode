@@ -1,0 +1,7 @@
+{"type":"session_meta","timestamp":"2026-10-02T09:00:00Z","payload":{"cwd":"/demo/api","model_provider":"openai"}}
+{"type":"turn_context","payload":{"model":"gpt-sample"}}
+{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"<environment_context>synthetic context</environment_context>"}]}}
+{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"add a sample health endpoint"}]}}
+{"type":"response_item","payload":{"type":"function_call","name":"shell","call_id":"call-sample-1","arguments":"{\"command\":[\"rg\",\"health\"]}"}}
+{"type":"response_item","payload":{"type":"function_call_output","call_id":"call-sample-1","output":"{\"output\":\"no sample matches\",\"metadata\":{}}"}}
+{"type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Added /health."}]}}

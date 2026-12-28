@@ -1,7 +1,7 @@
 import { RGBA, TextAttributes } from "@opentui/core"
-import { useTerminalDimensions } from "@opentui/solid"
+import { useTerminalDimensions } from "../util/terminal-dimensions"
 import { For, Match, Switch, createMemo } from "solid-js"
-import { useTheme } from "../context/theme"
+import { useThemes } from "../context/theme"
 import { logoArt, type EmblemArt, type LogoArt } from "../logo-art"
 
 type Segment = { text: string; part: string }
@@ -36,7 +36,7 @@ function runs(line: string, fg: string, bg: string): Run[] {
 }
 
 export function Logo() {
-  const { mode } = useTheme()
+  const mode = useThemes().mode
   const dimensions = useTerminalDimensions()
 
   // The official dark and light logos, each with its own colours.

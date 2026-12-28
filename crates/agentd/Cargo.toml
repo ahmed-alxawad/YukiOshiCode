@@ -1,0 +1,41 @@
+[package]
+name = "yukioshi-agentd"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "fake-claude-jobs"
+path = "tests/support/fake_claude_jobs.rs"
+
+# Test only: lets the tests hang a start (see src/watchdog.rs). Never in a release build.
+[features]
+start-hang-test = []
+
+[dependencies]
+async-trait.workspace = true
+base64 = "0.22"
+regex = "1"
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt"] }
+yukioshi-agent-acp.workspace = true
+yukioshi-agent-claude.workspace = true
+yukioshi-agent-codex.workspace = true
+yukioshi-agent-engine.workspace = true
+yukioshi-agent-jobtools.workspace = true
+yukioshi-agent-protocol.workspace = true
+yukioshi-agent-sandbox.workspace = true
+yukioshi-agent-router.workspace = true
+yukioshi-agent-store.workspace = true
+yukioshi-agent-supervisor.workspace = true
+yukioshi-agent-terminal.workspace = true
+yukioshi-agent-transport.workspace = true
+yukioshi-agent-vm.workspace = true
+
+[dev-dependencies]
+base64 = "0.22"
+tempfile.workspace = true

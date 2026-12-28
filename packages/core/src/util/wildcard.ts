@@ -1,11 +1,21 @@
-export * as Wildcard from "./wildcard"
+export * as Wildcard from "./wildcard.js"
 
-// Windows and macOS file systems are case-insensitive, so "Secrets/x" and "*.PEM" must hit "secrets/*" and "*.pem" rules.
-const ignoreCase = process.platform === "win32" || process.platform === "darwin"
+/** Windows matches without case by default; `ignoreCase` overrides that per call (e.g. macOS file rules, or Linux sandboxes on Windows). */
+export function match(input: string, pattern: string, ignoreCase = process.platform === "win32") {
+  const text = fold(input.replaceAll("\\", "/"), ignoreCase)
+  const glob = fold(pattern.replaceAll("\\", "/"), ignoreCase)
+  if (matchGlob(text, glob)) return true
+  // A trailing " *" also matches the command without its arguments.
+  return glob.endsWith(" *") && matchGlob(text, glob.slice(0, -2))
+}
 
-// Linear-space glob matcher. A regex built from "*a*a*a*b" backtracks polynomially on long
-// non-matching input, and patterns come from user config, so match with two pointers instead.
-function glob(input: string, pattern: string) {
+function fold(value: string, ignoreCase: boolean) {
+  return ignoreCase ? value.toLowerCase() : value
+}
+
+// Linear-time glob. A regex built from the pattern backtracks exponentially on long input that does not match, and
+// patterns come from user config, so this only ever retreats to the last star.
+function matchGlob(input: string, pattern: string) {
   let i = 0
   let p = 0
   let star = -1
@@ -26,20 +36,4 @@ function glob(input: string, pattern: string) {
   }
   while (pattern[p] === "*") p++
   return p === pattern.length
-}
-
-export function match(input: string, pattern: string) {
-  let normalized = input.replaceAll("\\", "/")
-  let glued = pattern.replaceAll("\\", "/")
-  if (ignoreCase) {
-    normalized = normalized.toLowerCase()
-    glued = glued.toLowerCase()
-  }
-
-  // A trailing " *" makes the arguments optional: "ls *" matches both "ls" and "ls -la".
-  if (glued.endsWith(" *")) {
-    const head = glued.slice(0, -2)
-    return glob(normalized, head) || glob(normalized, head + " *")
-  }
-  return glob(normalized, glued)
 }

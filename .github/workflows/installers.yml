@@ -31,7 +31,7 @@ jobs:
         shell: pwsh
         run: ./install.ps1
 
-      - name: Verify installed version and built-in skills
+      - name: Verify installed version
         shell: pwsh
         run: |
           $expected = (gh release view --json tagName --jq '.tagName').Trim()
@@ -47,13 +47,9 @@ jobs:
             throw "Version mismatch: got '$actual', expected '$expected'"
           }
 
-          $skillLines = & $binary debug skill
+          & $binary debug config
           if ($LASTEXITCODE -ne 0) {
-            throw "Installed binary failed debug skill with exit code $LASTEXITCODE"
-          }
-          $skills = $skillLines -join "`n"
-          if (-not $skills.Contains('"name": "nightmare"')) {
-            throw "Expected debug skill output to contain the nightmare skill"
+            throw "Installed binary failed debug config with exit code $LASTEXITCODE"
           }
 
       - name: Reinstall and verify backup
@@ -93,7 +89,7 @@ jobs:
         shell: bash
         run: bash ./install
 
-      - name: Verify installed version, built-in skills, and backup
+      - name: Verify installed version and backup
         shell: bash
         run: |
           expected="$(gh release view --json tagName --jq '.tagName')"
@@ -106,11 +102,7 @@ jobs:
             exit 1
           fi
 
-          skills="$("$binary" debug skill)"
-          if ! grep -Fq '"name": "nightmare"' <<<"$skills"; then
-            echo "Expected debug skill output to contain the nightmare skill" >&2
-            exit 1
-          fi
+          "$binary" debug config
 
           backup="$HOME/.yukioshi/bin/yukioshi.old"
           if [ ! -f "$backup" ]; then

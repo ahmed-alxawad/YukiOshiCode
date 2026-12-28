@@ -425,11 +425,11 @@ When a user's config is broken and YukiOshi won't start, these env vars help:
 - `YUKIOSHI_DISABLE_PROJECT_CONFIG=1`: skip the project's local `yukioshi.json`
   and start from globals only. Run from the project directory, YukiOshi loads,
   the user edits the broken file, then they restart without the flag.
+- `YUKIOSHI_PURE=1` (or `--pure`): skip external plugins entirely.
 - `YUKIOSHI_CONFIG=/path/to/file.json`: load an additional explicit config.
 - `YUKIOSHI_CONFIG_CONTENT='{"model":"anthropic/claude-sonnet-4-6"}'`:
   inject inline JSON as a final local-scope merge.
 - `YUKIOSHI_DISABLE_DEFAULT_PLUGINS=1`: skip default plugins.
-- `YUKIOSHI_PURE=1`: skip external plugins entirely.
 - `YUKIOSHI_DISABLE_EXTERNAL_SKILLS=1`,
   `YUKIOSHI_DISABLE_CLAUDE_CODE_SKILLS=1`: skip the external skill scans under
   `~/.claude/` and `~/.agents/`.

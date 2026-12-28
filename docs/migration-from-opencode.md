@@ -18,7 +18,7 @@ workflow. Most opencode setups work after a few renames.
 | `.opencodeignore`                | `.yukioshiignore` (old name still read) |
 | `~/.config/opencode/`            | `~/.config/yukioshi/`                  |
 | data, cache, and state in `opencode` directories | the same locations under `yukioshi` |
-| Default server username          | `yukioshi` (legacy `opencode` accepted) |
+| Default server username          | `yukioshi` (the `opencode` name is not accepted) |
 
 **Added**
 
@@ -35,7 +35,7 @@ workflow. Most opencode setups work after a few renames.
 - Untrusted repositories can't start local MCP servers or custom LSP/formatter commands.
 - Installers verify release checksums, and Windows has `install.ps1`.
 - API keys and OAuth tokens stored in the OS keychain.
-- Claude Code-compatible hooks for nine events (`hooks`).
+- Claude Code-compatible hooks (`hooks`).
 - Project memory (`memory`), semantic code search (`indexing`), and a code
   graph tool (`code_graph`), all off by default.
 - Background subagents, and parallel subagents in isolated git worktrees (`subagents` in config, off by default).
@@ -80,14 +80,11 @@ choose one with `/models` or set `model` in `yukioshi.json`.
    unchanged.
 8. Turn on the optional features you want in `yukioshi.json`: `sandbox`,
    `memory`, `indexing`, `code_graph`, and `hooks`.
-9. If you authenticate with `yukioshi serve`, the default username is now `yukioshi`. For backward compatibility, the legacy username `opencode` is still accepted when the default username is active.
+9. If you authenticate with `yukioshi serve`, the username is now `yukioshi` (or the one in `YUKIOSHI_SERVER_USERNAME`). Update clients and scripts that send another name.
 10. If your local stdio MCP servers rely on environment variables from the parent process, declare them explicitly using `environment` (or `env`) in your MCP configuration, or set `"inherit_env": true` on the server.
 
 ## Names that intentionally stay "opencode"
 
 Not every remaining `opencode` is a missed rename. Third-party plugin packages,
 plugin compatibility fields, and the built-in `customize-opencode` skill keep
-their names so existing integrations keep working. The headless server
-(`yukioshi serve`) also accepts `opencode` as an HTTP Basic authentication
-username when the default username is used, ensuring existing client scripts
-continue to authenticate without changes.
+their names so existing integrations keep working.

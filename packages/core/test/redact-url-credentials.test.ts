@@ -50,3 +50,27 @@ describe("redact URL credentials", () => {
     expect(performance.now() - start).toBeLessThan(1000)
   })
 })
+
+describe("redact secrets carried in the URL itself", () => {
+  test("masks the path of Slack and Discord webhooks", () => {
+    for (const [url, secret] of [
+      ["https://hooks.slack.com/services/T000FAKE/B000FAKE/abcdefFAKE0123456789", "abcdefFAKE0123456789"],
+      ["https://discord.com/api/webhooks/123456789012/fakeTokenFAKEtoken0123", "fakeTokenFAKEtoken0123"],
+      ["https://discord.com/api/v10/webhooks/123456789012/fakeTokenFAKEtoken0123", "fakeTokenFAKEtoken0123"],
+    ] as const) {
+      expect(Redact.mask(url)).toContain("[REDACTED:webhook-url]")
+      expect(Redact.mask(url)).not.toContain(secret)
+    }
+  })
+
+  test("masks keys and signatures in a query string and leaves ordinary parameters", () => {
+    for (const name of ["key", "access_key", "sig", "signature"]) {
+      expect(Redact.mask(`https://api.example.test/v1?page=2&${name}=fake0123456789value`)).toBe(
+        `https://api.example.test/v1?page=2&${name}=[REDACTED:url-key]`,
+      )
+    }
+    for (const text of ["https://example.test/?key=name", "https://example.test/?monkey=fake0123456789value"]) {
+      expect(Redact.mask(text)).toBe(text)
+    }
+  })
+})

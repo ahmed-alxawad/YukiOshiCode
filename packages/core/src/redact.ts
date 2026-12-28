@@ -1,5 +1,6 @@
 export * as Redact from "./redact"
 
+import { Logging } from "@yukioshi/util/observability/logging"
 import { ConfigRedactV1 } from "./v1/config/redact"
 
 export interface RedactionMatch {
@@ -16,10 +17,19 @@ export interface RedactionResult {
 }
 
 const QUICK_HINT =
-  /(?:gh[posur]_|github_pat_|A[KS]IA|AWS_SECRET|aws_secret|sk-|AIza|xox|xapp-|_live_|glpat-|hf_|npm_|SG\.|-----BEGIN|eyJ|password|passwd|pass|pwd|secret|token|api[_-]?key|apikey|credential|private[_-]?key|access[_-]?key|accountkey|authorization|:\/\/|\s-[up])/i
+  /(?:gh[posur]_|github_pat_|A[KS]IA|AWS_SECRET|aws_secret|sk-|AIza|xox|xapp-|_live_|glpat-|hf_|npm_|SG\.|-----BEGIN|-----END|eyJ|password|passwd|pass|pwd|secret|token|api[_-]?key|apikey|credential|private[_-]?key|private key|access[_-]?key|accountkey|authorization|:\/\/|\s-[up])/i
+
+// Key lines that outlived their BEGIN line (a block cut into pieces, or a BEGIN line masked on its own). A key line
+// is one token of base64 characters with a digit or + or /, so ordinary words are not taken for key material.
+// Line breaks as they appear in text and inside JSON strings (`\n`, `\r\n`), where a log line is escaped.
+const KEY_LINE_BREAK = String.raw`(?:\r?\n|\\r\\n|\\n)`
+const KEY_TOKEN = String.raw`(?:(?<=\\[nr])|(?<![A-Za-z0-9+/=]))(?=[A-Za-z0-9+/]*[0-9+/])[A-Za-z0-9+/]{8,}={0,2}(?=\r?\n|\\r\\n|\\n|"|$)`
+const KEY_END = String.raw`-----END [A-Z0-9 ]{0,40}PRIVATE KEY(?: BLOCK)?-----`
 
 const PLACEHOLDER_PREFIX = "[REDACTED:"
-const PLACEHOLDER_REGEX = /\[REDACTED:([a-zA-Z0-9_-]+)\]/g
+
+/** Whether the text names anything a built-in rule could match. */
+export const mayHoldSecret = (text: string) => QUICK_HINT.test(text)
 
 interface PatternRule {
   kind: string | ((keyMatch: string) => string)
@@ -67,12 +77,12 @@ const RULES: PatternRule[] = [
   // Anthropic API keys
   {
     kind: "anthropic-key",
-    regex: /(?<![a-zA-Z0-9_-])(sk-ant-[A-Za-z0-9_-]{20,})/g,
+    regex: /(?<![a-zA-Z0-9_])(sk-ant-[A-Za-z0-9_-]{20,})/g,
   },
   // OpenAI API keys
   {
     kind: "openai-key",
-    regex: /(?<![a-zA-Z0-9_-])(sk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{32,})(?![a-zA-Z0-9_-])/g,
+    regex: /(?<![a-zA-Z0-9_-])(sk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{32,})(?![a-zA-Z0-9_-])|(?<=-)(sk-(?:proj|svcacct)-[A-Za-z0-9_-]{32,})(?![a-zA-Z0-9_-])/g,
   },
   // Google API keys
   {
@@ -95,11 +105,36 @@ const RULES: PatternRule[] = [
     // A block with no END line (truncated output) is masked through the end of the input.
     regex: /(-----BEGIN [A-Z0-9 ]{0,40}PRIVATE KEY(?: BLOCK)?-----(?:[\s\S]*?-----END [A-Z0-9 ]{0,40}PRIVATE KEY(?: BLOCK)?-----|[\s\S]*))/g,
   },
+  // Second barrier: key lines after a placeholder, and key lines in front of a lone END line, are masked too.
+  {
+    kind: "private-key",
+    regex: new RegExp(
+      String.raw`(?<=\[REDACTED:private-key\])(?:(?:[ \t]*${KEY_LINE_BREAK}[ \t]*${KEY_TOKEN})+(?:[ \t]*${KEY_LINE_BREAK}[ \t]*${KEY_END})?|[ \t]*${KEY_LINE_BREAK}[ \t]*${KEY_END})`,
+      "g",
+    ),
+  },
+  {
+    kind: "private-key",
+    regex: new RegExp(String.raw`(?:${KEY_TOKEN}[ \t]*${KEY_LINE_BREAK}[ \t]*)+${KEY_END}|${KEY_END}`, "g"),
+  },
   // Credentials embedded in URLs (scheme://user:password@host): mask the password only
   {
     kind: "url-credentials",
     regex: /(?<![a-z0-9+.-])([a-z][a-z0-9+.-]{1,20}:\/\/[^\s:@/?#]{0,256}:)(?![$<{]|\[REDACTED:)([^\s/?#]{1,2000})(@)/gi,
     extractValue: (m) => ({ value: m[2]!, fullMatch: m[0]!, prefix: m[1]!, suffix: m[3]! }),
+  },
+  // Chat webhooks: the path itself is the secret
+  {
+    kind: "webhook-url",
+    regex:
+      /(\bhttps?:\/\/(?:hooks\.slack\.com\/(?:services|workflows|triggers)|(?:[a-z]+\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks)\/)(?!\[REDACTED:)([A-Za-z0-9_\/-]{16,})/gi,
+    extractValue: (m) => ({ value: m[2]!, fullMatch: m[0]!, prefix: m[1]! }),
+  },
+  // Keys passed in a URL query string
+  {
+    kind: "url-key",
+    regex: /([?&](?:key|access_key|accesskey|sig|signature)=)(?!\[REDACTED:|[$<{])([^&#\s"'`]{12,})/gi,
+    extractValue: (m) => ({ value: m[2]!, fullMatch: m[0]!, prefix: m[1]! }),
   },
   // JWT tokens
   {
@@ -129,7 +164,7 @@ const RULES: PatternRule[] = [
   {
     kind: (keyStr: string) => secretKind(keyStr),
     regex:
-      /(?<![A-Za-z0-9_.-])(([A-Za-z0-9_]{0,60}(?:password|passwd|_pass|pwd|secret|token|api[_-]?key|credential|private[_-]?key)[A-Za-z0-9_]{0,60})[ \t]*=[ \t]*)(?:"(?![$]|\[REDACTED:)([^"\r\n]{4,})"|'(?![$]|\[REDACTED:)([^'\r\n]{4,})'|(?![$"'`]|\[REDACTED:)([^\s"'`#;&|<>]{4,}))/gi,
+      /(?<![A-Za-z0-9_.])(([A-Za-z0-9_]{0,60}(?:password|passwd|_pass|pwd|secret|token|api[_-]?key|credential|private[_-]?key)[A-Za-z0-9_]{0,60})[ \t]*=[ \t]*)(?:"(?![$]|\[REDACTED:)([^"\r\n]{4,})"|'(?![$]|\[REDACTED:)([^'\r\n]{4,})'|(?![$"'`]|\[REDACTED:)([^\s"'`#;&|<>]{4,}))/gi,
     extractValue: (m) => {
       const quote = m[3] !== undefined ? '"' : m[4] !== undefined ? "'" : ""
       return { value: (m[3] ?? m[4] ?? m[5])!, fullMatch: m[0]!, prefix: m[1]! + quote, suffix: quote }
@@ -146,7 +181,7 @@ const RULES: PatternRule[] = [
   {
     kind: "token",
     regex:
-      /(?<![A-Za-z0-9_-])(glpat-[0-9A-Za-z_-]{20,}|hf_[A-Za-z0-9]{30,}|npm_[A-Za-z0-9]{36}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|xapp-[0-9A-Za-z-]{20,})(?![A-Za-z0-9_-])/g,
+      /(?<![A-Za-z0-9_])(glpat-[0-9A-Za-z_-]{20,}|hf_[A-Za-z0-9]{30,}|npm_[A-Za-z0-9]{36}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|xapp-[0-9A-Za-z-]{20,})(?![A-Za-z0-9_-])/g,
   },
   // JSON-style quoted keys: "password": "...", "SecretAccessKey": "...", "api_key":"..."
   {
@@ -314,7 +349,9 @@ export function maskDeep<T>(value: T, options?: ConfigRedactV1.Info): T {
           // A string under a secret-looking key is a secret whatever its shape ({ password: "hunter2" }).
           typeof entry === "string" && entry.length >= 4 && SECRET_KEY.test(key) && !allowed(entry, options)
             ? `${PLACEHOLDER_PREFIX}${secretKind(key)}]`
-            : walk(entry),
+            : key.toLowerCase() === "headers" && isPlainRecord(entry)
+              ? walk(maskHeaderValues(entry))
+              : walk(entry),
         ]),
       )
     return item
@@ -350,6 +387,22 @@ export function resolveEdit(
     return { oldString, newString }
   }
 
+  // Two different secrets of one kind share a placeholder, so the edit cannot tell which one it means.
+  const valuesByPlaceholder = new Map<string, Set<string>>()
+  for (const secret of secrets) {
+    const values = valuesByPlaceholder.get(secret.placeholder) ?? new Set<string>()
+    valuesByPlaceholder.set(secret.placeholder, values.add(secret.value))
+  }
+  const shared = [...valuesByPlaceholder]
+    .filter(([, values]) => values.size > 1)
+    .map(([placeholder]) => placeholder)
+    .find((placeholder) => oldString.includes(placeholder) || newString.includes(placeholder))
+  if (shared) {
+    throw new Error(
+      `${shared} stands for several different secrets in this file, so the edit was refused. Edit text that does not contain the placeholder, or change that secret by hand.`,
+    )
+  }
+
   let resolvedOld = oldString
   let resolvedNew = newString
 
@@ -381,7 +434,7 @@ export function resolveEdit(
 }
 
 const knownSecrets = new Set<string>()
-const BEARER = /\b(Bearer\s+)[A-Za-z0-9._~+/=-]{16,}/g
+const BEARER = /\b(Bearer\s+)[A-Za-z0-9._~+/=-]{16,}/gi
 
 /**
  * Remember a credential that is in use (a provider API key). The value is then
@@ -399,10 +452,14 @@ export function registerSecret(value: unknown): void {
 export function scrubKnown(text: string): string {
   if (!text) return text
   let result = text
-  for (const secret of knownSecrets) {
-    if (result.includes(secret)) result = result.split(secret).join(`${PLACEHOLDER_PREFIX}provider-key]`)
+  // Longest first, so that a secret which contains a shorter one is removed whole. The JSON-escaped form is removed
+  // too, because a log line escapes quotes, backslashes and line breaks inside its strings.
+  for (const secret of [...knownSecrets].sort((a, b) => b.length - a.length)) {
+    for (const form of new Set([secret, JSON.stringify(secret).slice(1, -1)])) {
+      if (result.includes(form)) result = result.split(form).join(`${PLACEHOLDER_PREFIX}provider-key]`)
+    }
   }
-  if (result.includes("Bearer")) result = result.replace(BEARER, `$1${PLACEHOLDER_PREFIX}bearer-token]`)
+  if (/bearer/i.test(result)) result = result.replace(BEARER, `$1${PLACEHOLDER_PREFIX}bearer-token]`)
   return result
 }
 
@@ -577,3 +634,114 @@ export function maskRegisteredProviderCredentialsDeep<T>(value: T): T {
   }
   return walk(value) as T
 }
+
+// Maps whose keys are arbitrary (environment variables, request headers): every value is a secret.
+const VALUE_MAP_KEYS = new Set(["environment", "env", "headers"])
+
+// Header values that are never secrets. Every other header value is masked, whatever its name.
+const PLAIN_HEADERS = new Set(["content-type", "accept", "user-agent"])
+export const isPlainHeader = (name: string) => PLAIN_HEADERS.has(name.trim().toLowerCase())
+
+/** Mask every string value of a header map except the plain headers. Used for webhook and MCP headers. */
+export function maskHeaderValues(headers: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(headers).map(([name, value]) => [
+      name,
+      typeof value === "string" && !isPlainHeader(name) && value !== "" ? `${PLACEHOLDER_PREFIX}header]` : value,
+    ]),
+  )
+}
+
+/**
+ * Mask the secrets in one configuration section: values under credential-like keys, and every value
+ * of an environment or header map. The values are not registered, so a short value such as "1" is
+ * never scrubbed out of other text the way a registered provider key is.
+ */
+export function maskSecretSection<T>(section: T): T {
+  return maskSecretFields(section) as T
+}
+
+/** Put the stored value back wherever a client sent a masked placeholder for a configuration section. */
+export function restoreSecretSection<T>(current: unknown, next: T): T {
+  return restoreSecretValue(current, next, "configuration") as T
+}
+
+function isMaskableSecret(value: string): boolean {
+  return value !== "" && !isProviderCredentialPlaceholder(value) && !isProviderCredentialReference(value)
+}
+
+function maskSecretFields(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(maskSecretFields)
+  if (!isPlainRecord(value)) return value
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => {
+      if (VALUE_MAP_KEYS.has(key) && isPlainRecord(item)) {
+        return [key, Object.fromEntries(Object.entries(item).map(([name, entry]) => [name, maskSecretValue(entry)]))]
+      }
+      if (isProviderCredentialKey(key, false)) return [key, maskSecretValue(item)]
+      return [key, maskSecretFields(item)]
+    }),
+  )
+}
+
+function maskSecretValue(value: unknown): unknown {
+  if (typeof value === "string") return isMaskableSecret(value) ? PROVIDER_CREDENTIAL_PLACEHOLDER : value
+  if (Array.isArray(value)) return value.map(maskSecretValue)
+  return maskSecretFields(value)
+}
+
+/** A masked secret that cannot be put back safely. The message tells the user what to do. */
+export class SecretRestoreError extends Error {
+  override name = "SecretRestoreError"
+}
+
+function restoreSecretValue(current: unknown, next: unknown, path: string): unknown {
+  if (isProviderCredentialPlaceholder(next)) {
+    if (typeof current === "string" && !isProviderCredentialPlaceholder(current)) return current
+    throw new SecretRestoreError(
+      `Cannot save ${path}: its value is masked and the stored secret cannot be matched to it. ` +
+        "Enter the secret again, or keep the entry's name and url unchanged.",
+    )
+  }
+  if (Array.isArray(next)) return restoreList(current, next, path)
+  if (!isPlainRecord(next)) return next
+  const previous = isPlainRecord(current) ? current : {}
+  return Object.fromEntries(
+    Object.entries(next).map(([key, item]) => [key, restoreSecretValue(previous[key], item, `${path}.${key}`)]),
+  )
+}
+
+// Lists of entries (plugins, webhooks, hooks) are matched by the entry's name or url, never by position,
+// so that deleting or reordering one entry cannot hand its secret to another entry.
+function restoreList(current: unknown, next: unknown[], path: string): unknown[] {
+  const stored = Array.isArray(current) ? current : []
+  return next.map((item, index) => {
+    const key = entryKey(item)
+    const label = key === undefined ? `${path}[${index}]` : `${path}["${key}"]`
+    const storedMatches = key === undefined ? [] : stored.filter((entry) => entryKey(entry) === key)
+    const sentMatches = key === undefined ? [] : next.filter((entry) => entryKey(entry) === key)
+    const unique = storedMatches.length === 1 && sentMatches.length === 1 ? storedMatches[0] : undefined
+    return restoreEntry(unique, item, label)
+  })
+}
+
+function restoreEntry(stored: unknown, item: unknown, label: string): unknown {
+  // A plugin is a [name, options] tuple: its parts keep their positions inside the same entry.
+  if (Array.isArray(item)) {
+    const parts = Array.isArray(stored) ? stored : []
+    return item.map((part, index) => restoreSecretValue(parts[index], part, `${label}[${index}]`))
+  }
+  return restoreSecretValue(stored, item, label)
+}
+
+function entryKey(item: unknown): string | undefined {
+  if (Array.isArray(item) && typeof item[0] === "string") return item[0]
+  if (!isPlainRecord(item)) return undefined
+  if (typeof item.url === "string") return item.url
+  if (typeof item.name === "string") return item.name
+  return undefined
+}
+
+// Lines logged before the plugin starts, such as the CLI's own, are masked with the defaults too. The redact-log plugin
+// replaces this filter with the configured settings once the config is read.
+Logging.setLineFilter((line) => scrubKnown(mask(line)))

@@ -1,0 +1,146 @@
+name: macOS Targeted Tests
+
+# The sandbox, terminal (pty), git, service, first start and install test files on macOS, in two jobs at the same time.
+# Started by hand, or by a push to a backend-test/macos-267 branch. It holds no secrets and only reads the repository.
+# Each job's summary lists its failing tests; the full logs are in the artifacts of the job.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "backend-test/macos-267*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-targeted-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos-targeted:
+    name: Sandbox, terminal, git and links
+    runs-on: macos-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Configure Git identity
+        run: |
+          git config --global user.email ci@example.invalid
+          git config --global user.name CI
+
+      - name: Print git setup and start the git traces
+        run: |
+          mkdir -p "$RUNNER_TEMP/git-trace"
+          echo "GIT_TRACE2_EVENT=$RUNNER_TEMP/git-trace/trace2-macos.jsonl" >> "$GITHUB_ENV"
+          echo "GIT_TRACE_PERFORMANCE=$RUNNER_TEMP/git-trace/performance-macos.txt" >> "$GITHUB_ENV"
+          git --version
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run the git, worktree and terminal (pty) tests
+        id: core
+        env:
+          PACKAGES: core
+          FILES: test/vcs.test.ts test/snapshot.test.ts test/worktree.test.ts test/git-internal.test.ts test/git-stale-lock.test.ts test/pty-environment.test.ts test/shell-sandbox.test.ts
+          TEST_LOG: test-output-core.log
+        run: bun .github/scripts/run-suites.ts
+
+      - name: Run the child environment test
+        id: child-env
+        if: always()
+        working-directory: packages/util
+        run: bun run test src/child-env.test.ts
+
+      - name: Run the sandbox tests (git links, server login, hidden names)
+        id: sandbox
+        if: always()
+        env:
+          PACKAGES: sandbox
+          FILES: test/backend.test.ts test/filesystem.test.ts test/git-places.test.ts test/git-links.test.ts test/git-link-replace.test.ts test/macos-names.test.ts test/server-login.test.ts test/host-env.test.ts
+          TEST_LOG: test-output-sandbox.log
+        run: bun .github/scripts/run-suites.ts
+
+      - name: Summarize the git traces (failure)
+        if: failure()
+        run: bun .github/scripts/windows-targeted-report.ts "$RUNNER_TEMP/git-trace" --summary
+
+      - name: Remove secrets from the traces
+        id: scrub
+        if: always()
+        run: bun .github/scripts/windows-targeted-report.ts "$RUNNER_TEMP/git-trace"
+
+      - uses: actions/upload-artifact@v4
+        # Not uploaded when the scrub failed: the traces may still hold secrets.
+        if: always() && steps.scrub.outcome == 'success'
+        with:
+          name: macos-targeted
+          path: |
+            test-output-*.log
+            ${{ runner.temp }}/git-trace/
+          retention-days: 3
+          if-no-files-found: ignore
+
+  macos-service-install:
+    name: Service, first start, recurring jobs and install
+    runs-on: macos-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run the launchd and recurring job tests
+        id: schedule
+        env:
+          PACKAGES: core
+          FILES: test/schedule/launchd-safety.test.ts test/schedule/jobs-lifecycle.test.ts test/automation.test.ts
+          TEST_LOG: test-output-schedule.log
+        run: bun .github/scripts/run-suites.ts
+
+      - name: Run the service, first start and install tests
+        id: service
+        if: always()
+        env:
+          PACKAGES: cli
+          FILES: test/install-script.test.ts test/service.test.ts test/service-config.test.ts test/service-lifecycle.test.ts test/uninstall-path.test.ts
+          TEST_LOG: test-output-service.log
+        run: bun .github/scripts/run-suites.ts
+
+      - name: Run the service client tests
+        id: client
+        if: always()
+        env:
+          PACKAGES: client
+          FILES: test/service.test.ts test/promise-service.test.ts test/service-decision.test.ts test/service-fallback.test.ts
+          TEST_LOG: test-output-client.log
+        run: bun .github/scripts/run-suites.ts
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-targeted-service-install
+          path: test-output-*.log
+          retention-days: 3
+          if-no-files-found: ignore

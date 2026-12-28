@@ -152,6 +152,12 @@ describe("redact edge cases", () => {
       expect(r.oldString).toBe(`${GH} ${GH}`)
       expect(r.newString).toBe(`${GH}!`)
     })
+
+    test("refuses an edit that uses a placeholder shared by two different secrets", () => {
+      const other = "ghp_abcdefghijklmnopqrstuvwxyzABCDEFGHIJ"
+      const content = `a=${GH}\nb=${other}`
+      expect(() => Redact.resolveEdit(content, "b=", "b=[REDACTED:github-token]")).toThrow(/several different secrets/)
+    })
   })
 
   describe("scrubKnown", () => {
@@ -199,6 +205,110 @@ describe("redact edge cases", () => {
       const out = Redact.mask(`${filler}key=${AWS}\n${filler}`)
       expect(out).not.toContain(AWS)
       expect(out).toContain("[REDACTED:aws-key]")
+    })
+  })
+  test("config environment and header values are masked without registering them", () => {
+    const masked = Redact.maskSecretSection({ environment: { DEBUG: "1" }, headers: { "X-Mode": "fast" } })
+    expect(masked).toEqual({
+      environment: { DEBUG: "[REDACTED:provider-key]" },
+      headers: { "X-Mode": "[REDACTED:provider-key]" },
+    })
+    expect(Redact.scrubKnown("step 1 of 1")).toBe("step 1 of 1")
+  })
+
+  test("config keys named like secrets are masked, other keys are kept", () => {
+    const masked = Redact.maskSecretSection({
+      webhooks: [{ url: "https://hooks.test/1", secret: "hook-secret-value" }],
+    })
+    expect(masked).toEqual({ webhooks: [{ url: "https://hooks.test/1", secret: "[REDACTED:provider-key]" }] })
+  })
+
+  test("restoring a masked webhook list matches entries by url, not by position", () => {
+    const stored = [
+      { url: "https://a.test/hook", secret: "secret-for-a-value" },
+      { url: "https://b.test/hook", secret: "secret-for-b-value" },
+    ]
+    const sent = [{ url: "https://b.test/hook", secret: "[REDACTED:provider-key]" }]
+    expect(Redact.restoreSecretSection(stored, sent)).toEqual([
+      { url: "https://b.test/hook", secret: "secret-for-b-value" },
+    ])
+  })
+
+  describe("restoring masked plugin secrets", () => {
+    const MASK = "[REDACTED:provider-key]"
+    const stored = [
+      ["alpha-plugin", { apiKey: "sk-ALPHA-111" }],
+      ["beta-plugin", { apiKey: "sk-BETA-222" }],
+    ]
+
+    test("deleting an earlier plugin keeps each secret with its own plugin", () => {
+      const sent = [["beta-plugin", { apiKey: MASK }]]
+      expect(Redact.restoreSecretSection(stored, sent)).toEqual([["beta-plugin", { apiKey: "sk-BETA-222" }]])
+    })
+
+    test("reordering plugins keeps each secret with its own plugin", () => {
+      const sent = [
+        ["beta-plugin", { apiKey: MASK }],
+        ["alpha-plugin", { apiKey: MASK }],
+      ]
+      expect(Redact.restoreSecretSection(stored, sent)).toEqual([
+        ["beta-plugin", { apiKey: "sk-BETA-222" }],
+        ["alpha-plugin", { apiKey: "sk-ALPHA-111" }],
+      ])
+    })
+
+    test("a renamed plugin is refused and the mask is never written", () => {
+      const sent = [["gamma-plugin", { apiKey: MASK }]]
+      expect(() => Redact.restoreSecretSection(stored, sent)).toThrow(Redact.SecretRestoreError)
+      expect(() => Redact.restoreSecretSection(stored, sent)).toThrow(/gamma-plugin/)
+    })
+
+    test("a new plugin with a masked secret is refused", () => {
+      const sent = [
+        ["alpha-plugin", { apiKey: MASK }],
+        ["new-plugin", { apiKey: MASK }],
+      ]
+      expect(() => Redact.restoreSecretSection(stored, sent)).toThrow(Redact.SecretRestoreError)
+    })
+
+    test("a new plugin with a typed secret is saved as typed", () => {
+      const sent = [
+        ["alpha-plugin", { apiKey: MASK }],
+        ["new-plugin", { apiKey: "sk-NEW-333" }],
+      ]
+      expect(Redact.restoreSecretSection(stored, sent)).toEqual([
+        ["alpha-plugin", { apiKey: "sk-ALPHA-111" }],
+        ["new-plugin", { apiKey: "sk-NEW-333" }],
+      ])
+    })
+
+    test("two stored plugins with the same name are refused", () => {
+      const duplicated = [
+        ["alpha-plugin", { apiKey: "sk-ALPHA-111" }],
+        ["alpha-plugin", { apiKey: "sk-ALPHA-999" }],
+      ]
+      expect(() => Redact.restoreSecretSection(duplicated, [["alpha-plugin", { apiKey: MASK }]])).toThrow(
+        Redact.SecretRestoreError,
+      )
+    })
+
+    test("two sent plugins with the same name and a mask are refused", () => {
+      const sent = [
+        ["alpha-plugin", { apiKey: MASK }],
+        ["alpha-plugin", { apiKey: MASK }],
+      ]
+      expect(() => Redact.restoreSecretSection(stored, sent)).toThrow(Redact.SecretRestoreError)
+    })
+
+    test("a masked value with nothing stored is refused, not written as the mask", () => {
+      let thrown: unknown
+      try {
+        Redact.restoreSecretSection(undefined, { plugin: [["alpha-plugin", { apiKey: MASK }]] })
+      } catch (error) {
+        thrown = error
+      }
+      expect(thrown).toBeInstanceOf(Redact.SecretRestoreError)
+      expect((thrown as Error).message).not.toContain(MASK)
     })
   })
 })

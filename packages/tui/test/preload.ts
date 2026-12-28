@@ -1,7 +1,20 @@
-// Ensure local addresses bypass any proxy set in the environment (e.g. http_proxy on
-// corporate networks), so requests to test-local servers (127.0.0.1, or 0.0.0.0 when a test server
-// listens on all interfaces) never go to a proxy.
-const LOCAL_BYPASS = "127.0.0.1,localhost,::1,0.0.0.0"
-for (const key of ["NO_PROXY", "no_proxy"]) {
-  process.env[key] = process.env[key] ? `${process.env[key]},${LOCAL_BYPASS}` : LOCAL_BYPASS
+import { NativeError, NativeStatus, OptimizedBuffer } from "@opentui/core"
+
+// Tests set feature flags through the TUI config; a developer's YUKIOSHI_FLAGS, such as `all`, would override them.
+delete process.env.YUKIOSHI_FLAGS
+
+// Workaround: OpenTUI's test renderer can read a frame while the native writer is still flushing
+// output, which throws OutputBusy until the event loop runs. Frame reads poll, so fall back to the
+// last frame read from the buffer. Remove once captureCharFrame waits for output idle upstream.
+const frames = new WeakMap<OptimizedBuffer, Uint8Array>()
+const getRealCharBytes = OptimizedBuffer.prototype.getRealCharBytes
+OptimizedBuffer.prototype.getRealCharBytes = function (addLineBreaks) {
+  try {
+    const bytes = getRealCharBytes.call(this, addLineBreaks)
+    frames.set(this, bytes)
+    return bytes
+  } catch (error) {
+    if (!(error instanceof NativeError) || error.status !== NativeStatus.OutputBusy) throw error
+    return frames.get(this) ?? new Uint8Array()
+  }
 }

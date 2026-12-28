@@ -5,15 +5,13 @@ import { isAbsolute, relative, resolve, sep } from "node:path"
 import type {
   CodeGraphProvider,
   CodeGraphStatus,
-  GraphNeighbor,
   GraphRelation,
-  GraphSymbol,
   GraphSymbolKind,
-  ImportantFile,
   NeighborQuery,
   SymbolQuery,
 } from "./contracts"
 import { GraphStore } from "./graph-store"
+import { childEnvironment } from "@yukioshi/util/child-env"
 
 export interface LocalGraphFile {
   readonly path: string
@@ -245,6 +243,7 @@ async function runGraphify(config: GraphifyConfig, signal?: AbortSignal) {
   return new Promise<{ ok: boolean; message: string }>((resolveResult) => {
     const child = spawn(config.command!, [...(config.args ?? ["."])], {
       cwd: config.workspaceRoot,
+      env: childEnvironment(),
       shell: false,
       stdio: ["ignore", "pipe", "pipe"],
     })

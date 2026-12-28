@@ -19,44 +19,43 @@ if (!semver.satisfies(process.versions.bun, expectedBunVersionRange)) {
 
 const env = {
   YUKIOSHI_CHANNEL: process.env["YUKIOSHI_CHANNEL"],
-  YUKIOSHI_BUMP: process.env["YUKIOSHI_BUMP"],
   YUKIOSHI_VERSION: process.env["YUKIOSHI_VERSION"],
-  YUKIOSHI_RELEASE: process.env["YUKIOSHI_RELEASE"],
 }
 const CHANNEL = await (async () => {
   if (env.YUKIOSHI_CHANNEL) return env.YUKIOSHI_CHANNEL
-  if (env.YUKIOSHI_BUMP) return "latest"
   if (env.YUKIOSHI_VERSION && !env.YUKIOSHI_VERSION.startsWith("0.0.0-")) return "latest"
-  return await $`git branch --show-current`.text().then((x) => x.trim())
+  const branch = await $`git branch --show-current`.text().then((x) => x.trim())
+  if (!branch) return "detached"
+  const channel = branch.replace(/[^a-zA-Z0-9._-]/g, "-")
+  if (/^[a-zA-Z0-9]/.test(channel)) return channel
+  return `branch-${channel}`
 })()
 const IS_PREVIEW = CHANNEL !== "latest"
 
-const VERSION = await (async () => {
+// The release workflow's plan job owns release versions; builds only read them.
+const VERSION = (() => {
   if (env.YUKIOSHI_VERSION) return env.YUKIOSHI_VERSION
-  if (IS_PREVIEW) return `0.0.0-${CHANNEL}-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "")}`
-  const version = await fetch("https://registry.npmjs.org/yukioshi-ai/latest")
-    .then((res) => {
-      if (!res.ok) throw new Error(res.statusText)
-      return res.json()
-    })
-    .then((data: any) => data.version)
-  const [major, minor, patch] = version.split(".").map((x: string) => Number(x) || 0)
-  const t = env.YUKIOSHI_BUMP?.toLowerCase()
-  if (t === "major") return `${major + 1}.0.0`
-  if (t === "minor") return `${major}.${minor + 1}.0`
-  return `${major}.${minor}.${patch + 1}`
+  if (!IS_PREVIEW) throw new Error("YUKIOSHI_VERSION is required for latest-channel builds")
+  return `0.0.0-${CHANNEL}-${previewBuildNumber()}`
 })()
+
+function previewBuildNumber() {
+  const runNumber = process.env["GITHUB_RUN_NUMBER"]
+  if (!runNumber) return new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "")
+  const runAttempt = process.env["GITHUB_RUN_ATTEMPT"]
+  if (runAttempt && runAttempt !== "1") return `${runNumber}.${runAttempt}`
+  return runNumber
+}
 
 const bot = ["actions-user", "opencode", "opencode-agent[bot]"]
 const teamPath = path.resolve(import.meta.dir, "../../../.github/TEAM_MEMBERS")
-const teamFile = Bun.file(teamPath)
-const members = (await teamFile.exists())
-  ? await teamFile
-      .text()
-      .then((x) => x.split(/\r?\n/).map((x) => x.trim()))
-      .then((x) => x.filter((x) => x && !x.startsWith("#")))
-  : []
-const team = [...members, ...bot]
+const team = [
+  ...(await Bun.file(teamPath)
+    .text()
+    .then((x) => x.split(/\r?\n/).map((x) => x.trim()))
+    .then((x) => x.filter((x) => x && !x.startsWith("#")))),
+  ...bot,
+]
 
 export const Script = {
   get channel() {
@@ -67,9 +66,6 @@ export const Script = {
   },
   get preview() {
     return IS_PREVIEW
-  },
-  get release(): boolean {
-    return !!env.YUKIOSHI_RELEASE
   },
   get team() {
     return team

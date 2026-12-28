@@ -10,11 +10,11 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsgo --noEmit",
+    "typecheck": "bun check --no-script",
     "test": "bun test --timeout 30000"
   },
   "dependencies": {
-    "@yukioshi/core": "workspace:*",
+    "@yukioshi/util": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {

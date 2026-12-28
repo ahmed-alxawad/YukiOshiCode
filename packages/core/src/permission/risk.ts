@@ -26,9 +26,11 @@ const LOW: ReadonlySet<string> = new Set([
   "job_stop",
 ])
 const MEDIUM: ReadonlySet<string> = new Set(["webfetch", "websearch", "external_directory", "task_message"])
-const HIGH: ReadonlySet<string> = new Set(["bash", "edit", "write", "apply_patch", "memory_save", "skill_save", "delegate"])
+const HIGH: ReadonlySet<string> = new Set(["bash", "shell", "edit", "write", "apply_patch", "memory_save", "skill_save", "delegate"])
 
-export function classify(action: string): Level {
+export function classify(action: string, patterns: readonly string[] = []): Level {
+  // code_graph's patterns name the operation; refresh runs the configured command, the others only read.
+  if (action === "code_graph" && patterns.includes("refresh")) return "high"
   if (LOW.has(action)) return "low"
   if (MEDIUM.has(action)) return "medium"
   if (HIGH.has(action)) return "high"

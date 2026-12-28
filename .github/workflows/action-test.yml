@@ -173,6 +173,29 @@ jobs:
           test "$EXIT_CODE" = "0"
           grep -Fqx "local fake model result" <<< "$RESULT"
 
+      - name: Run the action with a prompt that starts with dashes
+        id: dashes
+        uses: ./
+        with:
+          prompt: --version
+          model: test/test-model
+          mode: plan
+          max_turns: "2"
+          max_cost: "1"
+          provider_api_key_env: FAKE_MODEL_TOKEN
+          version: "0.3.6"
+          comment: "false"
+
+      - name: Validate that a prompt starting with dashes is sent as text
+        shell: bash
+        env:
+          RESULT: ${{ steps.dashes.outputs.result }}
+          EXIT_CODE: ${{ steps.dashes.outputs.exit_code }}
+        run: |
+          set -euo pipefail
+          test "$EXIT_CODE" = "0"
+          grep -Fqx "local fake model result" <<< "$RESULT"
+
       - name: Exercise a nonzero YukiOshi exit
         id: failure
         continue-on-error: true

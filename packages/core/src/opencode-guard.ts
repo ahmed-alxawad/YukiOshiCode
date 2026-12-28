@@ -4,7 +4,8 @@
  * model catalog and refused at the HTTP boundary.
  */
 
-export const REMOVED_PROVIDER_IDS: readonly string[] = ["opencode", "opencode-zen", "opencode-go"]
+/** Provider IDs that are never offered: opencode's own services and the Google AI plan sign-in. */
+export const REMOVED_PROVIDER_IDS: readonly string[] = ["opencode", "opencode-zen", "opencode-go", "google-ai-plan"]
 
 export const OPENCODE_DISABLED_MESSAGE =
   "this provider is operated by opencode and is disabled in YukiOshi Code; use another provider"
@@ -77,9 +78,10 @@ type CatalogProvider = { id?: string; api?: string; models?: Record<string, { pr
  * Drop every provider whose id is removed or whose API host (provider-level or any model-level
  * override) is operated by opencode. Returns the same object when nothing was removed.
  */
-export function stripOpencodeProviders<T extends Record<string, CatalogProvider>>(catalog: T): T {
-  let out: Record<string, CatalogProvider> | undefined
-  for (const [key, provider] of Object.entries(catalog)) {
+export function stripOpencodeProviders<T>(catalog: Record<string, T>): Record<string, T> {
+  let out: Record<string, T> | undefined
+  for (const [key, value] of Object.entries(catalog)) {
+    const provider = asCatalogProvider(value)
     const hit =
       isRemovedProviderID(key) ||
       (typeof provider?.id === "string" && isRemovedProviderID(provider.id)) ||
@@ -89,5 +91,9 @@ export function stripOpencodeProviders<T extends Record<string, CatalogProvider>
     out ??= { ...catalog }
     delete out[key]
   }
-  return (out ?? catalog) as T
+  return out ?? catalog
+}
+
+function asCatalogProvider(value: unknown): CatalogProvider | undefined {
+  return typeof value === "object" && value !== null ? (value as CatalogProvider) : undefined
 }

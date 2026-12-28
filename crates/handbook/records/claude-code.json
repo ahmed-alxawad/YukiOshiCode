@@ -1,0 +1,1113 @@
+[
+  {
+    "id": "claude-start-print",
+    "agent": "claude-code",
+    "task": "start",
+    "purpose": "Run one prompt without a screen and print the answer as JSON",
+    "command": "claude -p \"<task>\" --output-format json",
+    "explain": "-p runs once and exits. Read .result for the answer and .session_id to continue later. Read .is_error before anything else. --bare skips hooks, plugins, memory and CLAUDE.md; --restricted removes the code-running tools.",
+    "linux": "Same command. Checked on Linux.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same flags. In PowerShell wrap JSON in single quotes. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s2, s3.2, s4.1",
+    "confirmed": true,
+    "keywords": [
+      "headless",
+      "print",
+      "script",
+      "batch",
+      "one-shot",
+      "json"
+    ],
+    "trap": "subtype says success even when the API failed, so check is_error first. Without --permission-mode or allow rules, a tool call that needs approval is denied.",
+    "asks": [
+      "run claude without a screen",
+      "get one answer from claude and exit",
+      "send claude a question from a script",
+      "claude answer printed in the terminal only",
+      "run a single task with claude and wait"
+    ]
+  },
+  {
+    "id": "claude-start-interactive",
+    "agent": "claude-code",
+    "task": "start",
+    "purpose": "Start an interactive Claude Code session with a first message",
+    "command": "claude \"<prompt>\"",
+    "explain": "Without -p it opens the terminal UI. Use it for a person at the keyboard, not for scripts.",
+    "linux": "Same command. Checked on Linux.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same command. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s1",
+    "confirmed": true,
+    "keywords": [
+      "interactive",
+      "tui",
+      "terminal",
+      "open"
+    ],
+    "asks": [
+      "open claude with a first message",
+      "start a claude chat with my question",
+      "begin a claude session with a prompt",
+      "open claude to talk to it"
+    ]
+  },
+  {
+    "id": "claude-bg-start",
+    "agent": "claude-code",
+    "task": "background",
+    "purpose": "Start a job in the background and get its id back at once",
+    "command": "claude --bg \"<task>\"",
+    "explain": "Prints the session id. Follow it with claude agents, claude logs <id>, claude stop <id>.",
+    "linux": "Same command. Checked on Linux.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same command. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s3.1, s8.2",
+    "confirmed": true,
+    "keywords": [
+      "background",
+      "bg",
+      "detached",
+      "start",
+      "job",
+      "async"
+    ],
+    "trap": "--bg is rejected together with -p. Do not add -p.",
+    "asks": [
+      "start claude in the background",
+      "run a claude job and keep working",
+      "start a long claude task and get an id",
+      "background claude task",
+      "let claude work while I do other things"
+    ]
+  },
+  {
+    "id": "claude-bg-list",
+    "agent": "claude-code",
+    "task": "background",
+    "purpose": "List background sessions as JSON, including finished ones",
+    "command": "claude agents --json --all",
+    "explain": "JSON state is working, blocked, done, failed or stopped. Without --all only active sessions are listed.",
+    "linux": "Same command. Checked on Linux.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same command. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s2, s8.2",
+    "confirmed": true,
+    "keywords": [
+      "list",
+      "jobs",
+      "status",
+      "running",
+      "background"
+    ],
+    "asks": [
+      "show my claude background jobs",
+      "list the claude tasks running in the background",
+      "which claude jobs are still going",
+      "see all my background claude sessions"
+    ]
+  },
+  {
+    "id": "claude-bg-read",
+    "agent": "claude-code",
+    "task": "background",
+    "purpose": "Read the recent output of a background session",
+    "command": "claude logs <id>",
+    "explain": "Prints the recent terminal output of one background session. Use the id from claude --bg or claude agents.",
+    "linux": "Same command. Checked on Linux.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same command. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s2, s8.2",
+    "confirmed": true,
+    "keywords": [
+      "output",
+      "log",
+      "result",
+      "read",
+      "status"
+    ],
+    "asks": [
+      "see what my claude background job printed",
+      "read the output of a background claude task",
+      "check on a background claude job",
+      "show the log of a claude background job"
+    ]
+  },
+  {
+    "id": "claude-bg-wait",
+    "agent": "claude-code",
+    "task": "background",
+    "purpose": "Stop a headless run from waiting forever for its background work",
+    "command": "claude -p \"<task>\"",
+    "explain": "Set CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS in the environment first, for example 600000 ms. After the final answer, -p waits for background commands and subagents. The default cap is 10 minutes, then the work is stopped. 0 means no cap.",
+    "linux": "Use VAR=value before the command in sh or bash. Checked on Linux.",
+    "macos": "Same as Linux. Not run on macOS.",
+    "windows": "Use $env:CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS in PowerShell. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s4.5 (docs)",
+    "confirmed": false,
+    "keywords": [
+      "wait",
+      "timeout",
+      "background",
+      "hang",
+      "stuck",
+      "cap"
+    ],
+    "trap": "Background work still running at the cap is stopped, and the output says Background tasks still running.",
+    "asks": [
+      "stop claude from waiting for background work",
+      "headless claude hangs waiting for its background tasks",
+      "claude does not finish while background work runs",
+      "keep the headless run from waiting forever"
+    ]
+  },
+  {
+    "id": "claude-stop",
+    "agent": "claude-code",
+    "task": "stop",
+    "purpose": "Stop a background job or session; its conversation is kept",
+    "command": "claude stop <id>",
+    "explain": "Stops the session. Reopen it later with claude attach <id> or claude -r <id>. Remove it from the list with claude rm <id>.",
+    "linux": "Same command. Checked on Linux.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same command. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s2, s8.2, s15",
+    "confirmed": true,
+    "keywords": [
+      "kill",
+      "cancel",
+      "end",
+      "halt",
+      "abort",
+      "job",
+      "background",
+      "session"
+    ],
+    "trap": "A -p run that gets SIGTERM exits with code 143.",
+    "asks": [
+      "stop claude",
+      "kill a claude background job",
+      "end a claude session that is running",
+      "cancel a claude task",
+      "make claude stop running"
+    ]
+  },
+  {
+    "id": "claude-resume",
+    "agent": "claude-code",
+    "task": "continue",
+    "purpose": "Continue an earlier headless conversation by its session id",
+    "command": "claude -p \"<message>\" --resume <session_id>",
+    "explain": "Take session_id from the JSON of the first run. Add --fork-session to start a new branch from it instead of reusing it.",
+    "linux": "Same command. Checked on Linux.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same command. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s3.1, s4.4",
+    "confirmed": true,
+    "keywords": [
+      "resume",
+      "continue",
+      "session",
+      "follow-up",
+      "next"
+    ],
+    "trap": "Do not guess the id. Read it from the JSON output of the earlier run.",
+    "asks": [
+      "continue a claude chat",
+      "go back to an old claude conversation",
+      "resume claude with a new message",
+      "keep talking to claude in the same session",
+      "reopen a claude session by its id"
+    ]
+  },
+  {
+    "id": "claude-continue-latest",
+    "agent": "claude-code",
+    "task": "continue",
+    "purpose": "Continue the most recent conversation in this folder",
+    "command": "claude -p \"<message>\" --continue",
+    "explain": "Picks the newest conversation of the current directory. It is not safe when other runs happened in the same folder; use --resume with an id then.",
+    "linux": "Same command. Checked on Linux.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same command. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s3.1, s4.4",
+    "confirmed": true,
+    "keywords": [
+      "last",
+      "latest",
+      "recent",
+      "continue"
+    ],
+    "asks": [
+      "continue the last claude chat in this folder",
+      "keep going with my latest claude conversation",
+      "continue claude without an id",
+      "resume the most recent claude session here"
+    ]
+  },
+  {
+    "id": "claude-fork",
+    "agent": "claude-code",
+    "task": "continue",
+    "purpose": "Branch an earlier conversation into a new session",
+    "command": "claude -p \"<message>\" --resume <session_id> --fork-session",
+    "explain": "The original session stays as it was. The new session gets a new id, in the JSON output.",
+    "linux": "Same command. Checked on Linux.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same command. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s3.1, s4.4",
+    "confirmed": true,
+    "keywords": [
+      "fork",
+      "branch",
+      "copy",
+      "split"
+    ],
+    "asks": [
+      "copy a claude conversation into a new one",
+      "branch a claude chat",
+      "try another way from an old claude chat",
+      "make a new claude session from an earlier one"
+    ]
+  },
+  {
+    "id": "claude-output-stream",
+    "agent": "claude-code",
+    "task": "output",
+    "purpose": "Stream events and text as they arrive, one JSON object per line",
+    "command": "claude -p \"<task>\" --output-format stream-json --verbose --include-partial-messages",
+    "explain": "Find the answer in the line with type result. Other lines can follow it. Use text_delta events for token-by-token text.",
+    "linux": "Same command. Checked on Linux.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same command. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s3.2, s4.2",
+    "confirmed": true,
+    "keywords": [
+      "stream",
+      "events",
+      "jsonl",
+      "live",
+      "tokens"
+    ],
+    "trap": "stream-json needs --verbose, or it fails.",
+    "asks": [
+      "stream claude output as it comes",
+      "get live events from claude",
+      "see claude text while it works",
+      "json events one line at a time from claude"
+    ]
+  },
+  {
+    "id": "claude-permission-modes",
+    "agent": "claude-code",
+    "task": "permissions",
+    "purpose": "Set how many actions ask for approval: manual, acceptEdits, plan, auto, dontAsk",
+    "command": "claude -p \"<task>\" --permission-mode acceptEdits",
+    "explain": "manual asks for edits and commands. acceptEdits allows file edits in the folder. plan only reads and proposes. auto uses a classifier. dontAsk denies what would ask.",
+    "linux": "Same modes. Checked on Linux.",
+    "macos": "Same modes. Not run on macOS.",
+    "windows": "Same modes. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s6, s17",
+    "confirmed": true,
+    "keywords": [
+      "mode",
+      "edits",
+      "plan",
+      "manual",
+      "auto",
+      "approval",
+      "ask"
+    ],
+    "trap": "The local CLI wants manual, not default. Project files cannot set auto or bypassPermissions; use user settings or the flag.",
+    "asks": [
+      "let claude edit files without asking",
+      "stop claude asking me before every change",
+      "set how often claude asks for approval",
+      "make claude accept edits automatically",
+      "plan mode for claude"
+    ]
+  },
+  {
+    "id": "claude-allow-tools",
+    "agent": "claude-code",
+    "task": "permissions",
+    "purpose": "Let a headless run use chosen tools without asking",
+    "command": "claude -p \"<task>\" --allowedTools \"Read,Edit,Bash(git *)\"",
+    "explain": "Rules are ToolName or ToolName(pattern). Deny rules are checked first, then ask, then allow.",
+    "linux": "Same flag. Checked on Linux.",
+    "macos": "Same flag. Not run on macOS.",
+    "windows": "Same flag. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s3.3, s5.1",
+    "confirmed": true,
+    "keywords": [
+      "allow",
+      "approve",
+      "pre-approve",
+      "tools",
+      "whitelist",
+      "ask",
+      "asking",
+      "prompt",
+      "confirm",
+      "stop"
+    ],
+    "trap": "In -p a call that needs approval is denied unless a rule or a PermissionRequest hook allows it. Allow a named tool, not everything.",
+    "asks": [
+      "let claude use some tools without asking",
+      "allow claude to run certain commands",
+      "pre-approve tools for one claude run",
+      "claude keeps asking me to approve commands"
+    ]
+  },
+  {
+    "id": "claude-deny-tools",
+    "agent": "claude-code",
+    "task": "permissions",
+    "purpose": "Forbid chosen tools or commands for a run",
+    "command": "claude -p \"<task>\" --disallowedTools \"Bash(rm *)\" WebFetch",
+    "explain": "Deny rules win over allow rules and apply even in bypass mode. Also set them in permissions.deny in settings.",
+    "linux": "Same flag. Checked on Linux.",
+    "macos": "Same flag. Not run on macOS.",
+    "windows": "Same flag. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s3.3, s5.1",
+    "confirmed": true,
+    "keywords": [
+      "deny",
+      "block",
+      "forbid",
+      "disallow",
+      "restrict"
+    ],
+    "asks": [
+      "stop claude from using a tool",
+      "block a command in claude",
+      "forbid some tools for one run",
+      "claude must not run rm"
+    ]
+  },
+  {
+    "id": "claude-unattended",
+    "agent": "claude-code",
+    "task": "permissions",
+    "purpose": "Run unattended with no prompts: anything that would ask is denied",
+    "command": "claude -p \"<task>\" --permission-mode auto --permission-prompts none",
+    "explain": "--permission-prompts none means nobody answers, so every prompt is denied and a permission_denial event is written. auto reduces prompts but does not guarantee safety.",
+    "linux": "Same flags. Checked on Linux.",
+    "macos": "Same flags. Not run on macOS.",
+    "windows": "Same flags. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s6, s8.4, s4.2",
+    "confirmed": true,
+    "keywords": [
+      "unattended",
+      "ci",
+      "prompts",
+      "automatic",
+      "scripts"
+    ],
+    "trap": "The task fails quietly when a needed tool is denied. Check result.permission_denials.",
+    "asks": [
+      "run claude with no prompts",
+      "claude run that never asks questions",
+      "automatic claude run in a script",
+      "unattended claude job"
+    ]
+  },
+  {
+    "id": "claude-bypass-all",
+    "agent": "claude-code",
+    "task": "permissions",
+    "purpose": "Skip every permission check (bypassPermissions)",
+    "command": "claude --dangerously-skip-permissions",
+    "explain": "Turns off all approval prompts. Deny rules still apply.",
+    "linux": "Works, but only inside a disposable VM or container.",
+    "macos": "Same warning applies. Not run on macOS.",
+    "windows": "Same warning applies. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s3.3, s6",
+    "confirmed": true,
+    "keywords": [
+      "bypass",
+      "skip",
+      "yolo",
+      "permissions",
+      "dangerous"
+    ],
+    "offer": false,
+    "warning": "This turns off every permission check. Never use it on a normal machine or with a real account.",
+    "safe_way": "Use --permission-mode acceptEdits with --allowedTools for the few tools needed, and sandbox.enabled in settings.",
+    "asks": [
+      "skip every claude permission check",
+      "turn off all claude safety checks",
+      "let claude do anything with no checks",
+      "disable claude approval completely"
+    ]
+  },
+  {
+    "id": "claude-sandbox",
+    "agent": "claude-code",
+    "task": "sandbox",
+    "purpose": "Turn on the sandbox that limits shell commands to the project",
+    "command": "/sandbox",
+    "explain": "Inside a session. Or set sandbox.enabled true in settings, and sandbox.failIfUnavailable so a missing sandbox stops the run.",
+    "linux": "Supported.",
+    "macos": "Supported. Not run on macOS.",
+    "windows": "Native Windows is not supported. WSL 2 is supported. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s12, s11.1, s5",
+    "confirmed": true,
+    "keywords": [
+      "sandbox",
+      "isolate",
+      "contain",
+      "safe",
+      "limit"
+    ],
+    "not_on": [
+      "windows"
+    ],
+    "asks": [
+      "sandbox for claude",
+      "limit claude shell commands to the project",
+      "run claude commands in a box",
+      "turn on the claude sandbox",
+      "stop claude touching other folders"
+    ]
+  },
+  {
+    "id": "claude-subagent-define",
+    "agent": "claude-code",
+    "task": "subagents",
+    "purpose": "Define a subagent for one run with a JSON object",
+    "command": "claude -p \"<task>\" --agents '{\"reviewer\":{\"description\":\"Reviews diffs\",\"prompt\":\"You review code.\"}}'",
+    "explain": "A subagent has its own context and is started by the model. Built-in types: Explore, Plan, general-purpose.",
+    "linux": "Same flag. Checked on Linux.",
+    "macos": "Same flag. Not run on macOS.",
+    "windows": "Same flag. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s3.5, s8.1",
+    "confirmed": true,
+    "keywords": [
+      "agent",
+      "subagents",
+      "delegate",
+      "helper",
+      "define"
+    ],
+    "trap": "Nesting is 3 levels by default (CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH). Concurrency is 64 with more than 4 GB RAM.",
+    "asks": [
+      "make a subagent for claude",
+      "define a helper agent for one claude run",
+      "let claude start a reviewer agent",
+      "subagent json for claude"
+    ]
+  },
+  {
+    "id": "claude-subagent-files",
+    "agent": "claude-code",
+    "task": "subagents",
+    "purpose": "Where subagent files go: .claude/agents or ~/.claude/agents",
+    "command": "/agents",
+    "explain": "A Markdown file with name and description in the frontmatter, then the system prompt. Optional tools, model, background fields.",
+    "linux": "Same paths. Checked on Linux.",
+    "macos": "Same paths. Not run on macOS.",
+    "windows": "Same paths under %USERPROFILE%\\.claude. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s8.1, s13.2",
+    "confirmed": true,
+    "keywords": [
+      "agents",
+      "file",
+      "markdown",
+      "define",
+      "custom"
+    ],
+    "asks": [
+      "where claude subagent files go",
+      "folder for claude agent files",
+      "save a claude subagent permanently",
+      "list claude subagents"
+    ]
+  },
+  {
+    "id": "claude-model",
+    "agent": "claude-code",
+    "task": "model",
+    "purpose": "Choose the model for one run, by alias or full name",
+    "command": "claude -p \"<task>\" --model haiku",
+    "explain": "Examples in the local help: fable, opus, sonnet (haiku is in the docs). --effort low|medium|high|xhigh|max sets the effort. Subagents can use CLAUDE_CODE_SUBAGENT_MODEL.",
+    "linux": "Same flag. Checked on Linux.",
+    "macos": "Same flag. Not run on macOS.",
+    "windows": "Same flag. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s3.1, s8.1",
+    "confirmed": true,
+    "keywords": [
+      "model",
+      "haiku",
+      "sonnet",
+      "opus",
+      "cheap",
+      "small",
+      "large"
+    ],
+    "asks": [
+      "choose the claude model",
+      "use a cheaper claude model",
+      "switch claude to haiku for a run",
+      "pick a small fast model for claude",
+      "change which model claude uses"
+    ]
+  },
+  {
+    "id": "claude-budget",
+    "agent": "claude-code",
+    "task": "usage",
+    "purpose": "Cap the spending of one headless run",
+    "command": "claude -p \"<task>\" --max-budget-usd 2",
+    "explain": "When the cap is reached the remaining background work is stopped.",
+    "linux": "Same flag. Checked on Linux.",
+    "macos": "Same flag. Not run on macOS.",
+    "windows": "Same flag. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s3.2, s4.5",
+    "confirmed": true,
+    "keywords": [
+      "cost",
+      "budget",
+      "limit",
+      "money",
+      "spend",
+      "cap"
+    ],
+    "asks": [
+      "limit claude spending",
+      "cap how much money a claude run costs",
+      "set a max cost for claude",
+      "stop claude after a dollar amount"
+    ]
+  },
+  {
+    "id": "claude-mcp-add-stdio",
+    "agent": "claude-code",
+    "task": "mcp",
+    "purpose": "Add a local MCP server that runs a program",
+    "command": "claude mcp add -e KEY=value <name> -- <command> [args]",
+    "explain": "Put options before the name and -- before the server command. Default scope is local; use -s project or -s user to share.",
+    "linux": "Same command. Checked on Linux.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same command. Quote paths with spaces. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s2.1, s9.1",
+    "confirmed": true,
+    "keywords": [
+      "mcp",
+      "tool",
+      "server",
+      "add",
+      "stdio",
+      "local"
+    ],
+    "asks": [
+      "add a tool server to claude",
+      "connect a local mcp server to claude",
+      "add an mcp program to claude",
+      "give claude a new tool that runs a program"
+    ]
+  },
+  {
+    "id": "claude-mcp-add-http",
+    "agent": "claude-code",
+    "task": "mcp",
+    "purpose": "Add a remote MCP server by its web address",
+    "command": "claude mcp add --transport http <name> <url>",
+    "explain": "Use -H \"Authorization: Bearer ...\" for a token. Or use add-json with a JSON object for full control.",
+    "linux": "Same command. Checked on Linux.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same command. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s2.1, s9.1",
+    "confirmed": true,
+    "keywords": [
+      "mcp",
+      "remote",
+      "http",
+      "url",
+      "server"
+    ],
+    "trap": "An entry with url but no type is skipped and read as stdio.",
+    "asks": [
+      "add a remote mcp server to claude",
+      "connect claude to a web mcp server",
+      "add an mcp server by url for claude",
+      "connect claude to a hosted tool server"
+    ]
+  },
+  {
+    "id": "claude-mcp-config",
+    "agent": "claude-code",
+    "task": "mcp",
+    "purpose": "Load MCP servers from a file for one run only",
+    "command": "claude -p \"<task>\" --mcp-config <file.json> --strict-mcp-config",
+    "explain": "The file has mcpServers. --strict-mcp-config uses only these servers and the built-in ones.",
+    "linux": "Same flags. Checked on Linux.",
+    "macos": "Same flags. Not run on macOS.",
+    "windows": "Same flags. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s3.3, s9.2",
+    "confirmed": true,
+    "keywords": [
+      "mcp",
+      "config",
+      "file",
+      "servers",
+      "only"
+    ],
+    "asks": [
+      "load mcp servers from a file for claude",
+      "use a json file of tool servers for one run",
+      "mcp config file for claude",
+      "only my listed mcp servers for a claude run"
+    ]
+  },
+  {
+    "id": "claude-mcp-list",
+    "agent": "claude-code",
+    "task": "mcp",
+    "purpose": "List MCP servers and whether each one connects",
+    "command": "claude mcp list",
+    "explain": "Project servers from .mcp.json show Pending approval until they are allowed. Inside a session use /mcp.",
+    "linux": "Same command. Checked on Linux.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same command. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s2.1, s9.2",
+    "confirmed": true,
+    "keywords": [
+      "mcp",
+      "status",
+      "servers",
+      "list",
+      "health"
+    ],
+    "asks": [
+      "list claude mcp servers",
+      "is my claude mcp server connected",
+      "show the tool servers claude has",
+      "check claude mcp status"
+    ]
+  },
+  {
+    "id": "claude-settings-files",
+    "agent": "claude-code",
+    "task": "settings",
+    "purpose": "Where settings files are and how to check them",
+    "command": "claude doctor",
+    "explain": "User: ~/.claude/settings.json. Shared: .claude/settings.json. Private: .claude/settings.local.json. Managed settings win. Lists merge; single values do not.",
+    "linux": "Same paths. Checked on Linux.",
+    "macos": "Same paths. Not run on macOS.",
+    "windows": "Same paths under %USERPROFILE%\\.claude. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s2, s13.1, s13.2",
+    "confirmed": true,
+    "keywords": [
+      "settings",
+      "config",
+      "json",
+      "files",
+      "check",
+      "doctor",
+      "validate"
+    ],
+    "trap": "Settings must be strict JSON: no comments, no trailing commas. In -p a broken file is skipped and listed on stderr.",
+    "asks": [
+      "where is the claude settings file",
+      "claude config file location",
+      "find claude settings",
+      "check my claude settings are fine",
+      "claude doctor"
+    ]
+  },
+  {
+    "id": "claude-instructions",
+    "agent": "claude-code",
+    "task": "instructions",
+    "purpose": "Give Claude standing instructions with CLAUDE.md",
+    "command": "/init",
+    "explain": "Creates CLAUDE.md in the project. Also read: CLAUDE.local.md, ~/.claude/CLAUDE.md, .claude/rules/*.md.",
+    "linux": "Same files. Checked on Linux.",
+    "macos": "Same files. Not run on macOS.",
+    "windows": "Same files under %USERPROFILE%\\.claude. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s11.1, s13.2",
+    "confirmed": true,
+    "keywords": [
+      "instructions",
+      "claude.md",
+      "memory",
+      "rules",
+      "standing",
+      "init"
+    ],
+    "asks": [
+      "give claude standing instructions",
+      "claude CLAUDE.md file",
+      "make claude remember rules for this project",
+      "project instructions for claude",
+      "create the claude instructions file"
+    ]
+  },
+  {
+    "id": "claude-tools-list",
+    "agent": "claude-code",
+    "task": "permissions",
+    "purpose": "Choose which built-in tools exist for a run",
+    "command": "claude -p \"<task>\" --tools \"Read,Grep\"",
+    "explain": "Tool names: Bash, PowerShell, Read, Write, Edit, Glob, Grep, Agent, WebFetch, WebSearch, Monitor, Skill. An empty string means none; default is the default set.",
+    "linux": "Same names. Checked on Linux.",
+    "macos": "Same names. Glob and Grep are absent by default on macOS.",
+    "windows": "PowerShell tool exists. Glob and Grep are present. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s3.3, s7, s12",
+    "confirmed": true,
+    "keywords": [
+      "tools",
+      "builtin",
+      "names",
+      "read",
+      "edit",
+      "bash",
+      "grep",
+      "glob"
+    ],
+    "trap": "Permission rules use these exact names, with capitals: Bash(git *), not bash.",
+    "asks": [
+      "limit which tools claude has",
+      "only read and grep tools for claude",
+      "choose the built-in tools for a run",
+      "remove tools from claude"
+    ]
+  },
+  {
+    "id": "claude-slash-resume",
+    "agent": "claude-code",
+    "task": "continue",
+    "purpose": "Inside a session: open the list of saved sessions or resume one",
+    "command": "/resume [session]",
+    "explain": "Takes an id or a name. With no argument it opens a picker.",
+    "linux": "Same command. Checked on Linux by docs only.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same command. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s11.1 (docs)",
+    "confirmed": false,
+    "keywords": [
+      "resume",
+      "session",
+      "picker",
+      "list",
+      "continue"
+    ],
+    "asks": [
+      "resume a claude session inside the chat",
+      "open the claude session list inside claude",
+      "slash resume in claude",
+      "pick an old chat inside claude"
+    ]
+  },
+  {
+    "id": "claude-slash-model",
+    "agent": "claude-code",
+    "task": "model",
+    "purpose": "Inside a session: change the model, and save it as the default",
+    "command": "/model [model]",
+    "explain": "Also /effort low|medium|high|xhigh|max|auto. In -p, slash commands work only when the prompt starts with them.",
+    "linux": "Same command. Checked on Linux by docs only.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same command. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s11.1, s4",
+    "confirmed": false,
+    "keywords": [
+      "model",
+      "effort",
+      "change",
+      "switch"
+    ],
+    "asks": [
+      "change the model inside a claude chat",
+      "switch model while in claude",
+      "slash model",
+      "set the default model from inside claude"
+    ]
+  },
+  {
+    "id": "claude-slash-compact",
+    "agent": "claude-code",
+    "task": "continue",
+    "purpose": "Inside a session: summarize the conversation to free context",
+    "command": "/compact [instructions]",
+    "explain": "Optional instructions say what to keep in the summary.",
+    "linux": "Same command. Checked on Linux by docs only.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same command. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s11.1 (docs)",
+    "confirmed": false,
+    "keywords": [
+      "compact",
+      "summary",
+      "context",
+      "shrink",
+      "memory"
+    ],
+    "asks": [
+      "shrink the claude conversation",
+      "free up space in a claude chat",
+      "summarize a long claude chat",
+      "make claude forget old messages"
+    ]
+  },
+  {
+    "id": "claude-keys-modes",
+    "agent": "claude-code",
+    "task": "permissions",
+    "purpose": "Inside a session: change the permission mode with the keyboard",
+    "command": "Shift+Tab",
+    "explain": "Cycles the modes. Esc cancels a dialog. Ctrl+C interrupts a running turn.",
+    "linux": "Works in most terminals. Checked on Linux by docs only.",
+    "macos": "Option must act as Meta for Alt keys. Not run on macOS.",
+    "windows": "Depends on the terminal. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s11.3 (docs)",
+    "confirmed": false,
+    "keywords": [
+      "keys",
+      "shortcut",
+      "mode",
+      "cycle",
+      "plan"
+    ],
+    "asks": [
+      "change claude permission mode with a key",
+      "shift tab in claude",
+      "switch claude mode from the keyboard",
+      "keyboard shortcut for claude plan mode"
+    ]
+  },
+  {
+    "id": "claude-exit-code",
+    "agent": "claude-code",
+    "task": "exit",
+    "purpose": "Read the exit code of a headless run",
+    "command": "claude -p \"<task>\"; echo $?",
+    "explain": "0 is success. A bad flag fails before the run starts. 143 means SIGTERM. Other codes are not confirmed.",
+    "linux": "Same in bash and zsh. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "PowerShell: check $LASTEXITCODE. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s4, s15",
+    "confirmed": true,
+    "keywords": [
+      "exit",
+      "code",
+      "status",
+      "success",
+      "fail",
+      "return"
+    ],
+    "trap": "Exit 0 with is_error true is possible. Read the JSON too.",
+    "asks": [
+      "what exit code does claude give",
+      "claude exit status when it fails",
+      "error code of a claude run",
+      "how do I check if claude failed",
+      "claude return code"
+    ]
+  },
+  {
+    "id": "claude-usage",
+    "agent": "claude-code",
+    "task": "usage",
+    "purpose": "Inside a session: show cost and plan limits",
+    "command": "/usage",
+    "explain": "Aliases /cost and /stats. Outside a session the cost is in the JSON output as total_cost_usd.",
+    "linux": "Same command. Checked on Linux by docs only.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same command. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md s11.1, s4.1 (docs)",
+    "confirmed": false,
+    "keywords": [
+      "usage",
+      "quota",
+      "limit",
+      "cost",
+      "left",
+      "remaining"
+    ],
+    "asks": [
+      "how much claude usage is left",
+      "claude plan limits",
+      "see my claude cost",
+      "how close am I to the claude limit",
+      "claude usage in this chat"
+    ]
+  },
+  {
+    "id": "claude-output-json",
+    "agent": "claude-code",
+    "task": "output",
+    "purpose": "Print only the final answer of a headless run as one JSON object",
+    "command": "claude -p \"<task>\" --output-format json",
+    "explain": "Use it when a program reads the answer. The run still needs -p.",
+    "linux": "Same flag. Checked on Linux by the help text.",
+    "macos": "Same flag. Not run on macOS.",
+    "windows": "Same flag. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md, the --output-format flag",
+    "confirmed": true,
+    "keywords": [
+      "json",
+      "output",
+      "format",
+      "answer",
+      "result"
+    ],
+    "asks": [
+      "make claude print only json",
+      "get the claude answer as json",
+      "print the final claude answer as one json object",
+      "machine readable answer from claude",
+      "json result from a claude run"
+    ]
+  },
+  {
+    "id": "claude-auth-status",
+    "agent": "claude-code",
+    "task": "signin",
+    "purpose": "Show whether Claude Code is signed in to an account",
+    "command": "claude auth status",
+    "explain": "Read only. Run it when the user asks. Agents never sign in or out. Output: --json (default) or --text.",
+    "linux": "Same command. Checked on Linux by help text.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same command. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md line 32",
+    "confirmed": true,
+    "keywords": [
+      "login",
+      "signed",
+      "account",
+      "status",
+      "auth"
+    ],
+    "asks": [
+      "am I signed in to claude",
+      "check the claude login state",
+      "is claude logged in",
+      "claude account status"
+    ]
+  },
+  {
+    "id": "claude-auth-logout",
+    "agent": "claude-code",
+    "task": "signin",
+    "purpose": "Sign Claude Code out of its account on this computer",
+    "command": "claude auth logout",
+    "explain": "The user runs it in their own terminal. Agents must never run it.",
+    "linux": "Same command. Checked on Linux by help text.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same command. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude_code.md line 32",
+    "confirmed": true,
+    "keywords": [
+      "logout",
+      "sign",
+      "account",
+      "login",
+      "credentials"
+    ],
+    "asks": [
+      "log out of claude",
+      "sign out of claude on this computer",
+      "remove my claude login",
+      "claude logout command"
+    ]
+  },
+  {
+    "id": "claude-no-session-persistence",
+    "agent": "claude-code",
+    "task": "start",
+    "purpose": "Run one prompt without saving the session to disk",
+    "command": "claude -p \"<task>\" --no-session-persistence",
+    "explain": "--no-session-persistence stops the run from being saved, so it cannot be resumed later. It only works with -p (--print). Use it for one-off jobs whose history should not stay on disk.",
+    "linux": "Same command. Checked on Linux.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same flag. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude --help (2.1.358), temp HOME",
+    "confirmed": true,
+    "keywords": [
+      "session",
+      "save",
+      "disk",
+      "history",
+      "no-save",
+      "ephemeral"
+    ],
+    "trap": "Without -p the flag is refused, and a run with it cannot be resumed with --resume or -c.",
+    "asks": [
+      "run claude without saving the session",
+      "claude one prompt and do not keep the history",
+      "claude run that leaves no session on disk",
+      "claude print mode with no saved session",
+      "one claude answer and keep no history on disk"
+    ]
+  },
+  {
+    "id": "claude-setting-sources",
+    "agent": "claude-code",
+    "task": "settings",
+    "purpose": "Choose which settings files load: user, project, local",
+    "command": "claude --setting-sources project,local",
+    "explain": "--setting-sources takes a comma-separated list of user, project and local. --settings loads more settings from one file or JSON string.",
+    "linux": "Same flag. Checked on Linux with --help.",
+    "macos": "Same flag. Not run on macOS.",
+    "windows": "Same flag. Not run on Windows.",
+    "version": "2.1.358",
+    "source": "claude --help (2.1.358), temp HOME",
+    "confirmed": true,
+    "keywords": [
+      "settings",
+      "sources",
+      "load",
+      "user",
+      "project",
+      "local"
+    ],
+    "asks": [
+      "load only project claude settings",
+      "which claude settings files are loaded",
+      "claude use only the user settings",
+      "choose the claude setting sources",
+      "skip the local claude settings file"
+    ]
+  }
+]

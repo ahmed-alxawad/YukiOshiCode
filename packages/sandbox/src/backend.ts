@@ -1,10 +1,13 @@
-import { Effect, PlatformError, Scope } from "effect"
-import { ChildProcess } from "effect/unstable/process"
+import { Effect, PlatformError, Redacted, Scope } from "effect"
+import { ChildProcess } from "effect/process"
 import { bubblewrap } from "./bubblewrap"
+import { spawnSync } from "node:child_process"
 import { current } from "./context"
+import { normalize } from "./path"
 import { assertProcessNetwork, networkEnvironment } from "./network"
 import type { Profile } from "./profile"
 import { seatbelt } from "./seatbelt"
+import { windows } from "./windows"
 import { currentProxy, type ProxyRuntime } from "./proxy"
 
 export interface Launch {
@@ -27,11 +30,18 @@ export interface Backend {
     launch: Launch,
     proxy?: ProxyRuntime,
   ) => Effect.Effect<Launch, PlatformError.PlatformError, Scope.Scope>
+  /**
+   * The command `startFailure` tries, for a backend that has no /bin/sh. It goes through the shell
+   * that commands will use. Such a backend also takes the profile's paths as they are.
+   */
+  readonly probe?: (shell?: string) => Launch
+  /** What the trial start uses, where starting with the whole profile would cost too much. */
+  readonly probeProfile?: (profile: Profile) => Profile
 }
 
-export const WINDOWS_REASON =
-  "The OS sandbox is not available on Windows, so shell commands cannot be confined and are refused while sandbox.enabled is true. " +
-  "Set sandbox.enabled to false to run them without an OS sandbox, and rely on permission rules and review mode instead."
+/** Said wherever the Windows sandbox is described, so that nobody takes it for the one on Linux or macOS. */
+const WINDOWS_GAPS =
+  "it limits writing only: private keys and sign-in data are not hidden, the network is not blocked, and git hooks and config are not protected"
 
 function unavailable(reason: string): Backend {
   return {
@@ -47,7 +57,7 @@ export function select(platform: NodeJS.Platform = process.platform): Backend {
     case "linux":
       return bubblewrap
     case "win32":
-      return unavailable(WINDOWS_REASON)
+      return windows()
     default:
       return unavailable("No sandbox backend is available for this operating system")
   }
@@ -66,13 +76,9 @@ export interface Status {
 export function status(platform: NodeJS.Platform = process.platform, selected: Backend = select(platform)): Status {
   const support = selected.support()
   if (platform === "win32") {
-    return {
-      platform,
-      available: false,
-      summary:
-        "not available on Windows: shell commands run without OS sandbox; use permission rules/review mode " +
-        "(with sandbox.enabled: true they are refused instead)",
-    }
+    return support.available
+      ? { platform, available: true, summary: `available. By default ${WINDOWS_GAPS}. \"sandbox\": { \"windows\": \"appcontainer\" } hides them and can block the network` }
+      : { platform, available: false, summary: `unavailable: ${support.reason ?? "unknown reason"}` }
   }
   if (platform === "linux") {
     return support.available
@@ -149,7 +155,7 @@ export function prepareCommand(
     if (!profile) return command
     const launch = yield* confine(profile, {
       command: command.command,
-      args: command.args,
+      args: command.args.map((word) => (typeof word === "string" ? word : Redacted.value(word))),
       cwd,
       environment: env,
       shell: command.options.shell,
@@ -162,6 +168,34 @@ export function prepareCommand(
       shell: false,
     })
   })
+}
+
+/**
+ * Why the sandbox cannot run with this profile, or nothing when it can. It really starts a sandboxed
+ * program: a backend that is installed can still be refused by the kernel or by the folders involved.
+ */
+export function startFailure(profile: Profile, selected: Backend = backend, shell?: string) {
+  return Effect.gen(function* () {
+    const normalized = selected.probe ? profile : yield* normalize(profile)
+    const support = selected.support(normalized.network)
+    if (!support.available) return support.reason ?? "the sandbox backend is unavailable"
+    const launch = yield* selected.prepare(
+      selected.probeProfile?.(normalized) ?? normalized,
+      selected.probe?.(shell) ?? { command: "/bin/sh", args: ["-c", "exit 0"], cwd: "/", environment: {} },
+    )
+    const result = spawnSync(launch.command, [...launch.args], {
+      encoding: "utf8",
+      // An AppContainer start also changes access lists, which takes longer.
+      timeout: normalized.windows === "appcontainer" ? 60_000 : 10_000,
+      cwd: launch.cwd,
+      ...(selected.probe ? { env: launch.environment } : {}),
+    })
+    if (result.status === 0) return undefined
+    return result.error?.message ?? (result.stderr.trim().slice(0, 300) || `exited with status ${result.status}`)
+  }).pipe(
+    Effect.scoped,
+    Effect.catch((error) => Effect.succeed(error.reason.description ?? error.message)),
+  )
 }
 
 export function backendSupport(network?: Profile["network"]) {

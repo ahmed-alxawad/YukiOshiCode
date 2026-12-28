@@ -1,0 +1,614 @@
+[
+  {
+    "id": "agy-start-print",
+    "agent": "antigravity",
+    "task": "start",
+    "purpose": "Run one prompt headless with -p and print the result",
+    "command": "agy -p \"<task>\" --output-format json",
+    "explain": "The JSON has conversation_id, status, response, error, usage. Read status and response. Keep conversation_id to continue.",
+    "linux": "Same. Checked on Linux (agy 1.6.4).",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "antigravity.md s1, s2",
+    "confirmed": true,
+    "keywords": [
+      "headless",
+      "print",
+      "script",
+      "one-shot",
+      "json",
+      "run",
+      "prompt"
+    ],
+    "trap": "agy \"do X\" without -p opens the terminal UI. Use -p for scripts.",
+    "asks": [
+      "run antigravity with one prompt and no window",
+      "agy headless prompt",
+      "run agy and print the answer",
+      "run one agy task and exit",
+      "run agy without the interface"
+    ]
+  },
+  {
+    "id": "agy-exit-code",
+    "agent": "antigravity",
+    "task": "exit",
+    "purpose": "Read the result when agy exits 0 but a tool was denied",
+    "command": "agy -p \"<task>\" --output-format json",
+    "explain": "0 is success. 1 is a failure such as an unknown model. 2 is bad stream input. A soft denial still gives 0.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "antigravity.md s2, s9",
+    "confirmed": true,
+    "keywords": [
+      "exit",
+      "code",
+      "status",
+      "denied",
+      "success",
+      "fail"
+    ],
+    "trap": "Exit 0 does not mean everything was done. Check status and stderr for a denied tool notice.",
+    "asks": [
+      "exit code of agy",
+      "what does agy return when it fails",
+      "agy failed but exit code was 0",
+      "error code from agy run",
+      "did the agy run work"
+    ]
+  },
+  {
+    "id": "agy-stream-json",
+    "agent": "antigravity",
+    "task": "output",
+    "purpose": "Send turns on stdin and read events on stdout, both as JSON lines",
+    "command": "agy --input-format stream-json --output-format stream-json",
+    "explain": "Each stdin line: {\"event\":\"user\",\"message\":{\"content\":\"text\"}}. Wait for the result event before the next line. Close stdin to end.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "antigravity.md s2",
+    "confirmed": true,
+    "keywords": [
+      "stream",
+      "json",
+      "events",
+      "stdin",
+      "session",
+      "live"
+    ],
+    "trap": "Do not pass -p with stream-json input. A slash command such as /model in the stream is an error.",
+    "asks": [
+      "stream agy events as json",
+      "send agy turns over stdin",
+      "agy json lines in and out",
+      "live agy output in json"
+    ]
+  },
+  {
+    "id": "agy-continue",
+    "agent": "antigravity",
+    "task": "continue",
+    "purpose": "Continue a conversation by its id",
+    "command": "agy -p \"<message>\" --conversation <conversation_id>",
+    "explain": "The id comes from the JSON of the first run. --resume is the same flag, and -r is short for it.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "antigravity.md s1, s9",
+    "confirmed": true,
+    "keywords": [
+      "continue",
+      "resume",
+      "conversation",
+      "follow-up",
+      "id"
+    ],
+    "trap": "-c (--continue) can pick a different thread after other runs. Use the id.",
+    "asks": [
+      "continue an agy conversation",
+      "resume agy by its conversation id",
+      "send agy a new message in an old chat",
+      "keep talking to antigravity",
+      "go back to an agy chat"
+    ]
+  },
+  {
+    "id": "agy-stop-subagent",
+    "agent": "antigravity",
+    "task": "stop",
+    "purpose": "Stop a subagent in the terminal UI",
+    "command": "/agents",
+    "explain": "Select the subagent and press k. There is no CLI command to stop one subagent. An outside program can stop the whole turn with ACP session/cancel.",
+    "linux": "Same. Checked on Linux by docs.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "antigravity.md s6 (docs)",
+    "confirmed": false,
+    "keywords": [
+      "stop",
+      "kill",
+      "cancel",
+      "subagent",
+      "agents",
+      "halt"
+    ],
+    "asks": [
+      "stop an antigravity subagent",
+      "stop a running agy agent",
+      "kill an agy subagent in the terminal",
+      "end an agy helper agent"
+    ]
+  },
+  {
+    "id": "agy-mode",
+    "agent": "antigravity",
+    "task": "permissions",
+    "purpose": "Choose the execution mode: accept-edits, auto or plan",
+    "command": "agy -p \"<task>\" --mode plan",
+    "explain": "plan only explores and proposes. accept-edits lets it edit files. auto runs edits and safe commands unasked. Leave --mode out for the default.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "antigravity.md s1, s3",
+    "confirmed": true,
+    "keywords": [
+      "mode",
+      "plan",
+      "edits",
+      "auto",
+      "permission",
+      "readonly",
+      "only"
+    ],
+    "trap": "--mode default is not valid. Leave --mode out. A plan run can still run shell commands.",
+    "asks": [
+      "plan mode for agy",
+      "agy read only mode",
+      "agy edit files without asking",
+      "change how agy edits files",
+      "agy mode for changes"
+    ]
+  },
+  {
+    "id": "agy-allow-rule",
+    "agent": "antigravity",
+    "task": "permissions",
+    "purpose": "Allow one MCP server or command in a headless run through settings",
+    "command": "agy -p \"<task>\" --settings '{\"permissions\":{\"allow\":[\"mcp(jobs/*)\"]}}'",
+    "explain": "Rules have the form action(target): command(prefix), read_file, write_file, mcp(server/tool). Also set them in settings.json permissions.allow.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Windows paths are normalised; shell rules need a full-line match. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "antigravity.md s3, s7",
+    "confirmed": false,
+    "keywords": [
+      "allow",
+      "permission",
+      "rule",
+      "mcp",
+      "approve",
+      "settings"
+    ],
+    "trap": "toolPermission strict does not stop search_web. Name the search tool in a rule to control it.",
+    "asks": [
+      "let agy run one tool without asking",
+      "allow a command in an agy headless run",
+      "pre-approve an mcp server for agy",
+      "agy permission in a settings file"
+    ]
+  },
+  {
+    "id": "agy-sandbox",
+    "agent": "antigravity",
+    "task": "sandbox",
+    "purpose": "Run terminal commands in the OS sandbox",
+    "command": "agy -p \"<task>\" --sandbox",
+    "explain": "Off by default in the CLI. Also enableTerminalSandbox in settings. No effect when the sandbox is not available.",
+    "linux": "Supported. Checked on Linux.",
+    "macos": "Supported. Not run on macOS.",
+    "windows": "Not documented. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "antigravity.md s3 (docs)",
+    "confirmed": true,
+    "keywords": [
+      "sandbox",
+      "isolate",
+      "contain",
+      "safe",
+      "terminal"
+    ],
+    "trap": "A missing sandbox is silent. Check it works before trusting it.",
+    "asks": [
+      "sandbox for agy",
+      "run agy commands in a sandbox",
+      "agy isolated terminal commands",
+      "turn on the agy sandbox flag",
+      "keep agy commands inside the project"
+    ]
+  },
+  {
+    "id": "agy-skip-permissions",
+    "agent": "antigravity",
+    "task": "permissions",
+    "purpose": "Approve every tool without asking (dangerously-skip-permissions)",
+    "command": "agy -p \"<task>\" --dangerously-skip-permissions",
+    "explain": "Approves every tool call.",
+    "linux": "Only in a disposable environment.",
+    "macos": "Same warning. Not run on macOS.",
+    "windows": "Same warning. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "antigravity.md s3",
+    "confirmed": true,
+    "keywords": [
+      "skip",
+      "bypass",
+      "approve",
+      "all",
+      "dangerous",
+      "yolo"
+    ],
+    "offer": false,
+    "warning": "This approves every tool, including commands and file writes. Only in a throwaway environment.",
+    "safe_way": "Use --mode plan or --mode accept-edits, --sandbox, and allow rules for the few tools needed.",
+    "asks": [
+      "turn off all agy permission checks",
+      "agy approve everything",
+      "skip agy approvals completely",
+      "agy with no safety checks"
+    ]
+  },
+  {
+    "id": "agy-mcp-add",
+    "agent": "antigravity",
+    "task": "mcp",
+    "purpose": "Add an MCP server that runs a program",
+    "command": "agy mcp add -e KEY=VALUE <name> <command> [args]",
+    "explain": "Options come before the name. Use -- before arguments that start with a dash. Remote servers take a URL with -t http.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "antigravity.md s1, s7",
+    "confirmed": true,
+    "keywords": [
+      "mcp",
+      "add",
+      "server",
+      "tool",
+      "install"
+    ],
+    "trap": "agy mcp add jobs -e K=V prog is wrong. Put -e before the name.",
+    "asks": [
+      "add an mcp server to antigravity",
+      "connect a tool program to agy",
+      "agy mcp add command",
+      "give agy a tool server",
+      "add a tool to agy"
+    ]
+  },
+  {
+    "id": "agy-mcp-config",
+    "agent": "antigravity",
+    "task": "mcp",
+    "purpose": "MCP server file and its call timeout",
+    "command": "agy mcp list",
+    "explain": "File: ~/.gemini/config/mcp_config.json with mcpServers. Set timeoutSeconds per server. A workspace file waits until the folder is trusted.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "antigravity.md s7, s8 (docs)",
+    "confirmed": true,
+    "keywords": [
+      "mcp",
+      "config",
+      "timeout",
+      "file",
+      "servers",
+      "json"
+    ],
+    "trap": "A call times out after 180 seconds by default. Set timeoutSeconds to 600, or split the work into start and read calls.",
+    "asks": [
+      "agy mcp server file",
+      "agy mcp list",
+      "how long agy waits for a tool",
+      "agy mcp settings file",
+      "where agy keeps its tool servers"
+    ]
+  },
+  {
+    "id": "agy-subagents",
+    "agent": "antigravity",
+    "task": "subagents",
+    "purpose": "See running subagents and their state",
+    "command": "/agents",
+    "explain": "Lists id, role, state and step. Enter opens the log. @name message sends a message. Only the model starts subagents.",
+    "linux": "Same. Checked on Linux by docs.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "antigravity.md s6 (docs)",
+    "confirmed": false,
+    "keywords": [
+      "subagent",
+      "agents",
+      "list",
+      "running",
+      "state",
+      "status"
+    ],
+    "trap": "Nesting is 5 levels by default in 1.6.4 (docs say 10). Do not poll subagents: results arrive by themselves.",
+    "asks": [
+      "see antigravity subagents",
+      "agy subagents running now",
+      "list agy helper agents",
+      "which subagents agy has running"
+    ]
+  },
+  {
+    "id": "agy-agent-file",
+    "agent": "antigravity",
+    "task": "subagents",
+    "purpose": "Run a custom agent defined in a Markdown file",
+    "command": "agy -p \"<task>\" --agent <name>",
+    "explain": "Files: .agents/agents/<name>.md or ~/.gemini/config/agents/. The name, description and tools go in the frontmatter.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "antigravity.md s6, s8",
+    "confirmed": true,
+    "keywords": [
+      "agent",
+      "custom",
+      "file",
+      "define",
+      "subagent"
+    ],
+    "asks": [
+      "run a custom agent for agy",
+      "agy agent defined in a markdown file",
+      "use my own agent file in antigravity",
+      "agy named agent",
+      "start an agy agent by name"
+    ]
+  },
+  {
+    "id": "agy-model",
+    "agent": "antigravity",
+    "task": "model",
+    "purpose": "Choose the model and the effort for a run",
+    "command": "agy -p \"<task>\" --model gemini-helium-low --effort low",
+    "explain": "Model slugs carry the effort, for example gemini-helium-low. Listing them with agy models needs sign-in and network.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "antigravity.md s1, s2",
+    "confirmed": true,
+    "keywords": [
+      "model",
+      "effort",
+      "slug",
+      "gemini",
+      "choose",
+      "cheap"
+    ],
+    "trap": "An unknown --model fails. It does not fall back to another model.",
+    "asks": [
+      "choose the agy model",
+      "set antigravity effort level",
+      "pick a model for an antigravity run",
+      "change the agy model",
+      "agy model and effort"
+    ]
+  },
+  {
+    "id": "agy-usage",
+    "agent": "antigravity",
+    "task": "usage",
+    "purpose": "Show the account quota as JSON",
+    "command": "agy usage --json",
+    "explain": "The TUI command /usage (alias /quota) does the same. Needs sign-in and network.",
+    "linux": "Same. Checked on Linux by help text.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "antigravity.md s1, s3",
+    "confirmed": true,
+    "keywords": [
+      "usage",
+      "quota",
+      "left",
+      "limit",
+      "remaining",
+      "account"
+    ],
+    "asks": [
+      "how much agy quota is left",
+      "antigravity usage left",
+      "agy usage reset time",
+      "agy account limit",
+      "how much agy can I still use"
+    ]
+  },
+  {
+    "id": "agy-acp",
+    "agent": "antigravity",
+    "task": "",
+    "purpose": "Control agy from a program that answers permission requests",
+    "command": "agy acp",
+    "explain": "JSON-RPC over stdio. Permission replies use optionId allow or deny. This is the only way to answer a request in a script.",
+    "linux": "Same. Checked on Linux by help text and a local test.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "antigravity.md s2, s3",
+    "confirmed": true,
+    "keywords": [
+      "acp",
+      "rpc",
+      "protocol",
+      "permission",
+      "control",
+      "program"
+    ],
+    "trap": "agy acp has no --settings or --mode flag (its help lists neither).",
+    "asks": [
+      "control agy from my program",
+      "agy agent client protocol",
+      "answer agy permission requests from code",
+      "run agy as a server for an editor"
+    ]
+  },
+  {
+    "id": "agy-instructions",
+    "agent": "antigravity",
+    "task": "instructions",
+    "purpose": "Standing instructions and customization files",
+    "command": "/agy-customizations",
+    "explain": "Reads GEMINI.md and AGENTS.md up to the repo root, and .agents/rules/*.md. Limits: 24000 bytes per file.",
+    "linux": "Same. Checked on Linux by docs.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "antigravity.md s8 (docs)",
+    "confirmed": false,
+    "keywords": [
+      "instructions",
+      "gemini.md",
+      "agents.md",
+      "rules",
+      "memory",
+      "customize"
+    ],
+    "asks": [
+      "standing instructions for agy",
+      "agy customization files",
+      "rules file for antigravity",
+      "agy project instructions",
+      "make agy follow my rules"
+    ]
+  },
+  {
+    "id": "agy-conversations",
+    "agent": "antigravity",
+    "task": "continue",
+    "purpose": "List saved conversations, biggest or oldest first",
+    "command": "agy conversations list --sort age",
+    "explain": "--limit N shows N entries (0 is all). Delete old ones with conversations clean --older-than 30d --dry-run first.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "antigravity.md s1",
+    "confirmed": true,
+    "keywords": [
+      "conversations",
+      "list",
+      "history",
+      "saved",
+      "sessions",
+      "old"
+    ],
+    "trap": "conversations clean deletes data. Always run it with --dry-run first.",
+    "asks": [
+      "list antigravity conversations",
+      "old agy chats oldest first",
+      "show saved agy conversations",
+      "find an agy conversation id"
+    ]
+  },
+  {
+    "id": "agy-logout",
+    "agent": "antigravity",
+    "task": "signin",
+    "purpose": "Sign agy out and clear its credentials",
+    "command": "agy logout",
+    "explain": "Do not run it unasked. Agents never sign in or out.",
+    "linux": "Same. Checked on Linux by help text.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "antigravity.md line 57",
+    "confirmed": true,
+    "keywords": [
+      "logout",
+      "sign",
+      "credentials",
+      "account"
+    ],
+    "asks": [
+      "log out of agy",
+      "sign out of antigravity",
+      "remove agy credentials",
+      "agy logout command",
+      "leave my agy account on this computer"
+    ]
+  },
+  {
+    "id": "agy-tasks",
+    "agent": "antigravity",
+    "task": "background",
+    "purpose": "Inside the agy terminal UI: list the background shell jobs",
+    "command": "/tasks",
+    "explain": "Shows each job's log and can kill it. /agents lists subagents on the same screen.",
+    "linux": "Same. Not run on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "antigravity.md line 163",
+    "confirmed": false,
+    "keywords": [
+      "background",
+      "tasks",
+      "jobs",
+      "shell",
+      "kill"
+    ],
+    "asks": [
+      "list agy background jobs",
+      "show antigravity background tasks",
+      "kill a background shell in agy",
+      "view an agy background job log"
+    ]
+  },
+  {
+    "id": "agy-login-status",
+    "agent": "antigravity",
+    "task": "signin",
+    "purpose": "Check whether agy is signed in, without signing in",
+    "command": "agy login --status",
+    "explain": "Exits 0 when signed in and 1 otherwise. --no-browser prints the sign-in URL and asks for the code instead of opening a browser.",
+    "linux": "Same flag. Checked on Linux with --help.",
+    "macos": "Same flag. Not run on macOS.",
+    "windows": "Same flag. Not run on Windows.",
+    "version": "1.6.4",
+    "source": "agy login --help (1.6.4), temp HOME",
+    "confirmed": true,
+    "keywords": [
+      "login",
+      "status",
+      "signed",
+      "auth",
+      "browser",
+      "account"
+    ],
+    "asks": [
+      "is agy signed in",
+      "check agy login status",
+      "agy sign in without a browser",
+      "agy login print the url",
+      "am I logged in to agy"
+    ]
+  }
+]

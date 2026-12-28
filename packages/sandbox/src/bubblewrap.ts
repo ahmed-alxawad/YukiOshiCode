@@ -1,10 +1,13 @@
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
-import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs"
+import { existsSync, readFileSync, readdirSync, realpathSync, rmSync, statSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { Effect, PlatformError } from "effect"
 import type { Backend, Launch, Support } from "./backend"
+import { hostEnvironment } from "./host-env"
+import { assertNotInside } from "./hidden"
+import { ancestors, gitProtection, restoreLinks, type GitProtection } from "./git"
 import type { PathRule, Profile } from "./profile"
 import type { ProxyRuntime } from "./proxy"
 
@@ -160,10 +163,12 @@ function protectedPaths(profile: Profile, allow: ReadonlyArray<PathRule>) {
   return [...found].sort((a, b) => a.length - b.length)
 }
 
-// Unix sockets reach the host no matter which network namespace the command runs in, because they
-// are addressed through the filesystem. A command that can connect to the session bus, the systemd
-// user manager, the Docker socket, an SSH agent or tmux can have the host run anything outside the
-// sandbox, and a host resolver socket is a way out when the network is denied. These are hidden.
+// Unix sockets with a path reach the host no matter which network namespace the command runs in,
+// because they are addressed through the filesystem. A command that can connect to the session bus,
+// the systemd user manager, the Docker socket, an SSH agent or tmux can have the host run anything
+// outside the sandbox, and a host resolver socket is a way out when the network is denied. These are
+// hidden. Abstract sockets have no path: they belong to the network namespace, so hiding does not
+// reach them, and with the network allowed they stay open.
 const runDirectories = ["/run/user", "/run/dbus", "/run/podman", "/run/containerd", "/run/libvirt", "/run/nscd"]
 const runSockets = ["/run/docker.sock", "/run/containerd/containerd.sock", "/run/snapd.socket", "/run/snapd-snap.socket"]
 const tmpDirectories = /^(\.X11-unix|\.ICE-unix|ssh-.*|tmux-.*|dbus-.*|gpg-.*|\.dbus.*)$/
@@ -186,6 +191,24 @@ function isSocket(target: string) {
 
 function overlaps(allow: ReadonlyArray<PathRule>, target: string) {
   return allow.some((rule) => beneath(rule.path, target) || beneath(target, rule.path))
+}
+
+/** Folders that are bound only if they can be: a mount inside one must not stop every command. */
+function extra(rules: ReadonlyArray<PathRule>, mounts: ReadonlyArray<string>) {
+  return rules
+    .filter(exists)
+    .filter((rule) => !mounts.some((mount) => mount !== rule.path && beneath(rule.path, mount)))
+}
+
+/** Arguments that empty a hidden folder or file. They come last, so nothing binds it back. */
+function hidden(paths: ReadonlyArray<string>) {
+  return paths
+    .filter((target) => existsSync(target))
+    .flatMap((target) =>
+      statSync(target).isDirectory()
+        ? ["--tmpfs", target, "--remount-ro", target]
+        : ["--ro-bind", "/dev/null", target],
+    )
 }
 
 export function hostSocketMasks(
@@ -222,9 +245,21 @@ export function generate(
   executable: string,
   mounts = process.platform === "linux" ? mountpoints() : [],
   proxy?: ProxyRuntime,
+  git: GitProtection = protection(profile),
 ): Launch {
-  const allow = writable(profile)
-  validate(allow, executable, mounts)
+  const required = writable(profile)
+  validate(required, executable, mounts)
+  const optional = extra(
+    [
+      ...(profile.filesystem.optionalWrite ?? []),
+      ...git.writable.map((target) => ({ path: target, kind: "subtree" as const })),
+    ],
+    mounts,
+  )
+  const allow = [...required, ...optional].sort((a, b) => a.path.length - b.path.length)
+  assertNotInside(allow, profile.filesystem.denyRead ?? [])
+  if (allow.some((rule) => beneath(rule.path, executable)))
+    throw new Error(`Bubblewrap executable is writable by the sandbox profile: ${executable}`)
   const worker = profile.network.mode === "proxy" ? relay() : undefined
   const filter = profile.network.mode === "proxy" ? seccomp() : undefined
   if (profile.network.mode === "proxy" && (!proxy?.socket || !worker || !filter)) {
@@ -249,10 +284,29 @@ export function generate(
   ]
 
   for (const rule of allow) args.push("--bind", rule.path, rule.path)
-  for (const target of protectedPaths(profile, allow)) args.push("--ro-bind", target, target)
+  const locked = protectedPaths(profile, required)
+  const readonly = [...locked, ...git.readonly]
+  const reopen = (profile.filesystem.reopen ?? []).filter(exists).map((rule) => rule.path)
+  const masked = profile.filesystem.denyRead ?? []
+  const roots = allow.filter((rule) => rule.kind === "subtree").map((rule) => rule.path)
+  // A folder that is a mount point cannot be renamed or removed, and so not replaced.
+  const pinned = new Set([...git.pinned, ...ancestors([...git.pinned, ...git.links.map((link) => link.path), ...readonly, ...masked], roots)])
+  for (const target of [...pinned].sort((a, b) => a.length - b.length)) {
+    if (!existsSync(target) || !roots.some((root) => beneath(root, target))) continue
+    // Older bubblewrap versions follow a link here and would mount the folder it leads to writable.
+    const resolved = realpathSync.native(target)
+    if (!roots.some((root) => beneath(realpathSync.native(root), resolved)))
+      throw new Error(`The sandbox cannot protect ${target}: it leads outside the writable folders`)
+    args.push("--bind", target, target)
+  }
+  for (const target of locked) args.push("--ro-bind", target, target)
+  // Bound again after the folder around them, and before the git places, which stay read-only inside them.
+  for (const target of reopen) args.push("--bind", target, target)
+  for (const target of git.readonly) args.push("--ro-bind", target, target)
   const masks = hostSocketMasks(allow, profile.network.mode, launch.environment)
   for (const dir of masks.dirs) args.push("--tmpfs", dir)
   for (const file of masks.files) args.push("--ro-bind", "/dev/null", file)
+  args.push(...hidden(profile.filesystem.denyRead ?? []))
   if (proxy?.socket) args.push("--ro-bind", proxy.socket, proxy.socket)
   args.push("--proc", "/proc")
   if (launch.cwd) args.push("--chdir", launch.cwd)
@@ -270,6 +324,11 @@ export function generate(
     command: executable,
     args,
   }
+}
+
+function protection(profile: Profile) {
+  const git = profile.filesystem.git
+  return gitProtection(git?.roots ?? [], git?.home ?? "")
 }
 
 function bundled() {
@@ -314,7 +373,7 @@ function probe(executable: string, network = false) {
       executable,
       "--version",
     ],
-    { encoding: "utf8", timeout: 5_000 },
+    { encoding: "utf8", env: hostEnvironment(), timeout: 5_000 },
   )
   if (result.status === 0) return undefined
   const detail = result.error?.message ?? (result.stderr.trim() || `exited with status ${result.status}`)
@@ -413,11 +472,24 @@ function setup(cause: unknown, launch: Launch) {
 export const bubblewrap: Backend = {
   support,
   prepare: (profile, launch, proxy) =>
-    Effect.try({
-      try: () => {
-        const selected = selection()
-        return selected.executable ? generate(profile, launch, selected.executable, undefined, proxy) : launch
-      },
-      catch: (cause) => setup(cause, launch),
+    Effect.gen(function* () {
+      const selected = selection()
+      const executable = selected.executable
+      if (!executable) return launch
+      const prepared = yield* Effect.try({
+        try: () => {
+          const git = protection(profile)
+          return { git, launch: generate(profile, launch, executable, undefined, proxy, git) }
+        },
+        catch: (cause) => setup(cause, launch),
+      })
+      // A file cannot be locked before it exists, so one the command planted is removed when it ends.
+      yield* Effect.addFinalizer(() =>
+        Effect.sync(() => {
+          for (const target of prepared.git.absent) rmSync(target, { force: true, recursive: true })
+          restoreLinks(prepared.git.links)
+        }),
+      )
+      return prepared.launch
     }),
 }

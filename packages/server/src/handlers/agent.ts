@@ -1,13 +1,23 @@
-import { AgentV2 } from "@yukioshi/core/agent"
+import { Agent } from "@yukioshi/core/agent"
 import { Effect } from "effect"
-import { HttpApiBuilder } from "effect/unstable/httpapi"
+import { HttpApiBuilder } from "effect/http-api"
 import { Api } from "../api"
 import { response } from "../location"
+import { AgentNotFoundError } from "@yukioshi/protocol/errors"
 
 export const AgentHandler = HttpApiBuilder.group(Api, "server.agent", (handlers) =>
-  handlers.handle("agent.list", () =>
-    Effect.gen(function* () {
-      return yield* response(AgentV2.Service.use((agent) => agent.all()))
-    }),
-  ),
+  handlers
+    .handle("agent.list", () => response(Agent.Service.use((agent) => agent.list())))
+    .handle(
+      "agent.get",
+      Effect.fnUntraced(function* (ctx) {
+        const agent = yield* Agent.Service.use((service) => service.get(ctx.params.agentID))
+        if (!agent)
+          return yield* new AgentNotFoundError({
+            agentID: ctx.params.agentID,
+            message: `Agent not found: ${ctx.params.agentID}`,
+          })
+        return yield* response(Effect.succeed(agent))
+      }),
+    ),
 )

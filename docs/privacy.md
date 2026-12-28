@@ -19,8 +19,7 @@ What leaves your machine, and what stays on it. For protections, see the
 - **Update check**: at most once a day, only from a compiled release build, and
   not when `CI` is set. Where it goes depends on how YukiOshi was installed:
   GitHub (`github.com` releases feed, then `api.github.com`) for script
-  installs, the npm registry for npm, yarn, pnpm and bun installs, and the
-  `brew` command for Homebrew. Turn it off with `"autoupdate": false` or
+  installs. Turn it off with `"autoupdate": false` or
   `YUKIOSHI_DISABLE_AUTOUPDATE=1` ([Installation](installation.md#automatic-updates)).
   `api.github.com` is only a fallback when the feed fails. A background
   script-install update downloads the release archive, `SHA256SUMS` and
@@ -31,7 +30,8 @@ What leaves your machine, and what stays on it. For protections, see the
   or point it elsewhere with `YUKIOSHI_MODELS_URL`; each release carries an
   offline snapshot.
 - **Downloads on first use**: ripgrep (from `github.com`, only when no `rg` is
-  installed), and some language servers from GitHub or `download-cdn.jetbrains.com`
+  installed), the files of semantic code search (from the YukiOshi release on
+  `github.com`, only when you use it), and some language servers from GitHub or `download-cdn.jetbrains.com`
   (turn off with `YUKIOSHI_DISABLE_LSP_DOWNLOAD`). Provider and plugin npm
   packages come from the npm registry configured on your machine.
 - **Telemetry export**: only if you set `OTEL_EXPORTER_OTLP_ENDPOINT`, logs and

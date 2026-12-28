@@ -1,0 +1,24 @@
+[package]
+name = "yukioshi-agent-browser"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64 = "0.22"
+getrandom = "0.4"
+if-addrs = "0.16"
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["io-std"] }
+yukioshi-agent-protocol.workspace = true
+yukioshi-agent-supervisor.workspace = true
+
+[features]
+# Test only: turns the switched-off sign-in on for the tests of the real program. Never a default feature.
+sign-in-test-only = []
+
+[dev-dependencies]
+tempfile.workspace = true

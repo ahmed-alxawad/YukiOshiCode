@@ -329,7 +329,8 @@ describe("sandbox FileSystem", () => {
           makeProfile(allowed),
           Effect.gen(function* () {
             const fs = yield* FileSystem.FileSystem
-            const denied = yield* fs.writeFileString(path.join(allowed, "blocked.txt"), "blocked").pipe(Effect.flip)
+            // Outside the writable folder, which is the only place this profile allows: `allowed` itself is writable.
+            const denied = yield* fs.writeFileString(path.join(root, "blocked.txt"), "blocked").pipe(Effect.flip)
             expect(denied.reason._tag).toBe("PermissionDenied")
           }),
         ),

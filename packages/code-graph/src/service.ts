@@ -1,5 +1,5 @@
 import { Context, Effect, Layer } from "effect"
-import { LayerNode } from "@yukioshi/core/effect/layer-node"
+import { LayerNode } from "@yukioshi/util/effect/layer-node"
 import { NullCodeGraphProvider } from "./providers"
 import type { CodeGraphProvider } from "./contracts"
 

@@ -16,7 +16,7 @@ Later sources override earlier ones:
 5. **`YUKIOSHI_CONFIG_CONTENT`**: inline JSON in this variable
 6. **Managed**: system-wide settings an administrator puts in
    `/etc/yukioshi` (Linux), `/Library/Application Support/yukioshi` (macOS), or
-   `%ProgramData%\yukioshi` (Windows), and macOS managed preferences deployed
+   `C:\ProgramData\yukioshi` (Windows, on the drive Windows runs from), and macOS managed preferences deployed
    through MDM. These override everything else.
 
 Older `opencode.json` files and `.opencode/` folders are still read; when both
@@ -33,7 +33,7 @@ A `.yukioshi/` folder can also hold:
 | `plugin/` or `plugins/` | plugins (run only in trusted repositories)  |
 
 Settings for the terminal UI itself (theme, keybindings) live in a separate
-`tui.json` next to `yukioshi.json`. See [Appearance](appearance.md).
+`cli.json` next to `yukioshi.json`. See [Appearance](appearance.md).
 
 ## Variables
 
@@ -90,8 +90,10 @@ Normal `{env:…}` substitution applies to both aliases. If a local MCP server s
     "files": { "type": "local", "command": ["npx", "-y", "@example/mcp-files"] }
   },
 
-  // Optional features, all off by default (see Features)
+  // Optional features, off by default (see Features); the sandbox is on by default on Linux and macOS
   "memory": { "enabled": true },
+  // Already on by default where it works. Set "enabled": true only to refuse
+  // commands when the sandbox cannot start.
   "sandbox": { "enabled": true },
 
   // Optional dollar and token limits; omitted means unlimited
@@ -122,8 +124,8 @@ Normal `{env:…}` substitution applies to both aliases. If a local MCP server s
 | `provider`             | provider options, custom endpoints, extra models                    | [Providers](providers.md)                   |
 | `enabled_providers`, `disabled_providers` | limit which providers load                       | [Providers](providers.md)                   |
 | `permission`           | per-tool rules: `allow`, `ask`, or `deny`                           | [Permissions and safety](permissions-and-safety.md) |
-| `shell`                | default shell path as a string, or `{ "kill_on_exit": true }` in global config to terminate shell children on exit | [Features](features.md#shell-process-lifecycle) |
-| `shell.backend`        | where shell commands run: `local` (default), `docker` (with `image`, `network`, `mount`) or `ssh` (with `host`, `user`, `port`, `identity_file`); global config only | [Features](features.md#shell-backends-docker-and-ssh) |
+| `shell`                | default shell path, as a string                                    | [Features](features.md#shell-process-lifecycle) |
+| `shell_options`        | `backend`: where shell commands run: `local` (default), `docker` (`docker.image`, `docker.network`, `docker.mount`) or `ssh` (`ssh.host`, `ssh.user`, `ssh.port`, `ssh.identity_file`); global config only. `kill_on_exit`: stop shell children when YukiOshi exits. The 0.4.2 `shell` object still works | [Features](features.md#shell-backends-docker-and-ssh) |
 | `sandbox`              | OS sandbox for shell commands and file edits                        | [Permissions and safety](permissions-and-safety.md) |
 | `redact`               | mask secrets before sending to model: `enabled` (default true), `patterns`, `allow` | [Permissions and safety](permissions-and-safety.md#secret-redaction) |
 | `hooks`                | your commands at fixed points in the agent's work                   | [Hooks](hooks.md)                           |
@@ -131,10 +133,10 @@ Normal `{env:…}` substitution applies to both aliases. If a local MCP server s
 | `memory`, `indexing`, `code_graph` | optional features (`memory.max_chars` caps memory, default 4000) | [Features](features.md)                     |
 | `mcp`                  | MCP servers (`local` command or `remote` `http`/`https` URL)        | [MCP servers](permissions-and-safety.md#mcp-servers) |
 | `agent`                | custom agents and per-agent models, prompts, and permissions        |                                             |
-| `instructions`         | extra instruction files                                             |                                             |
+| `instructions`         | extra instruction files; `.yukioshi/rules/*.md` (and `rules/*.md` in your config folder) load when a read file matches the `paths` in their front matter | |
 | `lsp`, `formatter`     | language servers (off unless `lsp` is `true` or an object) and formatters |                                             |
-| `lsp_tool`             | the `lsp` code navigation tool when language servers are on (off by default) | [Features](features.md#code-navigation) |
-| `web_search`           | the `websearch` tool: `enabled` (off by default), `provider` (`exa` or `parallel`) | [Features](features.md#web-search) |
+| `experimental.lsp_tool` | the `lsp` code navigation tool when language servers are on (off by default). `YUKIOSHI_FLAGS=lsp_tool` also turns it on; the 0.4.2 top-level `lsp_tool` still works | [Features](features.md#code-navigation) |
+| `websearch`            | the `websearch` tool, off until a provider is set: `provider` (`exa`, `parallel` or `random`). The 0.4.2 name `web_search` with `enabled` still works | [Features](features.md#web-search) |
 | `learning`             | learning nudges: `nudges` (off by default; global only), `min_tool_calls` (8), `every_turns` (20) | [Learning nudges](features.md#learning-nudges) |
 | `repo_map`             | repo map in the system context: `enabled` (off by default; global only), `tokens` (1024) | [Repo map](features.md#repo-map) |
 | `webfetch`             | webfetch options: `allow_private` (off by default; global only) | [Permissions and safety](permissions-and-safety.md#webfetch-and-private-network-protection) |
@@ -147,12 +149,15 @@ Normal `{env:…}` substitution applies to both aliases. If a local MCP server s
 | `webhooks`             | optional outgoing notifications for turns, permission asks, and questions | [Webhooks](#webhooks) |
 | `budget`               | optional dollar/token limits for a session, day, or month | [Spending limits](#spending-limits) |
 | `delegate`             | hand tasks to other coding agents over ACP: `enabled`, `agents`, per-agent `timeout` and `handshakeTimeout` (default 60000 ms) (off by default) | [Features](features.md#delegating-to-other-agents) |
-| `browser`              | browser automation via Playwright MCP: `enabled` (off by default), `headless` (default true), `engine` (`chrome` default, `chromium`, `firefox`, `webkit`, `msedge`) | [Features](features.md#browser-automation) |
+| `browser`              | browser automation via Playwright MCP, using an installed Brave, Chrome, Chromium or Edge: `enabled` (off by default), `headless` (default true), `engine` (`brave`, `chrome`, `chromium`, `msedge`; default: first installed), `executable` (program path), `allow_private` (default false) | [Features](features.md#browser-automation) |
 | `checkpoints`          | durable git commits on `refs/yukioshi/checkpoints/*` (off by default) | [Features](features.md#git-checkpoints) |
 | `git`                  | `auto_commit`: commit each completed turn's changes (off by default); `/undo` reverts them | [Features](features.md#undo-and-auto-commit) |
 | `audit`                | local log of tool calls and approvals: `enabled` (off by default; global config only) | [Permissions and safety](permissions-and-safety.md#audit-log) |
 | `subagents`            | background subagents (`background`), the `task_parallel` tool (`parallel`), and `task` with `fork: true` that inherits a copy of the parent conversation (`fork`), all off by default | [Features](features.md#subagents) |
-| `background_shell`     | shell commands in the background with `monitor`, `job_list` and `job_stop`: `enabled` (off by default), `max_jobs` (4), `max_minutes` (30), `buffer_kb` (1024), `run_wait_seconds` (60) | [Features](features.md#background-shell-commands) |
+| `background_shell`     | shell commands in the background with `monitor`, `job_list` and `job_stop`: `enabled` (off by default), `max_jobs` (4), `max_minutes` (30), `run_wait_seconds` (60) | [Features](features.md#background-shell-commands) |
+| `background_agents`    | jobs of other coding agents (Claude Code, Codex, Antigravity, OpenCode) started in the background: `enabled` (on by default), `reserve_percent` (10), `keep_running`, `sandbox` (on), `vm` (`engine` off/docker/podman, off by default), `limits` (`max_running` 8, `minutes` 60, `turns` 50, `cost_usd` none), `network` (`off`, `service` (default), `full`), `allow_hosts`, `programs`, `env_keep`, `job_tools`. A project can only turn them off or narrow the network | [Background agents](agents.md) |
+| `usage_monitor`        | live usage limits of the agents (5-hour, weekly, per model) in the sidebar and `/usage`: `enabled` (on by default; off with background agents off) | [Background agents](agents.md#usage-limits) |
+| `agent_checkins`       | timer notes on screen while an agent job works: `enabled` (off by default), `every_minutes` (10); the note never goes to the model | [Background agents](agents.md) |
 | `share`, `enterprise.url` | session sharing (`manual`, `auto`, `disabled`) and the share server it needs | [Features](features.md) |
 | `triggers`             | authenticated HTTP trigger endpoint on `yukioshi serve` (global only) | [Features](features.md#triggers) |
 | `default_agent`        | the primary agent used when none is chosen (default `build`)       |                                             |
@@ -162,7 +167,7 @@ Normal `{env:…}` substitution applies to both aliases. If a local MCP server s
 | `snapshot`             | file snapshots for undo (default true)                             |                                             |
 | `autoupdate`           | daily background updates: not set or `true` installs newer minor and patch releases of script installs (other installs, major and pre-releases are only announced), `"notify"` only notifies, `false` never checks (global config only) | [Installation](installation.md#automatic-updates) |
 | `steer`                | the minimal interface (`--mini`) sends a message typed during a turn into that turn instead of its queue (off by default; the terminal UI and the HTTP API always do) | [Features](features.md#sending-a-message-while-the-agent-works) |
-| `message_mode` (`tui.json`) | what Enter does in the terminal UI while the agent works: `"queue"` (default) holds the message until the turn ends, `"steer"` sends it at once; the command palette toggle overrides it. `steer` above is the same choice for `--mini` | [Features](features.md#sending-a-message-while-the-agent-works) |
+| `message_mode` (`cli.json`) | what Enter does in the terminal UI while the agent works: `"queue"` (default) holds the message until the turn ends, `"steer"` sends it at once; the command palette toggle overrides it. `steer` above is the same choice for `--mini` | [Features](features.md#sending-a-message-while-the-agent-works) |
 
 In a repository you have not trusted, `hooks`, `plugin`, `delegate`, `webhooks`,
 `browser`, `architect` (when enabled), `shell`, local MCP servers, `lsp` and `formatter` entries with their own command, and
@@ -170,6 +175,18 @@ custom provider endpoints (`api`, `options.baseURL`, `options.headers`, credenti
 as well as project-only providers (e.g. Ollama, vLLM, LM Studio) are ignored
 until you run `yukioshi trust .`. See
 [Permissions and safety](permissions-and-safety.md#repository-trust).
+
+## Claude Agent provider
+
+The Claude Agent provider works through Anthropic's Claude Agent SDK. That package is Anthropic's own and not open
+source, so it is not included in YukiOshi Code. To use the provider, add it yourself into the data folder
+(`~/.local/share/yukioshi` on Linux; the provider's message names the exact command and folder):
+
+```sh
+npm install --prefix ~/.local/share/yukioshi/claude-agent-sdk @anthropic-ai/claude-agent-sdk@0.3.301
+```
+
+Everything else works without it.
 
 ## Spending limits
 
@@ -279,7 +296,7 @@ With `allow_private: true`, private addresses are fetched under your normal `web
 
 ## Shell backend
 
-`shell.backend` (`local` default, `docker`, `ssh`) moves shell commands into a container or onto a remote host. Global config only; a project config value is ignored and reported as blocked. Keys: `shell.docker.{image, network ("none" default), mount ("project")}` and `shell.ssh.{host, user, port, identity_file}`. See [Shell backends](features.md#shell-backends-docker-and-ssh).
+`shell_options.backend` (`local` default, `docker`, `ssh`) moves shell commands into a container or onto a remote host. Global config only; a project config value is ignored and reported as blocked. Keys: `shell_options.docker.{image, network ("none" default), mount ("project")}` and `shell_options.ssh.{host, user, port, identity_file}`. See [Shell backends](features.md#shell-backends-docker-and-ssh).
 
 ## Learning nudges
 
@@ -302,15 +319,15 @@ Off by default. Accepted in global configuration only; a project configuration c
 | `YUKIOSHI_DISABLE_CLAUDE_CODE_SKILLS` | do not read skills from `.claude/` folders                |
 | `YUKIOSHI_SKIP_VERIFY`                | turn post-turn verification off                           |
 | `YUKIOSHI_PERMISSION`                 | inline JSON merged into `permission`                      |
-| `YUKIOSHI_TUI_CONFIG`                 | path of the `tui.json` file to load                       |
+| `YUKIOSHI_TUI_CONFIG`                 | path of the `cli.json` file to load                       |
 | `YUKIOSHI_DB`                         | database file name (relative to the data folder), an absolute path, or `:memory:` |
 | `YUKIOSHI_DISABLE_SHARE`              | turn session sharing off                                  |
-| `YUKIOSHI_DISABLE_PRUNE`              | do not prune old tool output                              |
 | `YUKIOSHI_DISABLE_AUTOCOMPACT`        | do not compact long conversations automatically           |
 | `YUKIOSHI_DISABLE_MODELS_FETCH`       | do not fetch the model catalog from models.dev            |
 | `YUKIOSHI_MODELS_URL`                 | override the models.dev catalog URL (default `https://models.dev/api.json`) |
 | `YUKIOSHI_DISABLE_MOUSE`              | turn mouse support in the terminal UI off                 |
 | `YUKIOSHI_DISABLE_TERMINAL_TITLE`     | do not set the terminal title                             |
+| `YUKIOSHI_HIDE_LOGO`                  | `1` hides the logo on the home screen (default: shown)    |
 | `YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS` | enable the `task_parallel` tool (same as `subagents.parallel`) |
 | `YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS` | enable background subagents (same as `subagents.background`) |
 | `YUKIOSHI_BACKGROUND_SHELL` | enable background shell commands (same as `background_shell.enabled`) |

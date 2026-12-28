@@ -24,7 +24,10 @@ test("concurrent first start on a fresh database migrates exactly once", async (
     )
     expect(results.filter((r) => r.code !== 0).map((r) => r.err)).toEqual([])
     const db = new Sqlite(file, { readonly: true })
-    const ids = db.query<{ id: string }, []>("SELECT id FROM migration").all().map((r) => r.id)
+    const ids = db
+      .query<{ id: string }, []>("SELECT id FROM migration")
+      .all()
+      .map((r) => r.id)
     db.close()
     expect(ids.sort()).toEqual(migrations.map((m) => m.id).sort())
   } finally {

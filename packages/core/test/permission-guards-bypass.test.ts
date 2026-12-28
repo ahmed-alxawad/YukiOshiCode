@@ -91,7 +91,8 @@ describe("destructive command detection resists shell tricks", () => {
     expect(blocked("rm -rf ./日本語")).toBe(false)
   })
 
-  test("only the bash action is checked for commands", () => {
+  test("only shell and bash actions are checked for commands", () => {
+    expect(SafetyGuards.check("shell", ["rm -rf /"])?.reason).toMatch(/destructive command/)
     expect(SafetyGuards.check("read", ["rm -rf /"])).toBeUndefined()
     expect(SafetyGuards.check("webfetch", ["rm -rf /"])).toBeUndefined()
   })
@@ -132,4 +133,10 @@ describe("protected paths resist platform spelling tricks", () => {
     expect(SafetyGuards.check("read", ["ok.txt", "also/ok.txt", ".ssh/id_rsa"])?.reason).toContain(".ssh/id_rsa")
     expect(SafetyGuards.check("read", [])).toBeUndefined()
   })
+})
+
+test("the registration of the local server, which holds its password, is protected", () => {
+  expect(pathBlocked("/home/u/.local/state/yukioshi/service.json")).toBe(true)
+  expect(pathBlocked("/home/u/.local/state/yukioshi/service-local.json")).toBe(true)
+  expect(pathBlocked("/home/u/project/src/service.json")).toBe(false)
 })

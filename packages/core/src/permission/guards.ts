@@ -83,8 +83,11 @@ function isGcloudCredentialPath(segments: string[]): boolean {
 function isOwnConfigPath(segments: string[]): boolean {
   const config = segments.findIndex((segment, index) => segment === "yukioshi" && segments[index - 1] === ".config")
   if (config !== -1) return !["skill", "skills"].includes(segments[config + 1] ?? "")
-  const base = segments[segments.length - 1]
-  return segments[segments.length - 2] === "yukioshi" && (base === "project-trust.json" || base === "auth.json")
+  const base = segments[segments.length - 1] ?? ""
+  if (segments[segments.length - 2] !== "yukioshi") return false
+  // The server's registration in the state folder holds its password.
+  if (segments[segments.length - 3] === "state" && /^service(-.*)?\.json$/.test(base)) return true
+  return base === "project-trust.json" || base === "auth.json"
 }
 
 // Windows and macOS resolve names case-insensitively, and Windows drops trailing dots and
@@ -607,7 +610,7 @@ export function check(action: string, resources: readonly string[]): Verdict | u
       }
     }
   }
-  if (action === "bash") {
+  if (action === "bash" || action === "shell") {
     for (const resource of resources) {
       if (isDestructiveCommand(resource)) {
         return { reason: `refusing to run a destructive command: ${resource}` }

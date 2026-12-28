@@ -65,7 +65,7 @@ yukioshi skill add ./my-skills team-skills.zip pack.tar.gz owner-repo-url   # ma
 yukioshi skill add <source> --select review,deploy                 # only those skills
 yukioshi skill add <source> --list                                 # show the skills found, install nothing
 yukioshi skill add --from-file skills.txt                          # one source per line, # comments
-yukioshi skill add <source> --project                              # into .yukioshi/skills of a trusted project
+yukioshi skill add <source> --project                              # into .opencode/skills of a trusted project
 yukioshi skill list                                                 # installed sources and their URLs
 yukioshi skill remove team
 ```
@@ -85,13 +85,23 @@ command ends with a table of what was installed, skipped (already installed;
 add `--force` to replace it) or failed and why, and exits with 1 if any failed.
 Archives are checked before extraction: entries with absolute paths or `..`,
 links of any kind, more than 2000 entries or more than 50 MB are rejected.
-`--project` installs into the project's `.yukioshi/skills` and requires a
+`--project` installs into the project's `.opencode/skills` and requires a
 project you ran `yukioshi trust` on; installs are global by default.
+Before a skill is put in place, every file is scanned: secrets (API keys, tokens, private keys), `curl ... | sh` and similar pipes into a shell, references to `~/.ssh` or other credential folders, hidden Unicode control characters, and Markdown links that leave the skill folder. A match refuses the install and names the file and line, but never prints the secret.
+
+`skill pin <name>` and `skill unpin <name>` mark one of your global skills so it
+cannot be archived or removed until unpinned. `skill archive <name>` moves its
+folder into `~/.config/yukioshi/skill-archive/<name>-<time>`, which the skill
+loader does not read; `skill restore <name>` moves the newest archived copy back.
+Nothing is deleted or overwritten, and only folders directly under your global
+`skills` folder can be changed this way: bundled, project and unknown skills are
+refused.
 
 Only folders installed this way can be removed with `skill remove`; folders you
-wrote yourself are never touched. To update a skill, remove it and add it
-again. Skills can still tell the model what to do, so install only from
-sources you trust.
+wrote yourself are never touched. To update a skill, run
+`yukioshi skill update <name>`: it refuses to overwrite local edits without
+`--force`, and the new copy is scanned like a new install. Removing a skill or plugin, or replacing one with `--force`, never deletes files you added or changed: the whole folder moves to a backup folder in YukiOshi's data folder, and the command names those files. Skills can still tell
+the model what to do, so install only from sources you trust.
 
 If skills are packaged inside a Claude Code plugin or marketplace alongside commands and agents, you can install them using `yukioshi plugin add` (see [Claude Code plugins and marketplaces](features.md#claude-code-plugins-and-marketplaces)).
 

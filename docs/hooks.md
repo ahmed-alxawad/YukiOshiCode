@@ -12,9 +12,9 @@ unchanged.
 | ------------------ | ------------------------------------------------- | ------------------------------------- |
 | `preToolUse`       | before a tool call, before the permission check   | yes                                   |
 | `postToolUse`      | after a tool call                                 | the call already ran; a block is sent to the model as feedback |
-| `userPromptSubmit` | before your message is sent                       | yes; standard output is added as context |
+| `userPromptSubmit` | before your message is stored or sent            | yes; the message is refused and not sent; standard output is added as context |
 | `sessionStart`     | before the first message of a session             | no; standard output is added as context |
-| `stop`             | when a task completes                             | no                                    |
+| `stop`             | when a task completes                             | a block continues the session once, with its reason |
 | `subagentStart`    | when a subagent session starts                    | no                                    |
 | `subagentStop`     | when a subagent finishes its task                 | no                                    |
 | `preCompact`       | before a long conversation is compacted           | no                                    |
@@ -36,10 +36,12 @@ Each event takes a list of hooks, run one after another:
 
 | Field       | Meaning                                                                 |
 | ----------- | ----------------------------------------------------------------------- |
-| `command`   | the command line; runs with `$SHELL` (or `/bin/sh`) on macOS and Linux, `cmd.exe` on Windows |
+| `command`   | the command line; runs with your configured `shell` (fish and nu are skipped). Without one it runs with `$SHELL` (or bash) on macOS and Linux and with PowerShell on Windows, where a quoted program path needs `&` in front |
 | `matcher`   | optional regular expression matched against the whole tool id, such as `bash`, `edit`, `write`, `read`, `webfetch`, ignoring case (so Claude Code's `Bash` or `Edit\|Write` work too); omit it or use `*` for every tool |
 | `timeoutMs` | optional; default 60000                                                 |
-| `failClosed` | optional, `preToolUse` and `userPromptSubmit` only: when the hook cannot start, times out or exits with a code other than 0 or 2, block the call instead of warning and continuing. Default `false` (Claude Code's behaviour); the warning is written to the log either way |
+| `failClosed` | optional, `preToolUse` and `userPromptSubmit`: when the hook cannot start, times out, exits with a code other than 0 or 2, or (`preToolUse`) prints output that starts with `{` but is not valid JSON, block the call or refuse the message. Default `false`: the action goes on, and one line naming the hook and the reason is shown and logged |
+
+Set `"failClosed": true` on hooks that protect something (a command or secret check), so that a broken check blocks instead of letting the call through. A project's settings can add such hooks but cannot switch `failClosed` off for a hook from your own settings.
 
 For an HTTP hook, see [HTTP hooks](#http-hooks) below.
 
@@ -47,15 +49,15 @@ For an HTTP hook, see [HTTP hooks](#http-hooks) below.
 
 Event data arrives as JSON on standard input. It always includes
 `hook_event_name` and `cwd`; tool events add `tool_name`, `tool_input`,
-`tool_use_id`, and `session_id`; `postToolUse` also adds `tool_response`
-(`title`, `output`, `metadata`). `userPromptSubmit` has `session_id` and `prompt`,
-`sessionStart` has `session_id` and `source`, and `notification` has `session_id`,
-`message`, `tool_name` (the permission asked for) and `risk`.
-`subagentStart` has `session_id`, `parent_session_id`, `agent_name` and `description` (the task
-description), and `subagentStop` has `session_id` and `parent_session_id`, and `preCompact` has
-`session_id` and `trigger` (`auto`, or `manual` when you asked for it).
-`stop` has `session_id` and runs only for the session you started; a subagent
-finishing runs `subagentStop` instead.
+`tool_use_id`, and `session_id`; `postToolUse` also adds `status` and
+`tool_response` (`output` and `metadata`, or `error` when the call failed).
+`userPromptSubmit` has `session_id` and `prompt`, `sessionStart` has `session_id`
+and `source`, and `notification` has `session_id`, `message`, `tool_name` (the
+permission asked for) and `resources`. `subagentStart` and `subagentStop` have
+`session_id` and `parent_session_id`, `preCompact` has `session_id`, and `stop`
+has `session_id` and `stop_hook_active` (true when the previous stop was blocked).
+`stop` runs only for the session you started; a subagent finishing runs
+`subagentStop` instead.
 
 Every hook also gets two environment variables:
 
@@ -73,9 +75,23 @@ appear in a prompt or tool output are replaced with `[REDACTED:...]`.
 
 A hook blocks the action by exiting with code `2`, or by printing
 `{"decision":"block","reason":"…"}`. The reason is shown to the model so it
-can adjust. Only `preToolUse` and `userPromptSubmit` can stop anything; a block
-from any other event is ignored (`postToolUse` sends it to the model as feedback).
+can adjust. `preToolUse` stops a tool call. A block from `userPromptSubmit` refuses your
+message: it is neither stored nor sent, and the reason is returned as the error
+in the terminal interface, in `run` (exit code not 0), and over the server. A block from `stop` continues the session once with the reason; a
+second block in a row only warns. A block from `postToolUse` is sent to the model
+as feedback, since the call already ran.
 A hook can also print `{"additionalContext":"…"}` to add context (`userPromptSubmit` and `sessionStart`).
+
+A `postToolUse` hook can replace what the model sees of a call that completed,
+by printing `{"hookSpecificOutput":{"updatedToolOutput":"…"}}`. The text replaces
+the call's result content (the call itself already ran, and its raw output is
+still in the hook's input). A block from another hook of the same call is added
+after the replacement as feedback. When several hooks replace the output, the
+last one wins. A call that failed is not replaced.
+
+Limit: a `preToolUse` block refuses one tool call and the model is still called
+afterwards; there is no output field that stops the whole turn. A
+`userPromptSubmit` block already stops a turn before the model call.
 
 ```bash
 #!/bin/sh
@@ -125,7 +141,7 @@ command hook can block it, and a plain-text body is added as context for
 `userPromptSubmit` and `sessionStart`. There is no equivalent of exit code `2`:
 any other status, a redirect (redirects are not followed), a response larger
 than 64 KiB, a connection failure, or a timeout is a failed hook. A failed HTTP
-hook shows a warning and never blocks the action.
+hook shows a warning and does not block the action, unless it has `failClosed` set (`preToolUse` and `userPromptSubmit`).
 
 **Private and local addresses.** By default an HTTP hook is not sent to a
 loopback, private, link-local, carrier-grade NAT, multicast, or reserved
@@ -150,9 +166,8 @@ secret-masked, as for command hooks.
 Hooks defined by a repository (in its `yukioshi.json` or `.yukioshi/`) run only
 after you trust the repository with `yukioshi trust .`, and stop again if they
 change. This includes HTTP hooks: an untrusted repository cannot add one.
-Hooks in your global config always run. An agent can also carry its own
-`preToolUse`, `postToolUse` and `stop` hooks in its frontmatter (see
-[Subagents](features.md)); they run only in that agent's sessions, after the
-global ones, and are ignored for agents from an untrusted repository or a
-Claude plugin. See
+Hooks in your global config always run. An agent file may carry its own
+`preToolUse`, `postToolUse` and `stop` hooks in its frontmatter. They run only in
+that agent's sessions, after the global ones, and are ignored for agent files of
+an untrusted repository and for Claude agent files. See
 [Permissions and safety](permissions-and-safety.md#repository-trust).

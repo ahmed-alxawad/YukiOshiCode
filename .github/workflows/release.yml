@@ -15,19 +15,60 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
+  # The helper program of the Windows sandbox needs the Windows compiler; the build job packs it.
+  sandbox-helper:
+    runs-on: windows-latest
+    timeout-minutes: 30
     permissions:
-      contents: write
-    env:
-      TAG: ${{ inputs.tag || github.ref_name }}
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
+      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+
+      - name: Build for x64 and arm64
+        shell: bash
+        env:
+          # So that it starts on a PC without the Visual C++ runtime.
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          rustup target add x86_64-pc-windows-msvc aarch64-pc-windows-msvc
+          for pair in x64:x86_64-pc-windows-msvc arm64:aarch64-pc-windows-msvc; do
+            target=${pair#*:}
+            cargo build --locked --release --manifest-path crates/windows-sandbox/Cargo.toml --target "$target"
+            mkdir -p "sandbox-helper/${pair%:*}"
+            cp "crates/windows-sandbox/target/$target/release/yukioshi-sandbox-windows.exe" "sandbox-helper/${pair%:*}/"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sandbox-helper
+          path: sandbox-helper
+          if-no-files-found: error
+
+  # The agent backend and browser control for all six systems, each built on its own runner.
+  backend-binaries:
+    uses: ./.github/workflows/backend-binaries.yml
+    permissions:
+      contents: read
+    with:
+      ref: ${{ inputs.tag || github.ref }}
+
+  # Runs the dependencies' install scripts, so it gets no write permission and no token.
+  build:
+    needs: [sandbox-helper, backend-binaries]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -36,42 +77,105 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # Draft first so `releases/latest` never points at a release without binaries.
-      - name: Create draft release
+      - uses: actions/download-artifact@v4
+        with:
+          name: sandbox-helper
+          path: packages/cli/sandbox-helper
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: backend-*
+          path: packages/cli/agentd
+          merge-multiple: true
+
+      # The build embeds these files; a missing one must stop the release with a clear message.
+      - name: Check the agent backend files
+        shell: bash
+        working-directory: packages/cli
         run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; re-uploading binaries."
-            exit 0
+          missing=0
+          for key in linux-x64 linux-arm64 darwin-x64 darwin-arm64 windows-x64 windows-arm64; do
+            ext=""
+            [[ "$key" == windows-* ]] && ext=".exe"
+            for file in "agentd/yukioshi-agentd-$key$ext" "agentd/yukioshi-browser-$key$ext"; do
+              if [[ ! -f "$file" ]]; then echo "::error::missing release file: packages/cli/$file"; missing=1; fi
+            done
+            if [[ "$key" == windows-* ]]; then
+              for file in "agentd/yukioshi-sandbox-windows-$key.exe" "sandbox-helper/${key#windows-}/yukioshi-sandbox-windows.exe"; do
+                if [[ ! -f "$file" ]]; then echo "::error::missing release file: packages/cli/$file"; missing=1; fi
+              done
+            fi
+          done
+          if [[ "$missing" -ne 0 ]]; then
+            echo "::error::The release build stops: build the agent backend again (backend-binaries.yml) first."
+            exit 1
           fi
-          cat > notes.md <<EOF
-          ## Install
 
-          \`\`\`bash
-          curl -fsSL https://raw.githubusercontent.com/${GH_REPO}/main/install | bash
-          \`\`\`
-
-          Or download the archive for your platform below, extract it, and put \`yukioshi\` on your \`PATH\`.
-          Already installed? Run \`yukioshi upgrade\`.
-          EOF
-          gh release create "$TAG" --draft --title "YukiOshi Code $TAG" --notes-file notes.md
-
-      - name: Build and upload binaries
-        working-directory: packages/opencode
+      - name: Build binaries
+        working-directory: packages/cli
         env:
           YUKIOSHI_CHANNEL: latest
           YUKIOSHI_RELEASE: "1"
         run: |
           export YUKIOSHI_VERSION="${TAG#v}"
-          bun run script/build.ts --skip-embed-web-ui
+          bun run script/build.ts --skip-web-ui
 
-      - name: Generate and upload SHA256SUMS
-        working-directory: packages/opencode/dist
+      - name: Generate SHA256SUMS
+        working-directory: packages/cli/dist
+        run: sha256sum yukioshi-*.tar.gz yukioshi-*.zip yukioshi-code-search-*.pack.gz > SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          if-no-files-found: error
+          path: |
+            packages/cli/dist/yukioshi-*.tar.gz
+            packages/cli/dist/yukioshi-*.zip
+            packages/cli/dist/yukioshi-code-search-*.pack.gz
+            packages/cli/dist/SHA256SUMS
+
+  # Only this job holds a write token, and it runs no dependency code.
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+          path: dist
+
+      # Draft first so `releases/latest` never points at a release without binaries.
+      - name: Create draft release
         run: |
-          sha256sum yukioshi-*.tar.gz yukioshi-*.zip > SHA256SUMS
-          gh release upload "$TAG" SHA256SUMS --clobber
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; re-uploading binaries."
+          else
+            cat > notes.md <<EOF
+          ## Install
+
+          \`\`\`bash
+          curl -fsSL https://raw.githubusercontent.com/${GH_REPO}/${TAG}/install | bash
+          \`\`\`
+
+          Or download the archive for your platform below, extract it, and put \`yukioshi\` on your \`PATH\`.
+          Already installed? Run \`yukioshi upgrade\`.
+          EOF
+            gh release create "$TAG" --draft --title "YukiOshi Code $TAG" --notes-file notes.md
+          fi
+
+      - name: Upload binaries and SHA256SUMS
+        working-directory: dist
+        run: gh release upload "$TAG" ./* --clobber
 
   verify:
-    needs: build
+    needs: release
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     # Draft releases are visible only to tokens with write access, so reading the draft needs it.
@@ -111,12 +215,13 @@ jobs:
       BINARY: ${{ matrix.binary }}
     steps:
       - uses: actions/checkout@v4
-        if: matrix.os == 'macos-15' || matrix.os == 'windows-latest' || (matrix.os == 'ubuntu-latest' && !matrix.use_alpine)
+        if: "!matrix.use_alpine"
         with:
           ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
 
       - uses: oven-sh/setup-bun@v2
-        if: matrix.os == 'macos-15' || matrix.os == 'windows-latest' || (matrix.os == 'ubuntu-latest' && !matrix.use_alpine)
+        if: "!matrix.use_alpine"
         with:
           bun-version-file: package.json
 
@@ -152,26 +257,21 @@ jobs:
             exit 1
           fi
 
-          SKILLS=$("$BIN" debug skill --print-logs --log-level WARN 2>skills-stderr.txt || true)
-          # Here-strings, not pipes: `grep -q` stops at the first match, and under pipefail the
-          # writer's SIGPIPE (exit 141) would turn a found skill into a failure.
-          if ! grep -q '"name": "nightmare"' <<<"$SKILLS"; then
-            echo "Expected skill list to contain '\"name\": \"nightmare\"'"
-            echo "--- debug skill output (first 40 lines)"
-            head -40 <<<"$SKILLS" || true
-            echo "--- stderr"
-            head -40 skills-stderr.txt || true
-            echo "--- debug paths"
-            "$BIN" debug paths || true
-            exit 1
-          fi
+          "$BIN" --help > /dev/null
+          # Starts the sandbox helper on this processor; a Windows archive without it is broken.
+          if [ "$BINARY" = yukioshi.exe ]; then ./yukioshi-sandbox-windows.exe --release; fi
+          # Loads the whole program, which --version does not; the updater runs the same check.
+          "$BIN" debug config
 
-      - name: Run cross-platform smoke tests
+      - name: Check the backend starts
+        if: "!matrix.use_alpine"
+        shell: bash
+        run: bun packages/cli/script/backend-smoke.ts "./$BINARY" "${TAG#v}"
+
+      - name: Run a prompt against a fake model
         if: matrix.os == 'macos-15' || matrix.os == 'windows-latest' || (matrix.os == 'ubuntu-latest' && !matrix.use_alpine)
         shell: bash
-        run: |
-          BIN="./$BINARY"
-          bun packages/opencode/script/smoke.ts "$BIN"
+        run: bun packages/cli/script/smoke.ts "./$BINARY"
 
       - name: Verify in Alpine container
         if: matrix.use_alpine
@@ -188,11 +288,7 @@ jobs:
               echo "Version mismatch: got \"${ACTUAL_VERSION}\", expected \"${EXPECTED_VERSION}\""
               exit 1
             fi
-            SKILLS=$("${BIN}" debug skill)
-            if ! echo "${SKILLS}" | grep -q "\"name\": \"nightmare\""; then
-              echo "Expected skill list to contain \"name\": \"nightmare\""
-              exit 1
-            fi
+            "${BIN}" debug config
           '
 
   publish:

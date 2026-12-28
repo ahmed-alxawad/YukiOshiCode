@@ -1,0 +1,17 @@
+import { Permission } from "@yukioshi/core/permission"
+import { Effect, Layer } from "effect"
+
+export const permissionLayer = (overrides: Partial<Permission.Interface> = {}) =>
+  Layer.mock(Permission.Service, {
+    close: Effect.void,
+    nested: () => Effect.void,
+    outside: () => Effect.succeed(undefined),
+    ...overrides,
+  })
+
+export const permissionService = (overrides: Partial<Permission.Interface> = {}) =>
+  Effect.runSync(
+    Effect.gen(function* () {
+      return yield* Permission.Service
+    }).pipe(Effect.provide(permissionLayer(overrides))),
+  )

@@ -1,0 +1,404 @@
+name: Windows Targeted Tests
+
+# The test files behind the open Windows rows of the 2.6.7 release, run in six jobs at the same time. Started by
+# hand, or by a push to a backend-test/windows-267 branch. It holds no secrets and only reads the repository.
+# Each job's summary lists its failing tests; the full logs are in the artifacts of the job.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "backend-test/windows-267*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-targeted-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vcs-snapshot:
+    name: Vcs and Snapshot
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Configure Git identity
+        run: |
+          git config --global user.email ci@example.invalid
+          git config --global user.name CI
+
+      - name: Print git setup and start the git traces
+        run: |
+          mkdir -p "$RUNNER_TEMP/git-trace"
+          echo "GIT_TRACE2_EVENT=$RUNNER_TEMP/git-trace/trace2-vcs-snapshot.jsonl" >> "$GITHUB_ENV"
+          echo "GIT_TRACE_PERFORMANCE=$RUNNER_TEMP/git-trace/performance-vcs-snapshot.txt" >> "$GITHUB_ENV"
+          git --version
+          for key in credential.helper core.fsmonitor core.autocrlf; do
+            echo "$key (global): $(git config --global --get-all "$key" | tr '\n' ' ')"
+          done
+
+      - name: Install the pinned pnpm
+        run: npm install --global pnpm@10.34.10
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run the Vcs, Snapshot and worktree tests
+        id: test
+        shell: pwsh
+        env:
+          PACKAGES: core
+          FILES: test/vcs.test.ts test/snapshot.test.ts test/worktree.test.ts
+          TEST_LOG: test-output-vcs-snapshot.log
+        run: bun .github/scripts/run-suites.ts
+
+      - name: Summarize the git traces (failure)
+        if: failure()
+        run: bun .github/scripts/windows-targeted-report.ts "$RUNNER_TEMP/git-trace" --summary
+
+      - name: Remove secrets from the traces
+        id: scrub
+        if: always()
+        run: bun .github/scripts/windows-targeted-report.ts "$RUNNER_TEMP/git-trace"
+
+      - uses: actions/upload-artifact@v4
+        # Not uploaded when the scrub failed: the traces may still hold secrets.
+        if: always() && steps.scrub.outcome == 'success'
+        with:
+          name: windows-targeted-vcs-snapshot
+          path: |
+            test-output-*.log
+            ${{ runner.temp }}/git-trace/
+          retention-days: 3
+          if-no-files-found: ignore
+
+  checkpoint-sandbox:
+    name: Checkpoints and sandbox
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Configure Git identity
+        run: |
+          git config --global user.email ci@example.invalid
+          git config --global user.name CI
+
+      - name: Print git setup and start the git traces
+        run: |
+          mkdir -p "$RUNNER_TEMP/git-trace"
+          echo "GIT_TRACE2_EVENT=$RUNNER_TEMP/git-trace/trace2-checkpoint-sandbox.jsonl" >> "$GITHUB_ENV"
+          echo "GIT_TRACE_PERFORMANCE=$RUNNER_TEMP/git-trace/performance-checkpoint-sandbox.txt" >> "$GITHUB_ENV"
+          git --version
+          for key in credential.helper core.fsmonitor core.autocrlf; do
+            echo "$key (global): $(git config --global --get-all "$key" | tr '\n' ' ')"
+          done
+
+      - name: Install the pinned pnpm
+        run: npm install --global pnpm@10.34.10
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build the Windows sandbox helper
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          cargo build --locked --release --manifest-path crates/windows-sandbox/Cargo.toml
+          echo "YUKIOSHI_SANDBOX_WINDOWS_PATH=$(cygpath -w "$GITHUB_WORKSPACE/crates/windows-sandbox/target/release/yukioshi-sandbox-windows.exe")" >> "$GITHUB_ENV"
+
+      - name: Run the checkpoint tests
+        id: checkpoints
+        shell: pwsh
+        env:
+          PACKAGES: core
+          FILES: test/checkpoint
+          TEST_LOG: test-output-checkpoints.log
+        run: bun .github/scripts/run-suites.ts
+
+      - name: Run the sandbox tests
+        id: sandbox
+        if: always()
+        shell: pwsh
+        env:
+          PACKAGES: sandbox
+          # Git links and places, the server login, hidden names and the host environment of the sandbox.
+          FILES: test/backend.test.ts test/filesystem.test.ts test/windows.test.ts test/windows-real.test.ts test/git-places.test.ts test/git-links.test.ts test/git-link-replace.test.ts test/git-config-missing.test.ts test/server-login.test.ts test/macos-names.test.ts test/host-env.test.ts test/descriptors.test.ts
+          TEST_LOG: test-output-sandbox.log
+        run: bun .github/scripts/run-suites.ts
+
+      - name: Summarize the git traces (failure)
+        if: failure()
+        run: bun .github/scripts/windows-targeted-report.ts "$RUNNER_TEMP/git-trace" --summary
+
+      - name: Remove secrets from the traces
+        id: scrub
+        if: always()
+        run: bun .github/scripts/windows-targeted-report.ts "$RUNNER_TEMP/git-trace"
+
+      - uses: actions/upload-artifact@v4
+        # Not uploaded when the scrub failed: the traces may still hold secrets.
+        if: always() && steps.scrub.outcome == 'success'
+        with:
+          name: windows-targeted-checkpoint-sandbox
+          path: |
+            test-output-*.log
+            ${{ runner.temp }}/git-trace/
+          retention-days: 3
+          if-no-files-found: ignore
+
+  shell-pty-environment:
+    name: Shell, terminal, environment and redaction
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Configure Git identity
+        run: |
+          git config --global user.email ci@example.invalid
+          git config --global user.name CI
+
+      - name: Print git setup
+        run: |
+          git --version
+          for key in credential.helper core.fsmonitor core.autocrlf; do
+            echo "$key (global): $(git config --global --get-all "$key" | tr '\n' ' ')"
+          done
+
+      - name: Install the pinned pnpm
+        run: npm install --global pnpm@10.34.10
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # The shell tool tests run commands with the sandbox required.
+      - name: Build the Windows sandbox helper
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          cargo build --locked --release --manifest-path crates/windows-sandbox/Cargo.toml
+          echo "YUKIOSHI_SANDBOX_WINDOWS_PATH=$(cygpath -w "$GITHUB_WORKSPACE/crates/windows-sandbox/target/release/yukioshi-sandbox-windows.exe")" >> "$GITHUB_ENV"
+
+      - name: Run the shell, terminal, environment and redaction tests
+        id: test
+        shell: pwsh
+        env:
+          PACKAGES: core
+          FILES: test/hooks/hooks.test.ts test/tool-shell.test.ts test/shell-mask.test.ts test/shell-sandbox.test.ts test/automation-shell.test.ts test/project-program-trust.test.ts test/pty-environment.test.ts test/child-environment-coverage.test.ts test/git-internal.test.ts test/git-stale-lock.test.ts test/redact-stream.test.ts test/redact-key-lines.test.ts test/redact-glued-headers.test.ts
+          TEST_LOG: test-output-shell-pty-environment.log
+        run: bun .github/scripts/run-suites.ts
+
+      - name: Run the child environment test
+        id: child-env
+        if: always()
+        working-directory: packages/util
+        run: bun run test src/child-env.test.ts src/win-private.test.ts test/atomic-replace.test.ts
+
+      - name: Summarize the git traces (failure)
+        if: failure()
+        run: bun .github/scripts/windows-targeted-report.ts "$RUNNER_TEMP/git-trace" --summary
+
+      - name: Remove secrets from the traces
+        id: scrub
+        if: always()
+        run: bun .github/scripts/windows-targeted-report.ts "$RUNNER_TEMP/git-trace"
+
+      - uses: actions/upload-artifact@v4
+        # Not uploaded when the scrub failed: the traces may still hold secrets.
+        if: always() && steps.scrub.outcome == 'success'
+        with:
+          name: windows-targeted-shell-pty-environment
+          path: |
+            test-output-*.log
+            ${{ runner.temp }}/git-trace/
+          retention-days: 3
+          if-no-files-found: ignore
+
+  cli:
+    name: CLI security, hooks, service, first start, installer and retained image
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Configure Git identity
+        run: |
+          git config --global user.email ci@example.invalid
+          git config --global user.name CI
+
+      - name: Print git setup
+        run: |
+          git --version
+          for key in credential.helper core.fsmonitor core.autocrlf; do
+            echo "$key (global): $(git config --global --get-all "$key" | tr '\n' ' ')"
+          done
+
+      - name: Install the pinned pnpm
+        run: npm install --global pnpm@10.34.10
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install the pinned ripgrep
+        run: bun .github/scripts/install-ripgrep.ts
+
+      - name: Run the CLI tests
+        id: test
+        shell: pwsh
+        env:
+          PACKAGES: cli
+          # Security, hooks, installer, the instruction notice, plugin review, the redacted webhook headers, and the
+          # service with its first start, updater and uninstall.
+          FILES: test/e2e/security/hard-blocks.e2e.test.ts test/e2e/security/untrusted-project.e2e.test.ts test/e2e/security/secrets.e2e.test.ts test/e2e/security/mcp.e2e.test.ts test/e2e/permission-mode.e2e.test.ts test/e2e/headless.e2e.test.ts test/e2e/hooks.e2e.test.ts test/install-script.test.ts test/retained-image.test.ts test/mcp-config-path.test.ts test/doctor.test.ts test/webhook-headers-redact.test.ts test/run/instruction-notice.test.ts src/commands/handlers/plugin/review.test.ts test/service.test.ts test/service-config.test.ts test/service-lifecycle.test.ts test/updater-install.test.ts test/uninstall-path.test.ts test/schedule/job-mode.test.ts test/schedule/remove-windows.test.ts
+          TEST_LOG: test-output-cli.log
+        run: bun .github/scripts/run-suites.ts
+
+      - name: Run the service client tests
+        id: client
+        if: always()
+        shell: pwsh
+        env:
+          PACKAGES: client
+          FILES: test/service.test.ts test/promise-service.test.ts test/service-decision.test.ts test/service-contender-pool.test.ts test/service-fallback.test.ts test/service-reconnect.test.ts
+          TEST_LOG: test-output-client.log
+        run: bun .github/scripts/run-suites.ts
+
+      - name: Summarize the git traces (failure)
+        if: failure()
+        run: bun .github/scripts/windows-targeted-report.ts "$RUNNER_TEMP/git-trace" --summary
+
+      - name: Remove secrets from the traces
+        id: scrub
+        if: always()
+        run: bun .github/scripts/windows-targeted-report.ts "$RUNNER_TEMP/git-trace"
+
+      - uses: actions/upload-artifact@v4
+        # Not uploaded when the scrub failed: the traces may still hold secrets.
+        if: always() && steps.scrub.outcome == 'success'
+        with:
+          name: windows-targeted-cli
+          path: |
+            test-output-*.log
+            ${{ runner.temp }}/git-trace/
+          retention-days: 3
+          if-no-files-found: ignore
+
+  fixes-recurring-plugins-instructions-edits:
+    name: Recurring jobs, plugin updates, instruction trust, edits and private config
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Configure Git identity
+        run: |
+          git config --global user.email ci@example.invalid
+          git config --global user.name CI
+
+      - name: Print git setup
+        run: |
+          git --version
+          for key in credential.helper core.fsmonitor core.autocrlf; do
+            echo "$key (global): $(git config --global --get-all "$key" | tr '\n' ' ')"
+          done
+
+      - name: Install the pinned pnpm
+        run: npm install --global pnpm@10.34.10
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install the pinned ripgrep
+        run: bun .github/scripts/install-ripgrep.ts
+
+      - name: Run the fix tests
+        id: test
+        shell: pwsh
+        env:
+          PACKAGES: core
+          FILES: test/automation.test.ts test/automation-event.test.ts test/tool-automation.test.ts test/schedule/jobs-lifecycle.test.ts test/schedule/windows-task.test.ts test/schedule/windows-delete.test.ts test/plugin/update-autoupdate.test.ts test/plugin/supervisor.test.ts test/instruction-discovery.test.ts test/instruction-symlink.test.ts test/session-instructions.test.ts test/formatter-builtins-trust.test.ts test/tool-edit.test.ts test/tool-write.test.ts test/tool-patch.test.ts test/file-write.test.ts test/file-mutation.test.ts test/config/upgrade-settings.test.ts test/config/mcp-switch.test.ts test/config/normalization.test.ts test/ripgrep.test.ts
+          TEST_LOG: test-output-fixes.log
+        run: bun .github/scripts/run-suites.ts
+
+      - name: Upload the test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-targeted-fixes
+          path: test-output-*.log
+          retention-days: 3
+          if-no-files-found: ignore
+
+  path-programs:
+    name: PATH programs are not taken from the current folder
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # Plants git.exe and taskkill.exe stand-ins in the current folder and proves the PATH programs run instead.
+      - name: Run the PATH program test
+        # From the package: the bunfig at the root refuses test runs.
+        working-directory: packages/util
+        run: bun run test src/path-program.windows.test.ts

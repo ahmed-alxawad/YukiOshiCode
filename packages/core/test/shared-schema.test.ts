@@ -1,18 +1,15 @@
 import { expect, test } from "bun:test"
 import { Schema } from "effect"
-import { AgentV2 } from "@yukioshi/core/agent"
-import { ModelV2 } from "@yukioshi/core/model"
-import { SessionV2 } from "@yukioshi/core/session"
-import { Agent } from "@yukioshi/schema/agent"
+import { Agent } from "@yukioshi/core/agent"
+import { Session } from "@yukioshi/core/session"
+import { SessionStore } from "@yukioshi/core/session/store"
 import { Location } from "@yukioshi/schema/location"
 import { Model } from "@yukioshi/schema/model"
-import { AgentAttachment, FileAttachment, Prompt, Source } from "@yukioshi/schema/prompt"
 import { Provider } from "@yukioshi/schema/provider"
 import { Project } from "@yukioshi/schema/project"
-import { ProjectDirectories } from "@yukioshi/schema/project-directories"
-import { PermissionV1 } from "@yukioshi/schema/permission-v1"
-import { Session } from "@yukioshi/schema/session"
-import { SessionInput } from "@yukioshi/schema/session-input"
+import { Worktree } from "@yukioshi/schema/worktree"
+import { Prompt } from "@yukioshi/schema/prompt"
+import { SessionInbox } from "@yukioshi/schema/session-inbox"
 import { SessionMessage } from "@yukioshi/schema/session-message"
 import { Workspace } from "@yukioshi/schema/workspace"
 import { Command } from "@yukioshi/schema/command"
@@ -22,16 +19,14 @@ import { FileSystem } from "@yukioshi/schema/filesystem"
 import { Integration } from "@yukioshi/schema/integration"
 import { LLM } from "@yukioshi/schema/llm"
 import { Permission } from "@yukioshi/schema/permission"
-import { Plugin } from "@yukioshi/schema/plugin"
 import { Pty } from "@yukioshi/schema/pty"
 import { Reference } from "@yukioshi/schema/reference"
-import { SessionTodo } from "@yukioshi/schema/session-todo"
 import { Skill } from "@yukioshi/schema/skill"
-import { AbsolutePath, DateTimeUtcFromMillis, optional, statics } from "@yukioshi/schema/schema"
-import { ProviderV2 } from "@yukioshi/core/provider"
-import { PluginV2 } from "@yukioshi/core/plugin"
+import { AbsolutePath, optional, statics } from "@yukioshi/schema/schema"
 
 test("Core reuses the canonical shared schemas", async () => {
+  const schemaAgent = await import("@yukioshi/schema/agent")
+  const schemaSession = await import("@yukioshi/schema/session")
   const [
     coreCommand,
     coreConnection,
@@ -39,19 +34,17 @@ test("Core reuses the canonical shared schemas", async () => {
     coreFileSystem,
     coreIntegration,
     coreLocation,
-    coreLLM,
+    coreAI,
+    coreModel,
     corePermission,
-    corePermissionV1,
-    coreProjectCopy,
+    coreWorktree,
     corePty,
     coreProject,
+    coreProvider,
     coreReference,
-    coreSessionInput,
+    coreSessionInbox,
     coreSessionMessage,
-    coreSessionTodo,
-    corePrompt,
     coreSkill,
-    coreV2Schema,
     coreSchema,
     coreWorkspace,
   ] = await Promise.all([
@@ -61,27 +54,26 @@ test("Core reuses the canonical shared schemas", async () => {
     import("@yukioshi/core/filesystem"),
     import("@yukioshi/core/integration"),
     import("@yukioshi/core/location"),
-    import("@yukioshi/llm"),
+    import("@yukioshi/ai/effect"),
+    import("@yukioshi/core/model"),
     import("@yukioshi/core/permission"),
-    import("@yukioshi/core/v1/permission"),
-    import("@yukioshi/core/project/copy"),
+    import("@yukioshi/core/worktree"),
     import("@yukioshi/core/pty"),
     import("@yukioshi/core/project/schema"),
+    import("@yukioshi/core/provider"),
     import("@yukioshi/core/reference"),
-    import("@yukioshi/core/session/input"),
+    import("@yukioshi/core/session/inbox"),
     import("@yukioshi/core/session/message"),
-    import("@yukioshi/core/session/todo"),
-    import("@yukioshi/core/session/prompt"),
     import("@yukioshi/core/skill"),
-    import("@yukioshi/core/v2-schema"),
     import("@yukioshi/core/schema"),
     import("@yukioshi/core/workspace"),
   ])
 
   const schemas = [
-    [AgentV2.ID, Agent.ID],
-    [AgentV2.Color, Agent.Color],
-    [AgentV2.Info, Agent.Info],
+    [Agent.ID, schemaAgent.Agent.ID],
+    [Agent.Name, schemaAgent.Agent.Name],
+    [Agent.Color, schemaAgent.Agent.Color],
+    [Agent.Info, schemaAgent.Agent.Info],
     [coreCommand.Info, Command.Info],
     [coreConnection.CredentialInfo, Connection.CredentialInfo],
     [coreConnection.EnvInfo, Connection.EnvInfo],
@@ -95,62 +87,59 @@ test("Core reuses the canonical shared schemas", async () => {
     [coreFileSystem.Match, FileSystem.Match],
     [coreIntegration.ID, Integration.ID],
     [coreIntegration.MethodID, Integration.MethodID],
-    [coreIntegration.When, Integration.When],
-    [coreIntegration.TextPrompt, Integration.TextPrompt],
-    [coreIntegration.SelectPrompt, Integration.SelectPrompt],
-    [coreIntegration.Prompt, Integration.Prompt],
     [coreIntegration.OAuthMethod, Integration.OAuthMethod],
     [coreIntegration.KeyMethod, Integration.KeyMethod],
     [coreIntegration.EnvMethod, Integration.EnvMethod],
     [coreIntegration.Method, Integration.Method],
-    [coreIntegration.Inputs, Integration.Inputs],
     [coreIntegration.Ref, Integration.Ref],
     [coreLocation.Ref, Location.Ref],
-    [coreLLM.ProviderMetadata, LLM.ProviderMetadata],
-    [coreLLM.ToolTextContent, LLM.ToolTextContent],
-    [coreLLM.ToolFileContent, LLM.ToolFileContent],
-    [coreLLM.ToolContent, LLM.ToolContent],
-    [ModelV2.ID, Model.ID],
-    [ModelV2.VariantID, Model.VariantID],
-    [ModelV2.Ref, Model.Ref],
-    [ModelV2.Family, Model.Family],
-    [ModelV2.Capabilities, Model.Capabilities],
-    [ModelV2.Cost, Model.Cost],
-    [ModelV2.Api, Model.Api],
-    [ModelV2.Info, Model.Info],
-    [ProviderV2.ID, Provider.ID],
-    [ProviderV2.AISDK, Provider.AISDK],
-    [ProviderV2.Native, Provider.Native],
-    [ProviderV2.Api, Provider.Api],
-    [ProviderV2.Request, Provider.Request],
-    [ProviderV2.Info, Provider.Info],
+    [coreAI.FinishReason, LLM.FinishReason],
+    [coreModel.ID, Model.ID],
+    [coreModel.VariantID, Model.VariantID],
+    [coreModel.Ref, Model.Ref],
+    [coreModel.Family, Model.Family],
+    [coreModel.Capabilities, Model.Capabilities],
+    [coreModel.Cost, Model.Cost],
+    [coreModel.Info, Model.Info],
+    [coreProvider.ID, Provider.ID],
+    [coreProvider.Request, Provider.Request],
+    [coreProvider.Compaction, Provider.Compaction],
+    [coreProvider.Transport, Provider.Transport],
+    [coreProvider.Settings, Provider.Settings],
+    [coreProvider.Info, Provider.Info],
     [corePermission.Effect, Permission.Effect],
     [corePermission.Rule, Permission.Rule],
     [corePermission.Ruleset, Permission.Ruleset],
-    [corePermissionV1.Event, PermissionV1.Event],
-    [coreProjectCopy.Event, ProjectDirectories.Event],
-    [PluginV2.ID, Plugin.ID],
-    [PluginV2.Event, Plugin.Event],
+    [coreWorktree.CreateInput, Worktree.CreateInput],
+    [coreWorktree.RemoveInput, Worktree.RemoveInput],
+    [coreWorktree.Info, Worktree.Info],
+    [coreWorktree.List, Worktree.List],
+    [coreWorktree.Event, Worktree.Event],
     [corePty.Info, Pty.Info],
     [corePty.Event, Pty.Event],
     [coreProject.ID, Project.ID],
+    [coreProject.Current, Project.Current],
     [coreReference.LocalSource, Reference.LocalSource],
     [coreReference.GitSource, Reference.GitSource],
     [coreReference.Source, Reference.Source],
-    [SessionV2.ID, Session.ID],
-    [SessionV2.Info, Session.Info],
-    [SessionV2.ListAnchor, Session.ListAnchor],
-    [coreSessionInput.Delivery, SessionInput.Delivery],
-    [coreSessionInput.Admitted, SessionInput.Admitted],
+    [Session.ID, schemaSession.Session.ID],
+    [Session.Info, schemaSession.Session.Info],
+    [Session.ListAnchor, schemaSession.Session.ListAnchor],
+    [Session.ListInput, SessionStore.ListInput],
+    [coreSessionInbox.Delivery, SessionInbox.Delivery],
+    [coreSessionInbox.Item, SessionInbox.Item],
+    [coreSessionInbox.User, SessionInbox.User],
+    [coreSessionInbox.Synthetic, SessionInbox.Synthetic],
     [coreSessionMessage.ID, SessionMessage.ID],
-    [coreSessionMessage.UnknownError, SessionMessage.UnknownError],
-    [coreSessionMessage.AgentSwitched, SessionMessage.AgentSwitched],
-    [coreSessionMessage.ModelSwitched, SessionMessage.ModelSwitched],
+    [coreSessionMessage.AssistantRetry, SessionMessage.AssistantRetry],
+    [coreSessionMessage.AgentSelected, SessionMessage.AgentSelected],
+    [coreSessionMessage.ModelSelected, SessionMessage.ModelSelected],
+    [coreSessionMessage.LocationSwitched, SessionMessage.LocationSwitched],
     [coreSessionMessage.User, SessionMessage.User],
     [coreSessionMessage.Synthetic, SessionMessage.Synthetic],
     [coreSessionMessage.System, SessionMessage.System],
     [coreSessionMessage.Shell, SessionMessage.Shell],
-    [coreSessionMessage.ToolStatePending, SessionMessage.ToolStatePending],
+    [coreSessionMessage.ToolStateStreaming, SessionMessage.ToolStateStreaming],
     [coreSessionMessage.ToolStateRunning, SessionMessage.ToolStateRunning],
     [coreSessionMessage.ToolStateCompleted, SessionMessage.ToolStateCompleted],
     [coreSessionMessage.ToolStateError, SessionMessage.ToolStateError],
@@ -161,30 +150,22 @@ test("Core reuses the canonical shared schemas", async () => {
     [coreSessionMessage.AssistantContent, SessionMessage.AssistantContent],
     [coreSessionMessage.Assistant, SessionMessage.Assistant],
     [coreSessionMessage.Compaction, SessionMessage.Compaction],
-    [coreSessionMessage.Message, SessionMessage.Message],
-    [coreSessionTodo.Info, SessionTodo.Info],
-    [coreSessionTodo.Event, SessionTodo.Event],
-    [corePrompt.Source, Source],
-    [corePrompt.FileAttachment, FileAttachment],
-    [corePrompt.AgentAttachment, AgentAttachment],
-    [corePrompt.Prompt, Prompt],
+    [coreSessionMessage.Info, SessionMessage.Info],
     [coreSkill.DirectorySource, Skill.DirectorySource],
     [coreSkill.UrlSource, Skill.UrlSource],
     [coreSkill.EmbeddedSource, Skill.EmbeddedSource],
     [coreSkill.Source, Skill.Source],
     [coreSkill.Info, Skill.Info],
-    [coreV2Schema.DateTimeUtcFromMillis, DateTimeUtcFromMillis],
     [coreSchema.optional, optional],
     [coreSchema.statics, statics],
     [coreWorkspace.ID, Workspace.ID],
   ]
   for (const [core, shared] of schemas) expect(core).toBe(shared)
 
-  expect(Agent.Info.empty(Agent.ID.make("test"))).toEqual(AgentV2.Info.empty(AgentV2.ID.make("test")))
-  expect(Model.Info.empty(Provider.ID.make("test"), Model.ID.make("model"))).toEqual(
-    ModelV2.Info.empty(ProviderV2.ID.make("test"), ModelV2.ID.make("model")),
+  expect(coreModel.Info.default(coreProvider.ID.make("test"), coreModel.ID.make("model"))).toEqual(
+    Model.Info.default(Provider.ID.make("test"), Model.ID.make("model")),
   )
-  expect(Provider.Info.empty(Provider.ID.make("test"))).toEqual(ProviderV2.Info.empty(ProviderV2.ID.make("test")))
+  expect(coreProvider.Info.empty(coreProvider.ID.make("test"))).toEqual(Provider.Info.empty(Provider.ID.make("test")))
   expect(Skill.Source.key(Skill.DirectorySource.make({ type: "directory", path: AbsolutePath.make("/tmp") }))).toBe(
     "directory:/tmp",
   )
@@ -193,7 +174,7 @@ test("Core reuses the canonical shared schemas", async () => {
 test("shared record schemas construct and decode plain objects", () => {
   const made = Prompt.make({ text: "hello" })
   const decoded = Schema.decodeUnknownSync(Prompt)({ text: "hello" })
-  const content = Schema.decodeUnknownSync(SessionMessage.AssistantText)({ type: "text", id: "part_1", text: "hi" })
+  const content = Schema.decodeUnknownSync(SessionMessage.AssistantText)({ type: "text", text: "hi" })
 
   expect(Object.getPrototypeOf(made)).toBe(Object.prototype)
   expect(Object.getPrototypeOf(decoded)).toBe(Object.prototype)

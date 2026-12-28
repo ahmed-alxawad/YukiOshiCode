@@ -1,0 +1,820 @@
+[
+  {
+    "id": "codex-start-exec",
+    "agent": "codex",
+    "task": "start",
+    "purpose": "Run one task headless with codex exec and wait for the end",
+    "command": "codex exec \"<task>\"",
+    "explain": "Runs in the read-only sandbox by default. Add -s workspace-write to let it edit files. Add -C <dir> to choose the folder.",
+    "linux": "Sandbox is bubblewrap or seccomp. Checked on Linux.",
+    "macos": "Sandbox is Seatbelt through sandbox-exec. Not run on macOS.",
+    "windows": "Sandbox is set in config under [windows]. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s2, s5",
+    "confirmed": true,
+    "keywords": [
+      "headless",
+      "exec",
+      "run",
+      "task",
+      "script",
+      "one-shot",
+      "print"
+    ],
+    "trap": "The default sandbox is read-only, so a task that must edit files does nothing until -s workspace-write is given.",
+    "asks": [
+      "run codex once and wait for the result",
+      "codex task without a window",
+      "run one task with codex and exit",
+      "start codex headless",
+      "codex exec command"
+    ]
+  },
+  {
+    "id": "codex-exec-json",
+    "agent": "codex",
+    "task": "output",
+    "purpose": "Print every event as one JSON line",
+    "command": "codex exec --json \"<task>\"",
+    "explain": "Event types: thread.started, turn.started, item.completed, turn.completed, turn.failed, error. Read turn.completed.usage for tokens.",
+    "linux": "Same. Checked on Linux from source.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s2.1 (source)",
+    "confirmed": true,
+    "keywords": [
+      "json",
+      "jsonl",
+      "events",
+      "stream",
+      "output",
+      "lines"
+    ],
+    "trap": "exec uses dotted names (turn.completed). The app server uses slashes (turn/completed).",
+    "asks": [
+      "get json events from codex",
+      "codex output as json lines",
+      "machine readable codex events",
+      "stream codex progress as json",
+      "print codex events one per line"
+    ]
+  },
+  {
+    "id": "codex-exec-last-message",
+    "agent": "codex",
+    "task": "output",
+    "purpose": "Save only the final answer into a file",
+    "command": "codex exec -o <file> \"<task>\"",
+    "explain": "Without --json, normal output is human text. -o writes just the last agent message. --output-schema <file> makes it match a JSON Schema.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s2, s11",
+    "confirmed": true,
+    "keywords": [
+      "answer",
+      "final",
+      "result",
+      "file",
+      "last",
+      "output"
+    ],
+    "asks": [
+      "save the final codex answer to a file",
+      "write only the last codex message to a file",
+      "codex answer into a text file",
+      "keep only the last codex reply in a file"
+    ]
+  },
+  {
+    "id": "codex-sandbox-modes",
+    "agent": "codex",
+    "task": "sandbox",
+    "purpose": "Choose what a task may touch: read-only, workspace-write or full access",
+    "command": "codex exec -s workspace-write \"<task>\"",
+    "explain": "read-only: reads only. workspace-write: edits in the folder and its added dirs. danger-full-access: no limit, do not use on a normal machine.",
+    "linux": "Uses bubblewrap. Checked on Linux.",
+    "macos": "Uses Seatbelt. Not run on macOS.",
+    "windows": "Uses a Windows sandbox mode set in config. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s2, s5, s10",
+    "confirmed": true,
+    "keywords": [
+      "sandbox",
+      "readonly",
+      "write",
+      "workspace",
+      "safe",
+      "edit",
+      "edits",
+      "files",
+      "folder",
+      "change"
+    ],
+    "trap": "--full-auto is not supported. Use -s workspace-write instead.",
+    "asks": [
+      "let codex edit files in my folder",
+      "codex read only or write mode",
+      "change the codex sandbox",
+      "let codex change files but not outside",
+      "codex full access"
+    ]
+  },
+  {
+    "id": "codex-sandbox-run",
+    "agent": "codex",
+    "task": "sandbox",
+    "purpose": "Run one command inside Codex's own sandbox to test it",
+    "command": "codex sandbox <command...>",
+    "explain": "Runs the given command under the sandbox that exec uses (help: Linux sandbox). Takes -P/--permission-profile, not -s. Useful to check what a task would be allowed to touch.",
+    "linux": "Linux sandbox. Checked on Linux.",
+    "macos": "Seatbelt. Not run on macOS.",
+    "windows": "Windows sandbox. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s4",
+    "confirmed": true,
+    "keywords": [
+      "sandbox",
+      "test",
+      "run",
+      "isolated",
+      "check"
+    ],
+    "asks": [
+      "run a command inside the codex sandbox",
+      "test a command in the codex sandbox",
+      "codex sandbox shell command",
+      "codex command with no approval prompts in the sandbox"
+    ]
+  },
+  {
+    "id": "codex-resume",
+    "agent": "codex",
+    "task": "continue",
+    "purpose": "Continue the last exec session, or one by id",
+    "command": "codex exec resume --last \"<prompt>\"",
+    "explain": "Use <SESSION_ID> instead of --last for a given session. Resume keeps the old cwd and sandbox unless you pass -C or -s before resume.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s2.3",
+    "confirmed": true,
+    "keywords": [
+      "resume",
+      "continue",
+      "last",
+      "session",
+      "follow-up"
+    ],
+    "trap": "Put -s and -C before resume: codex exec -s workspace-write resume --last \"...\".",
+    "asks": [
+      "resume the last codex session",
+      "continue codex where I left off",
+      "codex continue with a new prompt",
+      "open an old codex session again",
+      "keep working with codex"
+    ]
+  },
+  {
+    "id": "codex-fork",
+    "agent": "codex",
+    "task": "continue",
+    "purpose": "Start a new session from an old one",
+    "command": "codex exec fork <SESSION_ID> \"<prompt>\"",
+    "explain": "The old session is not changed. The new one gets its own id.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s2.3",
+    "confirmed": true,
+    "keywords": [
+      "fork",
+      "branch",
+      "copy",
+      "new",
+      "session"
+    ],
+    "asks": [
+      "branch a codex session",
+      "start a new codex session from an old one",
+      "copy a codex conversation",
+      "fork codex from a session id"
+    ]
+  },
+  {
+    "id": "codex-queue-message",
+    "agent": "codex",
+    "task": "continue",
+    "purpose": "Queue a message for a session that already exists",
+    "command": "codex queue --thread <name> --message \"<text>\" --resume",
+    "explain": "--resume tries to resume the session after the message is queued.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s3",
+    "confirmed": true,
+    "keywords": [
+      "queue",
+      "message",
+      "send",
+      "steer",
+      "follow"
+    ],
+    "asks": [
+      "queue a message for codex",
+      "send codex a message later",
+      "add a message to a codex thread",
+      "codex message to an existing session"
+    ]
+  },
+  {
+    "id": "codex-stop",
+    "agent": "codex",
+    "task": "stop",
+    "purpose": "Stop a running turn or background command",
+    "command": "Ctrl+C",
+    "explain": "In the terminal UI, Esc interrupts the turn and /stop stops background terminals. A program driving app-server sends turn/interrupt.",
+    "linux": "Checked from source.",
+    "macos": "Same keys. Not run on macOS.",
+    "windows": "Same keys. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s7.4, s9 (source)",
+    "confirmed": false,
+    "keywords": [
+      "stop",
+      "interrupt",
+      "kill",
+      "cancel",
+      "end",
+      "halt"
+    ],
+    "trap": "An exec run that is interrupted exits with code 1.",
+    "asks": [
+      "stop codex",
+      "stop a running codex task",
+      "kill a codex command",
+      "cancel what codex is doing",
+      "interrupt codex"
+    ]
+  },
+  {
+    "id": "codex-app-server",
+    "agent": "codex",
+    "task": "",
+    "purpose": "Drive Codex from a program with JSON-RPC over stdin and stdout",
+    "command": "codex app-server --listen stdio://",
+    "explain": "Send initialize, then the initialized notification, then thread/start and turn/start. Get the exact params from codex app-server generate-json-schema.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s6 (local and schema)",
+    "confirmed": true,
+    "keywords": [
+      "rpc",
+      "json",
+      "program",
+      "control",
+      "server",
+      "api",
+      "turn"
+    ],
+    "asks": [
+      "drive codex from my program",
+      "run codex as a server for my app",
+      "codex json rpc over stdin",
+      "control codex from code"
+    ]
+  },
+  {
+    "id": "codex-mcp-server-missing",
+    "agent": "codex",
+    "task": "mcp",
+    "purpose": "Codex cannot be an MCP tool server with codex mcp-server",
+    "command": "codex app-server --listen stdio://",
+    "explain": "codex mcp-server is not a command in 0.180.0; the root help is printed instead. Use app-server to drive Codex.",
+    "linux": "Confirmed in the binary and source.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s4, s8, s11",
+    "confirmed": true,
+    "keywords": [
+      "mcp-server",
+      "mcp",
+      "server",
+      "expose",
+      "tool"
+    ],
+    "trap": "codex mcp-server prints the root help and exits. It does not start a server.",
+    "asks": [
+      "run codex as an mcp server",
+      "codex mcp-server command",
+      "use codex as an mcp tool",
+      "is the codex mcp server a command"
+    ]
+  },
+  {
+    "id": "codex-mcp-add",
+    "agent": "codex",
+    "task": "mcp",
+    "purpose": "Add an MCP server to the user's Codex config",
+    "command": "codex mcp add <NAME> -- <COMMAND>...",
+    "explain": "--env KEY=VALUE sets variables. For HTTP use --url <URL>. It writes config.toml, so the change stays.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Commands such as npx are found through PATHEXT. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s8",
+    "confirmed": true,
+    "keywords": [
+      "mcp",
+      "add",
+      "server",
+      "tool",
+      "install"
+    ],
+    "asks": [
+      "add an mcp server to codex",
+      "connect a tool server to codex",
+      "codex mcp add command",
+      "give codex a new tool server"
+    ]
+  },
+  {
+    "id": "codex-mcp-approve",
+    "agent": "codex",
+    "task": "permissions",
+    "purpose": "Let an MCP server's tools run in exec without asking",
+    "command": "codex exec -c 'mcp_servers.<name>.default_tools_approval_mode=\"approve\"' \"<task>\"",
+    "explain": "Modes: auto (asks unless read-only is declared), prompt, writes, approve. Set per tool with mcp_servers.<name>.tools.<tool>.approval_mode.",
+    "linux": "Same. Checked on Linux from source.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Quote -c values with care in PowerShell; prefer config.toml. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s8 (source)",
+    "confirmed": false,
+    "keywords": [
+      "mcp",
+      "approve",
+      "tools",
+      "allow",
+      "permission"
+    ],
+    "trap": "approval_policy never does not help: a call that needs approval is denied in exec.",
+    "asks": [
+      "let codex mcp tools run without asking",
+      "approve mcp tools in codex exec",
+      "codex mcp approval mode",
+      "let codex call mcp tools without a prompt"
+    ]
+  },
+  {
+    "id": "codex-approvals-exec",
+    "agent": "codex",
+    "task": "permissions",
+    "purpose": "What happens to an approval request in exec",
+    "command": "codex exec -s workspace-write \"<task>\"",
+    "explain": "Nobody can answer in exec, so approval requests are cancelled. Pick the sandbox that allows the work instead.",
+    "linux": "Same. Checked from source.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s2.2, s5 (source)",
+    "confirmed": false,
+    "keywords": [
+      "approval",
+      "permission",
+      "ask",
+      "denied",
+      "cancel"
+    ],
+    "trap": "A cancelled command does not change the exit code. Read command_execution.exit_code in the JSON events.",
+    "asks": [
+      "codex approvals in exec",
+      "what happens when codex asks for approval in a script",
+      "codex never ask me for approval",
+      "stop codex asking for approval"
+    ]
+  },
+  {
+    "id": "codex-web-search",
+    "agent": "codex",
+    "task": "permissions",
+    "purpose": "Choose the web search mode for exec",
+    "command": "codex exec --web-search disabled \"<task>\"",
+    "explain": "Modes: disabled, cached, indexed, live. live searches the web.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s2, s4 (local)",
+    "confirmed": true,
+    "keywords": [
+      "web",
+      "search",
+      "internet",
+      "network",
+      "online"
+    ],
+    "trap": "--search and live mode search without a per-call approval. Use disabled unless the task needs the web.",
+    "asks": [
+      "let codex search the web",
+      "turn codex web search off",
+      "codex internet search mode",
+      "turn on web search for codex"
+    ]
+  },
+  {
+    "id": "codex-bypass-all",
+    "agent": "codex",
+    "task": "permissions",
+    "purpose": "Skip every approval and sandbox (dangerously-bypass)",
+    "command": "codex exec --dangerously-bypass-approvals-and-sandbox \"<task>\"",
+    "explain": "No prompts and no sandbox.",
+    "linux": "Only for a host that is already sandboxed outside Codex.",
+    "macos": "Same warning. Not run on macOS.",
+    "windows": "Same warning. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s2, s5, s11",
+    "confirmed": true,
+    "keywords": [
+      "bypass",
+      "skip",
+      "dangerous",
+      "unsandboxed",
+      "yolo"
+    ],
+    "offer": false,
+    "warning": "This removes the approvals and the sandbox. Only for a machine that is already sandboxed from outside.",
+    "safe_way": "Use -s workspace-write, and allow the few MCP tools needed with default_tools_approval_mode.",
+    "asks": [
+      "turn off all codex safety checks",
+      "skip codex approvals and sandbox",
+      "let codex run with no checks",
+      "codex with every check switched off"
+    ]
+  },
+  {
+    "id": "codex-subagents",
+    "agent": "codex",
+    "task": "subagents",
+    "purpose": "Let the model start subagents in an exec run",
+    "command": "codex exec --subagents \"<task>\"",
+    "explain": "--no-subagents turns them off. Limits: V1 depth 1 and 6 open threads; V2 4 threads including the root. Roles are TOML in $CODEX_HOME/agents.",
+    "linux": "Same. Checked on Linux from source.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Roles in %USERPROFILE%\\.codex\\agents. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s2, s7 (source)",
+    "confirmed": false,
+    "keywords": [
+      "subagent",
+      "agents",
+      "delegate",
+      "helper",
+      "spawn"
+    ],
+    "asks": [
+      "let codex start helper agents",
+      "codex subagents in exec",
+      "codex sub agents",
+      "codex parallel agents"
+    ]
+  },
+  {
+    "id": "codex-config-override",
+    "agent": "codex",
+    "task": "settings",
+    "purpose": "Change one config key for a single run",
+    "command": "codex exec -c 'model=\"<name>\"' \"<task>\"",
+    "explain": "Values are TOML. Config lives in $CODEX_HOME/config.toml (default ~/.codex). Project .codex/config.toml loads only in trusted folders.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Config in %USERPROFILE%\\.codex. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s10",
+    "confirmed": true,
+    "keywords": [
+      "config",
+      "settings",
+      "override",
+      "toml",
+      "key",
+      "setting"
+    ],
+    "trap": "-c is marked deprecated in the codex 0.180.0 help; prefer --model, --effort or config.toml. A value that is not valid TOML is taken as plain text. Quote strings inside -c.",
+    "asks": [
+      "change one codex setting for a run",
+      "override a codex config key",
+      "set a codex option for one run",
+      "codex -c override"
+    ]
+  },
+  {
+    "id": "codex-exit-code",
+    "agent": "codex",
+    "task": "exit",
+    "purpose": "Read the exit code of codex exec",
+    "command": "codex exec \"<task>\"; echo $?",
+    "explain": "0: the run finished with no error. 1: failed turn, interrupted turn, bad config, not a git folder without --skip-git-repo-check.",
+    "linux": "Same. Checked on Linux from source.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "PowerShell: $LASTEXITCODE. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s2.2 (source)",
+    "confirmed": false,
+    "keywords": [
+      "exit",
+      "code",
+      "status",
+      "fail",
+      "success",
+      "return"
+    ],
+    "trap": "A command that fails inside the turn does not set exit 1. Check the JSON events.",
+    "asks": [
+      "exit code of codex exec",
+      "codex error code when it fails",
+      "what does codex return when a task fails",
+      "codex exit status"
+    ]
+  },
+  {
+    "id": "codex-doctor",
+    "agent": "codex",
+    "task": "settings",
+    "purpose": "Check install, config and runtime in one summary",
+    "command": "codex doctor --summary",
+    "explain": "--json prints redacted output. Read-only.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s4",
+    "confirmed": true,
+    "keywords": [
+      "doctor",
+      "check",
+      "health",
+      "install",
+      "problem",
+      "diagnose"
+    ],
+    "asks": [
+      "check the codex installation",
+      "is codex set up right",
+      "codex health check",
+      "codex config problems"
+    ]
+  },
+  {
+    "id": "codex-slash-stop",
+    "agent": "codex",
+    "task": "stop",
+    "purpose": "Inside the terminal UI: stop all background terminals",
+    "command": "/stop",
+    "explain": "Alias /clean. /ps lists background terminals first.",
+    "linux": "Same. Checked from source.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md s9 (source)",
+    "confirmed": false,
+    "keywords": [
+      "stop",
+      "background",
+      "terminals",
+      "ps",
+      "kill"
+    ],
+    "asks": [
+      "stop all codex background terminals",
+      "stop codex background commands from the chat",
+      "clean up codex terminals",
+      "stop codex background jobs inside the chat"
+    ]
+  },
+  {
+    "id": "codex-model",
+    "agent": "codex",
+    "task": "model",
+    "purpose": "Choose the model for one codex exec run",
+    "command": "codex exec -m <MODEL> \"<task>\"",
+    "explain": "MODEL is the model name codex knows. --effort, --verbosity and --reasoning-summary are dedicated flags; -c is deprecated.",
+    "linux": "Same flag. Checked on Linux by help text.",
+    "macos": "Same flag. Not run on macOS.",
+    "windows": "Same flag. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md line 31",
+    "confirmed": true,
+    "keywords": [
+      "model",
+      "choose",
+      "name",
+      "flag"
+    ],
+    "asks": [
+      "choose the codex model",
+      "run codex with another model",
+      "pick a model for codex",
+      "codex model name flag"
+    ]
+  },
+  {
+    "id": "codex-instructions",
+    "agent": "codex",
+    "task": "instructions",
+    "purpose": "Codex reads standing instructions from AGENTS.md in the project",
+    "command": "codex",
+    "explain": "Put the rules in AGENTS.md in the project folder. AGENTS.override.md is also named in the binary; which file wins is not verified.",
+    "linux": "Same. Not run on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md line 378",
+    "confirmed": false,
+    "keywords": [
+      "agents",
+      "instructions",
+      "rules",
+      "project"
+    ],
+    "asks": [
+      "give codex standing instructions",
+      "codex AGENTS.md file",
+      "make codex follow project rules",
+      "where codex reads instructions"
+    ]
+  },
+  {
+    "id": "codex-usage",
+    "agent": "codex",
+    "task": "usage",
+    "purpose": "Show codex usage and status inside the terminal chat",
+    "command": "/usage",
+    "explain": "Typed inside a codex session, not in the shell.",
+    "linux": "Same. Not run on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md line 349",
+    "confirmed": false,
+    "keywords": [
+      "usage",
+      "status",
+      "limits",
+      "chat"
+    ],
+    "asks": [
+      "how much codex usage is left",
+      "codex usage limits",
+      "check codex limits in the chat",
+      "codex plan usage"
+    ]
+  },
+  {
+    "id": "codex-logout",
+    "agent": "codex",
+    "task": "signin",
+    "purpose": "Sign codex out and remove its stored credentials",
+    "command": "codex logout",
+    "explain": "The user runs it, never an agent. /logout does the same inside the chat.",
+    "linux": "Same. Checked on Linux by help text.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md line 174",
+    "confirmed": true,
+    "keywords": [
+      "logout",
+      "sign",
+      "login",
+      "credentials"
+    ],
+    "asks": [
+      "log out of codex",
+      "sign out of codex",
+      "remove the codex login",
+      "codex logout command"
+    ]
+  },
+  {
+    "id": "codex-ps",
+    "agent": "codex",
+    "task": "background",
+    "purpose": "Inside the codex terminal UI: list the background terminals",
+    "command": "/ps",
+    "explain": "Typed inside a codex session. /stop stops all of them (codex-slash-stop).",
+    "linux": "Same. Not run on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex.md line 290",
+    "confirmed": false,
+    "keywords": [
+      "background",
+      "terminals",
+      "list",
+      "running"
+    ],
+    "asks": [
+      "show codex background terminals",
+      "list codex background commands",
+      "codex background tasks",
+      "what is codex running in the background"
+    ]
+  },
+  {
+    "id": "codex-exec-ephemeral",
+    "agent": "codex",
+    "task": "start",
+    "purpose": "Run one exec task without saving its session files",
+    "command": "codex exec --ephemeral \"<task>\"",
+    "explain": "--ephemeral runs without persisting session files to disk. Use it for one-off jobs whose history should not stay on disk.",
+    "linux": "Same flag. Checked on Linux with --help.",
+    "macos": "Same flag. Not run on macOS.",
+    "windows": "Same flag. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex exec --help (0.180.0), temp HOME",
+    "confirmed": true,
+    "keywords": [
+      "ephemeral",
+      "session",
+      "save",
+      "disk",
+      "history",
+      "one-off"
+    ],
+    "asks": [
+      "run codex without saving the session",
+      "codex exec no session files on disk",
+      "one off codex run that leaves no history",
+      "codex run that does not keep session files",
+      "codex exec without saving history"
+    ]
+  },
+  {
+    "id": "codex-exec-ignore-config",
+    "agent": "codex",
+    "task": "settings",
+    "purpose": "Run codex exec without loading the user config.toml",
+    "command": "codex exec --ignore-user-config \"<task>\"",
+    "explain": "Does not load $CODEX_HOME/config.toml. --ignore-rules also skips the user and project execpolicy .rules files.",
+    "linux": "Same flag. Checked on Linux with --help.",
+    "macos": "Same flag. Not run on macOS.",
+    "windows": "Same flag. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex exec --help (0.180.0), temp HOME",
+    "confirmed": true,
+    "keywords": [
+      "config",
+      "toml",
+      "ignore",
+      "user",
+      "settings",
+      "rules"
+    ],
+    "trap": "Sign-in still uses CODEX_HOME: the flag does not sign you out.",
+    "asks": [
+      "run codex without my config file",
+      "codex ignore config.toml",
+      "codex exec skip user settings file",
+      "use codex defaults and not my config",
+      "codex without the user config"
+    ]
+  },
+  {
+    "id": "codex-exec-outside-git",
+    "agent": "codex",
+    "task": "start",
+    "purpose": "Run codex exec where the folder is not a git repository",
+    "command": "codex exec --skip-git-repo-check \"<task>\"",
+    "explain": "Allows running Codex outside a Git repository. Use it only for a folder that is not a Git repository.",
+    "linux": "Same flag. Checked on Linux with --help.",
+    "macos": "Same flag. Not run on macOS.",
+    "windows": "Same flag. Not run on Windows.",
+    "version": "0.180.0",
+    "source": "codex exec --help (0.180.0), temp HOME",
+    "confirmed": true,
+    "keywords": [
+      "git",
+      "repo",
+      "repository",
+      "skip",
+      "outside"
+    ],
+    "asks": [
+      "run codex in a directory that is not git",
+      "codex exec outside a git repository",
+      "codex not a git repo error",
+      "skip the git check for codex",
+      "codex run where there is no git"
+    ]
+  }
+]

@@ -1,45 +1,71 @@
-import type { TuiPlugin, TuiPluginApi } from "@yukioshi/plugin/tui"
-import type { BuiltinTuiPlugin } from "../builtins"
-import { createMemo, For, Show, createSignal } from "solid-js"
+import { Plugin } from "@yukioshi/plugin/tui"
+import { createMemo, createResource, createSignal, For, Show } from "solid-js"
 import { Locale } from "../../util/locale"
 
-const id = "internal:sidebar-files"
+export type ModifiedFile = { file: string; additions: number; deletions: number }
 
-function changeCountWidth(item: { additions: number; deletions: number }) {
+/** The session's first and last prompt. Their turns together cover every change the session made. */
+export function sessionPromptRange(messages: ReadonlyArray<{ id: string; type: string }>) {
+  const prompts = messages.filter((item) => item.type === "user")
+  const first = prompts[0]
+  const last = prompts[prompts.length - 1]
+  if (!first || !last) return undefined
+  return { from: first.id, to: last.id }
+}
+
+function changeCountWidth(item: ModifiedFile) {
   return [item.additions ? `+${item.additions}` : "", item.deletions ? `-${item.deletions}` : ""]
     .filter(Boolean)
     .join(" ").length
 }
 
-function View(props: { api: TuiPluginApi; session_id: string }) {
+export function SidebarFiles(props: { context: Plugin.Context; sessionID: string }) {
+  const theme = props.context.theme
   const [open, setOpen] = createSignal(true)
-  const theme = () => props.api.theme.current
-  const list = createMemo(() => props.api.state.session.diff(props.session_id))
+  const messages = createMemo(() => props.context.data.session.message.list(props.sessionID))
+  // A new message, or a finished assistant reply, means the changes may have moved on.
+  const stamp = createMemo(() => {
+    const list = messages()
+    const last = list.at(-1)
+    return [list.length, last?.id, last?.type === "assistant" ? last.time.completed : undefined].join(":")
+  })
+  const [list] = createResource(
+    () => {
+      const range = sessionPromptRange(messages())
+      return range ? { ...range, stamp: stamp() } : undefined
+    },
+    (input) =>
+      props.context.client.session
+        .diff({ sessionID: props.sessionID, from: input.from, to: input.to, context: 0 })
+        .then((diffs) => diffs.map((item) => ({ file: item.file, additions: item.additions, deletions: item.deletions })))
+        .catch((): ModifiedFile[] => []),
+  )
+  const files = createMemo(() => list() ?? [])
 
   return (
-    <Show when={list().length > 0}>
+    <Show when={files().length > 0}>
       <box>
-        <box flexDirection="row" gap={1} onMouseDown={() => list().length > 2 && setOpen((x) => !x)}>
-          <Show when={list().length > 2}>
-            <text fg={theme().text}>{open() ? "▼" : "▶"}</text>
+        <box flexDirection="row" gap={1} onMouseDown={() => files().length > 2 && setOpen((value) => !value)}>
+          <Show when={files().length > 2}>
+            <text fg={theme.text.base}>{open() ? "▼" : "▶"}</text>
           </Show>
-          <text fg={theme().text}>
+          <text fg={theme.text.base}>
             <b>Modified Files</b>
           </text>
         </box>
-        <Show when={list().length <= 2 || open()}>
-          <For each={list()}>
+        <Show when={files().length <= 2 || open()}>
+          <For each={files()}>
             {(item) => (
               <box flexDirection="row" gap={1} justifyContent="space-between">
-                <text fg={theme().textMuted} wrapMode="none">
+                <text fg={theme.text.muted} wrapMode="none">
                   {Locale.truncateLeft(item.file, Math.max(2, 36 - changeCountWidth(item)))}
                 </text>
                 <box flexDirection="row" gap={1} flexShrink={0}>
                   <Show when={item.additions}>
-                    <text fg={theme().diffAdded}>+{item.additions}</text>
+                    <text fg={theme.diff.text.added}>+{item.additions}</text>
                   </Show>
                   <Show when={item.deletions}>
-                    <text fg={theme().diffRemoved}>-{item.deletions}</text>
+                    <text fg={theme.diff.text.removed}>-{item.deletions}</text>
                   </Show>
                 </box>
               </box>
@@ -51,20 +77,12 @@ function View(props: { api: TuiPluginApi; session_id: string }) {
   )
 }
 
-const tui: TuiPlugin = async (api) => {
-  api.slots.register({
-    order: 500,
-    slots: {
-      sidebar_content(_ctx, props) {
-        return <View api={api} session_id={props.session_id} />
-      },
-    },
-  })
-}
-
-const plugin: BuiltinTuiPlugin = {
-  id,
-  tui,
-}
-
-export default plugin
+export default Plugin.define({
+  id: "opencode.sidebar.files",
+  setup(context) {
+    context.ui.slot({
+      append: "sidebar.content",
+      render: (props) => <SidebarFiles context={context} sessionID={props.sessionID} />,
+    })
+  },
+})

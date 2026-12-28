@@ -33,3 +33,9 @@ UPCOMING_CHANGELOG.md
 logs/
 *.bun-build
 tsconfig.tsbuildinfo
+.cache/
+# The Windows sandbox helper, built before a release is packed
+packages/cli/sandbox-helper/
+
+# Agent backend binaries that the cli build embeds (crates/ build output, copied by the build script)
+packages/cli/agentd/

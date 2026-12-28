@@ -1,0 +1,788 @@
+[
+  {
+    "id": "opencode-start-run",
+    "agent": "opencode",
+    "task": "start",
+    "purpose": "Run one message headless with opencode run and wait for the end",
+    "command": "opencode run \"<message>\"",
+    "explain": "Waits for the run to end and then exits. Use -m provider/model#variant to pick a model and --agent to pick an agent. --standalone uses a private server; --archived keeps scripted runs out of session lists.",
+    "linux": "Same. Checked on Linux (opencode 2.6.7).",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s2",
+    "confirmed": true,
+    "keywords": [
+      "headless",
+      "run",
+      "script",
+      "one-shot",
+      "print",
+      "message",
+      "task"
+    ],
+    "trap": "run never waits for a person. A permission request is rejected unless --auto is given.",
+    "asks": [
+      "run opencode once and exit",
+      "opencode one message without a window",
+      "send opencode a prompt and wait",
+      "opencode headless run",
+      "opencode run command"
+    ]
+  },
+  {
+    "id": "opencode-run-json",
+    "agent": "opencode",
+    "task": "output",
+    "purpose": "Print the run as JSON lines, one event per line",
+    "command": "opencode run --format json \"<message>\"",
+    "explain": "Event types: step_start, step_finish, text, reasoning, tool_use, retry, background_wait, error. Text is in text events.",
+    "linux": "Same. Checked on Linux from source.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s2.1 (source)",
+    "confirmed": false,
+    "keywords": [
+      "json",
+      "events",
+      "lines",
+      "stream",
+      "output",
+      "format"
+    ],
+    "trap": "There is no final idle line. Wait for the process to exit, not for a line.",
+    "asks": [
+      "opencode json output",
+      "print an opencode run as json lines",
+      "machine readable opencode events",
+      "opencode json events"
+    ]
+  },
+  {
+    "id": "opencode-allow-all",
+    "agent": "opencode",
+    "task": "permissions",
+    "purpose": "Approve every request that is not explicitly denied (--auto)",
+    "command": "opencode run --auto \"<message>\"",
+    "explain": "Without --auto each permission request is rejected. With it, nearly everything is approved.",
+    "linux": "Checked on Linux from source.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s2.3, s12 (source)",
+    "confirmed": true,
+    "keywords": [
+      "auto",
+      "approve",
+      "permission",
+      "headless",
+      "allow"
+    ],
+    "offer": false,
+    "warning": "--auto approves nearly every request. It turns off the permission check for the run.",
+    "safe_way": "Add allow rules for the tools needed, and deny rules for what must never run, in opencode.json permissions.",
+    "asks": [
+      "let opencode approve everything",
+      "turn off opencode approvals",
+      "opencode auto approve",
+      "opencode with no questions"
+    ]
+  },
+  {
+    "id": "opencode-permission-rules",
+    "agent": "opencode",
+    "task": "permissions",
+    "purpose": "Allow or deny tools in config instead of approving all",
+    "command": "opencode run \"<message>\"",
+    "explain": "Add rules to permissions in opencode.json, each with action, resource and effect allow or deny. Wildcards on the action name are not confirmed.",
+    "linux": "Checked on Linux from source.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s2.3, s8 (source)",
+    "confirmed": false,
+    "keywords": [
+      "permission",
+      "rules",
+      "allow",
+      "deny",
+      "config",
+      "approve"
+    ],
+    "trap": "An ask rule is rejected in run unless --auto is given. Use an allow rule instead.",
+    "asks": [
+      "allow or deny opencode tools in config",
+      "opencode run tools without asking",
+      "opencode permission settings",
+      "stop opencode asking for each tool"
+    ]
+  },
+  {
+    "id": "opencode-continue",
+    "agent": "opencode",
+    "task": "continue",
+    "purpose": "Continue the last session, or one by id, with a new message",
+    "command": "opencode run -s <ID> \"<message>\"",
+    "explain": "-c continues the last session. --fork starts a new session from it first.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s1, s2",
+    "confirmed": true,
+    "keywords": [
+      "continue",
+      "resume",
+      "session",
+      "follow-up",
+      "last",
+      "fork"
+    ],
+    "asks": [
+      "continue an opencode session",
+      "continue the last opencode chat",
+      "resume an opencode session by id",
+      "send a new opencode message in an old session"
+    ]
+  },
+  {
+    "id": "opencode-stop",
+    "agent": "opencode",
+    "task": "stop",
+    "purpose": "Stop a running session through the HTTP API",
+    "command": "POST /api/session/<ID>/interrupt",
+    "explain": "Send it to the server started with opencode serve. Routes start with /api/, not /session/. Escape stops a session in the terminal UI.",
+    "linux": "Same. Checked from source.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s3.1 (source)",
+    "confirmed": false,
+    "keywords": [
+      "stop",
+      "interrupt",
+      "kill",
+      "cancel",
+      "halt",
+      "api"
+    ],
+    "trap": "The run exits 130 on SIGINT and 143 on SIGTERM. Old /session/ paths are not in 2.6.7.",
+    "asks": [
+      "stop an opencode run",
+      "interrupt an opencode session",
+      "cancel opencode through the api",
+      "kill an opencode session over http"
+    ]
+  },
+  {
+    "id": "opencode-serve",
+    "agent": "opencode",
+    "task": "",
+    "purpose": "Start the HTTP API server that other programs can call",
+    "command": "opencode serve --hostname 127.0.0.1 --port 4096",
+    "explain": "Serves /api/session, /api/event and more. Use --cors only for a browser that must call it.",
+    "linux": "Same. Checked on Linux by help text.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s3",
+    "confirmed": true,
+    "keywords": [
+      "server",
+      "api",
+      "http",
+      "serve",
+      "port",
+      "rest"
+    ],
+    "trap": "Authentication of the routes was not checked. Bind to 127.0.0.1 only.",
+    "asks": [
+      "run opencode as an api server",
+      "start an http server for opencode",
+      "opencode server for other programs",
+      "start opencode as a server for other programs"
+    ]
+  },
+  {
+    "id": "opencode-session-list",
+    "agent": "opencode",
+    "task": "continue",
+    "purpose": "List sessions as JSON, newest first",
+    "command": "opencode session list --format json -n 10",
+    "explain": "Lists top-level sessions only. Child subagent sessions are not shown.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s5",
+    "confirmed": true,
+    "keywords": [
+      "session",
+      "list",
+      "history",
+      "sessions",
+      "jobs",
+      "recent"
+    ],
+    "asks": [
+      "list opencode sessions",
+      "show my opencode chats",
+      "newest opencode sessions as json",
+      "find an opencode session id"
+    ]
+  },
+  {
+    "id": "opencode-session-export",
+    "agent": "opencode",
+    "task": "output",
+    "purpose": "Print the whole session as JSON to read its result",
+    "command": "opencode session export <ID>",
+    "explain": "Writes JSON to stdout. Import again with session import. --sanitize redacts sensitive data.",
+    "linux": "Same. Checked on Linux by help text.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s5",
+    "confirmed": true,
+    "keywords": [
+      "export",
+      "read",
+      "result",
+      "output",
+      "transcript",
+      "session"
+    ],
+    "asks": [
+      "export an opencode session",
+      "read the result of an opencode session",
+      "print the whole opencode session",
+      "save an opencode chat as json"
+    ]
+  },
+  {
+    "id": "opencode-subagent",
+    "agent": "opencode",
+    "task": "subagents",
+    "purpose": "List the agents, including subagents such as explore and general",
+    "command": "opencode debug agents",
+    "explain": "The model starts a subagent with the subagent tool, which returns at once. The result comes back later as a background-result message. Do not poll.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s6.2, s6.3",
+    "confirmed": true,
+    "keywords": [
+      "subagent",
+      "agents",
+      "list",
+      "explore",
+      "general",
+      "delegate"
+    ],
+    "trap": "The tool is named subagent, not task.",
+    "asks": [
+      "see opencode subagents",
+      "list opencode agents",
+      "which agents does opencode have",
+      "opencode explore agent"
+    ]
+  },
+  {
+    "id": "opencode-subagent-depth",
+    "agent": "opencode",
+    "task": "subagents",
+    "purpose": "Set how deep subagents may nest",
+    "command": "opencode debug config",
+    "explain": "The key is experimental.subagent_depth in opencode.json. Its default is 2, so a subagent may start one more level.",
+    "linux": "Same. Checked on Linux from source.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s6.3, s12 (source)",
+    "confirmed": false,
+    "keywords": [
+      "depth",
+      "nesting",
+      "subagent",
+      "levels",
+      "limit"
+    ],
+    "trap": "Docs say depth 1. The source default is 2. Set the key yourself if you need a fixed value.",
+    "asks": [
+      "how deep opencode subagents go",
+      "nested subagents in opencode",
+      "limit opencode subagent depth",
+      "opencode subagent levels"
+    ]
+  },
+  {
+    "id": "opencode-mcp-add",
+    "agent": "opencode",
+    "task": "mcp",
+    "purpose": "Add an MCP server that runs a program",
+    "command": "opencode mcp add <name> -- <command...>",
+    "explain": "Writes the project config, under mcp.servers with type local. Use --global for the user config, only when asked. --env KEY=value sets variables for a local server.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Command is an argument array. Whether npx resolves without .cmd is not checked. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s8",
+    "confirmed": true,
+    "keywords": [
+      "mcp",
+      "add",
+      "server",
+      "tool",
+      "local",
+      "install"
+    ],
+    "asks": [
+      "add an mcp server to opencode",
+      "connect a tool program to opencode",
+      "opencode mcp add command",
+      "give opencode a tool server"
+    ]
+  },
+  {
+    "id": "opencode-mcp-url",
+    "agent": "opencode",
+    "task": "mcp",
+    "purpose": "Add a remote MCP server by its web address",
+    "command": "opencode mcp add <name> --url <URL>",
+    "explain": "Adds a type remote entry. Use --header k=v for a header and opencode mcp auth for OAuth.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s8",
+    "confirmed": true,
+    "keywords": [
+      "mcp",
+      "remote",
+      "url",
+      "http",
+      "server"
+    ],
+    "asks": [
+      "add a remote mcp server to opencode",
+      "opencode mcp by web address",
+      "connect opencode to a hosted tool server",
+      "opencode url mcp"
+    ]
+  },
+  {
+    "id": "opencode-mcp-list",
+    "agent": "opencode",
+    "task": "mcp",
+    "purpose": "List MCP servers and their status",
+    "command": "opencode mcp list",
+    "explain": "Shows configured servers and whether they connect. Use opencode mcp add to change them.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s8",
+    "confirmed": true,
+    "keywords": [
+      "mcp",
+      "list",
+      "status",
+      "servers",
+      "check"
+    ],
+    "asks": [
+      "list opencode mcp servers",
+      "check opencode tool servers",
+      "opencode mcp status",
+      "is my opencode mcp server running"
+    ]
+  },
+  {
+    "id": "opencode-model",
+    "agent": "opencode",
+    "task": "model",
+    "purpose": "Choose the model and variant for a run",
+    "command": "opencode run -m provider/model#variant \"<message>\"",
+    "explain": "The list of models is opencode models; it may need providers configured. --agent picks the agent, such as build.",
+    "linux": "Same. Checked on Linux by help text.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s2, s11",
+    "confirmed": true,
+    "keywords": [
+      "model",
+      "provider",
+      "variant",
+      "choose",
+      "agent"
+    ],
+    "asks": [
+      "choose the opencode model",
+      "use another model in opencode",
+      "opencode model variant",
+      "set the model for an opencode run"
+    ]
+  },
+  {
+    "id": "opencode-sandbox",
+    "agent": "opencode",
+    "task": "sandbox",
+    "purpose": "Is there a sandbox in OpenCode? No built-in one",
+    "command": "opencode run \"<message>\"",
+    "explain": "OpenCode has no sandbox of its own in 2.6.7. Use an outside sandbox, such as a container or a VM, and run it there.",
+    "linux": "No built-in sandbox. Checked from source.",
+    "macos": "No built-in sandbox. Not run on macOS.",
+    "windows": "No built-in sandbox. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s2, s12 (docs, source)",
+    "confirmed": false,
+    "keywords": [
+      "sandbox",
+      "isolate",
+      "container",
+      "safe",
+      "contain"
+    ],
+    "trap": "Permission rules are not a sandbox. A shell command can still touch any file the user can.",
+    "asks": [
+      "sandbox in opencode",
+      "does opencode have a sandbox",
+      "limit opencode commands",
+      "opencode isolated commands"
+    ]
+  },
+  {
+    "id": "opencode-exit-code",
+    "agent": "opencode",
+    "task": "exit",
+    "purpose": "Read the exit code of opencode run",
+    "command": "opencode run \"<message>\"; echo $?",
+    "explain": "0: the turns succeeded. 1: failed, interrupted or setup error. 130: SIGINT. 143: SIGTERM.",
+    "linux": "Same. Checked on Linux from source.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Exit codes for Ctrl+C are not checked. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s2.2 (source)",
+    "confirmed": false,
+    "keywords": [
+      "exit",
+      "code",
+      "status",
+      "fail",
+      "success",
+      "return",
+      "signal"
+    ],
+    "trap": "A rejected permission does not give exit 1. The tool fails and the model goes on. Read the JSON events.",
+    "asks": [
+      "opencode exit code",
+      "what does opencode return on failure",
+      "opencode error code",
+      "did the opencode run fail"
+    ]
+  },
+  {
+    "id": "opencode-slash-review",
+    "agent": "opencode",
+    "task": "",
+    "purpose": "Inside the terminal UI: review a commit, a branch or a pull request",
+    "command": "/review [commit|branch|pr]",
+    "explain": "Other useful slash commands: /sessions, /models, /mcps, /init (creates AGENTS.md), /compact, /fork.",
+    "linux": "Same. Checked on Linux from source.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s9 (source)",
+    "confirmed": false,
+    "keywords": [
+      "review",
+      "slash",
+      "command",
+      "commands",
+      "pr",
+      "branch",
+      "init"
+    ],
+    "asks": [
+      "review a commit in opencode",
+      "review a pull request in opencode",
+      "opencode review command",
+      "code review inside opencode"
+    ]
+  },
+  {
+    "id": "opencode-custom-command",
+    "agent": "opencode",
+    "task": "",
+    "purpose": "Make your own slash command from a Markdown file",
+    "command": "/fix 123",
+    "explain": "File: .opencode/command/fix.md in the project. $ARGUMENTS is replaced by what is typed after the name.",
+    "linux": "Same. Checked from source.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s9 (source)",
+    "confirmed": false,
+    "keywords": [
+      "custom",
+      "command",
+      "slash",
+      "make",
+      "file",
+      "arguments"
+    ],
+    "asks": [
+      "make my own opencode slash command",
+      "custom opencode command from a file",
+      "opencode command file",
+      "write an opencode shortcut command"
+    ]
+  },
+  {
+    "id": "opencode-paths-config",
+    "agent": "opencode",
+    "task": "settings",
+    "purpose": "Where OpenCode keeps its config, data and logs",
+    "command": "opencode debug paths",
+    "explain": "Project config: opencode.json or opencode.jsonc. User config: $XDG_CONFIG_HOME/opencode, default ~/.config/opencode. Data: ~/.local/share/opencode.",
+    "linux": "Same. Checked on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Under %USERPROFILE%, same rule. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s10",
+    "confirmed": true,
+    "keywords": [
+      "config",
+      "settings",
+      "paths",
+      "files",
+      "where",
+      "location"
+    ],
+    "asks": [
+      "where opencode keeps its config",
+      "opencode config folder",
+      "opencode settings file location",
+      "where opencode keeps its logs"
+    ]
+  },
+  {
+    "id": "opencode-acp",
+    "agent": "opencode",
+    "task": "",
+    "purpose": "Run OpenCode as an Agent Client Protocol server over stdio",
+    "command": "opencode acp",
+    "explain": "A program that speaks ACP can start sessions and get permission requests. --login runs the sign-in instead, so do not use it from a script. Restricted YukiOshi jobs run without the subagent, execute and websearch tools, which are denied because OpenCode does not ask before them.",
+    "linux": "Same. Checked on Linux by help text.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md s4",
+    "confirmed": true,
+    "keywords": [
+      "acp",
+      "protocol",
+      "rpc",
+      "program",
+      "control",
+      "stdio"
+    ],
+    "trap": "The method names are not checked.",
+    "asks": [
+      "run opencode as an acp server",
+      "agent client protocol for opencode",
+      "opencode for an editor over stdio",
+      "opencode acp"
+    ]
+  },
+  {
+    "id": "opencode-themes",
+    "agent": "opencode",
+    "task": "settings",
+    "purpose": "Inside OpenCode: choose a colour theme",
+    "command": "/themes",
+    "explain": "Typed in the terminal UI, not in the shell.",
+    "linux": "Same. Not run on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md line 295",
+    "confirmed": false,
+    "keywords": [
+      "theme",
+      "colour",
+      "color",
+      "look"
+    ],
+    "asks": [
+      "change the opencode colour theme",
+      "opencode colors",
+      "change how opencode looks",
+      "pick an opencode theme"
+    ]
+  },
+  {
+    "id": "opencode-instructions",
+    "agent": "opencode",
+    "task": "instructions",
+    "purpose": "Inside OpenCode: create the AGENTS.md file for the project",
+    "command": "/init",
+    "explain": "Typed in the terminal UI. OpenCode then reads AGENTS.md at start.",
+    "linux": "Same. Not run on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md line 296",
+    "confirmed": false,
+    "keywords": [
+      "agents",
+      "init",
+      "instructions",
+      "rules"
+    ],
+    "asks": [
+      "set up opencode instructions",
+      "AGENTS.md for opencode",
+      "make opencode remember project rules",
+      "create the opencode init file"
+    ]
+  },
+  {
+    "id": "opencode-usage",
+    "agent": "opencode",
+    "task": "usage",
+    "purpose": "Inside OpenCode: show usage of the model and agents",
+    "command": "/usage",
+    "explain": "Typed in the terminal UI, not in the shell. Same group as /stats.",
+    "linux": "Same. Not run on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md line 293",
+    "confirmed": false,
+    "keywords": [
+      "usage",
+      "cost",
+      "limits",
+      "stats"
+    ],
+    "asks": [
+      "how much opencode usage is left",
+      "opencode usage in the chat",
+      "opencode cost",
+      "opencode limits"
+    ]
+  },
+  {
+    "id": "opencode-auth-logout",
+    "agent": "opencode",
+    "task": "signin",
+    "purpose": "Remove OpenCode's stored credentials",
+    "command": "opencode auth logout",
+    "explain": "Do not run it for agents: it changes credentials. The user runs it.",
+    "linux": "Same. Checked on Linux by help text.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md line 359",
+    "confirmed": true,
+    "keywords": [
+      "logout",
+      "auth",
+      "credentials",
+      "sign"
+    ],
+    "asks": [
+      "log out of opencode",
+      "sign out of opencode",
+      "remove opencode credentials",
+      "opencode logout command"
+    ]
+  },
+  {
+    "id": "opencode-background",
+    "agent": "opencode",
+    "task": "background",
+    "purpose": "Move a running session's blocking tools to the background, through the HTTP API",
+    "command": "POST /api/session/<ID>/background",
+    "explain": "Needs the HTTP server (opencode-serve). Do not poll: wait for the background result.",
+    "linux": "Same route. Not run on Linux.",
+    "macos": "Same route. Not run on macOS.",
+    "windows": "Same route. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md line 115",
+    "confirmed": false,
+    "keywords": [
+      "background",
+      "session",
+      "api",
+      "blocking"
+    ],
+    "asks": [
+      "run an opencode shell in the background",
+      "opencode background job",
+      "move opencode blocking tools to the background",
+      "let opencode keep a command running"
+    ]
+  },
+  {
+    "id": "opencode-slash-help",
+    "agent": "opencode",
+    "task": "",
+    "purpose": "Inside OpenCode: list the slash commands and show help",
+    "command": "/help",
+    "explain": "Typed in the terminal UI, not in the shell. The App group of commands also has /status, /themes and /exit.",
+    "linux": "Same. Not run on Linux.",
+    "macos": "Same. Not run on macOS.",
+    "windows": "Same. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode.md line 295",
+    "confirmed": false,
+    "keywords": [
+      "help",
+      "slash",
+      "commands",
+      "list"
+    ],
+    "asks": [
+      "show the commands I can type in opencode",
+      "list the opencode slash commands",
+      "what can I type after a slash in opencode",
+      "help inside opencode",
+      "see every opencode command"
+    ]
+  },
+  {
+    "id": "opencode-api",
+    "agent": "opencode",
+    "task": "",
+    "purpose": "Make a request to the running OpenCode server",
+    "command": "opencode api GET <path>",
+    "explain": "--data sends a request body, --header adds a header, and --param key=value sets a path or query parameter. An OpenAPI operation ID may be given instead of a method and path.",
+    "linux": "Same flag. Checked on Linux with --help.",
+    "macos": "Same command. Not run on macOS.",
+    "windows": "Same command. Not run on Windows.",
+    "version": "2.6.7",
+    "source": "opencode api --help (2.6.7), temp HOME",
+    "confirmed": true,
+    "keywords": [
+      "api",
+      "http",
+      "request",
+      "server",
+      "rest",
+      "openapi"
+    ],
+    "trap": "The server must be running first: start it with opencode serve (opencode-serve).",
+    "asks": [
+      "call the opencode server from the shell",
+      "send an http request to opencode",
+      "opencode api request with a body",
+      "make a request to the running opencode server",
+      "opencode openapi operation from the command line"
+    ]
+  }
+]

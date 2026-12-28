@@ -1,7 +1,7 @@
 import type { Verification } from "@yukioshi/schema/verification"
 import { Effect } from "effect"
-import { planVerification, type FileChangeInput, type PlannedCheck, type ProjectCommandInput } from "./plan"
-import { summarizeVerification } from "./result"
+import { planVerification, type FileChangeInput, type PlannedCheck, type ProjectCommandInput } from "./plan.js"
+import { summarizeVerification } from "./result.js"
 
 export interface ToolExecutionResult {
   readonly status: "success" | "failed" | "error" | "denied" | "cancelled"

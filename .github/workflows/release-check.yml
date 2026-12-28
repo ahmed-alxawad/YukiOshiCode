@@ -1,0 +1,185 @@
+name: Release check
+
+# A dry run of the release build for a branch named backend-test/release-build-**, or by hand: it builds the
+# backend binaries, the sandbox helper and every archive as release.yml does (with a test version), then starts
+# the backend from each built archive. It has no tag trigger, no secrets and no write permission; it publishes
+# nothing and creates no release.
+on:
+  push:
+    branches: ["backend-test/release-build-**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-check-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CHECK_VERSION: 0.0.0-check
+
+jobs:
+  backend-binaries:
+    uses: ./.github/workflows/backend-binaries.yml
+    permissions:
+      contents: read
+    with:
+      ref: ${{ github.sha }}
+
+  sandbox-helper:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build for x64 and arm64
+        shell: bash
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          rustup target add x86_64-pc-windows-msvc aarch64-pc-windows-msvc
+          for pair in x64:x86_64-pc-windows-msvc arm64:aarch64-pc-windows-msvc; do
+            target=${pair#*:}
+            cargo build --locked --release --manifest-path crates/windows-sandbox/Cargo.toml --target "$target"
+            mkdir -p "sandbox-helper/${pair%:*}"
+            cp "crates/windows-sandbox/target/$target/release/yukioshi-sandbox-windows.exe" "sandbox-helper/${pair%:*}/"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sandbox-helper
+          path: sandbox-helper
+          if-no-files-found: error
+
+  archives:
+    needs: [backend-binaries, sandbox-helper]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: sandbox-helper
+          path: packages/cli/sandbox-helper
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: backend-*
+          path: packages/cli/agentd
+          merge-multiple: true
+
+      - name: Check the agent backend files
+        shell: bash
+        working-directory: packages/cli
+        run: |
+          missing=0
+          for key in linux-x64 linux-arm64 darwin-x64 darwin-arm64 windows-x64 windows-arm64; do
+            ext=""
+            [[ "$key" == windows-* ]] && ext=".exe"
+            for file in "agentd/yukioshi-agentd-$key$ext" "agentd/yukioshi-browser-$key$ext"; do
+              if [[ ! -f "$file" ]]; then echo "::error::missing release file: packages/cli/$file"; missing=1; fi
+            done
+          done
+          for file in agentd/yukioshi-sandbox-windows-windows-x64.exe agentd/yukioshi-sandbox-windows-windows-arm64.exe \
+            sandbox-helper/x64/yukioshi-sandbox-windows.exe sandbox-helper/arm64/yukioshi-sandbox-windows.exe; do
+            if [[ ! -f "$file" ]]; then echo "::error::missing release file: packages/cli/$file"; missing=1; fi
+          done
+          [[ "$missing" -eq 0 ]] || exit 1
+
+      - name: Build archives
+        working-directory: packages/cli
+        env:
+          YUKIOSHI_CHANNEL: latest
+          YUKIOSHI_RELEASE: "1"
+        run: |
+          export YUKIOSHI_VERSION="$CHECK_VERSION"
+          bun run script/build.ts --skip-web-ui
+
+      - name: Generate SHA256SUMS
+        working-directory: packages/cli/dist
+        run: sha256sum yukioshi-*.tar.gz yukioshi-*.zip yukioshi-code-search-*.pack.gz > SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: check-archives
+          if-no-files-found: error
+          path: |
+            packages/cli/dist/yukioshi-*.tar.gz
+            packages/cli/dist/yukioshi-*.zip
+            packages/cli/dist/yukioshi-code-search-*.pack.gz
+            packages/cli/dist/SHA256SUMS
+
+  backend-start:
+    needs: archives
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            archive: yukioshi-darwin-arm64.zip
+            binary: yukioshi
+          - os: macos-15-intel
+            archive: yukioshi-darwin-x64.zip
+            binary: yukioshi
+          - os: windows-latest
+            archive: yukioshi-windows-x64.zip
+            binary: yukioshi.exe
+          - os: windows-11-arm
+            archive: yukioshi-windows-arm64.zip
+            binary: yukioshi.exe
+          - os: ubuntu-24.04-arm
+            archive: yukioshi-linux-arm64.tar.gz
+            binary: yukioshi
+          - os: ubuntu-latest
+            archive: yukioshi-linux-x64.tar.gz
+            binary: yukioshi
+    env:
+      ARCHIVE: ${{ matrix.archive }}
+      BINARY: ${{ matrix.binary }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: check-archives
+          path: dist
+
+      - name: Unpack and start the backend
+        working-directory: dist
+        shell: bash
+        run: |
+          grep " ${ARCHIVE}\$" SHA256SUMS | (sha256sum -c - 2>/dev/null || shasum -a 256 -c -)
+          mkdir -p "$RUNNER_TEMP/unpack"
+          if [[ "$ARCHIVE" == *.zip ]]; then unzip -qo "$ARCHIVE" -d "$RUNNER_TEMP/unpack"; else tar -xzf "$ARCHIVE" -C "$RUNNER_TEMP/unpack"; fi
+          chmod +x "$RUNNER_TEMP/unpack/$BINARY" || true
+
+      - name: Backend smoke from the archive
+        shell: bash
+        run: bun packages/cli/script/backend-smoke.ts "$RUNNER_TEMP/unpack/$BINARY" "$CHECK_VERSION"

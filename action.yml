@@ -136,6 +136,7 @@ runs:
         INPUT_MAX_COST: ${{ inputs.max_cost }}
         INPUT_OUTPUT_SCHEMA: ${{ inputs.output_schema }}
         YUKIOSHI_DISABLE_AUTOUPDATE: "1"
+        YUKIOSHI_SHELL_HIDE_ENV: ${{ inputs.provider_api_key_env }}
       run: |
         set -euo pipefail
 
@@ -151,7 +152,8 @@ runs:
         if [[ -n "$INPUT_OUTPUT_SCHEMA" ]]; then
           command+=(--output-schema "$INPUT_OUTPUT_SCHEMA")
         fi
-        command+=("$INPUT_PROMPT")
+        # "--" ends the options, so a prompt that starts with "-" is never read as a flag.
+        command+=(-- "$INPUT_PROMPT")
 
         set +e
         "${command[@]}" < /dev/null > "$result_file"

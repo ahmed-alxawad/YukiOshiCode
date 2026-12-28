@@ -109,7 +109,7 @@ Interrupting the turn (Esc) keeps held messages and sends them afterwards;
 quitting discards them. Shell (`!`) and slash commands follow the same mode.
 In **send immediately** (steer) mode the message is posted at once and joins the
 running turn as described below. Switch with the command palette entry
-"Message mode" (remembered), or set `"message_mode": "steer"` in `tui.json`
+"Message mode" (remembered), or set `"message_mode": "steer"` in `cli.json`
 (`"queue"` is the default). This is the terminal-UI counterpart of the
 `"steer"` setting of the minimal interface.
 
@@ -146,6 +146,9 @@ for the turn to end.
 | Command                  | Does |
 | ------------------------ | ---- |
 | `/review [commit, branch, or pr]` | reviews changes in a subagent: your uncommitted work by default, or a commit, a branch, or a pull request |
+| `/review quick`, `/review deep [target]` | the same review with a depth: `quick` reports only high-confidence bugs, `deep` also checks performance and behaviour changes; no word means standard. A review never comments on a pull request unless you ask and confirm the comments |
+| `/security-review [scope]` | a read-only security review of the branch's pending changes (injection, authorization, secrets, data exposure, cryptography); it edits nothing |
+| `/simplify [scope]` | cleans up the changed code for reuse and simplicity, keeping behaviour the same; it does not hunt for bugs (use `/review` for that) |
 | `/commit [instructions]` | commits the current changes with a message in the repository's own style |
 | `/pr [base branch]`      | opens a pull request for the current branch with the GitHub CLI (`gh`) and replies with its link |
 
@@ -173,6 +176,9 @@ each action that is not low-risk (see
 [review mode](permissions-and-safety.md#review-mode)).
 
 Each execution runs like `yukioshi run` in the job's directory, creates a normal session titled `Scheduled: <name>`, writes a persistent log to `<state>/schedule/<id>/<timestamp>.log` (retaining the last 50 logs per job), and enforces a lock per job so two copies of the same job never run at the same time, even when started at the same moment. A second copy is logged as `skipped: already running`. Spending limits (`budget`) are strictly respected: if a budget limit is reached, the run is logged as `skipped: budget`. Scheduled runs enforce a maximum execution timeout of 2 hours (7200 seconds by default, configurable with `YUKIOSHI_SCHEDULE_MAX_RUN_SECONDS`); runs exceeding this limit are aborted to avoid hung processes.
+- Presets: `yukioshi schedule add "every 30m" ...`, `"daily 09:00"` and `"weekly mon 09:00"` are turned into cron expressions; `after` and `at` are not available yet.
+- Refusals: a scheduled run never waits for an answer; when it refuses an action it could not approve, the run ends `failed` and the log status names the action (for example `failed: refused bash (rm -rf build)`).
+- Blueprints: ready scheduled tasks (weekly dependency review, weekday commit summary, hourly test check) exist as data only in this version: nothing creates or runs them until a command is added (not yet).
 
 ```bash
 # Add a scheduled task (standard 5-field cron)
@@ -181,7 +187,7 @@ yukioshi schedule add "0 9 * * 1-5" "summarize yesterday's commits" --name "dail
 # Inspect, run, or view logs
 yukioshi schedule list
 yukioshi schedule run <id>
-yukioshi schedule logs <id> [--last]
+yukioshi schedule logs <id>
 yukioshi schedule disable <id>
 yukioshi schedule enable <id>
 yukioshi schedule remove <id>
@@ -203,12 +209,16 @@ On a change (debounced), the agent runs once per comment with the file, line and
 
 ## Usage
 
+`/context` shows how full the current session's context is, from the numbers the app already has, with no request sent. Past half full it says when `/compact` or `/new` helps, and it splits the text into your messages, replies and tool output (estimated at four characters per token).
+
 `/usage` (or `/cost`) shows the current session's model, context use, tokens,
 and cost, plus token and cost totals across all projects for today, the last 7
 days, and the last 30 days. Costs are estimates from each model's list price;
 subscription sign-ins such as ChatGPT and SuperGrok count against the plan's
 own limits instead. `yukioshi stats` gives a longer breakdown in the shell.
 When the provider reports prompt-cache reads (DeepSeek `prompt_cache_hit_tokens`, OpenAI `cached_tokens`, Anthropic cache reads), both show the cache hit rate. The system prompt and tool list are kept in a stable order between turns so the cache keeps hitting.
+
+Set `prompt.footer` in the user `tui.json` to hide parts of the prompt footer: `context` (context percent and cache rate), `cost` (session and subagent cost), or `quota` (what the workspace usage limit leaves for the selected model, off by default). All parts are on by default.
 
 ## Post-turn verification
 
@@ -256,6 +266,12 @@ Because memory goes into every request, it is kept small: at most
 entry. When it is full, a save is refused and the agent sees the current entries
 so it can forget stale ones or merge several into one before saving more.
 
+Memory is context, not permission: a saved note never allows an action you did not ask for now. Secrets are masked before a note is written, and notes that try to give the agent new instructions are refused; a note that only hides things from you is saved with a warning. The agent is told not to save passwords, keys, personal, health or financial details.
+
+Memory and the file `SOUL.md` in the config folder: a `SOUL.md` there (off unless the file exists and has text, cut at 8000 characters) gives the agent its identity in every session.
+
+Importing memory from another assistant's export is planned, not written: the file is size-limited to 64 KB, each note is masked and scanned, and an existing key is reported, never overwritten.
+
 ## Semantic code search
 
 ```json
@@ -275,8 +291,25 @@ embedded with the provider you choose: OpenAI, Ollama, any OpenAI-compatible
 server, Gemini, Mistral, Vercel AI Gateway, Bedrock, OpenRouter, or Voyage.
 Vectors are stored in an embedded LanceDB database (`"vectorStore": "lancedb"`,
 the default) or a Qdrant server (`"vectorStore": "qdrant"`). Files listed in
-`.yukioshiignore` (and `.gitignore`) are skipped. If indexing is enabled but not
-configured, the tool says so instead of failing.
+`.yukioshiignore`, `.kilocodeignore`, `.opencodeignore` (and `.gitignore`,
+`.git/info/exclude` and your global git ignore file) are
+skipped, as are files and folders you may not read; the status names them. If
+indexing is enabled but not configured, the tool says so instead of failing.
+Your home folder, the folders above it and a filesystem root are never indexed;
+open a project folder instead.
+
+Upgrading YukiOshi rebuilds the index: the first `code_search` call after an
+upgrade deletes the old index and sends your code to the configured embedding
+provider again, which may cost money. A notice says so before it happens.
+Only the old index inside YukiOshi's data folder is deleted. Old data in a
+`lancedb.directory` you chose, behind a link, or on a Qdrant server stays; a
+notice names it so that you can delete it.
+
+The vector store and the grammar files are not part of the program. They are
+downloaded from the release of your version the first time code search is used,
+checked against hashes built into the program, and kept in the data folder. On a
+machine without a network, set `YUKIOSHI_CODE_SEARCH_FILE` to a copy of the
+release's `code-search` file for your platform.
 
 ## Code graph
 
@@ -326,10 +359,46 @@ turn's changed files, with a subject in your repository's style
 `git reset --soft` only when it is the latest commit and not on any remote
 branch; it never touches pushed commits or commits you made.
 
+### Copy an answer
+
+`/copy` copies the latest assistant answer to the clipboard. `/copy 2` copies the one before it,
+`/copy 3` the one before that, and so on. Nothing is sent to the model; the command only reads the
+transcript you already have.
+
+### Focus on the last turn
+
+`/focus` opens a short view of the last turn: your last prompt, the tools that turn ran with
+their counts, and its final answer. Long text is cut in the view only. It reads the transcript
+already on screen, so it sends nothing to the model and uses no tokens.
+
+`/diff-last` opens the diff viewer on what the last turn changed. The source menu in the viewer (`d`) switches back to all changes. The choice is for that view only; plain `/diff` is unchanged.
+
+### Recap and archive
+
+`/recap` answers a fixed question, a short recap of the session so far, through the same side-question
+path as `/btw`; it is sent only when you type it and the answer stays out of the conversation. In a session
+with no messages `/recap` shows a notice and makes no model call. `/archive`
+asks for confirmation, then archives the current session so it leaves the session list.
+While the agent's browser handoff waits, its question stays open; answering or dismissing it takes the same key twice.
+
+### Chain slash commands
+
+Type `/raw && /color accent` to run commands one after another. Only `/raw`, `/color` and `/todo` may be followed by another command; any command may be last. If one fails or asks a question, the rest is not run. A part that is not a command makes the whole text an ordinary prompt.
+
+### Prompt colour for a session
+
+`/color accent|interactive|neutral` colours the prompt border of the current session; `/color off` returns it to the default. The colour is kept in memory only, so every session starts with the default border.
+
+### Raw mouse selection
+
+`/raw` turns mouse capture off for this run so the mouse selects and copies text as in a plain terminal;
+run it again to get mouse control back. The mode is off at every launch and is never saved. The
+`mouse` setting and `YUKIOSHI_DISABLE_MOUSE` still apply.
+
 ## Files changed summary
 
 After a completed turn, YukiOshi can show the files changed, additions, and
-deletions. The TUI setting is on by default; use `/changes` to show the latest
+deletions. The TUI setting is on by default; use `/diff` to show the latest
 summary on demand. Headless `yukioshi run` prints the same summary to stderr;
 use `--no-summary` to suppress it.
 
@@ -461,7 +530,7 @@ commands into termination when YukiOshi exits, set this in the global config:
 
 ```json
 {
-  "shell": { "kill_on_exit": true }
+  "shell_options": { "kill_on_exit": true }
 }
 ```
 
@@ -495,16 +564,16 @@ working while it runs. This is off by default:
   lines.
 - `job_stop` stops a job.
 
-Each job keeps a rolling output buffer. When it is full, the oldest output is
-dropped and `monitor` says how much. Output is masked like all other tool
-output. Limits, all under `background_shell`:
+The output of a job goes to a file, so nothing is dropped from memory. Output is
+masked like all other tool output. Limits, all under `background_shell`:
 
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `max_jobs` | 4 | jobs that may run at once in one session |
 | `max_minutes` | 30 | a job is killed after this long |
-| `buffer_kb` | 1024 | output kept per job |
 | `run_wait_seconds` | 60 | how long `yukioshi run` waits for running jobs |
+
+The old key `buffer_kb` is still accepted and has no effect any more.
 
 A job runs in its own process group. Stopping, expiry, cancelling the session,
 deleting the session and exiting the process kill the whole group, children
@@ -516,7 +585,14 @@ with `started`, `finished` and `killed`.
 
 `yukioshi tasks [--session <id>] [--format json]` lists the background jobs and
 background subagents of a session. It is read-only and defaults to the latest
-session. A job whose process has gone away shows as `lost`.
+session. Without a running server it reads the database, and a job whose process
+has gone away shows as `lost`. `yukioshi tasks --all` lists all your sessions
+with their id, folder and whether a process is running them.
+
+A session runs in one process at a time. A prompt from a second process is
+refused while the first one is alive. If the first one died, its unfinished
+answer is closed as aborted and the new prompt runs; the old turn is not
+resumed.
 
 `yukioshi tasks --all [--format json]` lists every session of this machine that
 is running something right now, from any terminal or server process: a turn
@@ -536,12 +612,12 @@ exit of a job are recorded. The `PreToolUse` and `PostToolUse` hooks run for
 
 ## Web search
 
-The `websearch` tool is off by default. Turn it on to let the agent search the
-web, for example in Research mode:
+The `websearch` tool is off until you name a provider. Set one to let the agent
+search the web, for example in Research mode:
 
 ```json
 {
-  "web_search": { "enabled": true, "provider": "exa" }
+  "websearch": { "provider": "exa" }
 }
 ```
 
@@ -565,7 +641,7 @@ What `webfetch` does to limit Server-Side Request Forgery (SSRF):
 
 ## Code navigation
 
-With language servers on (`"lsp": true`), adding `"lsp_tool": true` gives the
+With language servers on (`"lsp": true`), adding `"experimental": { "lsp_tool": true }` gives the
 agent the `lsp` tool: go to a definition or implementation, find references,
 read hover information, list a file's or the project's symbols, and follow
 calls in and out of a function. It is off by default.
@@ -630,45 +706,50 @@ Browser automation is off by default. Turn it on in your configuration:
 ```json
 {
   "browser": {
-    "enabled": true,
-    "headless": true,
-    "engine": "chromium"
+    "enabled": true
   }
 }
 ```
 
-- `"headless"` defaults to `true`. Set `"headless": false` to show the browser window while working.
-- `"engine"` selects the browser engine (`"chrome"`, `"chromium"`, `"firefox"`, `"webkit"`, `"msedge"`). When omitted, it defaults to `"chrome"`.
-- When enabled, YukiOshi registers a built-in MCP server named `browser` using Playwright (`npx -y @playwright/mcp@latest --isolated`, plus `--headless` unless `headless: false`, and `--browser <engine>` when configured).
-- This equips the model with browser tools to navigate pages (`browser_browser_navigate`), take snapshots (`browser_browser_snapshot`), click elements (`browser_browser_click`), fill forms (`browser_browser_fill_form`), and evaluate page content.
-- If your configuration defines its own `mcp.browser` entry, your custom entry takes precedence.
+YukiOshi drives a Brave, Chrome, Chromium or Microsoft Edge that is already installed on your computer. Nothing is downloaded. Install one of them first:
 
-### Required installations by engine
+- **Brave**, **Chrome**, **Chromium** or **Edge** from its own site, or with your package manager on Linux (for example `sudo apt install google-chrome-stable`).
+- **Node.js 20 or newer**, which provides `npx`. The browser server is started with it.
 
-- **Default (`chrome` or unset)**: Uses system Google Chrome. Requires root/sudo privileges to install on Linux:
-  ```bash
-  sudo apt install -y google-chrome-stable
-  ```
-- **`chromium` (recommended for unprivileged environments)**: Uses Playwright's own Chromium (Chrome for Testing). Does **not** require sudo or root privileges:
-  ```bash
-  npx -y @playwright/mcp@latest install-browser chromium
-  ```
-  *(or `npx playwright install chromium`)*
-- **`firefox`**: Uses Playwright's own Firefox build. Does **not** require sudo or root privileges:
-  ```bash
-  npx -y @playwright/mcp@latest install-browser firefox
-  ```
-  *(or `npx playwright install firefox`)*
-- **`webkit`**: Uses Playwright's own WebKit build. Does **not** require sudo or root privileges:
-  ```bash
-  npx -y @playwright/mcp@latest install-browser webkit
-  ```
-  *(or `npx playwright install webkit`)*
-- **`msedge`**: Uses system Microsoft Edge. Requires root/sudo privileges to install on Linux:
-  ```bash
-  sudo apt install -y microsoft-edge-stable
-  ```
-- Like other executable tools, an untrusted repository's own project configuration cannot enable browser automation until explicitly trusted with `yukioshi trust .` (see [Repository trust](permissions-and-safety.md#repository-trust)).
+Options:
+
+- `"engine"`: `"brave"`, `"chrome"`, `"chromium"` or `"msedge"`. Without it, YukiOshi uses the first one it finds, in that order. With it, YukiOshi never falls back to another browser.
+- `"executable"`: the path of the browser program, when it is installed somewhere YukiOshi does not look. This skips the search.
+- `"headless"`: defaults to `true`. Set `"headless": false` to show the browser window while working.
+- `"allow_private"`: defaults to `false`. Set it to `true` to let the browser open `localhost` and private-network addresses, as [`webfetch.allow_private`](permissions-and-safety.md) does for webfetch.
+
+Where YukiOshi looks:
+
+- **Linux**: the command names `brave-browser`, `google-chrome`, `chromium` and `microsoft-edge` on your `PATH`, then their usual install folders (for example `/usr/bin`, `/opt/google/chrome`).
+- **macOS**: the application folders `/Applications` and `~/Applications`.
+- **Windows**: the `Program Files` folders and `%LOCALAPPDATA%`.
+
+If nothing is found, or Node.js is missing, YukiOshi writes a warning to its log that says what to install. The browser tools are then not offered to the model.
+
+### What the model gets
+
+- YukiOshi registers a built-in MCP server named `browser`, started with a pinned `@playwright/mcp` version (`0.0.88`, Apache-2.0). It runs `--isolated` with a temporary profile, `--headless` unless `headless` is false, `--no-webmcp` (pages cannot add tools), and `--image-responses omit` (no pictures).
+- The tools are named `browser_browser_<tool>`, for example `browser_browser_navigate`, `browser_browser_snapshot` and `browser_browser_click`. Pages are returned as an outline with references, not as images.
+- Your own `mcp.browser` entry takes precedence over the built-in one.
+
+### Permissions
+
+- **Reading** (`navigate`, `snapshot`, `find`, `console_messages`, and back, forward and reload) is allowed in build, goal, research and reasoning modes. Auto mode only routes each message to one of them, so it denies the browser tools as it denies the other tools.
+- **Acting** (click, type, fill a form, upload, evaluate, run code and every other browser tool) asks first in those modes. A rule in your configuration can allow or deny each tool.
+- **Plan mode** does not act on pages: its browser tools are hidden from the model.
+- Addresses on loopback, private-network and link-local ranges are blocked for the browser unless `allow_private` is true. This covers addresses written as numbers and the name `localhost`. It does not cover a public name that resolves to a private address, and the browser prompts nothing for those addresses, unlike webfetch. See the limits in [Permissions and safety](permissions-and-safety.md).
+- An untrusted repository's own configuration cannot switch browser automation on until it is explicitly trusted with `yukioshi trust .` (see [Repository trust](permissions-and-safety.md#repository-trust)).
+
+### Profile and cleanup
+
+- The browser uses its own temporary profile, never your Brave, Chrome, Chromium or Edge profile, and never your signed-in windows.
+- Sign-ins: `yukioshi browser login add <origin>` saves a sign-in for one website (the password is asked hidden and kept in the OS keychain); `login list` and `login remove <origin>` manage them. See [commands](commands.md).
+- When the session ends, the browser process is stopped and its profile is removed. If YukiOshi is killed, the browser process is stopped with it, but the profile folder can stay in the temporary folder until removed by hand. Removing it at the next start is not done yet.
 
 ## GitHub Actions
 
@@ -757,11 +838,11 @@ curl -X POST http://127.0.0.1:4096/trigger \
 Off by default (`local`). In your global config only (a project config cannot set it):
 
 ```json
-{ "shell": { "backend": "docker", "docker": { "image": "node:22", "network": "none", "mount": "project" } } }
-{ "shell": { "backend": "ssh", "ssh": { "host": "box.example", "user": "dev", "port": 22, "identity_file": "~/.ssh/id_ed25519" } } }
+{ "shell_options": { "backend": "docker", "docker": { "image": "node:22", "network": "none", "mount": "project" } } }
+{ "shell_options": { "backend": "ssh", "ssh": { "host": "box.example", "user": "dev", "port": 22, "identity_file": "~/.ssh/id_ed25519" } } }
 ```
 
-- **docker**: each shell command runs in `docker run --rm -i --network <network>` (`shell.docker.network`, default `none`) with the project mounted at `/work` and the working directory mapped. Only the MCP-isolation allow-list of environment variables (locale, proxy and the like) reaches the container, by name; no secrets and no privileged flags. Aborting or a timeout kills the local client and runs `docker kill` on the named container.
+- **docker**: each shell command runs in `docker run --rm -i --network <network>` (`shell_options.docker.network`, default `none`) with the project mounted at `/work` and the working directory mapped. Only the MCP-isolation allow-list of environment variables (locale, proxy and the like) reaches the container, by name; no secrets and no privileged flags. Aborting or a timeout kills the local client and runs `docker kill` on the named container.
 - **ssh**: `ssh -o BatchMode=yes -o StrictHostKeyChecking=yes [-i key] user@host -- cd '<project folder>' 2>/dev/null || <warning>; sh -c '<quoted command>'`. The command runs in the same path on the remote host when it exists there; otherwise it runs in the remote home folder and prints a warning. No password prompts, the host must already be in `known_hosts`, the command is quoted so it stays one remote command. Abort and timeout kill the local ssh client.
 - Permissions are decided before anything runs, exactly as for local commands.
 - The read, edit and write tools stay local. With docker the shell sees the same files because the project is mounted. With ssh it does NOT: the remote machine sees different files than your edits unless you sync them yourself.
@@ -809,6 +890,8 @@ yukioshi plugin remove <name>
 
 When pointing `yukioshi plugin add` at a marketplace repository (containing a `marketplace.json` or `.claude-plugin/marketplace.json`), running without a plugin name lists the available plugins in the marketplace. Providing a plugin name installs that plugin.
 
+You see what would be installed and confirm it (`--yes` skips this), and exactly the reviewed copy is installed. A plugin's agents keep only their `deny` permission rules, so a plugin cannot give itself rights.
+
 ### Safe sandbox model
 
 To protect your system, YukiOshi installs only non-executable parts of a Claude Code plugin:
@@ -819,16 +902,17 @@ To protect your system, YukiOshi installs only non-executable parts of a Claude 
 - **Hooks and MCP servers are never enabled**: Hooks and MCP servers run arbitrary local programs or network processes. YukiOshi blocks them unconditionally and lists them as `not installed: runs programs` alongside the command lines they would execute, so you can inspect and configure them manually if desired.
 - **Safe git clone**: repositories are cloned with `--depth 1`, `--no-recurse-submodules`, git hooks disabled (`core.hooksPath=/dev/null`), protocol allowlist (`file:git:http:https:ssh`), and symbolic links removed.
 
+Before anything is installed, the skill, command and agent files are scanned as `skill add` scans them, and the plugin is refused with the file and line of each finding if one holds a secret, pipes a download into a shell, names a credential folder, hides characters, or links outside its skill folder.
+
 ## OS sandbox
 
-Off by default. With `"sandbox": { "enabled": true }`, shell commands run inside
-bubblewrap (Linux) or `sandbox-exec` (macOS) with writes limited to the project
-and `writablePaths`, and the file-edit tools are held to the same boundary.
-There is no Windows backend: on Windows, `sandbox.enabled: true` makes shell
-commands fail closed with an explanation, and with it off they run without an OS
-sandbox, protected by permission rules and review mode only. Run
-`yukioshi debug sandbox` to see what applies on your machine. The per-platform
-table is in [Permissions and safety](permissions-and-safety.md#platform-support).
+Shell commands run inside bubblewrap (Linux) or `sandbox-exec` (macOS) by
+default, with writes limited to the project and `writablePaths`. With
+`"sandbox": { "enabled": true }` they are refused where the sandbox cannot
+start, and the file-edit tools are held to the same boundary. On Windows the
+sandbox is off until you turn it on. Run `yukioshi debug sandbox` to see what
+applies on your machine; [Permissions and safety](permissions-and-safety.md#os-sandbox)
+has the details.
 
 ## Also included
 

@@ -52,7 +52,8 @@ describe("sandbox launch preparation", () => {
     expect(policy).toContain('(require-any (literal (param "ALLOW_WRITE_0")) (subpath (param "ALLOW_WRITE_0")))')
     expect(policy).toContain('(require-not (literal (param "DENY_WRITE_0")))')
     expect(policy).toContain('(require-not (subpath (param "DENY_WRITE_0")))')
-    expect(policy).toContain('(require-not (regex #"(^|/)\\.git(/|$)"))')
+    // Case-insensitive on macOS volumes: `.GIT` is refused too.
+    expect(policy).toContain('(require-not (regex #"(^|/)\\.[gG][iI][tT](/|$)"))')
     expect(policy).toContain("(allow file-read*)")
     expect(policy).toContain("sandbox network mode: deny")
     expect(policy).toContain("(deny network-outbound")
@@ -256,6 +257,12 @@ describe("sandbox launch preparation", () => {
   test("merges profile environment values and applies exact deny names", async () => {
     const input = makeProfile("allow")
     const result = await Effect.runPromise(Effect.scoped(run(input, prepare(launch))).pipe(Effect.result))
+    // The Windows backend refuses a read-only folder inside a writable one; this profile has .git inside /workspace.
+    if (process.platform === "win32") {
+      if (Result.isSuccess(result)) throw new Error("the Windows backend should refuse this profile")
+      expect(result.failure.message).toContain("cannot keep")
+      return
+    }
     if (!backendSupport(input.network).available) {
       expect(Result.isFailure(result)).toBe(true)
       return
@@ -275,6 +282,12 @@ describe("sandbox launch preparation", () => {
     const result = await Effect.runPromise(
       Effect.scoped(run(input, prepare(launch))).pipe(Effect.result),
     )
+    // The Windows backend enforces only the allow network mode, so proxy mode is refused there (windows.ts refusal).
+    if (process.platform === "win32") {
+      if (Result.isSuccess(result)) throw new Error("the Windows backend should refuse proxy mode")
+      expect(result.failure.message).toContain("cannot be enforced on Windows")
+      return
+    }
     if (!backendSupport(input.network).available) {
       expect(Result.isFailure(result)).toBe(true)
       return

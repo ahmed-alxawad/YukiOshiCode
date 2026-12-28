@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" role="img" aria-labelledby="t d" font-family="ui-sans-serif,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<title id="t">How YukiOshi Code runs other coding agents</title>
+<desc id="d">You talk to YukiOshi Code. Its Rust backend starts Claude Code, Codex, Antigravity and OpenCode, each inside a sandbox, and brings questions, results and usage back to you.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5cb8f5"/></marker></defs>
+<rect x="1" y="1" width="1198" height="468" rx="18" fill="#010614" stroke="#1f3866"/>
+<rect x="40" y="130" width="280" height="210" rx="12" fill="#0c1836" stroke="#1f3866" />
+<rect x="40" y="130" width="280" height="6" rx="3" fill="#5cb8f5"/>
+<text x="64" y="176" font-size="24" font-weight="700" fill="#eaf7ff" text-anchor="start">YukiOshi Code</text>
+<text x="64" y="204" font-size="16" font-weight="400" fill="#93a6c6" text-anchor="start">your terminal</text>
+<text x="64" y="246" font-size="17" font-weight="400" fill="#eaf7ff" text-anchor="start">You give the task</text>
+<text x="64" y="276" font-size="17" font-weight="400" fill="#eaf7ff" text-anchor="start">You answer its questions</text>
+<text x="64" y="306" font-size="17" font-weight="400" fill="#eaf7ff" text-anchor="start">You see what is left to use</text>
+<rect x="440" y="130" width="250" height="210" rx="12" fill="#0c1836" stroke="#1f3866" />
+<rect x="440" y="130" width="250" height="6" rx="3" fill="#9fe0f2"/>
+<text x="464" y="176" font-size="24" font-weight="700" fill="#eaf7ff" text-anchor="start">Rust backend</text>
+<text x="464" y="204" font-size="16" font-weight="400" fill="#93a6c6" text-anchor="start">runs in the background</text>
+<text x="464" y="246" font-size="17" font-weight="400" fill="#eaf7ff" text-anchor="start">Starts and stops jobs</text>
+<text x="464" y="276" font-size="17" font-weight="400" fill="#eaf7ff" text-anchor="start">Saves and resumes them</text>
+<text x="464" y="306" font-size="17" font-weight="400" fill="#eaf7ff" text-anchor="start">Reads each agent’s quota</text>
+<rect x="810" y="40" width="350" height="390" rx="12" fill="#071029" stroke="#5cb8f5" stroke-width="2" stroke-dasharray="8 7"/>
+<text x="836" y="78" font-size="20" font-weight="700" fill="#5cb8f5" text-anchor="start">Sandbox</text>
+<text x="1134" y="78" font-size="16" font-weight="400" fill="#93a6c6" text-anchor="end">one per job</text>
+<rect x="836" y="98" width="298" height="64" rx="12" fill="#0c1836" stroke="#1f3866" />
+<text x="860" y="138" font-size="20" font-weight="600" fill="#eaf7ff" text-anchor="start">Claude Code</text>
+<rect x="836" y="178" width="298" height="64" rx="12" fill="#0c1836" stroke="#1f3866" />
+<text x="860" y="218" font-size="20" font-weight="600" fill="#eaf7ff" text-anchor="start">Codex</text>
+<rect x="836" y="258" width="298" height="64" rx="12" fill="#0c1836" stroke="#1f3866" />
+<text x="860" y="298" font-size="20" font-weight="600" fill="#eaf7ff" text-anchor="start">Antigravity</text>
+<rect x="836" y="338" width="298" height="64" rx="12" fill="#0c1836" stroke="#1f3866" />
+<text x="860" y="378" font-size="20" font-weight="600" fill="#eaf7ff" text-anchor="start">OpenCode</text>
+<path d="M328 218H432" stroke="#5cb8f5" stroke-width="2.5" marker-end="url(#a)" fill="none"/><path d="M432 262H328" stroke="#5cb8f5" stroke-width="2.5" marker-end="url(#a)" fill="none"/>
+<path d="M698 218H802" stroke="#5cb8f5" stroke-width="2.5" marker-end="url(#a)" fill="none"/><path d="M802 262H698" stroke="#5cb8f5" stroke-width="2.5" marker-end="url(#a)" fill="none"/>
+<text x="380" y="206" font-size="15" font-weight="400" fill="#93a6c6" text-anchor="middle">tasks</text>
+<text x="380" y="286" font-size="15" font-weight="400" fill="#93a6c6" text-anchor="middle">questions</text>
+<text x="750" y="206" font-size="15" font-weight="400" fill="#93a6c6" text-anchor="middle">jobs</text>
+<text x="750" y="286" font-size="15" font-weight="400" fill="#93a6c6" text-anchor="middle">results</text>
+</svg>

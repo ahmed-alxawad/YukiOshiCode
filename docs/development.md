@@ -10,34 +10,33 @@ bun install
 bun run dev                 # opens the terminal UI in the current folder
 ```
 
-`packages/opencode/bin/yukioshi-dev` runs the checkout from any folder and
+`packages/cli/bin/yukioshi-dev` runs the checkout from any folder and
 opens that folder as the project. To use it as your `yukioshi` command:
 
 ```bash
-ln -s "$(pwd)/packages/opencode/bin/yukioshi-dev" ~/.local/bin/yukioshi
+ln -s "$(pwd)/packages/cli/bin/yukioshi-dev" ~/.local/bin/yukioshi
 ```
 
 ## Layout
 
-| Folder                           | Contains                                                               |
-| -------------------------------- | ---------------------------------------------------------------------- |
-| `packages/code-graph`            | repository structure signals and dependency graph analysis             |
-| `packages/codemode`              | confined code execution and interpreter runtime over schema tools      |
-| `packages/core`                  | configuration, permissions, security guards, provider catalog, storage |
-| `packages/effect-drizzle-sqlite` | Drizzle ORM SQLite database integration for Effect-TS                  |
-| `packages/http-recorder`         | cassette recorder and replayer for deterministic HTTP testing          |
-| `packages/indexing`              | semantic code search, chunking, and local symbol indexing engine       |
-| `packages/llm`                   | low-level LLM provider adapters, protocols, streaming, and tool runners|
-| `packages/opencode`              | the `yukioshi` command, agent loop, tools, providers, built-in skills  |
-| `packages/plugin`                | plugin runtime, manifest parsing, and auth hook interfaces             |
-| `packages/protocol`              | HTTP API contract definitions, route endpoints, and shared middleware  |
-| `packages/sandbox`               | OS-level sandbox profiles, bubblewrap runner, and path confinement     |
-| `packages/schema`                | shared domain types, Effect schemas, and system event definitions      |
-| `packages/script`                | repository automation scripts, build helpers, and maintenance tooling  |
-| `packages/sdk`                   | TypeScript client SDK for external programmatic integrations           |
-| `packages/server`                | HTTP API server, route handlers, authentication, and PTY environment   |
-| `packages/tui`                   | terminal user interface, themes, keyboard interaction, and logo        |
-| `packages/ui`                    | shared design system, frontend components, fonts, and provider icons   |
+| Folder                  | Contains                                                             |
+| ----------------------- | -------------------------------------------------------------------- |
+| `packages/ai`           | model provider adapters, protocols, and streaming                    |
+| `packages/cli`          | the `yukioshi` command, its installers' scripts, and the builds      |
+| `packages/client`       | TypeScript client of the HTTP API                                    |
+| `packages/code-graph`   | repository structure signals and dependency graph analysis           |
+| `packages/code-search`  | semantic code search: scan, split, embed, store and watch            |
+| `packages/codemode`     | confined code execution over tools                                   |
+| `packages/core`         | agent loop, tools, configuration, permissions, providers, storage    |
+| `packages/plugin`       | plugin interfaces                                                    |
+| `packages/protocol`     | HTTP API contract                                                    |
+| `packages/sandbox`      | OS-level sandbox profiles and path confinement                       |
+| `packages/schema`       | shared types, schemas, and events                                    |
+| `packages/server`       | HTTP API server, authentication, and terminals                       |
+| `packages/tui`          | terminal user interface, themes, keybindings, and logo               |
+| `packages/util`         | shared helpers                                                       |
+
+`ls packages` lists the smaller ones (`ui`, `theme`, `latex` and others).
 
 ## Checks
 
@@ -45,14 +44,14 @@ Tests run per package, never from the repository root:
 
 ```bash
 bun run typecheck                       # every package
-cd packages/opencode && bun test        # one package
-cd packages/opencode && bun test test/plugin/google.test.ts
+cd packages/core && bun test            # one package
+cd packages/core && bun test test/models.test.ts
 ```
 
 The pre-push hook runs the typecheck, so keep `~/.bun/bin` on your `PATH`.
 The hook also checks that your Bun version matches `packageManager`. Pull
 requests and pushes to `main` run typecheck, a Markdown link check
-(`bun packages/opencode/script/check-docs.ts`), the test suites, and a binary
+(`bun packages/cli/script/check-docs.ts`), the test suites, and a binary
 smoke test in CI.
 
 ## CLI benchmark
@@ -64,9 +63,9 @@ is 10 samples; use `--runs N` to change it. To benchmark a built binary, pass
 `--binary PATH`.
 
 ```bash
-cd packages/opencode
+cd packages/cli
 bun run script/bench.ts
-bun run script/bench.ts --runs 20 --binary ./dist/yukioshi-linux-x64/bin/yukioshi
+bun run script/bench.ts --runs 20 --binary ./dist/cli-linux-x64/bin/yukioshi
 ```
 
 The output names Linux/macOS/Windows as supported platforms and explicitly
@@ -76,12 +75,12 @@ makes no AI speed claims.
 ## Building
 
 ```bash
-cd packages/opencode
+cd packages/cli
 bun run build --single      # only the binary for this machine
 bun run build               # every platform
 ```
 
-Binaries are written to `packages/opencode/dist/yukioshi-<os>-<arch>/bin/`.
+Binaries are written to `packages/cli/dist/cli-<os>-<arch>/bin/`.
 
 Run `bun run notices` to regenerate `THIRD-PARTY-NOTICES.md` after a dependency change.
 

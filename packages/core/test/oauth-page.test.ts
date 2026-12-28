@@ -2,18 +2,14 @@ import { describe, expect, test } from "bun:test"
 import { OauthCallbackPage } from "../src/oauth/page"
 
 describe("OauthCallbackPage", () => {
-  test("uses YukiOshi branding in static and dynamic callback states", () => {
-    const success = OauthCallbackPage.success({ provider: "xAI", autoClose: false })
-    const error = OauthCallbackPage.error("denied", { provider: "xAI" })
-    const bootstrap = OauthCallbackPage.bootstrap({ provider: "xAI", tokenPath: "/token" })
+  test("renders a neutral page when sign-in is cancelled", () => {
+    const html = OauthCallbackPage.cancelled({ provider: "Poe" })
 
-    expect(success).toContain("Authorization successful · YukiOshi")
-    expect(success).toContain("YukiOshi is now connected to xAI.")
-    expect(error).toContain("YukiOshi couldn't finish connecting to xAI.")
-    expect(error).toContain("try again from YukiOshi.")
-    expect(bootstrap).toContain('"YukiOshi is now connected to "+PROVIDER')
-    expect(bootstrap).toContain('"YukiOshi couldn\'t finish connecting to "+PROVIDER')
-    expect(`${success}${error}${bootstrap}`).not.toContain("OpenCode")
+    expect(html).toContain("Authorization cancelled")
+    expect(html).toContain("You didn't connect YukiOshi to Poe.")
+    expect(html).toContain('data-status="cancelled"')
+    expect(html).not.toContain("Authorization failed")
+    expect(html).not.toContain("<script>")
   })
 
   test("escapes bootstrap options embedded in the inline script", () => {

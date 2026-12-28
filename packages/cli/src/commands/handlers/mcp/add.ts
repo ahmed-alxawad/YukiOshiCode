@@ -1,0 +1,70 @@
+import { EOL } from "node:os"
+import path from "node:path"
+import { readFile, stat, writeFile } from "node:fs/promises"
+import { Effect, Option } from "effect"
+import { applyEdits, modify } from "jsonc-parser"
+import { Global } from "@yukioshi/util/global"
+import { warnSecretOutsideProfile } from "@yukioshi/util/win-private"
+import { Commands } from "../../commands"
+import { Runtime } from "../../../framework/runtime"
+
+export default Runtime.handler(
+  Commands.commands.mcp.commands.add,
+  Effect.fn("cli.mcp.add")(function* (input) {
+    const url = Option.getOrUndefined(input.url)
+    const headers = Option.getOrUndefined(input.header)
+    const environment = Option.getOrUndefined(input.env)
+    // The CLI framework strands `--` operands on the root command, so read the local server command
+    // straight from argv after `--`. This also lets the command carry its own flags (e.g. `npx -y`).
+    const dash = process.argv.indexOf("--")
+    const command = dash === -1 ? [...input.command] : process.argv.slice(dash + 1)
+
+    const hasCommand = command.length > 0
+    if (url && hasCommand)
+      return yield* Effect.fail(new Error("Provide either --url <url> or a command after --, not both"))
+    if (!url && !hasCommand) return yield* Effect.fail(new Error("Provide either --url <url> or a command after --"))
+    if (url && !URL.canParse(url)) return yield* Effect.fail(new Error(`Invalid URL: ${url}`))
+    if (url && environment) return yield* Effect.fail(new Error("--env is only valid for local MCP servers"))
+    if (hasCommand && headers) return yield* Effect.fail(new Error("--header is only valid for remote MCP servers"))
+
+    const server = url
+      ? { type: "remote" as const, url, ...(headers ? { headers } : {}) }
+      : { type: "local" as const, command, ...(environment ? { environment } : {}) }
+
+    const global = yield* Global.Service
+    const configPath = yield* Effect.promise(() => resolveConfigPath(input.global ? global.config : process.cwd()))
+    yield* Effect.promise(() => write(configPath, input.name, server))
+    process.stdout.write(`MCP server "${input.name}" added to ${configPath}` + EOL)
+  }),
+)
+
+export async function resolveConfigPath(directory: string) {
+  // The product's own names first, then the 0.4.2 names that older configs still use.
+  const names = ["yukioshi.jsonc", "yukioshi.json", "opencode.jsonc", "opencode.json"]
+  const roots = [directory, path.join(directory, ".yukioshi"), path.join(directory, ".opencode")]
+  const candidates = roots.flatMap((root) => names.map((name) => path.join(root, name)))
+  for (const candidate of candidates) {
+    if (
+      await stat(candidate).then(
+        (info) => info.isFile(),
+        () => false,
+      )
+    )
+      return candidate
+  }
+  return path.join(directory, "yukioshi.jsonc")
+}
+
+export async function write(configPath: string, name: string, server: unknown) {
+  const text = await readFile(configPath, "utf8").catch((error) => {
+    if (typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT") return "{}"
+    throw error
+  })
+  const edits = modify(text, ["mcp", "servers", name], server, {
+    formattingOptions: { tabSize: 2, insertSpaces: true },
+  })
+  // An MCP server entry can hold env values and headers with secrets, so a new config file is readable by the user only.
+  // Windows ignores the mode: there the file keeps the access rights of its folder.
+  warnSecretOutsideProfile(configPath)
+  await writeFile(configPath, applyEdits(text, edits), { mode: 0o600 })
+}

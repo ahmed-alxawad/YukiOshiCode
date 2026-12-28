@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test"
 import { Effect, FileSystem, Layer } from "effect"
 import { AppNodeBuilder } from "@yukioshi/core/effect/app-node-builder"
-import { filesystem } from "@yukioshi/core/effect/app-node-platform"
-import { FSUtil } from "@yukioshi/core/fs-util"
+import { filesystem } from "@yukioshi/util/effect/app-node-platform"
+import { FSUtil } from "@yukioshi/util/fs-util"
 
 // A secret file must be created owner-only, not created with the umask default and fixed up afterwards.
 describe("FSUtil secret file creation mode", () => {
@@ -22,7 +22,7 @@ describe("FSUtil secret file creation mode", () => {
         chmod: () => Effect.void,
       }),
     )
-    const layer = AppNodeBuilder.build(FSUtil.node, [[filesystem, platform]])
+    const layer = AppNodeBuilder.build(FSUtil.node, [filesystem.replace(platform)])
     return Effect.runPromise(
       Effect.gen(function* () {
         yield* use(yield* FSUtil.Service)

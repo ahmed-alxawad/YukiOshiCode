@@ -47,6 +47,7 @@ function providerIconsPlugin() {
 const modelsDevOrigin = "https://models.dev"
 const modelsCatalogPath = "/api.json"
 
+// The default catalog is models.dev, as in the fork. YUKIOSHI_MODELS_URL may be a base URL or the full API URL.
 export function modelsCatalogOrigin(url?: string) {
   const source = (url || modelsDevOrigin).replace(/\/+$/, "")
   return source.endsWith(modelsCatalogPath) ? source.slice(0, -modelsCatalogPath.length) : source
@@ -59,9 +60,11 @@ export function modelsCatalogUrl(url?: string) {
 async function fetchProviderIcons() {
   const source = process.env.YUKIOSHI_MODELS_URL
   const url = modelsCatalogOrigin(source)
+
   const providers = await fetch(modelsCatalogUrl(source))
     .then((res) => res.json())
     .then((json) => Object.keys(json))
+
   await Promise.all(
     providers.map((provider) =>
       fetch(`${url}/logos/${provider}.svg`)

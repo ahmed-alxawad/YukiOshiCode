@@ -8,7 +8,8 @@ function code(cause: unknown) {
   return typeof cause.code === "string" ? cause.code : undefined
 }
 
-function resolve(input: string, seen = new Set<string>()) {
+/** The real path of something that may not exist yet. */
+export function resolve(input: string, seen = new Set<string>()): string {
   const target = path.resolve(input)
   if (seen.has(target)) throw Object.assign(new Error("Symlink cycle"), { code: "ELOOP" })
   seen.add(target)
@@ -72,11 +73,22 @@ export function normalize(profile: Profile): Effect.Effect<Profile, PlatformErro
       ? yield* canonicalize(profile.filesystem.temporaryDirectory)
       : undefined
 
+    const optionalWrite = yield* Effect.forEach(profile.filesystem.optionalWrite ?? [], normalizeRule)
+    const reopen = yield* Effect.forEach(profile.filesystem.reopen ?? [], normalizeRule)
+    const denyRead = yield* Effect.forEach(profile.filesystem.denyRead ?? [], canonicalize)
+    const git = profile.filesystem.git
+    const roots = yield* Effect.forEach(git?.roots ?? [], canonicalize)
+
     return {
       ...profile,
       filesystem: {
         allowWrite,
+        givenWrite: profile.filesystem.givenWrite ?? profile.filesystem.allowWrite,
+        optionalWrite,
         denyWrite,
+        denyRead,
+        reopen,
+        ...(git ? { git: { roots, home: git.home } } : {}),
         denyNames: profile.filesystem.denyNames,
         ...(temporaryDirectory === undefined ? {} : { temporaryDirectory }),
       },

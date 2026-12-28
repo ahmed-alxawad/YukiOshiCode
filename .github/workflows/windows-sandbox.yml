@@ -1,0 +1,133 @@
+name: Windows Sandbox
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - crates/windows-sandbox/**
+      - .github/workflows/windows-sandbox.yml
+      - .github/scripts/windows-sandbox-*.ps1
+      - packages/sandbox/**
+      - crates/sandbox/**
+      - crates/protocol/**
+      - packages/core/src/shell-sandbox.ts
+      - packages/core/test/shell-sandbox-windows.test.ts
+      - packages/core/src/tool/bash.ts
+      - packages/opencode/src/tool/shell.ts
+  pull_request:
+    paths:
+      - crates/windows-sandbox/**
+      - .github/workflows/windows-sandbox.yml
+      - .github/scripts/windows-sandbox-*.ps1
+      - packages/sandbox/**
+      - crates/sandbox/**
+      - crates/protocol/**
+      - packages/core/src/shell-sandbox.ts
+      - packages/core/test/shell-sandbox-windows.test.ts
+      - packages/core/src/tool/bash.ts
+      - packages/opencode/src/tool/shell.ts
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-sandbox-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: crates/windows-sandbox
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      # One at a time: the tests wait for late processes and share the machine's task scheduler.
+      - name: Test on real Windows
+        timeout-minutes: 12
+        run: cargo test --locked --no-fail-fast -- --test-threads=1 --nocapture
+
+      # Hosted runners are administrators; the sandbox must work for an account that is not.
+      - name: Test as a user without administrator rights
+        timeout-minutes: 8
+        if: ${{ !cancelled() }}
+        run: ../../.github/scripts/windows-sandbox-standard-user.ps1
+
+      - name: Test with FAT and exFAT volumes attached
+        timeout-minutes: 8
+        if: ${{ !cancelled() }}
+        run: ../../.github/scripts/windows-sandbox-fat.ps1
+
+  # The part of YukiOshi that starts the helper program, with the program built here.
+  launcher:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # As release.yml builds it, so that a broken build shows here and not at a release.
+      - name: Build the helper program for x64 and arm64
+        shell: bash
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          rustup target add x86_64-pc-windows-msvc aarch64-pc-windows-msvc
+          for target in x86_64-pc-windows-msvc aarch64-pc-windows-msvc; do
+            cargo build --locked --release --manifest-path crates/windows-sandbox/Cargo.toml --target "$target"
+          done
+
+      - name: Install pnpm
+        run: npm install --global pnpm@10
+
+      - name: Name the helper program
+        shell: bash
+        run: |
+          echo "YUKIOSHI_SANDBOX_WINDOWS_PATH=$(cygpath -w "$GITHUB_WORKSPACE")\\crates\\windows-sandbox\\target\\x86_64-pc-windows-msvc\\release\\yukioshi-sandbox-windows.exe" >> "$GITHUB_ENV"
+
+      # One step for each question, so that one failure does not hide the other answers.
+      - name: Launcher writes only in the project
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        working-directory: packages/sandbox
+        shell: bash
+        run: bun test --timeout 300000 test/windows-real.test.ts -t 'the launcher on Windows'
+
+      - name: Package caches
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        working-directory: packages/sandbox
+        shell: bash
+        run: bun test --timeout 300000 test/windows-real.test.ts -t 'package caches'
+
+      - name: AppContainer files, access lists and network
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        working-directory: packages/sandbox
+        shell: bash
+        run: bun test --timeout 300000 test/windows-real.test.ts -t 'the AppContainer choice on Windows'
+
+      - name: Launcher settings, status and notices
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        working-directory: packages/sandbox
+        shell: bash
+        run: bun test --timeout 300000 test/windows.test.ts test/status.test.ts test/blocks.test.ts
+
+      - name: Test the Windows policy
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        working-directory: packages/core
+        shell: bash
+        run: bun test --timeout 300000 test/shell-sandbox-windows.test.ts

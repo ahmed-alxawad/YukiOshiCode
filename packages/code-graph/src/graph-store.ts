@@ -54,9 +54,10 @@ export class GraphStore {
       .map((symbol) => {
         const name = symbol.name.toLowerCase()
         const match = name === needle ? 3 : name.startsWith(needle) ? 2 : name.includes(needle) ? 1 : 0
-        return { symbol, score: match + (symbol.exported ? 0.5 : 0) }
+        return { symbol, match, score: match + (symbol.exported ? 0.5 : 0) }
       })
-      .filter((item) => item.score > 0)
+      // An export bonus alone is not a match: only names that contain the text are returned.
+      .filter((item) => item.match > 0)
       .sort((a, b) => b.score - a.score || a.symbol.name.length - b.symbol.name.length)
       .slice(0, limit)
       .map((item) => item.symbol)

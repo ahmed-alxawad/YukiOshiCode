@@ -1,0 +1,25 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`the usage dialog lists the windows of fake reports 1`] = `
+"host                                                                            
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+              Agent usage                                      esc              
+                                                                                
+              Search                                                            
+                                                                                
+              Claude Code                                                       
+              5 hours: 62% left, reset time unknown Claude Code: f              
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+"
+`;

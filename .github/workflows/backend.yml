@@ -1,0 +1,126 @@
+name: Backend tests
+
+# Runs the tests of every crate of the agent backend, and of the Windows sandbox, on Windows, macOS
+# and Linux. Runs for a push to a branch named backend-test/** and by hand. macOS minutes cost ten
+# times as much, so macOS runs only by hand with the run-macos input set. Each job writes its test
+# results and its failed tests into the run's summary.
+on:
+  push:
+    branches: ["backend-test/**"]
+  workflow_dispatch:
+    inputs:
+      run-macos:
+        description: "Also run the macOS jobs"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-test-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Same as the local cargo, so a change that passes here passes locally.
+  RUST_VERSION: "1.100.0"
+
+jobs:
+  test:
+    name: ${{ matrix.system }} / ${{ matrix.suite }}
+    # Every system and suite runs as its own job, all at the same time.
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # A job's `if` cannot read the matrix, so macOS is added to the list only when it was asked for.
+        system: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.run-macos && '["windows-latest","ubuntu-latest","macos-15"]' || '["windows-latest","ubuntu-latest"]') }}
+        suite: [core, agents, sandbox, terminal, server]
+        include:
+          - suite: core
+            packages: -p yukioshi-agent-protocol -p yukioshi-agent-store -p yukioshi-agent-engine -p yukioshi-agent-router
+          - suite: agents
+            packages: -p yukioshi-agent-claude -p yukioshi-agent-codex -p yukioshi-agent-acp -p yukioshi-agent-jobtools -p yukioshi-agent-handbook
+          - suite: sandbox
+            packages: -p yukioshi-agent-sandbox -p yukioshi-agent-supervisor -p yukioshi-agent-vm -p yukioshi-agent-resolve
+          - suite: terminal
+            packages: -p yukioshi-agent-terminal -p yukioshi-agent-screen -p yukioshi-agent-transport
+          - suite: server
+            packages: -p yukioshi-agentd
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install Rust
+        shell: bash
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal
+      - name: Install bubblewrap and allow user namespaces
+        if: runner.os == 'Linux' && (matrix.suite == 'sandbox' || matrix.suite == 'server')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          sysctl user.max_user_namespaces kernel.apparmor_restrict_unprivileged_userns || true
+          bwrap --version
+          uname -r
+      - name: Build the Windows launcher for the supervisor tests
+        # The launcher is a binary of the sandbox crate, which the supervisor's tests do not build: it is
+        # built here and its path is given to the tests in YUKIOSHI_SANDBOX_WINDOWS_LAUNCHER.
+        if: runner.os == 'Windows' && matrix.suite == 'sandbox'
+        shell: pwsh
+        working-directory: crates
+        run: |
+          $out = cargo "+$env:RUST_VERSION" build --locked -p yukioshi-agent-sandbox --bin yukioshi-sandbox-windows --message-format=json
+          if ($LASTEXITCODE -ne 0) { throw "the launcher did not build" }
+          $exe = $out | ForEach-Object { $_ | ConvertFrom-Json -ErrorAction SilentlyContinue } |
+            Where-Object { $_.reason -eq 'compiler-artifact' -and $_.target.name -eq 'yukioshi-sandbox-windows' -and $_.executable } |
+            ForEach-Object { $_.executable } | Select-Object -Last 1
+          if (-not $exe) { throw "the launcher's path is not in the cargo output" }
+          "YUKIOSHI_SANDBOX_WINDOWS_LAUNCHER=$exe" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Output "launcher: $exe"
+      - name: Test
+        shell: bash
+        working-directory: crates
+        env:
+          PACKAGES: ${{ matrix.packages }}
+        run: cargo +"$RUST_VERSION" test --locked --no-fail-fast $PACKAGES 2>&1 | tee test.log
+      - name: Results
+        if: always()
+        shell: bash
+        working-directory: crates
+        run: |
+          {
+            echo "### ${{ matrix.system }} / ${{ matrix.suite }}"
+            echo '```'
+            awk '/^test result/ { p += $4; f += $6; i += $8 } END { printf "%d passed, %d failed, %d ignored\n", p, f, i }' test.log
+            grep -E '^test .* FAILED$|^error(\[|:)' test.log | head -40 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  windows-sandbox:
+    name: windows-latest / windows-sandbox
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install Rust
+        shell: bash
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal
+      # One at a time: the tests wait for late processes and share the machine's task scheduler.
+      # From PowerShell, not Git Bash: an MSYS shell that runs outside the sandbox keeps MSYS programs
+      # inside it from starting, which several tests here need.
+      - name: Test on real Windows
+        shell: pwsh
+        working-directory: crates/windows-sandbox
+        run: cargo "+$env:RUST_VERSION" test --locked --no-fail-fast -- --test-threads=1 2>&1 | Tee-Object -FilePath test.log
+      - name: Results
+        if: always()
+        shell: bash
+        working-directory: crates/windows-sandbox
+        run: |
+          {
+            echo "### windows-latest / windows-sandbox"
+            echo '```'
+            awk '/^test result/ { p += $4; f += $6; i += $8 } END { printf "%d passed, %d failed, %d ignored\n", p, f, i }' test.log
+            grep -E '^test .* FAILED$|^error(\[|:)' test.log | head -40 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

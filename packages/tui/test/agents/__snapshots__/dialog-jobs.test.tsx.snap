@@ -1,0 +1,77 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`the agent job list empty: the list says there are no jobs yet 1`] = `
+"host                                                                                      
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                   Agent jobs                                       esc                   
+                                                                                          
+                   Search                                                                 
+                                                                                          
+                   No jobs yet. Start one from the prompt, for example:                   
+                   %claude fix the failing test                                           
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+"
+`;
+
+exports[`the agent job list long: many jobs in one list 1`] = `
+"host                                                                                      
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                   Agent jobs                                       esc                   
+                                                                                          
+                   Search                                                                 
+                                                                                          
+                   Claude Code job j2 · working                                           
+                   Claude Code job j4 · working                                           
+                   Claude Code job j6 · working                                           
+                   Claude Code job j8 · working                                           
+                   Claude Code job j10 · working                                          
+                   Claude Code job j12 · working                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+"
+`;
+
+exports[`the agent job list waiting: a job with a question shows that it waits 1`] = `
+"host                                                                                      
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                   Agent jobs                                       esc                   
+                                                                                          
+                   Search                                                                 
+                                                                                          
+                   Claude Code job j9 · waiting for an answer                             
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+                                                                                          
+"
+`;

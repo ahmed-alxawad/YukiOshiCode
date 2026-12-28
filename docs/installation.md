@@ -1,6 +1,6 @@
 # Installation
 
-After installing, run `yukioshi doctor` to verify the install, local tools, provider configuration, sandbox, clipboard, and writable state. Add `--network` when you also want provider-host reachability checked.
+After installing, run `yukioshi doctor` to verify the install, local tools, provider configuration, sandbox, clipboard, and writable state. Add `--network` when you also want provider-host reachability checked. Run it after you sign in (`yukioshi providers login`): before that, the `config files` and `provider keys` lines show `problem`, which is normal.
 
 YukiOshi Code ships as one self-contained binary per platform. Nothing else
 needs to be installed.
@@ -11,8 +11,9 @@ needs to be installed.
 | macOS   | Apple Silicon and Intel (Intel also as a baseline build)           |
 | Windows | x64 (also baseline) and arm64                                      |
 
-Every release is tested on macOS (Apple Silicon and Intel), Windows (x64 and
-arm64), and Linux (arm64 and musl) before it is published.
+Before a release is published, every archive is checked against its
+`SHA256SUMS` and started on its own system. A full run with a fake model is
+made only on macOS (Apple Silicon), Windows (x64) and Linux (x64).
 
 ## macOS and Linux
 
@@ -31,6 +32,8 @@ The installer:
 4. runs the new binary once (`--version`) before installing it;
 5. puts it in `~/.yukioshi/bin`, keeping the previous binary as
    `yukioshi.old`, and adds that folder to your shell's `PATH`.
+
+Open a new terminal window (or run `source ~/.zshrc` or `source ~/.bashrc`) before you run `yukioshi`. The window you have open does not see the new `PATH` yet.
 
 If that version is already installed, it does nothing.
 
@@ -86,9 +89,9 @@ yukioshi upgrade            # latest release
 yukioshi upgrade 0.3.1      # a specific version
 ```
 
-`yukioshi upgrade` runs the installer that belongs to the release you are
-moving to, with the same checksum check and backup. Downloads and installation
-enforce a default 5-minute timeout (`300000` ms, configurable via
+`yukioshi upgrade` downloads the release you are moving to, checks it against
+its `SHA256SUMS`, starts the new binary once, and keeps the previous one as a
+backup. Each download has a default 5-minute timeout (`300000` ms, configurable via
 `YUKIOSHI_UPGRADE_TIMEOUT_MS`).
 
 ### Automatic updates
@@ -106,10 +109,9 @@ version is used from the next start. You see one line about it: a toast in the
 terminal UI, or one line on stderr in `yukioshi run`.
 
 A major release (for example 1.x to 2.0) is never installed automatically; you
-are only told about it. You are also only told, with the command to run, when
-YukiOshi was installed with npm, pnpm, yarn, bun, Homebrew, Scoop or Chocolatey,
-when it cannot tell how it was installed, or when it cannot replace its own
-binary (the file or its folder is not writable).
+are only told about it. You are also only told when YukiOshi was not installed
+with the install script, or when it cannot replace its own binary (the file or
+its folder is not writable).
 
 If anything fails (no network, a checksum that does not match, a release without
 `SHA256SUMS`, a new binary that does not start), the current binary stays as it
@@ -143,10 +145,19 @@ macOS); delete that file to check again on the next start.
 
 ### Rolling back
 
-If a new version misbehaves, the previous binary is still next to it:
+First set `"autoupdate": false` in `~/.config/yukioshi/yukioshi.json`. Otherwise the
+older version installs the newer one again at its next daily check.
+
+The previous binary is still next to the new one:
 
 ```bash
 mv ~/.yukioshi/bin/yukioshi.old ~/.yukioshi/bin/yukioshi
+```
+
+On Windows (PowerShell):
+
+```powershell
+Move-Item -Force "$env:USERPROFILE\.yukioshi\bin\yukioshi.exe.old" "$env:USERPROFILE\.yukioshi\bin\yukioshi.exe"
 ```
 
 Or install the version you want with `--version`.
@@ -157,16 +168,15 @@ Or install the version you want with `--version`.
 yukioshi uninstall
 ```
 
-It removes YukiOshi's data, cache, and configuration folders, and the `PATH`
-line the installer added. For installs made with the install script, it then
-prints the last step, removing the binary itself. Options:
+It removes the cache and the downloaded parts of the program. Your
+configuration, sessions and credentials stay; delete their folders (below) to
+remove them too. For installs made with the install script, it then prints the
+last step, removing the binary itself. Options:
 
-| Option              | Effect                                   |
-| ------------------- | ---------------------------------------- |
-| `--keep-config`, `-c` | keep your configuration                |
-| `--keep-data`, `-d`   | keep sessions and snapshots            |
-| `--dry-run`         | show what would be removed               |
-| `--force`, `-f`     | do not ask for confirmation              |
+| Option          | Effect                      |
+| --------------- | --------------------------- |
+| `--dry-run`     | show what would be removed  |
+| `--force`, `-f` | do not ask for confirmation |
 
 ## Where YukiOshi keeps its files
 
@@ -186,14 +196,14 @@ These follow the XDG variables (`XDG_CONFIG_HOME` and so on) when they are set.
 YukiOshi uses ripgrep for workspace file and text search (`grep`, `glob`, file search, and `@` file completion).
 
 - If `rg` is already present on your `PATH` (or installed via Homebrew or Chocolatey), YukiOshi uses it directly.
-- If ripgrep is missing, YukiOshi downloads and verifies a pinned, SHA-256-validated ripgrep release (v15.1.0) into its data directory (`Global.Path.data/bin`) on first use. All redirect locations are restricted strictly to GitHub releases.
-- If ripgrep cannot be downloaded or executed (e.g. in offline, proxy-restricted, or air-gapped environments), YukiOshi automatically falls back to built-in pure-JavaScript search with a clear warning: `ripgrep binary is not available; falling back to built-in search`. All tools continue to work seamlessly.
+- If ripgrep is missing, YukiOshi downloads and verifies a pinned, SHA-256-validated ripgrep release (v16.0.0) into its data directory (`Global.Path.data/bin`) on first use. All redirect locations are restricted strictly to GitHub releases.
+- If ripgrep cannot be downloaded or executed (e.g. in offline, proxy-restricted, or air-gapped environments), YukiOshi automatically falls back to built-in pure-JavaScript search with a warning in the log: `ripgrep is not available, using the built-in search`. All tools continue to work seamlessly.
 
 ## Release signing (for the owner)
 
 `SHA256SUMS.sig` is an Ed25519 signature (base64 or raw 64 bytes) of the
 `SHA256SUMS` file, published next to it. The background updater verifies it
-with the public key in `packages/opencode/src/installation/release-key.ts`
+with the public key in `packages/cli/src/services/release-key.ts`
 (`RELEASE_PUBLIC_KEY`; empty means no check, which is the case today). Neither
 `yukioshi upgrade` nor `install` (the shell installer) checks it: they only check
 the `SHA256SUMS` checksums, because `openssl` ed25519 support is not reliable
@@ -201,7 +211,7 @@ across macOS LibreSSL and older OpenSSL.
 
 One-time setup:
 
-1. `bun packages/opencode/script/release-keygen.ts` prints a private key (PEM)
+1. `bun packages/cli/script/release-keygen.ts` prints a private key (PEM)
    and the base64 public key.
 2. Store the PEM as the repository secret `YUKIOSHI_RELEASE_SIGNING_KEY`.
 3. Paste the public key into `RELEASE_PUBLIC_KEY` and release a version with it.
@@ -216,7 +226,7 @@ Release workflow step, after `SHA256SUMS` is created and before it is uploaded
 - name: Sign SHA256SUMS
   env:
     YUKIOSHI_RELEASE_SIGNING_KEY: ${{ secrets.YUKIOSHI_RELEASE_SIGNING_KEY }}
-  run: bun packages/opencode/script/release-sign.ts SHA256SUMS
+  run: bun packages/cli/script/release-sign.ts SHA256SUMS
 ```
 
 Then upload `SHA256SUMS.sig` with the other release assets.

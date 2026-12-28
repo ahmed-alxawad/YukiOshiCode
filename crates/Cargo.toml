@@ -1,0 +1,40 @@
+[workspace]
+resolver = "3"
+members = ["protocol", "store", "sandbox", "supervisor", "transport", "codex", "claude", "acp", "browser", "router", "terminal", "engine", "agentd", "screen", "handbook", "jobtools", "vm", "resolve"]
+exclude = ["windows-sandbox"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+
+[workspace.dependencies]
+async-trait = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+tracing = "0.1"
+yukioshi-agent-protocol = { path = "protocol" }
+yukioshi-agent-resolve = { path = "resolve" }
+yukioshi-agent-sandbox = { path = "sandbox" }
+yukioshi-agent-vm = { path = "vm" }
+yukioshi-agent-store = { path = "store" }
+yukioshi-agent-supervisor = { path = "supervisor" }
+yukioshi-agent-transport = { path = "transport" }
+yukioshi-agent-codex = { path = "codex" }
+yukioshi-agent-claude = { path = "claude" }
+yukioshi-agent-acp = { path = "acp" }
+yukioshi-agent-router = { path = "router" }
+yukioshi-agent-screen = { path = "screen" }
+yukioshi-agent-terminal = { path = "terminal" }
+yukioshi-agent-engine = { path = "engine" }
+yukioshi-agent-handbook = { path = "handbook" }
+yukioshi-agent-jobtools = { path = "jobtools" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

@@ -1,0 +1,29 @@
+[package]
+name = "yukioshi-agent-store"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+yukioshi-agent-protocol.workspace = true
+# The folder permission list and its integrity label are shared with the transport and the
+# terminal holder. The label text is plain SDDL, so it is used on every system.
+yukioshi-agent-transport.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+] }
+
+[dev-dependencies]
+tempfile.workspace = true

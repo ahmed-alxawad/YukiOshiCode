@@ -1,0 +1,11 @@
+[package]
+name = "yukioshi-agent-screen"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Pinned: the callback and state accessors used here are what the reader relies on.
+base64 = "0.22"
+vt100 = "=0.18.1"

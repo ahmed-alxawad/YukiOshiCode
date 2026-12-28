@@ -8,7 +8,7 @@ set -euo pipefail
 # truncation when pressing Enter in Kitty and other terminals.
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/ahmed-alxawad/YukiOshiCode/opencode-foundation/patches/install-korean-ime-fix.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/ahmed-alxawad/YukiOshiCode/main/patches/install-korean-ime-fix.sh | bash
 #   # or from a cloned repo:
 #   ./patches/install-korean-ime-fix.sh
 
@@ -21,7 +21,7 @@ NC='\033[0m'
 YUKIOSHI_DIR="${YUKIOSHI_DIR:-$HOME/.yukioshi}"
 YUKIOSHI_SRC="${YUKIOSHI_SRC:-$HOME/.yukioshi-src}"
 FORK_REPO="${FORK_REPO:-https://github.com/ahmed-alxawad/YukiOshiCode.git}"
-FORK_BRANCH="${FORK_BRANCH:-opencode-foundation}"
+FORK_BRANCH="${FORK_BRANCH:-main}"
 
 info()  { echo -e "${MUTED}$*${NC}"; }
 warn()  { echo -e "${ORANGE}$*${NC}"; }
@@ -82,7 +82,7 @@ bun install --frozen-lockfile 2>/dev/null || bun install
 
 # ── 4. Build (current platform only) ──────────────────────────────────
 info "Building YukiOshi for current platform ..."
-cd "$YUKIOSHI_SRC/packages/opencode"
+cd "$YUKIOSHI_SRC/packages/cli"
 bun run build --single
 
 # ── 5. Install binary ──────────────────────────────────────────────────
@@ -95,10 +95,10 @@ ARCH=$(uname -m)
 [ "$PLATFORM" = "darwin" ] && true
 [ "$PLATFORM" = "linux" ] && true
 
-BUILT_BINARY="$YUKIOSHI_SRC/packages/opencode/dist/yukioshi-${PLATFORM}-${ARCH}/bin/yukioshi"
+BUILT_BINARY="$YUKIOSHI_SRC/packages/cli/dist/cli-${PLATFORM}-${ARCH}/bin/yukioshi"
 
 if [ ! -f "$BUILT_BINARY" ]; then
-  BUILT_BINARY=$(find "$YUKIOSHI_SRC/packages/opencode/dist" -path "*/bin/yukioshi" -type f -executable 2>/dev/null | head -1)
+  BUILT_BINARY=$(find "$YUKIOSHI_SRC/packages/cli/dist" -path "*/bin/yukioshi" -type f -executable 2>/dev/null | head -1)
 fi
 
 if [ -f "$BUILT_BINARY" ]; then
@@ -111,7 +111,7 @@ if [ -f "$BUILT_BINARY" ]; then
 else
   err "Build failed - binary not found in dist/"
   info "Try running manually:"
-  echo "  cd $YUKIOSHI_SRC/packages/opencode && bun run build --single"
+  echo "  cd $YUKIOSHI_SRC/packages/cli && bun run build --single"
   exit 1
 fi
 
@@ -119,7 +119,7 @@ echo ""
 ok "Done! Korean IME fix is now active."
 echo ""
 info "To uninstall and revert to the official release:"
-echo "  curl -fsSL https://raw.githubusercontent.com/ahmed-alxawad/YukiOshiCode/opencode-foundation/install | bash"
+echo "  curl -fsSL https://raw.githubusercontent.com/ahmed-alxawad/YukiOshiCode/main/install | bash"
 echo ""
 info "To update (re-pull and rebuild):"
 echo "  $0"

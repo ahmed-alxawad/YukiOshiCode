@@ -1,55 +1,57 @@
-import type { TuiPlugin, TuiPluginApi } from "@yukioshi/plugin/tui"
-import type { BuiltinTuiPlugin } from "../builtins"
-import { createMemo, Show } from "solid-js"
+import { Plugin } from "@yukioshi/plugin/tui"
+import { Show } from "solid-js"
 import { Tips } from "./tips-view"
-import { useBindings } from "../../keymap"
+import { hasConnectedProvider } from "../../util/connected-provider"
 
-const id = "internal:home-tips"
+/** The tip line under the home prompt. Hidden by the tips.toggle command, and the choice is kept. */
+export function HomeTips(props: { context: Plugin.Context }) {
+  const [view, updateView] = props.context.storage.store("tips", { initial: { hidden: false } })
+  const toggle = () =>
+    void updateView((draft) => {
+      draft.hidden = !draft.hidden
+    }).catch((error) => console.error("Failed to save the tips setting", error))
 
-function View(props: { api: TuiPluginApi; hidden: boolean; show: boolean; connected: boolean }) {
-  useBindings(() => ({
+  props.context.keymap.layer(() => ({
     commands: [
       {
-        name: "tips.toggle",
-        title: props.hidden ? "Show tips" : "Hide tips",
-        category: "System",
-        namespace: "palette",
+        id: "tips.toggle",
+        title: view.hidden ? "Show tips" : "Hide tips",
+        group: "System",
+        palette: true,
         run() {
-          props.api.kv.set("tips_hidden", !props.api.kv.get("tips_hidden", false))
-          props.api.ui.dialog.clear()
+          toggle()
+          props.context.ui.dialog.clear()
         },
       },
     ],
-    bindings: props.api.tuiConfig.keybinds.get("tips.toggle"),
+    bindings: ["tips.toggle"],
   }))
 
+  // Until the providers have loaded, the tip is not replaced by the sign-in hint.
+  const connected = () => {
+    const location = props.context.location
+    const integrations = props.context.data.location.integration.list(location)
+    const providers = props.context.data.location.provider.list(location)
+    const models = props.context.data.location.model.list(location)
+    if (!integrations || !providers || !models) return true
+    return hasConnectedProvider({ integrations, providers, models })
+  }
+
   return (
-    <box width="100%" maxWidth={75} alignItems="center" paddingTop={3} flexShrink={1}>
-      <Show when={props.show}>
-        <Tips api={props.api} connected={props.connected} />
-      </Show>
-    </box>
+    <Show when={!view.hidden}>
+      <box width="100%" maxWidth={75} alignItems="center" paddingTop={3} flexShrink={1}>
+        <Tips context={props.context} connected={connected()} />
+      </box>
+    </Show>
   )
 }
 
-const tui: TuiPlugin = async (api) => {
-  api.slots.register({
-    order: 100,
-    slots: {
-      home_bottom() {
-        const hidden = createMemo(() => api.kv.get("tips_hidden", false))
-        const first = createMemo(() => api.state.session.count() === 0)
-        const connected = createMemo(() => api.state.provider.length > 0)
-        const show = createMemo(() => (!first() || !connected()) && !hidden())
-        return <View api={api} hidden={hidden()} show={show()} connected={connected()} />
-      },
-    },
-  })
-}
-
-const plugin: BuiltinTuiPlugin = {
-  id,
-  tui,
-}
-
-export default plugin
+export default Plugin.define({
+  id: "opencode.home.tips",
+  setup(context) {
+    context.ui.slot({
+      prepend: "home.footer",
+      render: () => <HomeTips context={context} />,
+    })
+  },
+})

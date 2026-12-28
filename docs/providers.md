@@ -43,8 +43,9 @@ yukioshi models anthropic   # one provider
 ## Choosing a model
 
 YukiOshi never picks a provider or model for you. Until you choose one, the
-terminal UI shows **No model selected**; pick one with `/models` and it is
-remembered for next time. To set one up front, put `"model": "provider/model"`
+terminal UI shows the message "Connect an integration to send prompts" and
+opens the provider list. Pick a model with `/models` and it is remembered for
+next time. To set one up front, put `"model": "provider/model"`
 in `yukioshi.json`, or pass `--model provider/model` to `yukioshi` or
 `yukioshi run`.
 
@@ -169,14 +170,21 @@ several keys moves to its next key:
 ### Codex (OpenAI)
 
 ChatGPT Plus and Pro sign-in is built in, with browser and headless (device
-code) options and automatic token refresh:
+code) options and automatic token refresh. Run the command and pick the
+sign-in method from the list:
 
 ```bash
-yukioshi providers login --provider openai --method "ChatGPT Pro/Plus (browser)"
+yukioshi providers login openai
+```
+
+To pick the method by name, use `--method`:
+
+```bash
+yukioshi providers login openai --method "Sign in with ChatGPT"
 ```
 
 On SSH or another machine without a browser, choose
-`ChatGPT Pro/Plus (headless)`. An OpenAI API key is a separate option.
+`Codex device code (legacy)`. An OpenAI API key is a separate option.
 
 ### Grok (xAI)
 
@@ -185,7 +193,7 @@ in containers: YukiOshi shows a web address and a short code to enter in any
 browser.
 
 ```bash
-yukioshi providers login --provider xai --method "SuperGrok Subscription"
+yukioshi providers login xai --method "SuperGrok Subscription"
 ```
 
 Tokens refresh automatically. An xAI API key remains available.
