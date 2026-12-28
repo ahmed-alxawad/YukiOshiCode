@@ -1,0 +1,42 @@
+name: Rust parts
+
+# Tests the parts of YukiOshi Code that move from TypeScript to Rust (docs/migrate-rust.md) on every system.
+# A finished part is added to PACKAGES.
+on:
+  push:
+    branches: [main]
+    paths: ["crates/**", ".github/workflows/rust-parts.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-parts-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUST_VERSION: "1.100.0"
+  PACKAGES: -p yukioshi-permission
+
+jobs:
+  test:
+    name: ${{ matrix.system }}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [ubuntu-latest, windows-latest, macos-15-intel]
+    defaults:
+      run:
+        shell: bash
+        working-directory: crates
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install Rust
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal --component clippy
+      - name: Lint
+        run: cargo +"$RUST_VERSION" clippy --locked $PACKAGES --all-targets -- -D warnings
+      - name: Test
+        run: cargo +"$RUST_VERSION" test --locked --no-fail-fast $PACKAGES
