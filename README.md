@@ -146,7 +146,10 @@ Some protections always apply:
 
 **The sandbox** also stops shell commands from writing outside the project. It works on
 Linux and macOS and is off until you turn it on with `"sandbox": { "enabled": true }`.
-Windows has no sandbox yet.
+
+**Coming in 0.5.0: a sandbox for Windows.** It's written in Rust, builds on the open-source
+Windows sandbox of [OpenAI Codex](https://github.com/openai/codex) and needs no
+administrator rights. Version 0.4.2 has no sandbox on Windows yet.
 
 [More about permissions and safety →](docs/permissions-and-safety.md) ·
 [What leaves your computer →](docs/privacy.md)
@@ -198,7 +201,7 @@ yukioshi run --format json "list the TODO comments" > events.jsonl
 | Hands tasks to other makers' agents | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Undo for file changes | ✅ | ✅ | ❌ | 🟡 | ✅ |
 | Sandbox on Linux and macOS | ✅ | ✅ | ✅ | ✅ | ❌ |
-| Sandbox on Windows itself | ❌ | ❌ | ✅ | ✅ | ❌ |
+| Sandbox on Windows itself | ❌<br>(in 0.5.0) | ❌ | ✅ | ✅ | ❌ |
 | Updates itself | ✅ | ✅ | 🟡 | ✅ | 🟡 |
 | Open source | ❌ | ❌ | ✅ | ❌ | ✅ |
 
