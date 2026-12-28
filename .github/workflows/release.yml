@@ -11,6 +11,9 @@ on:
       tag:
         description: "Version to build from the chosen branch and publish, e.g. v0.5.0"
         required: true
+      mac-runs:
+        description: "When GitHub has no free Mac: runs of main whose finished Mac builds are used"
+        default: ""
 
 concurrency:
   group: release-${{ inputs.tag || github.ref_name }}
@@ -91,10 +94,58 @@ jobs:
       contents: read
     with:
       ref: ${{ github.sha }}
+      macs: ${{ inputs.mac-runs == '' }}
+
+  # Hands finished Mac builds of earlier runs to the build job. It runs no dependency code, so it may hold a token.
+  # Without mac-runs it does nothing; a skipped job would also skip the jobs after it.
+  finished-mac-builds:
+    needs: check-tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    env:
+      RUNS: ${{ inputs.mac-runs }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      # The first given run that has a build is used. The log lists what changed in crates/ since then, for whoever
+      # starts the release to check. A run of another branch or repository is refused.
+      - name: Download
+        if: env.RUNS != ''
+        run: |
+          for key in darwin-arm64 darwin-x64; do
+            found=""
+            for run in $RUNS; do
+              read -r branch repository commit < <(gh api "repos/$GH_REPO/actions/runs/$run" --jq '"\(.head_branch) \(.head_repository.full_name) \(.head_sha)"')
+              if [[ "$branch" != main || "$repository" != "$GH_REPO" ]]; then
+                echo "::error::run $run is not of main in $GH_REPO"
+                exit 1
+              fi
+              gh run download "$run" -n "backend-$key" -D mac-builds || continue
+              found=$run
+              echo "$key: run $run, built from $commit. Changed in crates/ since then:"
+              gh api "repos/$GH_REPO/compare/$commit...$GITHUB_SHA" --jq '.files[].filename | select(startswith("crates/"))'
+              break
+            done
+            if [[ -z "$found" ]]; then
+              echo "::error::no given run has a finished build for $key"
+              exit 1
+            fi
+          done
+          ls -l mac-builds
+
+      - uses: actions/upload-artifact@v4
+        if: env.RUNS != ''
+        with:
+          name: backend-finished-macs
+          path: mac-builds/*
+          if-no-files-found: error
 
   # Runs the dependencies' install scripts, so it gets no write permission and no token.
   build:
-    needs: [sandbox-helper, backend-binaries]
+    needs: [sandbox-helper, backend-binaries, finished-mac-builds]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -223,13 +274,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15
-            archive: yukioshi-darwin-arm64.zip
-            binary: yukioshi
-          - os: macos-15-intel
-            archive: yukioshi-darwin-x64.zip
-            binary: yukioshi
-            baseline: yukioshi-darwin-x64-baseline.zip
           - os: windows-latest
             archive: yukioshi-windows-x64.zip
             binary: yukioshi.exe
@@ -260,13 +304,13 @@ jobs:
           - os: windows-latest
             archive: yukioshi-windows-x64-baseline.zip
             binary: yukioshi.exe
-    env:
+    env: &verify-env
       TAG: ${{ inputs.tag || github.ref_name }}
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       ARCHIVE: ${{ matrix.archive }}
       BINARY: ${{ matrix.binary }}
-    steps:
+    steps: &verify-steps
       - uses: actions/checkout@v4
         if: "!matrix.use_alpine"
         with:
@@ -359,6 +403,27 @@ jobs:
             fi
             "${BIN}" debug config
           '
+
+  # GitHub often has no free Mac for hours, so publishing does not wait for this. A failure here needs a new version.
+  verify-mac:
+    needs: release
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            archive: yukioshi-darwin-arm64.zip
+            binary: yukioshi
+          - os: macos-15-intel
+            archive: yukioshi-darwin-x64.zip
+            binary: yukioshi
+            baseline: yukioshi-darwin-x64-baseline.zip
+    env: *verify-env
+    steps: *verify-steps
 
   publish:
     needs: verify

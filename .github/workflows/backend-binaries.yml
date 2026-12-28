@@ -10,6 +10,10 @@ on:
         description: "Git ref or tag to build"
         required: true
         type: string
+      macs:
+        description: "Build for macOS too; false when the caller has finished Mac builds"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -21,8 +25,11 @@ env:
 jobs:
   build:
     name: ${{ matrix.key }}
-    runs-on: ${{ matrix.runner }}
+    # Without the Mac builds their two jobs do nothing, on a runner that is free at once.
+    runs-on: ${{ !inputs.macs && startsWith(matrix.key, 'darwin-') && 'ubuntu-latest' || matrix.runner }}
     timeout-minutes: 60
+    env:
+      BUILD: ${{ inputs.macs || !startsWith(matrix.key, 'darwin-') }}
     strategy:
       # A fault on one system must not hide those on the others.
       fail-fast: false
@@ -54,11 +61,13 @@ jobs:
             ext: ".exe"
     steps:
       - uses: actions/checkout@v4
+        if: env.BUILD == 'true'
         with:
           ref: ${{ inputs.ref }}
           persist-credentials: false
 
       - name: Install Rust
+        if: env.BUILD == 'true'
         shell: bash
         run: rustup toolchain install "$RUST_VERSION" --profile minimal --target "$TARGET"
         env:
@@ -71,6 +80,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y musl-tools
 
       - name: Build
+        if: env.BUILD == 'true'
         shell: bash
         working-directory: crates
         env:
@@ -99,6 +109,7 @@ jobs:
           ls -l "$out"
 
       - uses: actions/upload-artifact@v4
+        if: env.BUILD == 'true'
         with:
           name: backend-${{ matrix.key }}
           path: backend-out/*

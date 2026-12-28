@@ -29,17 +29,15 @@ const installsDependencies = (job: Job) => (job.steps ?? []).some((step) => /\bb
 // Every archive a release publishes, named as the updater asks for them.
 const archives = (["linux", "darwin", "win32"] as const).flatMap((platform) =>
   ["x64", "arm64"].flatMap((arch) =>
-    [false, true].flatMap((musl) =>
-      [false, true].map((baseline) => assetName({ platform, arch, musl, baseline })!),
-    ),
+    [false, true].flatMap((musl) => [false, true].map((baseline) => assetName({ platform, arch, musl, baseline })!)),
   ),
 )
 
 describe("release workflow", () => {
   test("every published archive is started once, the musl ones in Alpine", async () => {
     const check = (await read(".github/workflows/release-check.yml")).jobs
-    for (const job of [jobs.verify, check["backend-start"]]) {
-      const starts = job.strategy!.matrix.include
+    for (const parts of [[jobs.verify, jobs["verify-mac"]], [check["backend-start"]]]) {
+      const starts = parts.flatMap((job) => job.strategy!.matrix.include)
       const started = starts.flatMap((start) => [start.archive, ...(start.baseline ? [start.baseline] : [])])
       expect(started.sort()).toEqual([...new Set(archives)].sort())
       for (const start of starts) expect(start.use_alpine ?? false).toBe(start.archive.includes("-musl"))
@@ -76,5 +74,9 @@ describe("release workflow", () => {
     expect(jobs.release?.permissions?.contents).toBe("write")
     expect(installsDependencies(jobs.release)).toBe(false)
     expect(jobs.verify.needs).toBe("release")
+    // No free Mac must not hold up a release, but the Mac archives are still started.
+    expect(jobs.publish.needs).toBe("verify")
+    expect(jobs["verify-mac"].needs).toBe("release")
+    expect(jobs["verify-mac"].steps).toEqual(jobs.verify.steps)
   })
 })
