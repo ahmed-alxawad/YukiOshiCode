@@ -61,6 +61,17 @@ The installer picks the right build for x64 or arm64 and checks the download bef
 installs anything. To download it yourself or pick a version, see
 [Installation](docs/installation.md).
 
+### Uninstall
+
+```bash
+yukioshi uninstall --dry-run   # only show what would be removed
+yukioshi uninstall             # remove YukiOshi
+```
+
+At the end it prints one more command. Run that too: it deletes the program file itself.
+Your settings, sign-ins and sessions stay on your computer until you
+[delete their folders](docs/installation.md#uninstalling).
+
 ## Your first task
 
 **1. Connect a model.** Sign in, or paste an API key. You only do this once.
@@ -272,9 +283,7 @@ Your settings are in `~/.config/yukioshi/yukioshi.json`. A project can have its 
 **Updates:** if you used the installer above, YukiOshi checks once a day and installs new
 minor versions by itself. To update now, run `yukioshi upgrade`.
 
-**Remove it:** `yukioshi uninstall --dry-run` shows what would be deleted, and
-`yukioshi uninstall` deletes it. Your settings, sign-ins and sessions
-[stay until you delete them](docs/installation.md#uninstalling).
+**Remove it:** see [Uninstall](#uninstall).
 
 ## Help
 
