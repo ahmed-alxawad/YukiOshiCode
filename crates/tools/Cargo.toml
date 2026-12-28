@@ -1,0 +1,20 @@
+[package]
+name = "yukioshi-tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+# MIT OR Apache-2.0; the same digests TypeScript compares a file with.
+sha2 = "0.10"
+# MIT OR Apache-2.0; data URIs for images and PDFs.
+base64 = "0.22"
+# MIT OR Apache-2.0; the model-visible sort order treats accented letters as their base letter.
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+tempfile.workspace = true

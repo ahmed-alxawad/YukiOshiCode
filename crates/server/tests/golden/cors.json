@@ -1,0 +1,4298 @@
+{
+ "origin": [
+  {
+   "origin": null,
+   "cors": [],
+   "expected": true
+  },
+  {
+   "origin": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": null,
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "origin": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "null",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "null",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "null",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://localhost:3000",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:3000",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "http://localhost",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://localhost",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://localhost:",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://localhost:3000",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "https://localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://localhost:3000",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://127.0.0.1:4096",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "origin": "http://127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://127.0.0.1:4096",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://127.0.0.1",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "http://127.0.0.1",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://127.0.0.1",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://127.0.0.2:4096",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "http://127.0.0.2:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://127.0.0.2:4096",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://[::1]:3000",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "http://[::1]:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://[::1]:3000",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "oc://renderer",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "origin": "oc://renderer",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://renderer",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://renderer/app",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "origin": "oc://renderer/app",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://renderer/app",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://rendererx",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "origin": "oc://rendererx",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://rendererx",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "tauri://localhost",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "origin": "tauri://localhost",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "tauri://localhost",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://tauri.localhost",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "origin": "http://tauri.localhost",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://tauri.localhost",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://tauri.localhost",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "origin": "https://tauri.localhost",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://tauri.localhost",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://app.yukioshi.com",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "origin": "https://app.yukioshi.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://app.yukioshi.com",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://yukioshi.com",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "origin": "https://yukioshi.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://yukioshi.com",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://a.b.yukioshi.com",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "origin": "https://a.b.yukioshi.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://a.b.yukioshi.com",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://app.preview.yukioshi.com",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "origin": "https://app.preview.yukioshi.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://app.preview.yukioshi.com",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://yukioshi.com.evil.test",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "https://yukioshi.com.evil.test",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://yukioshi.com.evil.test",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://evil.yukioshi.com.evil.test",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "https://evil.yukioshi.com.evil.test",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://evil.yukioshi.com.evil.test",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://Yukioshi.com",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "https://Yukioshi.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://Yukioshi.com",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://.yukioshi.com",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "https://.yukioshi.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://.yukioshi.com",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://a..yukioshi.com",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "https://a..yukioshi.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://a..yukioshi.com",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://-a.yukioshi.com",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "origin": "https://-a.yukioshi.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://-a.yukioshi.com",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://a_b.yukioshi.com",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "https://a_b.yukioshi.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://a_b.yukioshi.com",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://app.yukioshi.com",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "http://app.yukioshi.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://app.yukioshi.com",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://yukioshi.com:443",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "https://yukioshi.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://yukioshi.com:443",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://editor.example.com:3000",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "https://editor.example.com:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://editor.example.com:3000",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://example.com",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "https://example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://example.com",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://example.com",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "http://example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://example.com",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://example.com.evil.test",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "https://example.com.evil.test",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://example.com.evil.test",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://192.168.1.10:3001",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "http://192.168.1.10:3001",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://192.168.1.10:3001",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://192.168.1.10:3002",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "http://192.168.1.10:3002",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://192.168.1.10:3002",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://untrusted.example",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "https://untrusted.example",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://untrusted.example",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://localhost:3000/path",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:3000/path",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:3000/path",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://example.com/",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "https://example.com/",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://example.com/",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://sub.example.com",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "origin": "https://sub.example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://sub.example.com",
+   "cors": [
+    "http://localhost:9999"
+   ],
+   "expected": false
+  }
+ ],
+ "requestOrigin": [
+  {
+   "origin": null,
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": null,
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": null,
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": null,
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": null,
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": null,
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": null,
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "null",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "null",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "null",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "null",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "null",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "null",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "null",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://localhost:3000",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:3000",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:3000",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:3000",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:3000",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:3000",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:3000",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://localhost",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://localhost",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://localhost",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://localhost",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://localhost",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://localhost",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://localhost:",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://localhost:3000",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://localhost:3000",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://localhost:3000",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://localhost:3000",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://localhost:3000",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://localhost:3000",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://localhost:3000",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://127.0.0.1:4096",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://127.0.0.1:4096",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://127.0.0.1:4096",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://127.0.0.1:4096",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://127.0.0.1:4096",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://127.0.0.1:4096",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://127.0.0.1:4096",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://127.0.0.1",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://127.0.0.1",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://127.0.0.1",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://127.0.0.1",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://127.0.0.1",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://127.0.0.1",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://127.0.0.1",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://127.0.0.2:4096",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://127.0.0.2:4096",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://127.0.0.2:4096",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://127.0.0.2:4096",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://127.0.0.2:4096",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://127.0.0.2:4096",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://127.0.0.2:4096",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://[::1]:3000",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://[::1]:3000",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://[::1]:3000",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://[::1]:3000",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://[::1]:3000",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://[::1]:3000",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://[::1]:3000",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "oc://renderer",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://renderer",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://renderer",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://renderer",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://renderer",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://renderer",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://renderer",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://renderer/app",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://renderer/app",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://renderer/app",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://renderer/app",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://renderer/app",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://renderer/app",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://renderer/app",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://rendererx",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://rendererx",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://rendererx",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://rendererx",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://rendererx",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://rendererx",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "oc://rendererx",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "tauri://localhost",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "tauri://localhost",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "tauri://localhost",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "tauri://localhost",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "tauri://localhost",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "tauri://localhost",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "tauri://localhost",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://tauri.localhost",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://tauri.localhost",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://tauri.localhost",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://tauri.localhost",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://tauri.localhost",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://tauri.localhost",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://tauri.localhost",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://tauri.localhost",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://tauri.localhost",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://tauri.localhost",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://tauri.localhost",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://tauri.localhost",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://tauri.localhost",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://tauri.localhost",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://app.yukioshi.com",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://app.yukioshi.com",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://app.yukioshi.com",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://app.yukioshi.com",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://app.yukioshi.com",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://app.yukioshi.com",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://app.yukioshi.com",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://yukioshi.com",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://yukioshi.com",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://yukioshi.com",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://yukioshi.com",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://yukioshi.com",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://yukioshi.com",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://yukioshi.com",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://a.b.yukioshi.com",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://a.b.yukioshi.com",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://a.b.yukioshi.com",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://a.b.yukioshi.com",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://a.b.yukioshi.com",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://a.b.yukioshi.com",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://a.b.yukioshi.com",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://app.preview.yukioshi.com",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://app.preview.yukioshi.com",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://app.preview.yukioshi.com",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://app.preview.yukioshi.com",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://app.preview.yukioshi.com",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://app.preview.yukioshi.com",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://app.preview.yukioshi.com",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://yukioshi.com.evil.test",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://yukioshi.com.evil.test",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://yukioshi.com.evil.test",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://yukioshi.com.evil.test",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://yukioshi.com.evil.test",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://yukioshi.com.evil.test",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://yukioshi.com.evil.test",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://evil.yukioshi.com.evil.test",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://evil.yukioshi.com.evil.test",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://evil.yukioshi.com.evil.test",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://evil.yukioshi.com.evil.test",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://evil.yukioshi.com.evil.test",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://evil.yukioshi.com.evil.test",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://evil.yukioshi.com.evil.test",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://Yukioshi.com",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://Yukioshi.com",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://Yukioshi.com",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://Yukioshi.com",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://Yukioshi.com",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://Yukioshi.com",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://Yukioshi.com",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://.yukioshi.com",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://.yukioshi.com",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://.yukioshi.com",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://.yukioshi.com",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://.yukioshi.com",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://.yukioshi.com",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://.yukioshi.com",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://a..yukioshi.com",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://a..yukioshi.com",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://a..yukioshi.com",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://a..yukioshi.com",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://a..yukioshi.com",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://a..yukioshi.com",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://a..yukioshi.com",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://-a.yukioshi.com",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://-a.yukioshi.com",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://-a.yukioshi.com",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://-a.yukioshi.com",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://-a.yukioshi.com",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://-a.yukioshi.com",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://-a.yukioshi.com",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://a_b.yukioshi.com",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://a_b.yukioshi.com",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://a_b.yukioshi.com",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://a_b.yukioshi.com",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://a_b.yukioshi.com",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://a_b.yukioshi.com",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://a_b.yukioshi.com",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://app.yukioshi.com",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://app.yukioshi.com",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://app.yukioshi.com",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://app.yukioshi.com",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://app.yukioshi.com",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://app.yukioshi.com",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://app.yukioshi.com",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://yukioshi.com:443",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://yukioshi.com:443",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://yukioshi.com:443",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://yukioshi.com:443",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://yukioshi.com:443",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://yukioshi.com:443",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://yukioshi.com:443",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://editor.example.com:3000",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://editor.example.com:3000",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://editor.example.com:3000",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://editor.example.com:3000",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://editor.example.com:3000",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://editor.example.com:3000",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://editor.example.com:3000",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://example.com",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://example.com",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://example.com",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://example.com",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://example.com",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://example.com",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://example.com",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://example.com",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://example.com",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://example.com",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://example.com",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://example.com",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://example.com",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://example.com",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://example.com.evil.test",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://example.com.evil.test",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://example.com.evil.test",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://example.com.evil.test",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://example.com.evil.test",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://example.com.evil.test",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://example.com.evil.test",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://192.168.1.10:3001",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://192.168.1.10:3001",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://192.168.1.10:3001",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://192.168.1.10:3001",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://192.168.1.10:3001",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://192.168.1.10:3001",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://192.168.1.10:3001",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://192.168.1.10:3002",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://192.168.1.10:3002",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://192.168.1.10:3002",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://192.168.1.10:3002",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://192.168.1.10:3002",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://192.168.1.10:3002",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://192.168.1.10:3002",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://untrusted.example",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://untrusted.example",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://untrusted.example",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://untrusted.example",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://untrusted.example",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://untrusted.example",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://untrusted.example",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "http://localhost:3000/path",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:3000/path",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:3000/path",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:3000/path",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:3000/path",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:3000/path",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "http://localhost:3000/path",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://example.com/",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://example.com/",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://example.com/",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://example.com/",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://example.com/",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://example.com/",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "origin": "https://example.com/",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://sub.example.com",
+   "host": null,
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://sub.example.com",
+   "host": "",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://sub.example.com",
+   "host": "localhost:3000",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://sub.example.com",
+   "host": "127.0.0.1:4096",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://sub.example.com",
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://sub.example.com",
+   "host": "example.com",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "origin": "https://sub.example.com",
+   "host": "example.com:443",
+   "cors": [
+    "http://192.168.1.10:3001",
+    "https://example.com",
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  }
+ ],
+ "loopback": [
+  {
+   "hostname": null,
+   "expected": false
+  },
+  {
+   "hostname": "",
+   "expected": false
+  },
+  {
+   "hostname": "localhost",
+   "expected": true
+  },
+  {
+   "hostname": "LOCALHOST",
+   "expected": true
+  },
+  {
+   "hostname": "::1",
+   "expected": true
+  },
+  {
+   "hostname": "[::1]",
+   "expected": true
+  },
+  {
+   "hostname": "127.0.0.1",
+   "expected": true
+  },
+  {
+   "hostname": "127.255.255.255",
+   "expected": true
+  },
+  {
+   "hostname": "127.0.0.0",
+   "expected": true
+  },
+  {
+   "hostname": "127.0.256.1",
+   "expected": false
+  },
+  {
+   "hostname": "127.0.0.01",
+   "expected": true
+  },
+  {
+   "hostname": "127.000.000.001",
+   "expected": true
+  },
+  {
+   "hostname": "192.168.1.10",
+   "expected": false
+  },
+  {
+   "hostname": "0.0.0.0",
+   "expected": false
+  },
+  {
+   "hostname": "128.0.0.1",
+   "expected": false
+  },
+  {
+   "hostname": "127.0.0",
+   "expected": false
+  },
+  {
+   "hostname": "127.0.0.1.1",
+   "expected": false
+  },
+  {
+   "hostname": "127.a.0.1",
+   "expected": false
+  },
+  {
+   "hostname": "127.0.0.1000",
+   "expected": false
+  },
+  {
+   "hostname": "example.com",
+   "expected": false
+  },
+  {
+   "hostname": "::",
+   "expected": false
+  },
+  {
+   "hostname": "0127.0.0.1",
+   "expected": false
+  },
+  {
+   "hostname": "127.0.0.-1",
+   "expected": false
+  },
+  {
+   "hostname": " 127.0.0.1",
+   "expected": false
+  }
+ ],
+ "host": [
+  {
+   "host": null,
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": null,
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": "",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "localhost:3000",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": "localhost:3000",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "localhost",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": "localhost",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "LOCALHOST:3000",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": "LOCALHOST:3000",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "project.localhost:3000",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": "project.localhost:3000",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "localhost.:3000",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": "localhost.:3000",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "127.0.0.1:3000",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": "127.0.0.1:3000",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "127.0.0.1",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": "127.0.0.1",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "0.0.0.0:3000",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": "0.0.0.0:3000",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "10.0.0.1",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": "10.0.0.1",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "192.168.1.10:1029",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": "192.168.1.10:1029",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "256.0.0.1",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "256.0.0.1",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "host": "[::1]:3000",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": "[::1]:3000",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "[::1]",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": "[::1]",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "[fe80::1]:3000",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": "[fe80::1]:3000",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "editor.example.com:3000",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "editor.example.com:3000",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "editor.example.com",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "editor.example.com",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "EDITOR.example.com:3000",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "EDITOR.example.com:3000",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "editor.example.com.:3000",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "editor.example.com.:3000",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "other.example.com:3000",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "other.example.com:3000",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "host": "attacker.example",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "attacker.example",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "host": "attacker.example@localhost",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "attacker.example@localhost",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "host": "attacker.example/path",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "attacker.example/path",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "host": "attacker.example\\path",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "attacker.example\\path",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "host": "attacker.example?x",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "attacker.example?x",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "host": "attacker.example#x",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "attacker.example#x",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "host": "attacker.example x",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "attacker.example x",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "host": "user:pass@localhost",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "user:pass@localhost",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "host": "localhost:99999",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "localhost:99999",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "host": "2130706433",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": "2130706433",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "0x7f.1",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": "0x7f.1",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "127.1",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": "127.1",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "xn--80ak6aa92e.com",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "xn--80ak6aa92e.com",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "host": "exa mple.com",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "exa mple.com",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "host": "example.com ",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "example.com ",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "host": "exämple.com",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "exämple.com",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "host": "localhost ",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "localhost ",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "host": "a.localhost",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": "a.localhost",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "localhost.localhost",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": "localhost.localhost",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "[::1",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "[::1",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "host": "1.2.3.4.5",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "1.2.3.4.5",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "host": "1.2.3.4:",
+   "cors": [],
+   "expected": true
+  },
+  {
+   "host": "1.2.3.4:",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": true
+  },
+  {
+   "host": "example.com:",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "example.com:",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "host": ":3000",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": ":3000",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  },
+  {
+   "host": "http://localhost:3000",
+   "cors": [],
+   "expected": false
+  },
+  {
+   "host": "http://localhost:3000",
+   "cors": [
+    "https://editor.example.com:3000"
+   ],
+   "expected": false
+  }
+ ]
+}

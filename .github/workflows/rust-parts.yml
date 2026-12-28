@@ -17,7 +17,7 @@ concurrency:
 
 env:
   RUST_VERSION: "1.100.0"
-  PACKAGES: -p yukioshi-permission -p yukioshi-database
+  PACKAGES: -p yukioshi-permission -p yukioshi-database -p yukioshi-api -p yukioshi-server -p yukioshi-tools
 
 jobs:
   test:
@@ -34,9 +34,20 @@ jobs:
         working-directory: crates
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # Some tests compare with a fresh run of the TypeScript sources.
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - name: Install dependencies
+        working-directory: .
+        run: bun install --frozen-lockfile
+      - name: Install the pinned ripgrep for search tests
+        working-directory: .
+        run: bun .github/scripts/install-ripgrep.ts
       - name: Install Rust
         run: rustup toolchain install "$RUST_VERSION" --profile minimal --component clippy
       - name: Lint
         run: cargo +"$RUST_VERSION" clippy --locked $PACKAGES --all-targets -- -D warnings
       - name: Test
+        if: ${{ !cancelled() }}
         run: cargo +"$RUST_VERSION" test --locked --no-fail-fast $PACKAGES

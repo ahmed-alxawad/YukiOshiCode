@@ -274,12 +274,16 @@ fn read_meta(path: &Path) -> Result<Meta, DatabaseError> {
 }
 
 fn make_lock_dir(path: &Path) -> io::Result<()> {
-    let mut builder = DirBuilder::new();
     #[cfg(unix)]
-    {
-        use std::os::unix::fs::DirBuilderExt;
+    use std::os::unix::fs::DirBuilderExt;
+    #[cfg(unix)]
+    let builder = {
+        let mut builder = DirBuilder::new();
         builder.mode(0o700);
-    }
+        builder
+    };
+    #[cfg(not(unix))]
+    let builder = DirBuilder::new();
     builder.create(path)
 }
 

@@ -1,0 +1,36 @@
+[package]
+name = "yukioshi-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "yukioshi-server"
+path = "src/main.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["io-std", "io-util"] }
+# All MIT, except subtle (BSD-3-Clause); base64, sha2, hmac and getrandom are MIT OR Apache-2.0.
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json"] }
+hyper = { version = "1", features = ["client", "http1", "server"] }
+# `client-legacy` is the pooled client used for the upstream proxy; MIT.
+hyper-util = { version = "0.1", features = ["client-legacy", "tokio"] }
+# Body trait for the event channel body; MIT.
+http-body = "1"
+# WHATWG URL parsing, so host and origin checks match the TypeScript URL class; MIT OR Apache-2.0.
+url = "2"
+base64 = "0.22"
+bytes = "1"
+sha2 = "0.10"
+hmac = "0.12"
+subtle = "2.6"
+getrandom = "0.3"
+
+[dev-dependencies]
+tempfile.workspace = true
+http-body-util = "0.1"
+tokio = { workspace = true, features = ["macros", "rt", "test-util", "io-std", "io-util", "net", "time"] }

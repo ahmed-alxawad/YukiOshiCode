@@ -1,0 +1,3830 @@
+[
+ {
+  "before": "",
+  "after": "",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "",
+  "after": "\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -0,0 +1,1 @@\n+\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "",
+  "after": "\n\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -0,0 +1,2 @@\n+\n+\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "",
+  "after": "a",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -0,0 +1,1 @@\n+a\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "",
+  "after": "a\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -0,0 +1,1 @@\n+a\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "",
+  "after": "a\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -0,0 +1,2 @@\n+a\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "",
+  "after": "a\nb\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -0,0 +1,2 @@\n+a\n+b\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "",
+  "after": "a\r\nb\r\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -0,0 +1,2 @@\n+a\r\n+b\r\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "",
+  "after": "a\r\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -0,0 +1,2 @@\n+a\r\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "",
+  "after": "\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -0,0 +1,1 @@\n+\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "",
+  "after": "a\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -0,0 +1,1 @@\n+a\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "",
+  "after": " \n+\n-x\n\\ No newline at end of file\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -0,0 +1,4 @@\n+ \n++\n+-x\n+\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 4,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "",
+  "after": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -0,0 +1,10 @@\n+one\n+two\n+three\n+four\n+five\n+six\n+seven\n+eight\n+nine\n+ten\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "",
+  "after": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -0,0 +1,10 @@\n+one\n+TWO\n+three\n+four\n+five\n+six\n+seven\n+eight\n+NINE\n+ten\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "\n",
+  "after": "",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +0,0 @@\n-\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\n",
+  "after": "\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "\n",
+  "after": "\n\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n \n+\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "\n",
+  "after": "a",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,1 @@\n-\n+a\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\n",
+  "after": "a\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,1 @@\n-\n+a\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\n",
+  "after": "a\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-\n+a\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\n",
+  "after": "a\nb\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-\n+a\n+b\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\n",
+  "after": "a\r\nb\r\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-\n+a\r\n+b\r\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\n",
+  "after": "a\r\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-\n+a\r\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\n",
+  "after": "\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,1 @@\n-\n+\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\n",
+  "after": "a\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,1 @@\n-\n+a\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\n",
+  "after": " \n+\n-x\n\\ No newline at end of file\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,4 @@\n-\n+ \n++\n+-x\n+\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 4,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\n",
+  "after": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,10 @@\n-\n+one\n+two\n+three\n+four\n+five\n+six\n+seven\n+eight\n+nine\n+ten\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\n",
+  "after": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,10 @@\n-\n+one\n+TWO\n+three\n+four\n+five\n+six\n+seven\n+eight\n+NINE\n+ten\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\n\n",
+  "after": "",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +0,0 @@\n-\n-\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "\n\n",
+  "after": "\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n \n-\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\n\n",
+  "after": "\n\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "\n\n",
+  "after": "a",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-\n-\n+a\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "\n\n",
+  "after": "a\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-\n-\n+a\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "\n\n",
+  "after": "a\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,2 @@\n-\n-\n+a\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "\n\n",
+  "after": "a\nb\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,2 @@\n-\n-\n+a\n+b\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "\n\n",
+  "after": "a\r\nb\r\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,2 @@\n-\n-\n+a\r\n+b\r\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "\n\n",
+  "after": "a\r\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,2 @@\n-\n-\n+a\r\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "\n\n",
+  "after": "\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-\n-\n+\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "\n\n",
+  "after": "a\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-\n-\n+a\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "\n\n",
+  "after": " \n+\n-x\n\\ No newline at end of file\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,4 @@\n-\n-\n+ \n++\n+-x\n+\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 4,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "\n\n",
+  "after": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,10 @@\n-\n-\n+one\n+two\n+three\n+four\n+five\n+six\n+seven\n+eight\n+nine\n+ten\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "\n\n",
+  "after": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,10 @@\n-\n-\n+one\n+TWO\n+three\n+four\n+five\n+six\n+seven\n+eight\n+NINE\n+ten\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a",
+  "after": "",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +0,0 @@\n-a\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a",
+  "after": "\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,1 @@\n-a\n\\ No newline at end of file\n+\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a",
+  "after": "\n\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-a\n\\ No newline at end of file\n+\n+\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a",
+  "after": "a",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "a",
+  "after": "a\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,1 @@\n-a\n\\ No newline at end of file\n+a\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a",
+  "after": "a\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-a\n\\ No newline at end of file\n+a\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a",
+  "after": "a\nb\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-a\n\\ No newline at end of file\n+a\n+b\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a",
+  "after": "a\r\nb\r\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-a\n\\ No newline at end of file\n+a\r\n+b\r\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a",
+  "after": "a\r\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-a\n\\ No newline at end of file\n+a\r\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a",
+  "after": "\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,1 @@\n-a\n\\ No newline at end of file\n+\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a",
+  "after": "a\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,1 @@\n-a\n\\ No newline at end of file\n+a\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a",
+  "after": " \n+\n-x\n\\ No newline at end of file\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,4 @@\n-a\n\\ No newline at end of file\n+ \n++\n+-x\n+\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 4,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a",
+  "after": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,10 @@\n-a\n\\ No newline at end of file\n+one\n+two\n+three\n+four\n+five\n+six\n+seven\n+eight\n+nine\n+ten\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a",
+  "after": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,10 @@\n-a\n\\ No newline at end of file\n+one\n+TWO\n+three\n+four\n+five\n+six\n+seven\n+eight\n+NINE\n+ten\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\n",
+  "after": "",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +0,0 @@\n-a\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\n",
+  "after": "\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,1 @@\n-a\n+\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\n",
+  "after": "\n\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-a\n+\n+\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\n",
+  "after": "a",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,1 @@\n-a\n+a\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\n",
+  "after": "a\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "a\n",
+  "after": "a\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n a\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "a\n",
+  "after": "a\nb\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n a\n+b\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "a\n",
+  "after": "a\r\nb\r\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-a\n+a\r\n+b\r\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\n",
+  "after": "a\r\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-a\n+a\r\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\n",
+  "after": "\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,1 @@\n-a\n+\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\n",
+  "after": "a\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,1 @@\n-a\n+a\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\n",
+  "after": " \n+\n-x\n\\ No newline at end of file\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,4 @@\n-a\n+ \n++\n+-x\n+\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 4,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\n",
+  "after": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,10 @@\n-a\n+one\n+two\n+three\n+four\n+five\n+six\n+seven\n+eight\n+nine\n+ten\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\n",
+  "after": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,10 @@\n-a\n+one\n+TWO\n+three\n+four\n+five\n+six\n+seven\n+eight\n+NINE\n+ten\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\nb",
+  "after": "",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +0,0 @@\n-a\n-b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\nb",
+  "after": "\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-a\n-b\n\\ No newline at end of file\n+\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\nb",
+  "after": "\n\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,2 @@\n-a\n-b\n\\ No newline at end of file\n+\n+\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\nb",
+  "after": "a",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-a\n-b\n\\ No newline at end of file\n+a\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\nb",
+  "after": "a\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n a\n-b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\nb",
+  "after": "a\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "a\nb",
+  "after": "a\nb\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,2 @@\n a\n-b\n\\ No newline at end of file\n+b\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\nb",
+  "after": "a\r\nb\r\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,2 @@\n-a\n-b\n\\ No newline at end of file\n+a\r\n+b\r\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\nb",
+  "after": "a\r\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,2 @@\n-a\n+a\r\n b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\nb",
+  "after": "\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-a\n-b\n\\ No newline at end of file\n+\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\nb",
+  "after": "a\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-a\n-b\n\\ No newline at end of file\n+a\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\nb",
+  "after": " \n+\n-x\n\\ No newline at end of file\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,4 @@\n-a\n-b\n\\ No newline at end of file\n+ \n++\n+-x\n+\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 4,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\nb",
+  "after": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,10 @@\n-a\n-b\n\\ No newline at end of file\n+one\n+two\n+three\n+four\n+five\n+six\n+seven\n+eight\n+nine\n+ten\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\nb",
+  "after": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,10 @@\n-a\n-b\n\\ No newline at end of file\n+one\n+TWO\n+three\n+four\n+five\n+six\n+seven\n+eight\n+NINE\n+ten\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\nb\n",
+  "after": "",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +0,0 @@\n-a\n-b\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\nb\n",
+  "after": "\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-a\n-b\n+\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\nb\n",
+  "after": "\n\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,2 @@\n-a\n-b\n+\n+\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\nb\n",
+  "after": "a",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-a\n-b\n+a\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\nb\n",
+  "after": "a\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n a\n-b\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\nb\n",
+  "after": "a\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,2 @@\n a\n-b\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\nb\n",
+  "after": "a\nb\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "a\nb\n",
+  "after": "a\r\nb\r\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,2 @@\n-a\n-b\n+a\r\n+b\r\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\nb\n",
+  "after": "a\r\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,2 @@\n-a\n-b\n+a\r\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\nb\n",
+  "after": "\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-a\n-b\n+\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\nb\n",
+  "after": "a\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-a\n-b\n+a\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\nb\n",
+  "after": " \n+\n-x\n\\ No newline at end of file\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,4 @@\n-a\n-b\n+ \n++\n+-x\n+\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 4,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\nb\n",
+  "after": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,10 @@\n-a\n-b\n+one\n+two\n+three\n+four\n+five\n+six\n+seven\n+eight\n+nine\n+ten\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\nb\n",
+  "after": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,10 @@\n-a\n-b\n+one\n+TWO\n+three\n+four\n+five\n+six\n+seven\n+eight\n+NINE\n+ten\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb\r\n",
+  "after": "",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +0,0 @@\n-a\r\n-b\r\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb\r\n",
+  "after": "\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-a\r\n-b\r\n+\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb\r\n",
+  "after": "\n\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,2 @@\n-a\r\n-b\r\n+\n+\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb\r\n",
+  "after": "a",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-a\r\n-b\r\n+a\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb\r\n",
+  "after": "a\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-a\r\n-b\r\n+a\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb\r\n",
+  "after": "a\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,2 @@\n-a\r\n-b\r\n+a\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb\r\n",
+  "after": "a\nb\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,2 @@\n-a\r\n-b\r\n+a\n+b\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb\r\n",
+  "after": "a\r\nb\r\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "a\r\nb\r\n",
+  "after": "a\r\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,2 @@\n a\r\n-b\r\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\r\nb\r\n",
+  "after": "\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-a\r\n-b\r\n+\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb\r\n",
+  "after": "a\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-a\r\n-b\r\n+a\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb\r\n",
+  "after": " \n+\n-x\n\\ No newline at end of file\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,4 @@\n-a\r\n-b\r\n+ \n++\n+-x\n+\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 4,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb\r\n",
+  "after": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,10 @@\n-a\r\n-b\r\n+one\n+two\n+three\n+four\n+five\n+six\n+seven\n+eight\n+nine\n+ten\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb\r\n",
+  "after": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,10 @@\n-a\r\n-b\r\n+one\n+TWO\n+three\n+four\n+five\n+six\n+seven\n+eight\n+NINE\n+ten\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb",
+  "after": "",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +0,0 @@\n-a\r\n-b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb",
+  "after": "\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-a\r\n-b\n\\ No newline at end of file\n+\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb",
+  "after": "\n\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,2 @@\n-a\r\n-b\n\\ No newline at end of file\n+\n+\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb",
+  "after": "a",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-a\r\n-b\n\\ No newline at end of file\n+a\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb",
+  "after": "a\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-a\r\n-b\n\\ No newline at end of file\n+a\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb",
+  "after": "a\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,2 @@\n-a\r\n+a\n b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\r\nb",
+  "after": "a\nb\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,2 @@\n-a\r\n-b\n\\ No newline at end of file\n+a\n+b\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb",
+  "after": "a\r\nb\r\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,2 @@\n a\r\n-b\n\\ No newline at end of file\n+b\r\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\r\nb",
+  "after": "a\r\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "a\r\nb",
+  "after": "\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-a\r\n-b\n\\ No newline at end of file\n+\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb",
+  "after": "a\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,1 @@\n-a\r\n-b\n\\ No newline at end of file\n+a\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb",
+  "after": " \n+\n-x\n\\ No newline at end of file\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,4 @@\n-a\r\n-b\n\\ No newline at end of file\n+ \n++\n+-x\n+\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 4,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb",
+  "after": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,10 @@\n-a\r\n-b\n\\ No newline at end of file\n+one\n+two\n+three\n+four\n+five\n+six\n+seven\n+eight\n+nine\n+ten\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "a\r\nb",
+  "after": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,10 @@\n-a\r\n-b\n\\ No newline at end of file\n+one\n+TWO\n+three\n+four\n+five\n+six\n+seven\n+eight\n+NINE\n+ten\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "\r",
+  "after": "",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +0,0 @@\n-\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\r",
+  "after": "\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,1 @@\n-\r\n\\ No newline at end of file\n+\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\r",
+  "after": "\n\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-\r\n\\ No newline at end of file\n+\n+\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\r",
+  "after": "a",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,1 @@\n-\r\n\\ No newline at end of file\n+a\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\r",
+  "after": "a\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,1 @@\n-\r\n\\ No newline at end of file\n+a\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\r",
+  "after": "a\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-\r\n\\ No newline at end of file\n+a\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\r",
+  "after": "a\nb\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-\r\n\\ No newline at end of file\n+a\n+b\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\r",
+  "after": "a\r\nb\r\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-\r\n\\ No newline at end of file\n+a\r\n+b\r\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\r",
+  "after": "a\r\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-\r\n\\ No newline at end of file\n+a\r\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\r",
+  "after": "\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "\r",
+  "after": "a\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,1 @@\n-\r\n\\ No newline at end of file\n+a\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\r",
+  "after": " \n+\n-x\n\\ No newline at end of file\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,4 @@\n-\r\n\\ No newline at end of file\n+ \n++\n+-x\n+\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 4,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\r",
+  "after": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,10 @@\n-\r\n\\ No newline at end of file\n+one\n+two\n+three\n+four\n+five\n+six\n+seven\n+eight\n+nine\n+ten\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\r",
+  "after": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,10 @@\n-\r\n\\ No newline at end of file\n+one\n+TWO\n+three\n+four\n+five\n+six\n+seven\n+eight\n+NINE\n+ten\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\r",
+  "after": "",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +0,0 @@\n-a\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\r",
+  "after": "\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,1 @@\n-a\r\n\\ No newline at end of file\n+\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\r",
+  "after": "\n\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-a\r\n\\ No newline at end of file\n+\n+\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\r",
+  "after": "a",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,1 @@\n-a\r\n\\ No newline at end of file\n+a\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\r",
+  "after": "a\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,1 @@\n-a\r\n\\ No newline at end of file\n+a\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\r",
+  "after": "a\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-a\r\n\\ No newline at end of file\n+a\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\r",
+  "after": "a\nb\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-a\r\n\\ No newline at end of file\n+a\n+b\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\r",
+  "after": "a\r\nb\r\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-a\r\n\\ No newline at end of file\n+a\r\n+b\r\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\r",
+  "after": "a\r\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,2 @@\n-a\r\n\\ No newline at end of file\n+a\r\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\r",
+  "after": "\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,1 @@\n-a\r\n\\ No newline at end of file\n+\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\r",
+  "after": "a\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "a\r",
+  "after": " \n+\n-x\n\\ No newline at end of file\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,4 @@\n-a\r\n\\ No newline at end of file\n+ \n++\n+-x\n+\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 4,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\r",
+  "after": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,10 @@\n-a\r\n\\ No newline at end of file\n+one\n+two\n+three\n+four\n+five\n+six\n+seven\n+eight\n+nine\n+ten\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "a\r",
+  "after": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,10 @@\n-a\r\n\\ No newline at end of file\n+one\n+TWO\n+three\n+four\n+five\n+six\n+seven\n+eight\n+NINE\n+ten\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 1
+  }
+ },
+ {
+  "before": " \n+\n-x\n\\ No newline at end of file\n",
+  "after": "",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,4 +0,0 @@\n- \n-+\n--x\n-\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 4
+  }
+ },
+ {
+  "before": " \n+\n-x\n\\ No newline at end of file\n",
+  "after": "\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,4 +1,1 @@\n- \n-+\n--x\n-\\ No newline at end of file\n+\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 4
+  }
+ },
+ {
+  "before": " \n+\n-x\n\\ No newline at end of file\n",
+  "after": "\n\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,4 +1,2 @@\n- \n-+\n--x\n-\\ No newline at end of file\n+\n+\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 4
+  }
+ },
+ {
+  "before": " \n+\n-x\n\\ No newline at end of file\n",
+  "after": "a",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,4 +1,1 @@\n- \n-+\n--x\n-\\ No newline at end of file\n+a\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 4
+  }
+ },
+ {
+  "before": " \n+\n-x\n\\ No newline at end of file\n",
+  "after": "a\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,4 +1,1 @@\n- \n-+\n--x\n-\\ No newline at end of file\n+a\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 4
+  }
+ },
+ {
+  "before": " \n+\n-x\n\\ No newline at end of file\n",
+  "after": "a\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,4 +1,2 @@\n- \n-+\n--x\n-\\ No newline at end of file\n+a\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 4
+  }
+ },
+ {
+  "before": " \n+\n-x\n\\ No newline at end of file\n",
+  "after": "a\nb\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,4 +1,2 @@\n- \n-+\n--x\n-\\ No newline at end of file\n+a\n+b\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 4
+  }
+ },
+ {
+  "before": " \n+\n-x\n\\ No newline at end of file\n",
+  "after": "a\r\nb\r\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,4 +1,2 @@\n- \n-+\n--x\n-\\ No newline at end of file\n+a\r\n+b\r\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 4
+  }
+ },
+ {
+  "before": " \n+\n-x\n\\ No newline at end of file\n",
+  "after": "a\r\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,4 +1,2 @@\n- \n-+\n--x\n-\\ No newline at end of file\n+a\r\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 4
+  }
+ },
+ {
+  "before": " \n+\n-x\n\\ No newline at end of file\n",
+  "after": "\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,4 +1,1 @@\n- \n-+\n--x\n-\\ No newline at end of file\n+\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 4
+  }
+ },
+ {
+  "before": " \n+\n-x\n\\ No newline at end of file\n",
+  "after": "a\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,4 +1,1 @@\n- \n-+\n--x\n-\\ No newline at end of file\n+a\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 4
+  }
+ },
+ {
+  "before": " \n+\n-x\n\\ No newline at end of file\n",
+  "after": " \n+\n-x\n\\ No newline at end of file\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": " \n+\n-x\n\\ No newline at end of file\n",
+  "after": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,4 +1,10 @@\n- \n-+\n--x\n-\\ No newline at end of file\n+one\n+two\n+three\n+four\n+five\n+six\n+seven\n+eight\n+nine\n+ten\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 4
+  }
+ },
+ {
+  "before": " \n+\n-x\n\\ No newline at end of file\n",
+  "after": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,4 +1,10 @@\n- \n-+\n--x\n-\\ No newline at end of file\n+one\n+TWO\n+three\n+four\n+five\n+six\n+seven\n+eight\n+NINE\n+ten\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 4
+  }
+ },
+ {
+  "before": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "after": "",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +0,0 @@\n-one\n-two\n-three\n-four\n-five\n-six\n-seven\n-eight\n-nine\n-ten\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "after": "\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,1 @@\n-one\n-two\n-three\n-four\n-five\n-six\n-seven\n-eight\n-nine\n-ten\n+\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "after": "\n\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,2 @@\n-one\n-two\n-three\n-four\n-five\n-six\n-seven\n-eight\n-nine\n-ten\n+\n+\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "after": "a",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,1 @@\n-one\n-two\n-three\n-four\n-five\n-six\n-seven\n-eight\n-nine\n-ten\n+a\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "after": "a\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,1 @@\n-one\n-two\n-three\n-four\n-five\n-six\n-seven\n-eight\n-nine\n-ten\n+a\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "after": "a\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,2 @@\n-one\n-two\n-three\n-four\n-five\n-six\n-seven\n-eight\n-nine\n-ten\n+a\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "after": "a\nb\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,2 @@\n-one\n-two\n-three\n-four\n-five\n-six\n-seven\n-eight\n-nine\n-ten\n+a\n+b\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "after": "a\r\nb\r\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,2 @@\n-one\n-two\n-three\n-four\n-five\n-six\n-seven\n-eight\n-nine\n-ten\n+a\r\n+b\r\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "after": "a\r\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,2 @@\n-one\n-two\n-three\n-four\n-five\n-six\n-seven\n-eight\n-nine\n-ten\n+a\r\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "after": "\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,1 @@\n-one\n-two\n-three\n-four\n-five\n-six\n-seven\n-eight\n-nine\n-ten\n+\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "after": "a\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,1 @@\n-one\n-two\n-three\n-four\n-five\n-six\n-seven\n-eight\n-nine\n-ten\n+a\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "after": " \n+\n-x\n\\ No newline at end of file\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,4 @@\n-one\n-two\n-three\n-four\n-five\n-six\n-seven\n-eight\n-nine\n-ten\n+ \n++\n+-x\n+\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 4,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "after": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "after": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,10 @@\n one\n-two\n+TWO\n three\n four\n five\n six\n seven\n eight\n-nine\n-ten\n+NINE\n+ten\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 3,
+   "deletions": 3
+  }
+ },
+ {
+  "before": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "after": "",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +0,0 @@\n-one\n-TWO\n-three\n-four\n-five\n-six\n-seven\n-eight\n-NINE\n-ten\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "after": "\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,1 @@\n-one\n-TWO\n-three\n-four\n-five\n-six\n-seven\n-eight\n-NINE\n-ten\n\\ No newline at end of file\n+\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "after": "\n\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,2 @@\n-one\n-TWO\n-three\n-four\n-five\n-six\n-seven\n-eight\n-NINE\n-ten\n\\ No newline at end of file\n+\n+\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "after": "a",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,1 @@\n-one\n-TWO\n-three\n-four\n-five\n-six\n-seven\n-eight\n-NINE\n-ten\n\\ No newline at end of file\n+a\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "after": "a\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,1 @@\n-one\n-TWO\n-three\n-four\n-five\n-six\n-seven\n-eight\n-NINE\n-ten\n\\ No newline at end of file\n+a\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "after": "a\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,2 @@\n-one\n-TWO\n-three\n-four\n-five\n-six\n-seven\n-eight\n-NINE\n-ten\n\\ No newline at end of file\n+a\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "after": "a\nb\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,2 @@\n-one\n-TWO\n-three\n-four\n-five\n-six\n-seven\n-eight\n-NINE\n-ten\n\\ No newline at end of file\n+a\n+b\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "after": "a\r\nb\r\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,2 @@\n-one\n-TWO\n-three\n-four\n-five\n-six\n-seven\n-eight\n-NINE\n-ten\n\\ No newline at end of file\n+a\r\n+b\r\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "after": "a\r\nb",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,2 @@\n-one\n-TWO\n-three\n-four\n-five\n-six\n-seven\n-eight\n-NINE\n-ten\n\\ No newline at end of file\n+a\r\n+b\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "after": "\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,1 @@\n-one\n-TWO\n-three\n-four\n-five\n-six\n-seven\n-eight\n-NINE\n-ten\n\\ No newline at end of file\n+\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "after": "a\r",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,1 @@\n-one\n-TWO\n-three\n-four\n-five\n-six\n-seven\n-eight\n-NINE\n-ten\n\\ No newline at end of file\n+a\r\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "after": " \n+\n-x\n\\ No newline at end of file\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,4 @@\n-one\n-TWO\n-three\n-four\n-five\n-six\n-seven\n-eight\n-NINE\n-ten\n\\ No newline at end of file\n+ \n++\n+-x\n+\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 4,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "after": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,10 @@\n one\n-TWO\n+two\n three\n four\n five\n six\n seven\n eight\n-NINE\n-ten\n\\ No newline at end of file\n+nine\n+ten\n",
+   "status": "modified",
+   "additions": 3,
+   "deletions": 3
+  }
+ },
+ {
+  "before": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "after": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nNINE\nten",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "\n",
+  "after": "\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "\n",
+  "after": "changed 0\nchanged 0\nchanged 2\nchanged 1\nchanged 3\nchanged 3\nchanged 0\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,7 @@\n-\n+changed 0\n+changed 0\n+changed 2\n+changed 1\n+changed 3\n+changed 3\n+changed 0\n",
+   "status": "modified",
+   "additions": 7,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\n",
+  "after": "changed 3\nchanged 2\nchanged 1\nchanged 3\nchanged 0\nchanged 0\nchanged 2\nchanged 0\nchanged 2\nchanged 0\nchanged 2\nchanged 0\nchanged 1\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,13 @@\n-\n+changed 3\n+changed 2\n+changed 1\n+changed 3\n+changed 0\n+changed 0\n+changed 2\n+changed 0\n+changed 2\n+changed 0\n+changed 2\n+changed 0\n+changed 1\n",
+   "status": "modified",
+   "additions": 13,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "changed 0\nchanged 0\nchanged 2\nchanged 1\nchanged 3\nchanged 3\nchanged 0\n",
+  "after": "changed 0\nchanged 0\nchanged 2\nchanged 1\nchanged 3\nchanged 3\nchanged 0\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 0\nchanged 0\nchanged 2\nchanged 1\nchanged 3\nchanged 3\nchanged 0\n",
+  "after": "changed 1\nchanged 0\nchanged 3\nchanged 3\nchanged 4\nchanged 3\nchanged 1\nchanged 4\nchanged 1\nchanged 0\nchanged 1\nchanged 0\nchanged 4\nchanged 2\nchanged 1\nchanged 4\nchanged 3\nchanged 4\nchanged 0\nchanged 4\nchanged 2\nchanged 2\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,7 +1,22 @@\n+changed 1\n changed 0\n+changed 3\n+changed 3\n+changed 4\n+changed 3\n+changed 1\n+changed 4\n+changed 1\n changed 0\n+changed 1\n+changed 0\n+changed 4\n changed 2\n changed 1\n+changed 4\n changed 3\n-changed 3\n+changed 4\n changed 0\n+changed 4\n+changed 2\n+changed 2\n",
+   "status": "modified",
+   "additions": 16,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "changed 0\nchanged 0\nchanged 2\nchanged 1\nchanged 3\nchanged 3\nchanged 0\n",
+  "after": "changed 1\nchanged 1\nchanged 0\nchanged 0\nchanged 0\nchanged 0\nchanged 1\nchanged 3\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 3\nchanged 2\nchanged 0\nchanged 3\nchanged 1\nchanged 2\nchanged 4\nchanged 2\nchanged 1\nchanged 0\nchanged 3\nchanged 3\nchanged 2\nchanged 0\nchanged 1\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,7 +1,28 @@\n+changed 1\n+changed 1\n changed 0\n changed 0\n+changed 0\n+changed 0\n+changed 1\n+changed 3\n+changed 1\n+changed 4\n+changed 4\n+changed 0\n+changed 3\n changed 2\n+changed 0\n+changed 3\n changed 1\n+changed 2\n+changed 4\n+changed 2\n+changed 1\n+changed 0\n changed 3\n changed 3\n+changed 2\n changed 0\n+changed 1\n+changed 3\n",
+   "status": "modified",
+   "additions": 21,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 1\nchanged 0\nchanged 3\nchanged 3\nchanged 4\nchanged 3\nchanged 1\nchanged 4\nchanged 1\nchanged 0\nchanged 1\nchanged 0\nchanged 4\nchanged 2\nchanged 1\nchanged 4\nchanged 3\nchanged 4\nchanged 0\nchanged 4\nchanged 2\nchanged 2\n",
+  "after": "changed 1\nchanged 0\nchanged 3\nchanged 3\nchanged 4\nchanged 3\nchanged 1\nchanged 4\nchanged 1\nchanged 0\nchanged 1\nchanged 0\nchanged 4\nchanged 2\nchanged 1\nchanged 4\nchanged 3\nchanged 4\nchanged 0\nchanged 4\nchanged 2\nchanged 2\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 1\nchanged 0\nchanged 3\nchanged 3\nchanged 4\nchanged 3\nchanged 1\nchanged 4\nchanged 1\nchanged 0\nchanged 1\nchanged 0\nchanged 4\nchanged 2\nchanged 1\nchanged 4\nchanged 3\nchanged 4\nchanged 0\nchanged 4\nchanged 2\nchanged 2\n",
+  "after": "changed 1\nchanged 0\nchanged 2\nchanged 4\nchanged 2\nchanged 2\nchanged 4\nchanged 3\nchanged 1\nchanged 1\nchanged 4\nchanged 2\nchanged 3\nchanged 2\nchanged 2\nchanged 2\nchanged 4\nchanged 4\nchanged 3\nchanged 2\nchanged 1\nchanged 2\nchanged 0\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 3\nchanged 0\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,22 +1,29 @@\n changed 1\n changed 0\n+changed 2\n+changed 4\n+changed 2\n+changed 2\n+changed 4\n changed 3\n+changed 1\n+changed 1\n+changed 4\n+changed 2\n changed 3\n+changed 2\n+changed 2\n+changed 2\n changed 4\n+changed 4\n changed 3\n+changed 2\n changed 1\n-changed 4\n-changed 1\n+changed 2\n changed 0\n changed 1\n changed 0\n-changed 4\n-changed 2\n changed 1\n changed 4\n changed 3\n-changed 4\n changed 0\n-changed 4\n-changed 2\n-changed 2\n",
+   "status": "modified",
+   "additions": 15,
+   "deletions": 8
+  }
+ },
+ {
+  "before": "changed 1\nchanged 0\nchanged 3\nchanged 3\nchanged 4\nchanged 3\nchanged 1\nchanged 4\nchanged 1\nchanged 0\nchanged 1\nchanged 0\nchanged 4\nchanged 2\nchanged 1\nchanged 4\nchanged 3\nchanged 4\nchanged 0\nchanged 4\nchanged 2\nchanged 2\n",
+  "after": "changed 1\nchanged 2\nchanged 0\nchanged 1\nchanged 0\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,22 +1,5 @@\n changed 1\n+changed 2\n changed 0\n-changed 3\n-changed 3\n-changed 4\n-changed 3\n changed 1\n-changed 4\n-changed 1\n changed 0\n-changed 1\n-changed 0\n-changed 4\n-changed 2\n-changed 1\n-changed 4\n-changed 3\n-changed 4\n-changed 0\n-changed 4\n-changed 2\n-changed 2\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 18
+  }
+ },
+ {
+  "before": "changed 1\nchanged 0\nchanged 2\nchanged 4\nchanged 2\nchanged 2\nchanged 4\nchanged 3\nchanged 1\nchanged 1\nchanged 4\nchanged 2\nchanged 3\nchanged 2\nchanged 2\nchanged 2\nchanged 4\nchanged 4\nchanged 3\nchanged 2\nchanged 1\nchanged 2\nchanged 0\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 3\nchanged 0\n",
+  "after": "changed 1\nchanged 0\nchanged 2\nchanged 4\nchanged 2\nchanged 2\nchanged 4\nchanged 3\nchanged 1\nchanged 1\nchanged 4\nchanged 2\nchanged 3\nchanged 2\nchanged 2\nchanged 2\nchanged 4\nchanged 4\nchanged 3\nchanged 2\nchanged 1\nchanged 2\nchanged 0\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 3\nchanged 0\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 1\nchanged 0\nchanged 2\nchanged 4\nchanged 2\nchanged 2\nchanged 4\nchanged 3\nchanged 1\nchanged 1\nchanged 4\nchanged 2\nchanged 3\nchanged 2\nchanged 2\nchanged 2\nchanged 4\nchanged 4\nchanged 3\nchanged 2\nchanged 1\nchanged 2\nchanged 0\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 3\nchanged 0\n",
+  "after": "changed 4\nchanged 4\nchanged 2\nchanged 1\nchanged 1\nchanged 4\nchanged 3\nchanged 1\nchanged 1\nchanged 4\nchanged 2\nchanged 1\nchanged 2\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,29 +1,14 @@\n-changed 1\n-changed 0\n-changed 2\n changed 4\n+changed 4\n changed 2\n-changed 2\n+changed 1\n+changed 1\n changed 4\n changed 3\n changed 1\n changed 1\n changed 4\n changed 2\n-changed 3\n-changed 2\n-changed 2\n-changed 2\n-changed 4\n-changed 4\n-changed 3\n-changed 2\n changed 1\n changed 2\n-changed 0\n-changed 1\n-changed 0\n-changed 1\n-changed 4\n changed 3\n-changed 0\n",
+   "status": "modified",
+   "additions": 3,
+   "deletions": 18
+  }
+ },
+ {
+  "before": "changed 1\nchanged 0\nchanged 2\nchanged 4\nchanged 2\nchanged 2\nchanged 4\nchanged 3\nchanged 1\nchanged 1\nchanged 4\nchanged 2\nchanged 3\nchanged 2\nchanged 2\nchanged 2\nchanged 4\nchanged 4\nchanged 3\nchanged 2\nchanged 1\nchanged 2\nchanged 0\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 3\nchanged 0\n",
+  "after": "changed 0\nchanged 4\nchanged 3\nchanged 0\nchanged 0\nchanged 0\nchanged 0\nchanged 1\nchanged 1\nchanged 3\nchanged 3\nchanged 0\nchanged 0\nchanged 2\nchanged 1\nchanged 2\nchanged 3\nchanged 1\nchanged 2\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,29 +1,20 @@\n-changed 1\n changed 0\n-changed 2\n changed 4\n-changed 2\n-changed 2\n-changed 4\n changed 3\n+changed 0\n+changed 0\n+changed 0\n+changed 0\n changed 1\n changed 1\n-changed 4\n-changed 2\n changed 3\n-changed 2\n-changed 2\n-changed 2\n-changed 4\n-changed 4\n changed 3\n+changed 0\n+changed 0\n changed 2\n changed 1\n changed 2\n-changed 0\n+changed 3\n changed 1\n-changed 0\n-changed 1\n-changed 4\n+changed 2\n changed 3\n-changed 0\n",
+   "status": "modified",
+   "additions": 8,
+   "deletions": 17
+  }
+ },
+ {
+  "before": "changed 4\nchanged 4\nchanged 2\nchanged 1\nchanged 1\nchanged 4\nchanged 3\nchanged 1\nchanged 1\nchanged 4\nchanged 2\nchanged 1\nchanged 2\nchanged 3\n",
+  "after": "changed 4\nchanged 4\nchanged 2\nchanged 1\nchanged 1\nchanged 4\nchanged 3\nchanged 1\nchanged 1\nchanged 4\nchanged 2\nchanged 1\nchanged 2\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 4\nchanged 4\nchanged 2\nchanged 1\nchanged 1\nchanged 4\nchanged 3\nchanged 1\nchanged 1\nchanged 4\nchanged 2\nchanged 1\nchanged 2\nchanged 3\n",
+  "after": "changed 4\nchanged 3\nchanged 3\nchanged 0\nchanged 0\nchanged 0\nchanged 4\nchanged 1\nchanged 0\nchanged 3\nchanged 1\nchanged 4\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 3\nchanged 2\nchanged 1\nchanged 3\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,14 +1,21 @@\n changed 4\n+changed 3\n+changed 3\n+changed 0\n+changed 0\n+changed 0\n changed 4\n-changed 2\n changed 1\n-changed 1\n-changed 4\n+changed 0\n changed 3\n changed 1\n-changed 1\n changed 4\n+changed 0\n+changed 1\n changed 2\n changed 1\n+changed 3\n changed 2\n+changed 1\n changed 3\n+changed 4\n",
+   "status": "modified",
+   "additions": 11,
+   "deletions": 4
+  }
+ },
+ {
+  "before": "changed 4\nchanged 4\nchanged 2\nchanged 1\nchanged 1\nchanged 4\nchanged 3\nchanged 1\nchanged 1\nchanged 4\nchanged 2\nchanged 1\nchanged 2\nchanged 3\n",
+  "after": "changed 1\nchanged 2\nchanged 4\nchanged 1\nchanged 4\nchanged 3\nchanged 0\nchanged 2\nchanged 2\nchanged 3\nchanged 4\nchanged 0\nchanged 0\nchanged 4\nchanged 2\nchanged 1\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 4\nchanged 1\nchanged 2\nchanged 0\nchanged 1\nchanged 0\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,14 +1,27 @@\n-changed 4\n-changed 4\n+changed 1\n changed 2\n+changed 4\n changed 1\n-changed 1\n changed 4\n changed 3\n+changed 0\n+changed 2\n+changed 2\n+changed 3\n+changed 4\n+changed 0\n+changed 0\n+changed 4\n+changed 2\n changed 1\n+changed 0\n changed 1\n-changed 4\n changed 2\n changed 1\n+changed 4\n+changed 1\n changed 2\n+changed 0\n+changed 1\n+changed 0\n changed 3\n",
+   "status": "modified",
+   "additions": 17,
+   "deletions": 4
+  }
+ },
+ {
+  "before": "changed 4\nchanged 3\nchanged 3\nchanged 0\nchanged 0\nchanged 0\nchanged 4\nchanged 1\nchanged 0\nchanged 3\nchanged 1\nchanged 4\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 3\nchanged 2\nchanged 1\nchanged 3\nchanged 4\n",
+  "after": "changed 4\nchanged 3\nchanged 3\nchanged 0\nchanged 0\nchanged 0\nchanged 4\nchanged 1\nchanged 0\nchanged 3\nchanged 1\nchanged 4\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 3\nchanged 2\nchanged 1\nchanged 3\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 4\nchanged 3\nchanged 3\nchanged 0\nchanged 0\nchanged 0\nchanged 4\nchanged 1\nchanged 0\nchanged 3\nchanged 1\nchanged 4\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 3\nchanged 2\nchanged 1\nchanged 3\nchanged 4\n",
+  "after": "changed 0\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,21 +1,6 @@\n-changed 4\n-changed 3\n-changed 3\n changed 0\n changed 0\n-changed 0\n-changed 4\n changed 1\n-changed 0\n-changed 3\n-changed 1\n-changed 4\n-changed 0\n-changed 1\n changed 2\n changed 1\n changed 3\n-changed 2\n-changed 1\n-changed 3\n-changed 4\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 15
+  }
+ },
+ {
+  "before": "changed 4\nchanged 3\nchanged 3\nchanged 0\nchanged 0\nchanged 0\nchanged 4\nchanged 1\nchanged 0\nchanged 3\nchanged 1\nchanged 4\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 3\nchanged 2\nchanged 1\nchanged 3\nchanged 4\n",
+  "after": "changed 1\nchanged 4\nchanged 3\nchanged 3\nchanged 3\nchanged 2\nchanged 1\nchanged 1\nchanged 1\nchanged 2\nchanged 2\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,21 +1,12 @@\n+changed 1\n changed 4\n changed 3\n changed 3\n-changed 0\n-changed 0\n-changed 0\n-changed 4\n-changed 1\n-changed 0\n changed 3\n+changed 2\n changed 1\n-changed 4\n-changed 0\n changed 1\n-changed 2\n changed 1\n-changed 3\n changed 2\n-changed 1\n+changed 2\n changed 3\n-changed 4\n",
+   "status": "modified",
+   "additions": 3,
+   "deletions": 12
+  }
+ },
+ {
+  "before": "changed 0\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 3\n",
+  "after": "changed 0\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 0\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 3\n",
+  "after": "changed 3\nchanged 2\nchanged 1\nchanged 3\nchanged 0\nchanged 0\nchanged 2\nchanged 0\nchanged 2\nchanged 0\nchanged 2\nchanged 0\nchanged 1\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,6 +1,13 @@\n+changed 3\n+changed 2\n+changed 1\n+changed 3\n changed 0\n changed 0\n-changed 1\n changed 2\n+changed 0\n+changed 2\n+changed 0\n+changed 2\n+changed 0\n changed 1\n-changed 3\n",
+   "status": "modified",
+   "additions": 9,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "changed 0\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 3\n",
+  "after": "changed 4\nchanged 2\nchanged 2\nchanged 0\nchanged 2\nchanged 2\nchanged 1\nchanged 3\nchanged 4\nchanged 2\nchanged 2\nchanged 4\nchanged 4\nchanged 0\nchanged 2\nchanged 2\nchanged 3\nchanged 0\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,6 +1,19 @@\n+changed 4\n+changed 2\n+changed 2\n changed 0\n-changed 0\n-changed 1\n changed 2\n+changed 2\n changed 1\n changed 3\n+changed 4\n+changed 2\n+changed 2\n+changed 4\n+changed 4\n+changed 0\n+changed 2\n+changed 2\n+changed 3\n+changed 0\n+changed 4\n",
+   "status": "modified",
+   "additions": 15,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "changed 3\nchanged 2\nchanged 1\nchanged 3\nchanged 0\nchanged 0\nchanged 2\nchanged 0\nchanged 2\nchanged 0\nchanged 2\nchanged 0\nchanged 1\n",
+  "after": "changed 3\nchanged 2\nchanged 1\nchanged 3\nchanged 0\nchanged 0\nchanged 2\nchanged 0\nchanged 2\nchanged 0\nchanged 2\nchanged 0\nchanged 1\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 3\nchanged 2\nchanged 1\nchanged 3\nchanged 0\nchanged 0\nchanged 2\nchanged 0\nchanged 2\nchanged 0\nchanged 2\nchanged 0\nchanged 1\n",
+  "after": "changed 1\nchanged 1\nchanged 0\nchanged 0\nchanged 0\nchanged 0\nchanged 1\nchanged 3\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 3\nchanged 2\nchanged 0\nchanged 3\nchanged 1\nchanged 2\nchanged 4\nchanged 2\nchanged 1\nchanged 0\nchanged 3\nchanged 3\nchanged 2\nchanged 0\nchanged 1\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,13 +1,28 @@\n-changed 3\n-changed 2\n changed 1\n-changed 3\n+changed 1\n changed 0\n changed 0\n+changed 0\n+changed 0\n+changed 1\n+changed 3\n+changed 1\n+changed 4\n+changed 4\n+changed 0\n+changed 3\n changed 2\n changed 0\n+changed 3\n+changed 1\n changed 2\n+changed 4\n+changed 2\n+changed 1\n changed 0\n+changed 3\n+changed 3\n changed 2\n changed 0\n changed 1\n+changed 3\n",
+   "status": "modified",
+   "additions": 18,
+   "deletions": 3
+  }
+ },
+ {
+  "before": "changed 3\nchanged 2\nchanged 1\nchanged 3\nchanged 0\nchanged 0\nchanged 2\nchanged 0\nchanged 2\nchanged 0\nchanged 2\nchanged 0\nchanged 1\n",
+  "after": "changed 3\nchanged 3\nchanged 4\nchanged 1\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,13 +1,4 @@\n changed 3\n-changed 2\n-changed 1\n changed 3\n-changed 0\n-changed 0\n-changed 2\n-changed 0\n-changed 2\n-changed 0\n-changed 2\n-changed 0\n+changed 4\n changed 1\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "changed 1\nchanged 1\nchanged 0\nchanged 0\nchanged 0\nchanged 0\nchanged 1\nchanged 3\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 3\nchanged 2\nchanged 0\nchanged 3\nchanged 1\nchanged 2\nchanged 4\nchanged 2\nchanged 1\nchanged 0\nchanged 3\nchanged 3\nchanged 2\nchanged 0\nchanged 1\nchanged 3\n",
+  "after": "changed 1\nchanged 1\nchanged 0\nchanged 0\nchanged 0\nchanged 0\nchanged 1\nchanged 3\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 3\nchanged 2\nchanged 0\nchanged 3\nchanged 1\nchanged 2\nchanged 4\nchanged 2\nchanged 1\nchanged 0\nchanged 3\nchanged 3\nchanged 2\nchanged 0\nchanged 1\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 1\nchanged 1\nchanged 0\nchanged 0\nchanged 0\nchanged 0\nchanged 1\nchanged 3\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 3\nchanged 2\nchanged 0\nchanged 3\nchanged 1\nchanged 2\nchanged 4\nchanged 2\nchanged 1\nchanged 0\nchanged 3\nchanged 3\nchanged 2\nchanged 0\nchanged 1\nchanged 3\n",
+  "after": "changed 1\nchanged 2\nchanged 0\nchanged 1\nchanged 0\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,28 +1,5 @@\n changed 1\n-changed 1\n-changed 0\n-changed 0\n-changed 0\n-changed 0\n-changed 1\n-changed 3\n-changed 1\n-changed 4\n-changed 4\n-changed 0\n-changed 3\n changed 2\n changed 0\n-changed 3\n changed 1\n-changed 2\n-changed 4\n-changed 2\n-changed 1\n changed 0\n-changed 3\n-changed 3\n-changed 2\n-changed 0\n-changed 1\n-changed 3\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 23
+  }
+ },
+ {
+  "before": "changed 1\nchanged 1\nchanged 0\nchanged 0\nchanged 0\nchanged 0\nchanged 1\nchanged 3\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 3\nchanged 2\nchanged 0\nchanged 3\nchanged 1\nchanged 2\nchanged 4\nchanged 2\nchanged 1\nchanged 0\nchanged 3\nchanged 3\nchanged 2\nchanged 0\nchanged 1\nchanged 3\n",
+  "after": "changed 2\nchanged 4\nchanged 2\nchanged 3\nchanged 2\nchanged 2\nchanged 0\nchanged 4\nchanged 0\nchanged 1\nchanged 2\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,28 +1,11 @@\n-changed 1\n-changed 1\n-changed 0\n-changed 0\n-changed 0\n-changed 0\n-changed 1\n-changed 3\n-changed 1\n+changed 2\n changed 4\n-changed 4\n-changed 0\n-changed 3\n changed 2\n-changed 0\n changed 3\n-changed 1\n changed 2\n-changed 4\n changed 2\n-changed 1\n changed 0\n-changed 3\n-changed 3\n-changed 2\n+changed 4\n changed 0\n changed 1\n-changed 3\n+changed 2\n",
+   "status": "modified",
+   "additions": 3,
+   "deletions": 20
+  }
+ },
+ {
+  "before": "changed 1\nchanged 2\nchanged 0\nchanged 1\nchanged 0\n",
+  "after": "changed 1\nchanged 2\nchanged 0\nchanged 1\nchanged 0\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 1\nchanged 2\nchanged 0\nchanged 1\nchanged 0\n",
+  "after": "changed 0\nchanged 4\nchanged 3\nchanged 0\nchanged 0\nchanged 0\nchanged 0\nchanged 1\nchanged 1\nchanged 3\nchanged 3\nchanged 0\nchanged 0\nchanged 2\nchanged 1\nchanged 2\nchanged 3\nchanged 1\nchanged 2\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,5 +1,20 @@\n-changed 1\n-changed 2\n changed 0\n+changed 4\n+changed 3\n+changed 0\n+changed 0\n+changed 0\n+changed 0\n changed 1\n+changed 1\n+changed 3\n+changed 3\n changed 0\n+changed 0\n+changed 2\n+changed 1\n+changed 2\n+changed 3\n+changed 1\n+changed 2\n+changed 3\n",
+   "status": "modified",
+   "additions": 17,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "changed 1\nchanged 2\nchanged 0\nchanged 1\nchanged 0\n",
+  "after": "changed 4\nchanged 1\nchanged 2\nchanged 4\nchanged 1\nchanged 1\nchanged 0\nchanged 4\nchanged 1\nchanged 0\nchanged 2\nchanged 4\nchanged 0\nchanged 1\nchanged 0\nchanged 0\nchanged 1\nchanged 2\nchanged 2\nchanged 2\nchanged 0\nchanged 1\nchanged 1\nchanged 0\nchanged 2\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,5 +1,26 @@\n+changed 4\n changed 1\n changed 2\n+changed 4\n+changed 1\n+changed 1\n changed 0\n+changed 4\n changed 1\n changed 0\n+changed 2\n+changed 4\n+changed 0\n+changed 1\n+changed 0\n+changed 0\n+changed 1\n+changed 2\n+changed 2\n+changed 2\n+changed 0\n+changed 1\n+changed 1\n+changed 0\n+changed 2\n+changed 4\n",
+   "status": "modified",
+   "additions": 21,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 0\nchanged 4\nchanged 3\nchanged 0\nchanged 0\nchanged 0\nchanged 0\nchanged 1\nchanged 1\nchanged 3\nchanged 3\nchanged 0\nchanged 0\nchanged 2\nchanged 1\nchanged 2\nchanged 3\nchanged 1\nchanged 2\nchanged 3\n",
+  "after": "changed 0\nchanged 4\nchanged 3\nchanged 0\nchanged 0\nchanged 0\nchanged 0\nchanged 1\nchanged 1\nchanged 3\nchanged 3\nchanged 0\nchanged 0\nchanged 2\nchanged 1\nchanged 2\nchanged 3\nchanged 1\nchanged 2\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 0\nchanged 4\nchanged 3\nchanged 0\nchanged 0\nchanged 0\nchanged 0\nchanged 1\nchanged 1\nchanged 3\nchanged 3\nchanged 0\nchanged 0\nchanged 2\nchanged 1\nchanged 2\nchanged 3\nchanged 1\nchanged 2\nchanged 3\n",
+  "after": "changed 1\nchanged 2\nchanged 4\nchanged 1\nchanged 4\nchanged 3\nchanged 0\nchanged 2\nchanged 2\nchanged 3\nchanged 4\nchanged 0\nchanged 0\nchanged 4\nchanged 2\nchanged 1\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 4\nchanged 1\nchanged 2\nchanged 0\nchanged 1\nchanged 0\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,20 +1,27 @@\n-changed 0\n+changed 1\n+changed 2\n changed 4\n+changed 1\n+changed 4\n changed 3\n changed 0\n-changed 0\n-changed 0\n-changed 0\n-changed 1\n-changed 1\n+changed 2\n+changed 2\n changed 3\n-changed 3\n+changed 4\n changed 0\n changed 0\n+changed 4\n changed 2\n changed 1\n+changed 0\n+changed 1\n changed 2\n-changed 3\n changed 1\n+changed 4\n+changed 1\n changed 2\n+changed 0\n+changed 1\n+changed 0\n changed 3\n",
+   "status": "modified",
+   "additions": 15,
+   "deletions": 8
+  }
+ },
+ {
+  "before": "changed 0\nchanged 4\nchanged 3\nchanged 0\nchanged 0\nchanged 0\nchanged 0\nchanged 1\nchanged 1\nchanged 3\nchanged 3\nchanged 0\nchanged 0\nchanged 2\nchanged 1\nchanged 2\nchanged 3\nchanged 1\nchanged 2\nchanged 3\n",
+  "after": "changed 3\nchanged 0\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,20 +1,3 @@\n-changed 0\n-changed 4\n changed 3\n changed 0\n-changed 0\n-changed 0\n-changed 0\n-changed 1\n-changed 1\n changed 3\n-changed 3\n-changed 0\n-changed 0\n-changed 2\n-changed 1\n-changed 2\n-changed 3\n-changed 1\n-changed 2\n-changed 3\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 17
+  }
+ },
+ {
+  "before": "changed 1\nchanged 2\nchanged 4\nchanged 1\nchanged 4\nchanged 3\nchanged 0\nchanged 2\nchanged 2\nchanged 3\nchanged 4\nchanged 0\nchanged 0\nchanged 4\nchanged 2\nchanged 1\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 4\nchanged 1\nchanged 2\nchanged 0\nchanged 1\nchanged 0\nchanged 3\n",
+  "after": "changed 1\nchanged 2\nchanged 4\nchanged 1\nchanged 4\nchanged 3\nchanged 0\nchanged 2\nchanged 2\nchanged 3\nchanged 4\nchanged 0\nchanged 0\nchanged 4\nchanged 2\nchanged 1\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 4\nchanged 1\nchanged 2\nchanged 0\nchanged 1\nchanged 0\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 1\nchanged 2\nchanged 4\nchanged 1\nchanged 4\nchanged 3\nchanged 0\nchanged 2\nchanged 2\nchanged 3\nchanged 4\nchanged 0\nchanged 0\nchanged 4\nchanged 2\nchanged 1\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 4\nchanged 1\nchanged 2\nchanged 0\nchanged 1\nchanged 0\nchanged 3\n",
+  "after": "changed 1\nchanged 4\nchanged 3\nchanged 3\nchanged 3\nchanged 2\nchanged 1\nchanged 1\nchanged 1\nchanged 2\nchanged 2\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,27 +1,12 @@\n changed 1\n-changed 2\n changed 4\n-changed 1\n-changed 4\n changed 3\n-changed 0\n-changed 2\n-changed 2\n changed 3\n-changed 4\n-changed 0\n-changed 0\n-changed 4\n+changed 3\n changed 2\n changed 1\n-changed 0\n changed 1\n-changed 2\n changed 1\n-changed 4\n-changed 1\n changed 2\n-changed 0\n-changed 1\n-changed 0\n+changed 2\n changed 3\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 17
+  }
+ },
+ {
+  "before": "changed 1\nchanged 2\nchanged 4\nchanged 1\nchanged 4\nchanged 3\nchanged 0\nchanged 2\nchanged 2\nchanged 3\nchanged 4\nchanged 0\nchanged 0\nchanged 4\nchanged 2\nchanged 1\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 4\nchanged 1\nchanged 2\nchanged 0\nchanged 1\nchanged 0\nchanged 3\n",
+  "after": "changed 3\nchanged 1\nchanged 1\nchanged 3\nchanged 4\nchanged 1\nchanged 3\nchanged 4\nchanged 4\nchanged 4\nchanged 1\nchanged 2\nchanged 4\nchanged 1\nchanged 0\nchanged 2\nchanged 3\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,27 +1,18 @@\n+changed 3\n changed 1\n-changed 2\n-changed 4\n changed 1\n+changed 3\n changed 4\n+changed 1\n changed 3\n-changed 0\n-changed 2\n-changed 2\n-changed 3\n changed 4\n-changed 0\n-changed 0\n changed 4\n-changed 2\n+changed 4\n changed 1\n-changed 0\n-changed 1\n changed 2\n-changed 1\n changed 4\n changed 1\n-changed 2\n changed 0\n-changed 1\n-changed 0\n+changed 2\n changed 3\n+changed 4\n",
+   "status": "modified",
+   "additions": 6,
+   "deletions": 15
+  }
+ },
+ {
+  "before": "changed 1\nchanged 4\nchanged 3\nchanged 3\nchanged 3\nchanged 2\nchanged 1\nchanged 1\nchanged 1\nchanged 2\nchanged 2\nchanged 3\n",
+  "after": "changed 1\nchanged 4\nchanged 3\nchanged 3\nchanged 3\nchanged 2\nchanged 1\nchanged 1\nchanged 1\nchanged 2\nchanged 2\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 1\nchanged 4\nchanged 3\nchanged 3\nchanged 3\nchanged 2\nchanged 1\nchanged 1\nchanged 1\nchanged 2\nchanged 2\nchanged 3\n",
+  "after": "changed 4\nchanged 2\nchanged 2\nchanged 0\nchanged 2\nchanged 2\nchanged 1\nchanged 3\nchanged 4\nchanged 2\nchanged 2\nchanged 4\nchanged 4\nchanged 0\nchanged 2\nchanged 2\nchanged 3\nchanged 0\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,12 +1,19 @@\n-changed 1\n changed 4\n-changed 3\n-changed 3\n-changed 3\n changed 2\n+changed 2\n+changed 0\n+changed 2\n+changed 2\n changed 1\n-changed 1\n-changed 1\n+changed 3\n+changed 4\n changed 2\n changed 2\n+changed 4\n+changed 4\n+changed 0\n+changed 2\n+changed 2\n changed 3\n+changed 0\n+changed 4\n",
+   "status": "modified",
+   "additions": 13,
+   "deletions": 6
+  }
+ },
+ {
+  "before": "changed 1\nchanged 4\nchanged 3\nchanged 3\nchanged 3\nchanged 2\nchanged 1\nchanged 1\nchanged 1\nchanged 2\nchanged 2\nchanged 3\n",
+  "after": "changed 0\nchanged 1\nchanged 0\nchanged 4\nchanged 4\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 0\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 4\nchanged 3\nchanged 1\nchanged 4\nchanged 1\nchanged 3\nchanged 3\nchanged 0\nchanged 3\nchanged 2\nchanged 0\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,12 +1,25 @@\n+changed 0\n changed 1\n+changed 0\n changed 4\n-changed 3\n-changed 3\n-changed 3\n-changed 2\n+changed 4\n changed 1\n+changed 0\n changed 1\n+changed 4\n+changed 0\n changed 1\n-changed 2\n-changed 2\n+changed 0\n+changed 1\n+changed 4\n+changed 4\n changed 3\n+changed 1\n+changed 4\n+changed 1\n+changed 3\n+changed 3\n+changed 0\n+changed 3\n+changed 2\n+changed 0\n",
+   "status": "modified",
+   "additions": 19,
+   "deletions": 6
+  }
+ },
+ {
+  "before": "changed 4\nchanged 2\nchanged 2\nchanged 0\nchanged 2\nchanged 2\nchanged 1\nchanged 3\nchanged 4\nchanged 2\nchanged 2\nchanged 4\nchanged 4\nchanged 0\nchanged 2\nchanged 2\nchanged 3\nchanged 0\nchanged 4\n",
+  "after": "changed 4\nchanged 2\nchanged 2\nchanged 0\nchanged 2\nchanged 2\nchanged 1\nchanged 3\nchanged 4\nchanged 2\nchanged 2\nchanged 4\nchanged 4\nchanged 0\nchanged 2\nchanged 2\nchanged 3\nchanged 0\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 4\nchanged 2\nchanged 2\nchanged 0\nchanged 2\nchanged 2\nchanged 1\nchanged 3\nchanged 4\nchanged 2\nchanged 2\nchanged 4\nchanged 4\nchanged 0\nchanged 2\nchanged 2\nchanged 3\nchanged 0\nchanged 4\n",
+  "after": "changed 3\nchanged 3\nchanged 4\nchanged 1\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,19 +1,4 @@\n-changed 4\n-changed 2\n-changed 2\n-changed 0\n-changed 2\n-changed 2\n-changed 1\n changed 3\n-changed 4\n-changed 2\n-changed 2\n-changed 4\n-changed 4\n-changed 0\n-changed 2\n-changed 2\n changed 3\n-changed 0\n changed 4\n+changed 1\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 16
+  }
+ },
+ {
+  "before": "changed 4\nchanged 2\nchanged 2\nchanged 0\nchanged 2\nchanged 2\nchanged 1\nchanged 3\nchanged 4\nchanged 2\nchanged 2\nchanged 4\nchanged 4\nchanged 0\nchanged 2\nchanged 2\nchanged 3\nchanged 0\nchanged 4\n",
+  "after": "changed 4\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 2\nchanged 2\nchanged 1\nchanged 3\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,19 +1,10 @@\n changed 4\n-changed 2\n-changed 2\n-changed 0\n-changed 2\n-changed 2\n changed 1\n-changed 3\n changed 4\n-changed 2\n-changed 2\n changed 4\n-changed 4\n changed 0\n changed 2\n changed 2\n+changed 1\n changed 3\n-changed 0\n changed 4\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "changed 3\nchanged 3\nchanged 4\nchanged 1\n",
+  "after": "changed 3\nchanged 3\nchanged 4\nchanged 1\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 3\nchanged 3\nchanged 4\nchanged 1\n",
+  "after": "changed 2\nchanged 4\nchanged 2\nchanged 3\nchanged 2\nchanged 2\nchanged 0\nchanged 4\nchanged 0\nchanged 1\nchanged 2\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,4 +1,11 @@\n+changed 2\n+changed 4\n+changed 2\n changed 3\n-changed 3\n+changed 2\n+changed 2\n+changed 0\n changed 4\n+changed 0\n changed 1\n+changed 2\n",
+   "status": "modified",
+   "additions": 8,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "changed 3\nchanged 3\nchanged 4\nchanged 1\n",
+  "after": "changed 1\nchanged 0\nchanged 4\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 3\nchanged 3\nchanged 1\nchanged 0\nchanged 4\nchanged 1\nchanged 1\nchanged 3\nchanged 0\nchanged 1\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,4 +1,17 @@\n+changed 1\n+changed 0\n+changed 4\n+changed 0\n+changed 1\n+changed 2\n+changed 1\n changed 3\n changed 3\n+changed 1\n+changed 0\n changed 4\n changed 1\n+changed 1\n+changed 3\n+changed 0\n+changed 1\n",
+   "status": "modified",
+   "additions": 13,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 2\nchanged 4\nchanged 2\nchanged 3\nchanged 2\nchanged 2\nchanged 0\nchanged 4\nchanged 0\nchanged 1\nchanged 2\n",
+  "after": "changed 2\nchanged 4\nchanged 2\nchanged 3\nchanged 2\nchanged 2\nchanged 0\nchanged 4\nchanged 0\nchanged 1\nchanged 2\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 2\nchanged 4\nchanged 2\nchanged 3\nchanged 2\nchanged 2\nchanged 0\nchanged 4\nchanged 0\nchanged 1\nchanged 2\n",
+  "after": "changed 4\nchanged 1\nchanged 2\nchanged 4\nchanged 1\nchanged 1\nchanged 0\nchanged 4\nchanged 1\nchanged 0\nchanged 2\nchanged 4\nchanged 0\nchanged 1\nchanged 0\nchanged 0\nchanged 1\nchanged 2\nchanged 2\nchanged 2\nchanged 0\nchanged 1\nchanged 1\nchanged 0\nchanged 2\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,11 +1,26 @@\n+changed 4\n+changed 1\n changed 2\n changed 4\n+changed 1\n+changed 1\n+changed 0\n+changed 4\n+changed 1\n+changed 0\n changed 2\n-changed 3\n+changed 4\n+changed 0\n+changed 1\n+changed 0\n+changed 0\n+changed 1\n changed 2\n changed 2\n+changed 2\n changed 0\n-changed 4\n-changed 0\n changed 1\n+changed 1\n+changed 0\n changed 2\n+changed 4\n",
+   "status": "modified",
+   "additions": 18,
+   "deletions": 3
+  }
+ },
+ {
+  "before": "changed 2\nchanged 4\nchanged 2\nchanged 3\nchanged 2\nchanged 2\nchanged 0\nchanged 4\nchanged 0\nchanged 1\nchanged 2\n",
+  "after": "changed 0\nchanged 1\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,11 +1,2 @@\n-changed 2\n-changed 4\n-changed 2\n-changed 3\n-changed 2\n-changed 2\n changed 0\n-changed 4\n-changed 0\n changed 1\n-changed 2\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 9
+  }
+ },
+ {
+  "before": "changed 4\nchanged 1\nchanged 2\nchanged 4\nchanged 1\nchanged 1\nchanged 0\nchanged 4\nchanged 1\nchanged 0\nchanged 2\nchanged 4\nchanged 0\nchanged 1\nchanged 0\nchanged 0\nchanged 1\nchanged 2\nchanged 2\nchanged 2\nchanged 0\nchanged 1\nchanged 1\nchanged 0\nchanged 2\nchanged 4\n",
+  "after": "changed 4\nchanged 1\nchanged 2\nchanged 4\nchanged 1\nchanged 1\nchanged 0\nchanged 4\nchanged 1\nchanged 0\nchanged 2\nchanged 4\nchanged 0\nchanged 1\nchanged 0\nchanged 0\nchanged 1\nchanged 2\nchanged 2\nchanged 2\nchanged 0\nchanged 1\nchanged 1\nchanged 0\nchanged 2\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 4\nchanged 1\nchanged 2\nchanged 4\nchanged 1\nchanged 1\nchanged 0\nchanged 4\nchanged 1\nchanged 0\nchanged 2\nchanged 4\nchanged 0\nchanged 1\nchanged 0\nchanged 0\nchanged 1\nchanged 2\nchanged 2\nchanged 2\nchanged 0\nchanged 1\nchanged 1\nchanged 0\nchanged 2\nchanged 4\n",
+  "after": "changed 3\nchanged 0\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,26 +1,3 @@\n-changed 4\n-changed 1\n-changed 2\n-changed 4\n-changed 1\n-changed 1\n+changed 3\n changed 0\n-changed 4\n-changed 1\n-changed 0\n-changed 2\n-changed 4\n-changed 0\n-changed 1\n-changed 0\n-changed 0\n-changed 1\n-changed 2\n-changed 2\n-changed 2\n-changed 0\n-changed 1\n-changed 1\n-changed 0\n-changed 2\n-changed 4\n+changed 3\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 25
+  }
+ },
+ {
+  "before": "changed 4\nchanged 1\nchanged 2\nchanged 4\nchanged 1\nchanged 1\nchanged 0\nchanged 4\nchanged 1\nchanged 0\nchanged 2\nchanged 4\nchanged 0\nchanged 1\nchanged 0\nchanged 0\nchanged 1\nchanged 2\nchanged 2\nchanged 2\nchanged 0\nchanged 1\nchanged 1\nchanged 0\nchanged 2\nchanged 4\n",
+  "after": "changed 0\nchanged 3\nchanged 2\nchanged 3\nchanged 1\nchanged 4\nchanged 3\nchanged 2\nchanged 0\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,26 +1,9 @@\n-changed 4\n-changed 1\n+changed 0\n+changed 3\n changed 2\n-changed 4\n+changed 3\n changed 1\n-changed 1\n-changed 0\n changed 4\n-changed 1\n-changed 0\n+changed 3\n changed 2\n-changed 4\n changed 0\n-changed 1\n-changed 0\n-changed 0\n-changed 1\n-changed 2\n-changed 2\n-changed 2\n-changed 0\n-changed 1\n-changed 1\n-changed 0\n-changed 2\n-changed 4\n",
+   "status": "modified",
+   "additions": 4,
+   "deletions": 21
+  }
+ },
+ {
+  "before": "changed 3\nchanged 0\nchanged 3\n",
+  "after": "changed 3\nchanged 0\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 3\nchanged 0\nchanged 3\n",
+  "after": "changed 3\nchanged 1\nchanged 1\nchanged 3\nchanged 4\nchanged 1\nchanged 3\nchanged 4\nchanged 4\nchanged 4\nchanged 1\nchanged 2\nchanged 4\nchanged 1\nchanged 0\nchanged 2\nchanged 3\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,3 +1,18 @@\n changed 3\n+changed 1\n+changed 1\n+changed 3\n+changed 4\n+changed 1\n+changed 3\n+changed 4\n+changed 4\n+changed 4\n+changed 1\n+changed 2\n+changed 4\n+changed 1\n changed 0\n+changed 2\n changed 3\n+changed 4\n",
+   "status": "modified",
+   "additions": 15,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 3\nchanged 0\nchanged 3\n",
+  "after": "changed 4\nchanged 1\nchanged 4\nchanged 0\nchanged 0\nchanged 1\nchanged 2\nchanged 4\nchanged 0\nchanged 4\nchanged 3\nchanged 1\nchanged 4\nchanged 0\nchanged 4\nchanged 0\nchanged 4\nchanged 3\nchanged 2\nchanged 3\nchanged 2\nchanged 2\nchanged 3\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,3 +1,24 @@\n+changed 4\n+changed 1\n+changed 4\n+changed 0\n+changed 0\n+changed 1\n+changed 2\n+changed 4\n+changed 0\n+changed 4\n changed 3\n+changed 1\n+changed 4\n changed 0\n+changed 4\n+changed 0\n+changed 4\n changed 3\n+changed 2\n+changed 3\n+changed 2\n+changed 2\n+changed 3\n+changed 4\n",
+   "status": "modified",
+   "additions": 21,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 3\nchanged 1\nchanged 1\nchanged 3\nchanged 4\nchanged 1\nchanged 3\nchanged 4\nchanged 4\nchanged 4\nchanged 1\nchanged 2\nchanged 4\nchanged 1\nchanged 0\nchanged 2\nchanged 3\nchanged 4\n",
+  "after": "changed 3\nchanged 1\nchanged 1\nchanged 3\nchanged 4\nchanged 1\nchanged 3\nchanged 4\nchanged 4\nchanged 4\nchanged 1\nchanged 2\nchanged 4\nchanged 1\nchanged 0\nchanged 2\nchanged 3\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 3\nchanged 1\nchanged 1\nchanged 3\nchanged 4\nchanged 1\nchanged 3\nchanged 4\nchanged 4\nchanged 4\nchanged 1\nchanged 2\nchanged 4\nchanged 1\nchanged 0\nchanged 2\nchanged 3\nchanged 4\n",
+  "after": "changed 0\nchanged 1\nchanged 0\nchanged 4\nchanged 4\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 0\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 4\nchanged 3\nchanged 1\nchanged 4\nchanged 1\nchanged 3\nchanged 3\nchanged 0\nchanged 3\nchanged 2\nchanged 0\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,18 +1,25 @@\n-changed 3\n+changed 0\n changed 1\n+changed 0\n+changed 4\n+changed 4\n changed 1\n-changed 3\n+changed 0\n+changed 1\n changed 4\n+changed 0\n changed 1\n-changed 3\n+changed 0\n+changed 1\n changed 4\n changed 4\n-changed 4\n+changed 3\n changed 1\n-changed 2\n changed 4\n changed 1\n+changed 3\n+changed 3\n changed 0\n-changed 2\n changed 3\n-changed 4\n+changed 2\n+changed 0\n",
+   "status": "modified",
+   "additions": 14,
+   "deletions": 7
+  }
+ },
+ {
+  "before": "changed 3\nchanged 1\nchanged 1\nchanged 3\nchanged 4\nchanged 1\nchanged 3\nchanged 4\nchanged 4\nchanged 4\nchanged 1\nchanged 2\nchanged 4\nchanged 1\nchanged 0\nchanged 2\nchanged 3\nchanged 4\n",
+  "after": "changed 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,18 +1,1 @@\n-changed 3\n-changed 1\n-changed 1\n-changed 3\n changed 4\n-changed 1\n-changed 3\n-changed 4\n-changed 4\n-changed 4\n-changed 1\n-changed 2\n-changed 4\n-changed 1\n-changed 0\n-changed 2\n-changed 3\n-changed 4\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 17
+  }
+ },
+ {
+  "before": "changed 0\nchanged 1\nchanged 0\nchanged 4\nchanged 4\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 0\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 4\nchanged 3\nchanged 1\nchanged 4\nchanged 1\nchanged 3\nchanged 3\nchanged 0\nchanged 3\nchanged 2\nchanged 0\n",
+  "after": "changed 0\nchanged 1\nchanged 0\nchanged 4\nchanged 4\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 0\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 4\nchanged 3\nchanged 1\nchanged 4\nchanged 1\nchanged 3\nchanged 3\nchanged 0\nchanged 3\nchanged 2\nchanged 0\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 0\nchanged 1\nchanged 0\nchanged 4\nchanged 4\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 0\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 4\nchanged 3\nchanged 1\nchanged 4\nchanged 1\nchanged 3\nchanged 3\nchanged 0\nchanged 3\nchanged 2\nchanged 0\n",
+  "after": "changed 4\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 2\nchanged 2\nchanged 1\nchanged 3\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,25 +1,10 @@\n-changed 0\n+changed 4\n changed 1\n-changed 0\n changed 4\n changed 4\n-changed 1\n changed 0\n+changed 2\n+changed 2\n changed 1\n-changed 4\n-changed 0\n-changed 1\n-changed 0\n-changed 1\n-changed 4\n-changed 4\n changed 3\n-changed 1\n changed 4\n-changed 1\n-changed 3\n-changed 3\n-changed 0\n-changed 3\n-changed 2\n-changed 0\n",
+   "status": "modified",
+   "additions": 3,
+   "deletions": 18
+  }
+ },
+ {
+  "before": "changed 0\nchanged 1\nchanged 0\nchanged 4\nchanged 4\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 0\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 4\nchanged 3\nchanged 1\nchanged 4\nchanged 1\nchanged 3\nchanged 3\nchanged 0\nchanged 3\nchanged 2\nchanged 0\n",
+  "after": "changed 1\nchanged 4\nchanged 1\nchanged 2\nchanged 3\nchanged 1\nchanged 1\nchanged 0\nchanged 1\nchanged 2\nchanged 2\nchanged 4\nchanged 1\nchanged 4\nchanged 2\nchanged 2\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,25 +1,16 @@\n-changed 0\n changed 1\n-changed 0\n changed 4\n-changed 4\n changed 1\n-changed 0\n+changed 2\n+changed 3\n changed 1\n-changed 4\n-changed 0\n changed 1\n changed 0\n changed 1\n+changed 2\n+changed 2\n changed 4\n-changed 4\n-changed 3\n changed 1\n changed 4\n-changed 1\n-changed 3\n-changed 3\n-changed 0\n-changed 3\n changed 2\n-changed 0\n+changed 2\n",
+   "status": "modified",
+   "additions": 5,
+   "deletions": 14
+  }
+ },
+ {
+  "before": "changed 4\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 2\nchanged 2\nchanged 1\nchanged 3\nchanged 4\n",
+  "after": "changed 4\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 2\nchanged 2\nchanged 1\nchanged 3\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 4\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 2\nchanged 2\nchanged 1\nchanged 3\nchanged 4\n",
+  "after": "changed 1\nchanged 0\nchanged 4\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 3\nchanged 3\nchanged 1\nchanged 0\nchanged 4\nchanged 1\nchanged 1\nchanged 3\nchanged 0\nchanged 1\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,17 @@\n-changed 4\n changed 1\n+changed 0\n changed 4\n-changed 4\n changed 0\n+changed 1\n changed 2\n-changed 2\n changed 1\n changed 3\n+changed 3\n+changed 1\n+changed 0\n changed 4\n+changed 1\n+changed 1\n+changed 3\n+changed 0\n+changed 1\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 3
+  }
+ },
+ {
+  "before": "changed 4\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 2\nchanged 2\nchanged 1\nchanged 3\nchanged 4\n",
+  "after": "changed 0\nchanged 2\nchanged 0\nchanged 2\nchanged 3\nchanged 4\nchanged 2\nchanged 1\nchanged 4\nchanged 2\nchanged 2\nchanged 4\nchanged 3\nchanged 4\nchanged 3\nchanged 3\nchanged 4\nchanged 2\nchanged 2\nchanged 3\nchanged 0\nchanged 1\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,10 +1,23 @@\n+changed 0\n+changed 2\n+changed 0\n+changed 2\n+changed 3\n changed 4\n+changed 2\n changed 1\n changed 4\n+changed 2\n+changed 2\n changed 4\n-changed 0\n+changed 3\n+changed 4\n+changed 3\n+changed 3\n+changed 4\n changed 2\n changed 2\n-changed 1\n changed 3\n+changed 0\n+changed 1\n changed 4\n",
+   "status": "modified",
+   "additions": 15,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "changed 1\nchanged 0\nchanged 4\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 3\nchanged 3\nchanged 1\nchanged 0\nchanged 4\nchanged 1\nchanged 1\nchanged 3\nchanged 0\nchanged 1\n",
+  "after": "changed 1\nchanged 0\nchanged 4\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 3\nchanged 3\nchanged 1\nchanged 0\nchanged 4\nchanged 1\nchanged 1\nchanged 3\nchanged 0\nchanged 1\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 1\nchanged 0\nchanged 4\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 3\nchanged 3\nchanged 1\nchanged 0\nchanged 4\nchanged 1\nchanged 1\nchanged 3\nchanged 0\nchanged 1\n",
+  "after": "changed 0\nchanged 1\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,17 +1,2 @@\n-changed 1\n changed 0\n-changed 4\n-changed 0\n changed 1\n-changed 2\n-changed 1\n-changed 3\n-changed 3\n-changed 1\n-changed 0\n-changed 4\n-changed 1\n-changed 1\n-changed 3\n-changed 0\n-changed 1\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 15
+  }
+ },
+ {
+  "before": "changed 1\nchanged 0\nchanged 4\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 3\nchanged 3\nchanged 1\nchanged 0\nchanged 4\nchanged 1\nchanged 1\nchanged 3\nchanged 0\nchanged 1\n",
+  "after": "changed 2\nchanged 0\nchanged 3\nchanged 2\nchanged 0\nchanged 1\nchanged 4\nchanged 1\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,17 +1,8 @@\n-changed 1\n-changed 0\n-changed 4\n-changed 0\n-changed 1\n changed 2\n-changed 1\n-changed 3\n-changed 3\n-changed 1\n changed 0\n-changed 4\n-changed 1\n-changed 1\n changed 3\n+changed 2\n changed 0\n changed 1\n+changed 4\n+changed 1\n",
+   "status": "modified",
+   "additions": 3,
+   "deletions": 12
+  }
+ },
+ {
+  "before": "changed 0\nchanged 1\n",
+  "after": "changed 0\nchanged 1\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 0\nchanged 1\n",
+  "after": "changed 0\nchanged 3\nchanged 2\nchanged 3\nchanged 1\nchanged 4\nchanged 3\nchanged 2\nchanged 0\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,9 @@\n changed 0\n+changed 3\n+changed 2\n+changed 3\n changed 1\n+changed 4\n+changed 3\n+changed 2\n+changed 0\n",
+   "status": "modified",
+   "additions": 7,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 0\nchanged 1\n",
+  "after": "changed 0\nchanged 2\nchanged 1\nchanged 3\nchanged 1\nchanged 0\nchanged 0\nchanged 0\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 0\nchanged 4\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,2 +1,15 @@\n changed 0\n+changed 2\n changed 1\n+changed 3\n+changed 1\n+changed 0\n+changed 0\n+changed 0\n+changed 1\n+changed 4\n+changed 4\n+changed 0\n+changed 0\n+changed 4\n+changed 3\n",
+   "status": "modified",
+   "additions": 13,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 0\nchanged 3\nchanged 2\nchanged 3\nchanged 1\nchanged 4\nchanged 3\nchanged 2\nchanged 0\n",
+  "after": "changed 0\nchanged 3\nchanged 2\nchanged 3\nchanged 1\nchanged 4\nchanged 3\nchanged 2\nchanged 0\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 0\nchanged 3\nchanged 2\nchanged 3\nchanged 1\nchanged 4\nchanged 3\nchanged 2\nchanged 0\n",
+  "after": "changed 4\nchanged 1\nchanged 4\nchanged 0\nchanged 0\nchanged 1\nchanged 2\nchanged 4\nchanged 0\nchanged 4\nchanged 3\nchanged 1\nchanged 4\nchanged 0\nchanged 4\nchanged 0\nchanged 4\nchanged 3\nchanged 2\nchanged 3\nchanged 2\nchanged 2\nchanged 3\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,9 +1,24 @@\n+changed 4\n+changed 1\n+changed 4\n changed 0\n-changed 3\n+changed 0\n+changed 1\n changed 2\n+changed 4\n+changed 0\n+changed 4\n changed 3\n changed 1\n changed 4\n+changed 0\n+changed 4\n+changed 0\n+changed 4\n changed 3\n changed 2\n-changed 0\n+changed 3\n+changed 2\n+changed 2\n+changed 3\n+changed 4\n",
+   "status": "modified",
+   "additions": 17,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "changed 0\nchanged 3\nchanged 2\nchanged 3\nchanged 1\nchanged 4\nchanged 3\nchanged 2\nchanged 0\n",
+  "after": "\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,9 +1,1 @@\n-changed 0\n-changed 3\n-changed 2\n-changed 3\n-changed 1\n-changed 4\n-changed 3\n-changed 2\n-changed 0\n+\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 9
+  }
+ },
+ {
+  "before": "changed 4\nchanged 1\nchanged 4\nchanged 0\nchanged 0\nchanged 1\nchanged 2\nchanged 4\nchanged 0\nchanged 4\nchanged 3\nchanged 1\nchanged 4\nchanged 0\nchanged 4\nchanged 0\nchanged 4\nchanged 3\nchanged 2\nchanged 3\nchanged 2\nchanged 2\nchanged 3\nchanged 4\n",
+  "after": "changed 4\nchanged 1\nchanged 4\nchanged 0\nchanged 0\nchanged 1\nchanged 2\nchanged 4\nchanged 0\nchanged 4\nchanged 3\nchanged 1\nchanged 4\nchanged 0\nchanged 4\nchanged 0\nchanged 4\nchanged 3\nchanged 2\nchanged 3\nchanged 2\nchanged 2\nchanged 3\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 4\nchanged 1\nchanged 4\nchanged 0\nchanged 0\nchanged 1\nchanged 2\nchanged 4\nchanged 0\nchanged 4\nchanged 3\nchanged 1\nchanged 4\nchanged 0\nchanged 4\nchanged 0\nchanged 4\nchanged 3\nchanged 2\nchanged 3\nchanged 2\nchanged 2\nchanged 3\nchanged 4\n",
+  "after": "changed 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,24 +1,1 @@\n changed 4\n-changed 1\n-changed 4\n-changed 0\n-changed 0\n-changed 1\n-changed 2\n-changed 4\n-changed 0\n-changed 4\n-changed 3\n-changed 1\n-changed 4\n-changed 0\n-changed 4\n-changed 0\n-changed 4\n-changed 3\n-changed 2\n-changed 3\n-changed 2\n-changed 2\n-changed 3\n-changed 4\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 23
+  }
+ },
+ {
+  "before": "changed 4\nchanged 1\nchanged 4\nchanged 0\nchanged 0\nchanged 1\nchanged 2\nchanged 4\nchanged 0\nchanged 4\nchanged 3\nchanged 1\nchanged 4\nchanged 0\nchanged 4\nchanged 0\nchanged 4\nchanged 3\nchanged 2\nchanged 3\nchanged 2\nchanged 2\nchanged 3\nchanged 4\n",
+  "after": "changed 1\nchanged 1\nchanged 4\nchanged 3\nchanged 0\nchanged 0\nchanged 0\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,24 +1,7 @@\n-changed 4\n changed 1\n-changed 4\n-changed 0\n-changed 0\n changed 1\n-changed 2\n changed 4\n-changed 0\n-changed 4\n changed 3\n-changed 1\n-changed 4\n changed 0\n-changed 4\n changed 0\n-changed 4\n-changed 3\n-changed 2\n-changed 3\n-changed 2\n-changed 2\n-changed 3\n-changed 4\n+changed 0\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 18
+  }
+ },
+ {
+  "before": "changed 4\n",
+  "after": "changed 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 4\n",
+  "after": "changed 1\nchanged 4\nchanged 1\nchanged 2\nchanged 3\nchanged 1\nchanged 1\nchanged 0\nchanged 1\nchanged 2\nchanged 2\nchanged 4\nchanged 1\nchanged 4\nchanged 2\nchanged 2\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,16 @@\n+changed 1\n changed 4\n+changed 1\n+changed 2\n+changed 3\n+changed 1\n+changed 1\n+changed 0\n+changed 1\n+changed 2\n+changed 2\n+changed 4\n+changed 1\n+changed 4\n+changed 2\n+changed 2\n",
+   "status": "modified",
+   "additions": 15,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 4\n",
+  "after": "changed 2\nchanged 2\nchanged 1\nchanged 4\nchanged 1\nchanged 4\nchanged 2\nchanged 3\nchanged 1\nchanged 4\nchanged 1\nchanged 1\nchanged 2\nchanged 3\nchanged 2\nchanged 1\nchanged 1\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,22 @@\n+changed 2\n+changed 2\n+changed 1\n changed 4\n+changed 1\n+changed 4\n+changed 2\n+changed 3\n+changed 1\n+changed 4\n+changed 1\n+changed 1\n+changed 2\n+changed 3\n+changed 2\n+changed 1\n+changed 1\n+changed 1\n+changed 0\n+changed 1\n+changed 4\n+changed 3\n",
+   "status": "modified",
+   "additions": 21,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 1\nchanged 4\nchanged 1\nchanged 2\nchanged 3\nchanged 1\nchanged 1\nchanged 0\nchanged 1\nchanged 2\nchanged 2\nchanged 4\nchanged 1\nchanged 4\nchanged 2\nchanged 2\n",
+  "after": "changed 1\nchanged 4\nchanged 1\nchanged 2\nchanged 3\nchanged 1\nchanged 1\nchanged 0\nchanged 1\nchanged 2\nchanged 2\nchanged 4\nchanged 1\nchanged 4\nchanged 2\nchanged 2\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 1\nchanged 4\nchanged 1\nchanged 2\nchanged 3\nchanged 1\nchanged 1\nchanged 0\nchanged 1\nchanged 2\nchanged 2\nchanged 4\nchanged 1\nchanged 4\nchanged 2\nchanged 2\n",
+  "after": "changed 0\nchanged 2\nchanged 0\nchanged 2\nchanged 3\nchanged 4\nchanged 2\nchanged 1\nchanged 4\nchanged 2\nchanged 2\nchanged 4\nchanged 3\nchanged 4\nchanged 3\nchanged 3\nchanged 4\nchanged 2\nchanged 2\nchanged 3\nchanged 0\nchanged 1\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,16 +1,23 @@\n-changed 1\n-changed 4\n-changed 1\n+changed 0\n changed 2\n+changed 0\n+changed 2\n changed 3\n+changed 4\n+changed 2\n changed 1\n-changed 1\n-changed 0\n-changed 1\n+changed 4\n changed 2\n changed 2\n changed 4\n-changed 1\n+changed 3\n changed 4\n+changed 3\n+changed 3\n+changed 4\n changed 2\n changed 2\n+changed 3\n+changed 0\n+changed 1\n+changed 4\n",
+   "status": "modified",
+   "additions": 14,
+   "deletions": 7
+  }
+ },
+ {
+  "before": "changed 1\nchanged 4\nchanged 1\nchanged 2\nchanged 3\nchanged 1\nchanged 1\nchanged 0\nchanged 1\nchanged 2\nchanged 2\nchanged 4\nchanged 1\nchanged 4\nchanged 2\nchanged 2\n",
+  "after": "changed 3\nchanged 1\nchanged 0\nchanged 4\nchanged 3\nchanged 4\nchanged 0\nchanged 4\nchanged 3\nchanged 4\nchanged 2\nline 11\nchanged 2\nchanged 3\nchanged 1\nchanged 0\nchanged 2\nchanged 2\nchanged 2\nchanged 0\nchanged 3\nchanged 4\nchanged 1\nchanged 0\nchanged 1\nchanged 3\nchanged 0\nchanged 1\nchanged 1\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,16 +1,29 @@\n+changed 3\n changed 1\n+changed 0\n changed 4\n-changed 1\n+changed 3\n+changed 4\n+changed 0\n+changed 4\n+changed 3\n+changed 4\n changed 2\n+line 11\n+changed 2\n changed 3\n changed 1\n-changed 1\n changed 0\n-changed 1\n changed 2\n changed 2\n+changed 2\n+changed 0\n+changed 3\n changed 4\n changed 1\n-changed 4\n-changed 2\n-changed 2\n+changed 0\n+changed 1\n+changed 3\n+changed 0\n+changed 1\n+changed 1\n",
+   "status": "modified",
+   "additions": 19,
+   "deletions": 6
+  }
+ },
+ {
+  "before": "changed 0\nchanged 2\nchanged 0\nchanged 2\nchanged 3\nchanged 4\nchanged 2\nchanged 1\nchanged 4\nchanged 2\nchanged 2\nchanged 4\nchanged 3\nchanged 4\nchanged 3\nchanged 3\nchanged 4\nchanged 2\nchanged 2\nchanged 3\nchanged 0\nchanged 1\nchanged 4\n",
+  "after": "changed 0\nchanged 2\nchanged 0\nchanged 2\nchanged 3\nchanged 4\nchanged 2\nchanged 1\nchanged 4\nchanged 2\nchanged 2\nchanged 4\nchanged 3\nchanged 4\nchanged 3\nchanged 3\nchanged 4\nchanged 2\nchanged 2\nchanged 3\nchanged 0\nchanged 1\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 0\nchanged 2\nchanged 0\nchanged 2\nchanged 3\nchanged 4\nchanged 2\nchanged 1\nchanged 4\nchanged 2\nchanged 2\nchanged 4\nchanged 3\nchanged 4\nchanged 3\nchanged 3\nchanged 4\nchanged 2\nchanged 2\nchanged 3\nchanged 0\nchanged 1\nchanged 4\n",
+  "after": "changed 2\nchanged 0\nchanged 3\nchanged 2\nchanged 0\nchanged 1\nchanged 4\nchanged 1\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,23 +1,8 @@\n-changed 0\n changed 2\n changed 0\n-changed 2\n changed 3\n-changed 4\n changed 2\n-changed 1\n-changed 4\n-changed 2\n-changed 2\n-changed 4\n-changed 3\n-changed 4\n-changed 3\n-changed 3\n-changed 4\n-changed 2\n-changed 2\n-changed 3\n changed 0\n changed 1\n changed 4\n+changed 1\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 16
+  }
+ },
+ {
+  "before": "changed 0\nchanged 2\nchanged 0\nchanged 2\nchanged 3\nchanged 4\nchanged 2\nchanged 1\nchanged 4\nchanged 2\nchanged 2\nchanged 4\nchanged 3\nchanged 4\nchanged 3\nchanged 3\nchanged 4\nchanged 2\nchanged 2\nchanged 3\nchanged 0\nchanged 1\nchanged 4\n",
+  "after": "changed 4\nchanged 2\nchanged 2\nchanged 2\nchanged 1\nchanged 1\nchanged 4\nchanged 3\nchanged 4\nchanged 0\nchanged 0\nchanged 1\nchanged 0\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,23 +1,14 @@\n-changed 0\n+changed 4\n changed 2\n-changed 0\n changed 2\n-changed 3\n-changed 4\n changed 2\n changed 1\n+changed 1\n changed 4\n-changed 2\n-changed 2\n-changed 4\n changed 3\n changed 4\n-changed 3\n-changed 3\n-changed 4\n-changed 2\n-changed 2\n-changed 3\n changed 0\n+changed 0\n changed 1\n+changed 0\n changed 4\n",
+   "status": "modified",
+   "additions": 4,
+   "deletions": 13
+  }
+ },
+ {
+  "before": "changed 2\nchanged 0\nchanged 3\nchanged 2\nchanged 0\nchanged 1\nchanged 4\nchanged 1\n",
+  "after": "changed 2\nchanged 0\nchanged 3\nchanged 2\nchanged 0\nchanged 1\nchanged 4\nchanged 1\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 2\nchanged 0\nchanged 3\nchanged 2\nchanged 0\nchanged 1\nchanged 4\nchanged 1\n",
+  "after": "changed 0\nchanged 2\nchanged 1\nchanged 3\nchanged 1\nchanged 0\nchanged 0\nchanged 0\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 0\nchanged 4\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,8 +1,15 @@\n-changed 2\n changed 0\n-changed 3\n changed 2\n+changed 1\n+changed 3\n+changed 1\n changed 0\n+changed 0\n+changed 0\n changed 1\n changed 4\n-changed 1\n+changed 4\n+changed 0\n+changed 0\n+changed 4\n+changed 3\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 3
+  }
+ },
+ {
+  "before": "changed 2\nchanged 0\nchanged 3\nchanged 2\nchanged 0\nchanged 1\nchanged 4\nchanged 1\n",
+  "after": "changed 4\nchanged 1\nchanged 0\nchanged 0\nchanged 4\nchanged 0\nchanged 4\nchanged 0\nchanged 3\nchanged 4\nchanged 3\nchanged 2\nchanged 2\nchanged 0\nchanged 2\nchanged 3\nchanged 0\nchanged 1\nchanged 4\nchanged 0\nchanged 2",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,8 +1,21 @@\n-changed 2\n+changed 4\n+changed 1\n changed 0\n+changed 0\n+changed 4\n+changed 0\n+changed 4\n+changed 0\n changed 3\n+changed 4\n+changed 3\n changed 2\n+changed 2\n changed 0\n+changed 2\n+changed 3\n+changed 0\n changed 1\n changed 4\n-changed 1\n+changed 0\n+changed 2\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 15,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "changed 0\nchanged 2\nchanged 1\nchanged 3\nchanged 1\nchanged 0\nchanged 0\nchanged 0\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 0\nchanged 4\nchanged 3\n",
+  "after": "changed 0\nchanged 2\nchanged 1\nchanged 3\nchanged 1\nchanged 0\nchanged 0\nchanged 0\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 0\nchanged 4\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 0\nchanged 2\nchanged 1\nchanged 3\nchanged 1\nchanged 0\nchanged 0\nchanged 0\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 0\nchanged 4\nchanged 3\n",
+  "after": "\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,15 +1,1 @@\n-changed 0\n-changed 2\n-changed 1\n-changed 3\n-changed 1\n-changed 0\n-changed 0\n-changed 0\n-changed 1\n-changed 4\n-changed 4\n-changed 0\n-changed 0\n-changed 4\n-changed 3\n+\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 15
+  }
+ },
+ {
+  "before": "changed 0\nchanged 2\nchanged 1\nchanged 3\nchanged 1\nchanged 0\nchanged 0\nchanged 0\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 0\nchanged 4\nchanged 3\n",
+  "after": "changed 2\nchanged 0\nchanged 3\nchanged 4\nchanged 4\nline 5\nchanged 2\nchanged 4\nchanged 0\nchanged 2\nchanged 0\nchanged 4\nchanged 0\nchanged 2\nchanged 3\nchanged 0\nchanged 1\nchanged 3\nchanged 1\nchanged 4\nchanged 4\nchanged 1\nchanged 4\nchanged 0\nchanged 1\nchanged 1\nchanged 0\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,15 +1,28 @@\n-changed 0\n changed 2\n-changed 1\n+changed 0\n changed 3\n-changed 1\n+changed 4\n+changed 4\n+line 5\n+changed 2\n+changed 4\n changed 0\n+changed 2\n changed 0\n+changed 4\n changed 0\n+changed 2\n+changed 3\n+changed 0\n changed 1\n+changed 3\n+changed 1\n changed 4\n changed 4\n+changed 1\n+changed 4\n changed 0\n+changed 1\n+changed 1\n changed 0\n-changed 4\n changed 3\n",
+   "status": "modified",
+   "additions": 17,
+   "deletions": 4
+  }
+ },
+ {
+  "before": "\n",
+  "after": "\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "\n",
+  "after": "changed 1\nchanged 1\nchanged 4\nchanged 3\nchanged 0\nchanged 0\nchanged 0\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,7 @@\n-\n+changed 1\n+changed 1\n+changed 4\n+changed 3\n+changed 0\n+changed 0\n+changed 0\n",
+   "status": "modified",
+   "additions": 7,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "\n",
+  "after": "changed 0\nchanged 1\nchanged 2\nchanged 4\nchanged 0\nchanged 1\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 1\nchanged 0\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,1 +1,13 @@\n-\n+changed 0\n+changed 1\n+changed 2\n+changed 4\n+changed 0\n+changed 1\n+changed 1\n+changed 4\n+changed 4\n+changed 0\n+changed 1\n+changed 0\n+changed 4\n",
+   "status": "modified",
+   "additions": 13,
+   "deletions": 1
+  }
+ },
+ {
+  "before": "changed 1\nchanged 1\nchanged 4\nchanged 3\nchanged 0\nchanged 0\nchanged 0\n",
+  "after": "changed 1\nchanged 1\nchanged 4\nchanged 3\nchanged 0\nchanged 0\nchanged 0\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 1\nchanged 1\nchanged 4\nchanged 3\nchanged 0\nchanged 0\nchanged 0\n",
+  "after": "changed 2\nchanged 2\nchanged 1\nchanged 4\nchanged 1\nchanged 4\nchanged 2\nchanged 3\nchanged 1\nchanged 4\nchanged 1\nchanged 1\nchanged 2\nchanged 3\nchanged 2\nchanged 1\nchanged 1\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,7 +1,22 @@\n+changed 2\n+changed 2\n changed 1\n+changed 4\n changed 1\n changed 4\n+changed 2\n changed 3\n+changed 1\n+changed 4\n+changed 1\n+changed 1\n+changed 2\n+changed 3\n+changed 2\n+changed 1\n+changed 1\n+changed 1\n changed 0\n-changed 0\n-changed 0\n+changed 1\n+changed 4\n+changed 3\n",
+   "status": "modified",
+   "additions": 17,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "changed 1\nchanged 1\nchanged 4\nchanged 3\nchanged 0\nchanged 0\nchanged 0\n",
+  "after": "changed 3\nchanged 1\nchanged 1\nchanged 4\nchanged 1\nchanged 0\nchanged 4\nchanged 4\nchanged 4\nchanged 3\nchanged 2\nchanged 4\nchanged 4\nchanged 1\nchanged 2\nchanged 3\nchanged 4\nchanged 0\nchanged 1\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,7 +1,20 @@\n+changed 3\n changed 1\n changed 1\n changed 4\n+changed 1\n+changed 0\n+changed 4\n+changed 4\n+changed 4\n changed 3\n+changed 2\n+changed 4\n+changed 4\n+changed 1\n+changed 2\n+changed 3\n+changed 4\n changed 0\n-changed 0\n-changed 0\n+changed 1\n+changed 3\n",
+   "status": "modified",
+   "additions": 15,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "changed 2\nchanged 2\nchanged 1\nchanged 4\nchanged 1\nchanged 4\nchanged 2\nchanged 3\nchanged 1\nchanged 4\nchanged 1\nchanged 1\nchanged 2\nchanged 3\nchanged 2\nchanged 1\nchanged 1\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 3\n",
+  "after": "changed 2\nchanged 2\nchanged 1\nchanged 4\nchanged 1\nchanged 4\nchanged 2\nchanged 3\nchanged 1\nchanged 4\nchanged 1\nchanged 1\nchanged 2\nchanged 3\nchanged 2\nchanged 1\nchanged 1\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 2\nchanged 2\nchanged 1\nchanged 4\nchanged 1\nchanged 4\nchanged 2\nchanged 3\nchanged 1\nchanged 4\nchanged 1\nchanged 1\nchanged 2\nchanged 3\nchanged 2\nchanged 1\nchanged 1\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 3\n",
+  "after": "changed 3\nchanged 1\nchanged 0\nchanged 4\nchanged 3\nchanged 4\nchanged 0\nchanged 4\nchanged 3\nchanged 4\nchanged 2\nline 11\nchanged 2\nchanged 3\nchanged 1\nchanged 0\nchanged 2\nchanged 2\nchanged 2\nchanged 0\nchanged 3\nchanged 4\nchanged 1\nchanged 0\nchanged 1\nchanged 3\nchanged 0\nchanged 1\nchanged 1\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,22 +1,29 @@\n-changed 2\n-changed 2\n+changed 3\n changed 1\n+changed 0\n changed 4\n-changed 1\n+changed 3\n changed 4\n-changed 2\n+changed 0\n+changed 4\n changed 3\n-changed 1\n changed 4\n-changed 1\n-changed 1\n changed 2\n+line 11\n+changed 2\n changed 3\n+changed 1\n+changed 0\n changed 2\n+changed 2\n+changed 2\n+changed 0\n+changed 3\n+changed 4\n changed 1\n-changed 1\n-changed 1\n changed 0\n changed 1\n-changed 4\n changed 3\n+changed 0\n+changed 1\n+changed 1\n",
+   "status": "modified",
+   "additions": 17,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "changed 2\nchanged 2\nchanged 1\nchanged 4\nchanged 1\nchanged 4\nchanged 2\nchanged 3\nchanged 1\nchanged 4\nchanged 1\nchanged 1\nchanged 2\nchanged 3\nchanged 2\nchanged 1\nchanged 1\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 3\n",
+  "after": "changed 4\nchanged 4\nchanged 0\nchanged 1\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,22 +1,5 @@\n-changed 2\n-changed 2\n-changed 1\n changed 4\n-changed 1\n changed 4\n-changed 2\n-changed 3\n-changed 1\n-changed 4\n-changed 1\n-changed 1\n-changed 2\n-changed 3\n-changed 2\n-changed 1\n-changed 1\n-changed 1\n changed 0\n changed 1\n-changed 4\n changed 3\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 17
+  }
+ },
+ {
+  "before": "changed 3\nchanged 1\nchanged 0\nchanged 4\nchanged 3\nchanged 4\nchanged 0\nchanged 4\nchanged 3\nchanged 4\nchanged 2\nline 11\nchanged 2\nchanged 3\nchanged 1\nchanged 0\nchanged 2\nchanged 2\nchanged 2\nchanged 0\nchanged 3\nchanged 4\nchanged 1\nchanged 0\nchanged 1\nchanged 3\nchanged 0\nchanged 1\nchanged 1\n",
+  "after": "changed 3\nchanged 1\nchanged 0\nchanged 4\nchanged 3\nchanged 4\nchanged 0\nchanged 4\nchanged 3\nchanged 4\nchanged 2\nline 11\nchanged 2\nchanged 3\nchanged 1\nchanged 0\nchanged 2\nchanged 2\nchanged 2\nchanged 0\nchanged 3\nchanged 4\nchanged 1\nchanged 0\nchanged 1\nchanged 3\nchanged 0\nchanged 1\nchanged 1\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 3\nchanged 1\nchanged 0\nchanged 4\nchanged 3\nchanged 4\nchanged 0\nchanged 4\nchanged 3\nchanged 4\nchanged 2\nline 11\nchanged 2\nchanged 3\nchanged 1\nchanged 0\nchanged 2\nchanged 2\nchanged 2\nchanged 0\nchanged 3\nchanged 4\nchanged 1\nchanged 0\nchanged 1\nchanged 3\nchanged 0\nchanged 1\nchanged 1\n",
+  "after": "changed 4\nchanged 2\nchanged 2\nchanged 2\nchanged 1\nchanged 1\nchanged 4\nchanged 3\nchanged 4\nchanged 0\nchanged 0\nchanged 1\nchanged 0\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,29 +1,14 @@\n-changed 3\n-changed 1\n-changed 0\n changed 4\n-changed 3\n-changed 4\n-changed 0\n-changed 4\n-changed 3\n-changed 4\n changed 2\n-line 11\n changed 2\n-changed 3\n-changed 1\n-changed 0\n changed 2\n-changed 2\n-changed 2\n-changed 0\n-changed 3\n-changed 4\n changed 1\n-changed 0\n changed 1\n+changed 4\n changed 3\n+changed 4\n changed 0\n+changed 0\n changed 1\n-changed 1\n+changed 0\n+changed 4\n",
+   "status": "modified",
+   "additions": 5,
+   "deletions": 20
+  }
+ },
+ {
+  "before": "changed 3\nchanged 1\nchanged 0\nchanged 4\nchanged 3\nchanged 4\nchanged 0\nchanged 4\nchanged 3\nchanged 4\nchanged 2\nline 11\nchanged 2\nchanged 3\nchanged 1\nchanged 0\nchanged 2\nchanged 2\nchanged 2\nchanged 0\nchanged 3\nchanged 4\nchanged 1\nchanged 0\nchanged 1\nchanged 3\nchanged 0\nchanged 1\nchanged 1\n",
+  "after": "\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,29 +1,1 @@\n-changed 3\n-changed 1\n-changed 0\n-changed 4\n-changed 3\n-changed 4\n-changed 0\n-changed 4\n-changed 3\n-changed 4\n-changed 2\n-line 11\n-changed 2\n-changed 3\n-changed 1\n-changed 0\n-changed 2\n-changed 2\n-changed 2\n-changed 0\n-changed 3\n-changed 4\n-changed 1\n-changed 0\n-changed 1\n-changed 3\n-changed 0\n-changed 1\n-changed 1\n+\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 29
+  }
+ },
+ {
+  "before": "changed 4\nchanged 2\nchanged 2\nchanged 2\nchanged 1\nchanged 1\nchanged 4\nchanged 3\nchanged 4\nchanged 0\nchanged 0\nchanged 1\nchanged 0\nchanged 4\n",
+  "after": "changed 4\nchanged 2\nchanged 2\nchanged 2\nchanged 1\nchanged 1\nchanged 4\nchanged 3\nchanged 4\nchanged 0\nchanged 0\nchanged 1\nchanged 0\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 4\nchanged 2\nchanged 2\nchanged 2\nchanged 1\nchanged 1\nchanged 4\nchanged 3\nchanged 4\nchanged 0\nchanged 0\nchanged 1\nchanged 0\nchanged 4\n",
+  "after": "changed 4\nchanged 1\nchanged 0\nchanged 0\nchanged 4\nchanged 0\nchanged 4\nchanged 0\nchanged 3\nchanged 4\nchanged 3\nchanged 2\nchanged 2\nchanged 0\nchanged 2\nchanged 3\nchanged 0\nchanged 1\nchanged 4\nchanged 0\nchanged 2",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,14 +1,21 @@\n changed 4\n-changed 2\n-changed 2\n-changed 2\n changed 1\n-changed 1\n+changed 0\n+changed 0\n changed 4\n+changed 0\n+changed 4\n+changed 0\n changed 3\n changed 4\n+changed 3\n+changed 2\n+changed 2\n changed 0\n+changed 2\n+changed 3\n changed 0\n changed 1\n-changed 0\n changed 4\n+changed 0\n+changed 2\n\\ No newline at end of file\n",
+   "status": "modified",
+   "additions": 12,
+   "deletions": 5
+  }
+ },
+ {
+  "before": "changed 4\nchanged 2\nchanged 2\nchanged 2\nchanged 1\nchanged 1\nchanged 4\nchanged 3\nchanged 4\nchanged 0\nchanged 0\nchanged 1\nchanged 0\nchanged 4\n",
+  "after": "changed 0\nchanged 0\nchanged 2\nchanged 1\nchanged 3\nchanged 3\nchanged 0\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,14 +1,7 @@\n-changed 4\n+changed 0\n+changed 0\n changed 2\n-changed 2\n-changed 2\n changed 1\n-changed 1\n-changed 4\n changed 3\n-changed 4\n+changed 3\n changed 0\n-changed 0\n-changed 1\n-changed 0\n-changed 4\n",
+   "status": "modified",
+   "additions": 3,
+   "deletions": 10
+  }
+ },
+ {
+  "before": "changed 4\nchanged 1\nchanged 0\nchanged 0\nchanged 4\nchanged 0\nchanged 4\nchanged 0\nchanged 3\nchanged 4\nchanged 3\nchanged 2\nchanged 2\nchanged 0\nchanged 2\nchanged 3\nchanged 0\nchanged 1\nchanged 4\nchanged 0\nchanged 2",
+  "after": "changed 4\nchanged 1\nchanged 0\nchanged 0\nchanged 4\nchanged 0\nchanged 4\nchanged 0\nchanged 3\nchanged 4\nchanged 3\nchanged 2\nchanged 2\nchanged 0\nchanged 2\nchanged 3\nchanged 0\nchanged 1\nchanged 4\nchanged 0\nchanged 2",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 4\nchanged 1\nchanged 0\nchanged 0\nchanged 4\nchanged 0\nchanged 4\nchanged 0\nchanged 3\nchanged 4\nchanged 3\nchanged 2\nchanged 2\nchanged 0\nchanged 2\nchanged 3\nchanged 0\nchanged 1\nchanged 4\nchanged 0\nchanged 2",
+  "after": "changed 2\nchanged 0\nchanged 3\nchanged 4\nchanged 4\nline 5\nchanged 2\nchanged 4\nchanged 0\nchanged 2\nchanged 0\nchanged 4\nchanged 0\nchanged 2\nchanged 3\nchanged 0\nchanged 1\nchanged 3\nchanged 1\nchanged 4\nchanged 4\nchanged 1\nchanged 4\nchanged 0\nchanged 1\nchanged 1\nchanged 0\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,21 +1,28 @@\n-changed 4\n-changed 1\n+changed 2\n changed 0\n-changed 0\n+changed 3\n changed 4\n-changed 0\n changed 4\n-changed 0\n-changed 3\n+line 5\n+changed 2\n changed 4\n-changed 3\n+changed 0\n changed 2\n-changed 2\n changed 0\n+changed 4\n+changed 0\n changed 2\n changed 3\n changed 0\n changed 1\n+changed 3\n+changed 1\n changed 4\n+changed 4\n+changed 1\n+changed 4\n changed 0\n-changed 2\n\\ No newline at end of file\n+changed 1\n+changed 1\n+changed 0\n+changed 3\n",
+   "status": "modified",
+   "additions": 16,
+   "deletions": 9
+  }
+ },
+ {
+  "before": "changed 4\nchanged 1\nchanged 0\nchanged 0\nchanged 4\nchanged 0\nchanged 4\nchanged 0\nchanged 3\nchanged 4\nchanged 3\nchanged 2\nchanged 2\nchanged 0\nchanged 2\nchanged 3\nchanged 0\nchanged 1\nchanged 4\nchanged 0\nchanged 2",
+  "after": "changed 1\nchanged 0\nchanged 3\nchanged 3\nchanged 4\nchanged 3\nchanged 1\nchanged 4\nchanged 1\nchanged 0\nchanged 1\nchanged 0\nchanged 4\nchanged 2\nchanged 1\nchanged 4\nchanged 3\nchanged 4\nchanged 0\nchanged 4\nchanged 2\nchanged 2\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,21 +1,22 @@\n-changed 4\n changed 1\n changed 0\n-changed 0\n-changed 4\n-changed 0\n-changed 4\n-changed 0\n changed 3\n+changed 3\n changed 4\n changed 3\n-changed 2\n-changed 2\n+changed 1\n+changed 4\n+changed 1\n changed 0\n-changed 2\n-changed 3\n+changed 1\n changed 0\n+changed 4\n+changed 2\n changed 1\n changed 4\n+changed 3\n+changed 4\n changed 0\n-changed 2\n\\ No newline at end of file\n+changed 4\n+changed 2\n+changed 2\n",
+   "status": "modified",
+   "additions": 12,
+   "deletions": 11
+  }
+ },
+ {
+  "before": "changed 2\nchanged 0\nchanged 3\nchanged 4\nchanged 4\nline 5\nchanged 2\nchanged 4\nchanged 0\nchanged 2\nchanged 0\nchanged 4\nchanged 0\nchanged 2\nchanged 3\nchanged 0\nchanged 1\nchanged 3\nchanged 1\nchanged 4\nchanged 4\nchanged 1\nchanged 4\nchanged 0\nchanged 1\nchanged 1\nchanged 0\nchanged 3\n",
+  "after": "changed 2\nchanged 0\nchanged 3\nchanged 4\nchanged 4\nline 5\nchanged 2\nchanged 4\nchanged 0\nchanged 2\nchanged 0\nchanged 4\nchanged 0\nchanged 2\nchanged 3\nchanged 0\nchanged 1\nchanged 3\nchanged 1\nchanged 4\nchanged 4\nchanged 1\nchanged 4\nchanged 0\nchanged 1\nchanged 1\nchanged 0\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 2\nchanged 0\nchanged 3\nchanged 4\nchanged 4\nline 5\nchanged 2\nchanged 4\nchanged 0\nchanged 2\nchanged 0\nchanged 4\nchanged 0\nchanged 2\nchanged 3\nchanged 0\nchanged 1\nchanged 3\nchanged 1\nchanged 4\nchanged 4\nchanged 1\nchanged 4\nchanged 0\nchanged 1\nchanged 1\nchanged 0\nchanged 3\n",
+  "after": "changed 0\nchanged 1\nchanged 2\nchanged 4\nchanged 0\nchanged 1\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 1\nchanged 0\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,28 +1,13 @@\n-changed 2\n changed 0\n-changed 3\n-changed 4\n-changed 4\n-line 5\n+changed 1\n changed 2\n changed 4\n changed 0\n-changed 2\n-changed 0\n-changed 4\n-changed 0\n-changed 2\n-changed 3\n-changed 0\n changed 1\n-changed 3\n changed 1\n changed 4\n changed 4\n-changed 1\n-changed 4\n changed 0\n changed 1\n-changed 1\n changed 0\n-changed 3\n+changed 4\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 17
+  }
+ },
+ {
+  "before": "changed 2\nchanged 0\nchanged 3\nchanged 4\nchanged 4\nline 5\nchanged 2\nchanged 4\nchanged 0\nchanged 2\nchanged 0\nchanged 4\nchanged 0\nchanged 2\nchanged 3\nchanged 0\nchanged 1\nchanged 3\nchanged 1\nchanged 4\nchanged 4\nchanged 1\nchanged 4\nchanged 0\nchanged 1\nchanged 1\nchanged 0\nchanged 3\n",
+  "after": "changed 1\nchanged 0\nchanged 2\nchanged 4\nchanged 2\nchanged 2\nchanged 4\nchanged 3\nchanged 1\nchanged 1\nchanged 4\nchanged 2\nchanged 3\nchanged 2\nchanged 2\nchanged 2\nchanged 4\nchanged 4\nchanged 3\nchanged 2\nchanged 1\nchanged 2\nchanged 0\nchanged 1\nchanged 0\nchanged 1\nchanged 4\nchanged 3\nchanged 0\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,28 +1,29 @@\n-changed 2\n+changed 1\n changed 0\n-changed 3\n-changed 4\n-changed 4\n-line 5\n changed 2\n changed 4\n-changed 0\n changed 2\n-changed 0\n-changed 4\n-changed 0\n changed 2\n+changed 4\n changed 3\n-changed 0\n changed 1\n-changed 3\n changed 1\n changed 4\n+changed 2\n+changed 3\n+changed 2\n+changed 2\n+changed 2\n changed 4\n-changed 1\n changed 4\n+changed 3\n+changed 2\n+changed 1\n+changed 2\n changed 0\n changed 1\n-changed 1\n changed 0\n+changed 1\n+changed 4\n changed 3\n+changed 0\n",
+   "status": "modified",
+   "additions": 14,
+   "deletions": 13
+  }
+ },
+ {
+  "before": "changed 0\nchanged 1\nchanged 2\nchanged 4\nchanged 0\nchanged 1\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 1\nchanged 0\nchanged 4\n",
+  "after": "changed 0\nchanged 1\nchanged 2\nchanged 4\nchanged 0\nchanged 1\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 1\nchanged 0\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 0\nchanged 1\nchanged 2\nchanged 4\nchanged 0\nchanged 1\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 1\nchanged 0\nchanged 4\n",
+  "after": "changed 3\nchanged 1\nchanged 1\nchanged 4\nchanged 1\nchanged 0\nchanged 4\nchanged 4\nchanged 4\nchanged 3\nchanged 2\nchanged 4\nchanged 4\nchanged 1\nchanged 2\nchanged 3\nchanged 4\nchanged 0\nchanged 1\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,13 +1,20 @@\n-changed 0\n+changed 3\n changed 1\n-changed 2\n+changed 1\n changed 4\n-changed 0\n changed 1\n-changed 1\n+changed 0\n changed 4\n changed 4\n-changed 0\n+changed 4\n+changed 3\n+changed 2\n+changed 4\n+changed 4\n changed 1\n-changed 0\n+changed 2\n+changed 3\n changed 4\n+changed 0\n+changed 1\n+changed 3\n",
+   "status": "modified",
+   "additions": 13,
+   "deletions": 6
+  }
+ },
+ {
+  "before": "changed 0\nchanged 1\nchanged 2\nchanged 4\nchanged 0\nchanged 1\nchanged 1\nchanged 4\nchanged 4\nchanged 0\nchanged 1\nchanged 0\nchanged 4\n",
+  "after": "changed 4\nchanged 4\nchanged 2\nchanged 1\nchanged 1\nchanged 4\nchanged 3\nchanged 1\nchanged 1\nchanged 4\nchanged 2\nchanged 1\nchanged 2\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,13 +1,14 @@\n-changed 0\n-changed 1\n-changed 2\n changed 4\n-changed 0\n+changed 4\n+changed 2\n changed 1\n changed 1\n changed 4\n-changed 4\n-changed 0\n+changed 3\n changed 1\n-changed 0\n+changed 1\n changed 4\n+changed 2\n+changed 1\n+changed 2\n+changed 3\n",
+   "status": "modified",
+   "additions": 8,
+   "deletions": 7
+  }
+ },
+ {
+  "before": "changed 3\nchanged 1\nchanged 1\nchanged 4\nchanged 1\nchanged 0\nchanged 4\nchanged 4\nchanged 4\nchanged 3\nchanged 2\nchanged 4\nchanged 4\nchanged 1\nchanged 2\nchanged 3\nchanged 4\nchanged 0\nchanged 1\nchanged 3\n",
+  "after": "changed 3\nchanged 1\nchanged 1\nchanged 4\nchanged 1\nchanged 0\nchanged 4\nchanged 4\nchanged 4\nchanged 3\nchanged 2\nchanged 4\nchanged 4\nchanged 1\nchanged 2\nchanged 3\nchanged 4\nchanged 0\nchanged 1\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 3\nchanged 1\nchanged 1\nchanged 4\nchanged 1\nchanged 0\nchanged 4\nchanged 4\nchanged 4\nchanged 3\nchanged 2\nchanged 4\nchanged 4\nchanged 1\nchanged 2\nchanged 3\nchanged 4\nchanged 0\nchanged 1\nchanged 3\n",
+  "after": "changed 4\nchanged 4\nchanged 0\nchanged 1\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,20 +1,5 @@\n-changed 3\n-changed 1\n-changed 1\n changed 4\n-changed 1\n-changed 0\n changed 4\n-changed 4\n-changed 4\n-changed 3\n-changed 2\n-changed 4\n-changed 4\n-changed 1\n-changed 2\n-changed 3\n-changed 4\n changed 0\n changed 1\n changed 3\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 15
+  }
+ },
+ {
+  "before": "changed 3\nchanged 1\nchanged 1\nchanged 4\nchanged 1\nchanged 0\nchanged 4\nchanged 4\nchanged 4\nchanged 3\nchanged 2\nchanged 4\nchanged 4\nchanged 1\nchanged 2\nchanged 3\nchanged 4\nchanged 0\nchanged 1\nchanged 3\n",
+  "after": "changed 4\nchanged 3\nchanged 3\nchanged 0\nchanged 0\nchanged 0\nchanged 4\nchanged 1\nchanged 0\nchanged 3\nchanged 1\nchanged 4\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 3\nchanged 2\nchanged 1\nchanged 3\nchanged 4\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,20 +1,21 @@\n+changed 4\n changed 3\n-changed 1\n-changed 1\n+changed 3\n+changed 0\n+changed 0\n+changed 0\n changed 4\n changed 1\n changed 0\n-changed 4\n-changed 4\n-changed 4\n changed 3\n-changed 2\n+changed 1\n changed 4\n-changed 4\n+changed 0\n changed 1\n changed 2\n+changed 1\n changed 3\n-changed 4\n-changed 0\n+changed 2\n changed 1\n changed 3\n+changed 4\n",
+   "status": "modified",
+   "additions": 10,
+   "deletions": 9
+  }
+ },
+ {
+  "before": "changed 4\nchanged 4\nchanged 0\nchanged 1\nchanged 3\n",
+  "after": "changed 4\nchanged 4\nchanged 0\nchanged 1\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "changed 4\nchanged 4\nchanged 0\nchanged 1\nchanged 3\n",
+  "after": "\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,5 +1,1 @@\n-changed 4\n-changed 4\n-changed 0\n-changed 1\n-changed 3\n+\n",
+   "status": "modified",
+   "additions": 1,
+   "deletions": 5
+  }
+ },
+ {
+  "before": "changed 4\nchanged 4\nchanged 0\nchanged 1\nchanged 3\n",
+  "after": "changed 0\nchanged 0\nchanged 1\nchanged 2\nchanged 1\nchanged 3\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/a.ts",
+   "patch": "Index: src/a.ts\n===================================================================\n--- src/a.ts\n+++ src/a.ts\n@@ -1,5 +1,6 @@\n-changed 4\n-changed 4\n changed 0\n+changed 0\n changed 1\n+changed 2\n+changed 1\n changed 3\n",
+   "status": "modified",
+   "additions": 3,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "",
+  "after": "x\ny\n",
+  "status": "added",
+  "expect": {
+   "file": "src/new.ts",
+   "patch": "Index: src/new.ts\n===================================================================\n--- src/new.ts\n+++ src/new.ts\n@@ -0,0 +1,2 @@\n+x\n+y\n",
+   "status": "added",
+   "additions": 2,
+   "deletions": 0
+  }
+ },
+ {
+  "before": "gone\nlines\n",
+  "after": "",
+  "status": "modified",
+  "expect": {
+   "file": "src/gone.ts",
+   "patch": "Index: src/gone.ts\n===================================================================\n--- src/gone.ts\n+++ src/gone.ts\n@@ -1,2 +0,0 @@\n-gone\n-lines\n",
+   "status": "modified",
+   "additions": 0,
+   "deletions": 2
+  }
+ },
+ {
+  "before": "row 0\nrow 1\nrow 2\nrow 3\nrow 4\nrow 5\nrow 6\nrow 7\nrow 8\nrow 9\nrow 10\nrow 11\nrow 12\nrow 13\nrow 14\nrow 15\nrow 16\nrow 17\nrow 18\nrow 19\nrow 20\nrow 21\nrow 22\nrow 23\nrow 24\nrow 25\nrow 26\nrow 27\nrow 28\nrow 29\nrow 30\nrow 31\nrow 32\nrow 33\nrow 34\nrow 35\nrow 36\nrow 37\nrow 38\nrow 39\nrow 40\nrow 41\nrow 42\nrow 43\nrow 44\nrow 45\nrow 46\nrow 47\nrow 48\nrow 49\nrow 50\nrow 51\nrow 52\nrow 53\nrow 54\nrow 55\nrow 56\nrow 57\nrow 58\nrow 59\n",
+  "after": "row 0\nrow 1\nrow 2\nrow 3\nrow 4\nrow 5\nrow 6\nrow 7\nrow 8\nrow 9\nrow 10\nrow 11\nrow 12\nrow 13\nrow 14\nrow 15\nrow 16\nrow 17\nrow 18\nrow 19\nrow 20\nrow 21\nrow 22\nrow 23\nrow 24\nrow 25\nrow 26\nrow 27\nrow 28\nrow 29\nrow thirty\nrow thirty-one\nrow 32\nrow 33\nrow 34\nrow 35\nrow 36\nrow 37\nrow 38\nrow 39\nrow 40\nrow 41\nrow 42\nrow 43\nrow 44\nrow 45\nrow 46\nrow 47\nrow 48\nrow 49\nrow 50\nrow 51\nrow 52\nrow 53\nrow 54\nrow 55\nrow 56\nrow 57\nrow 58\nrow 59\n",
+  "status": "modified",
+  "expect": {
+   "file": "src/long.ts",
+   "patch": "Index: src/long.ts\n===================================================================\n--- src/long.ts\n+++ src/long.ts\n@@ -27,10 +27,10 @@\n row 26\n row 27\n row 28\n row 29\n-row 30\n-row 31\n+row thirty\n+row thirty-one\n row 32\n row 33\n row 34\n row 35\n",
+   "status": "modified",
+   "additions": 2,
+   "deletions": 2
+  }
+ }
+]

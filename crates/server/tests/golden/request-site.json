@@ -1,0 +1,8835 @@
+{
+ "rejected": [
+  {
+   "url": "/api",
+   "headers": {
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/",
+   "headers": {
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/path",
+   "headers": {
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/path",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/path",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/path",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/API/path",
+   "headers": {
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/API/path",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/API/path",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/API/path",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/API/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/API/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/API/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/API/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/API/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/API/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/API/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/API/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/API/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/API/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/API/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/API/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/API/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/API/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/API/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/API/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/Api/Info",
+   "headers": {
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/Api/Info",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/Api/Info",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/Api/Info",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/Api/Info",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/Api/Info",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/Api/Info",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/Api/Info",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/Api/Info",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/Api/Info",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/Api/Info",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/Api/Info",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/Api/Info",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/Api/Info",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/Api/Info",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/Api/Info",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/Api/Info",
+   "headers": {
+    "sec-fetch-site": "none",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/Api/Info",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/Api/Info",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/Api/Info",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info?x=1",
+   "headers": {
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info?x=1",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info?x=1",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info?x=1",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info?x=1",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info?x=1",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info?x=1",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info?x=1",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info?x=1",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info?x=1",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/info?x=1",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info?x=1",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/info?x=1",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info?x=1",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/info?x=1",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/info?x=1",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info?x=1",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info?x=1",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info?x=1",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info?x=1",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info#frag",
+   "headers": {
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info#frag",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info#frag",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info#frag",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info#frag",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info#frag",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info#frag",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info#frag",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info#frag",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info#frag",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/info#frag",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/info#frag",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info#frag",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info#frag",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/info#frag",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info#frag",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info#frag",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info#frag",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info#frag",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info#frag",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info;x=1",
+   "headers": {
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info;x=1",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info;x=1",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info;x=1",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info;x=1",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info;x=1",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info;x=1",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info;x=1",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info;x=1",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info;x=1",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/info;x=1",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info;x=1",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info;x=1",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/info;x=1",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/info;x=1",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info;x=1",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info;x=1",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info;x=1",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info;x=1",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/info;x=1",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61pi/path",
+   "headers": {
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61pi/path",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61pi/path",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61pi/path",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61pi/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61pi/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61pi/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61pi/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61pi/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/%61pi/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/%61pi/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61pi/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61pi/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61pi/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/%61pi/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61pi/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/%61pi/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61pi/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61pi/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61pi/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61PI/path",
+   "headers": {
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61PI/path",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61PI/path",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61PI/path",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61PI/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61PI/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61PI/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61PI/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61PI/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61PI/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/%61PI/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61PI/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/%61PI/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61PI/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/%61PI/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/%61PI/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61PI/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61PI/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61PI/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%61PI/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/experimental/machine/file/read",
+   "headers": {
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/experimental/machine/file/read",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/experimental/machine/file/read",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/experimental/machine/file/read",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/experimental/machine/file/read",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/experimental/machine/file/read",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/experimental/machine/file/read",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/experimental/machine/file/read",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/experimental/machine/file/read",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/experimental/machine/file/read",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "//api/experimental/machine/file/read",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "//api/experimental/machine/file/read",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/experimental/machine/file/read",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/experimental/machine/file/read",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "//api/experimental/machine/file/read",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/experimental/machine/file/read",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/experimental/machine/file/read",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/experimental/machine/file/read",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/experimental/machine/file/read",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/experimental/machine/file/read",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "///api//path",
+   "headers": {
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "///api//path",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "///api//path",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "///api//path",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "///api//path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "///api//path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "///api//path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "///api//path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "///api//path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "///api//path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "///api//path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "///api//path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "///api//path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "///api//path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "///api//path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "///api//path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "///api//path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "///api//path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "///api//path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "///api//path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//a:b/api/info",
+   "headers": {
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//a:b/api/info",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//a:b/api/info",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//a:b/api/info",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//a:b/api/info",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//a:b/api/info",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//a:b/api/info",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//a:b/api/info",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//a:b/api/info",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//a:b/api/info",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//a:b/api/info",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//a:b/api/info",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//a:b/api/info",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//a:b/api/info",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//a:b/api/info",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//a:b/api/info",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//a:b/api/info",
+   "headers": {
+    "sec-fetch-site": "none",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//a:b/api/info",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//a:b/api/info",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//a:b/api/info",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/info",
+   "headers": {
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/info",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/info",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/info",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/info",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/info",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/info",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/info",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/info",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/info",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "//api/info",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/info",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "//api/info",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/info",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "//api/info",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "//api/info",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/info",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/info",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/info",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "//api/info",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost:3000/api/info",
+   "headers": {
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost:3000/api/info",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost:3000/api/info",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost:3000/api/info",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost:3000/api/info",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost:3000/api/info",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost:3000/api/info",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost:3000/api/info",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost:3000/api/info",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost:3000/api/info",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "http://localhost:3000/api/info",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "http://localhost:3000/api/info",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost:3000/api/info",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost:3000/api/info",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "http://localhost:3000/api/info",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost:3000/api/info",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost:3000/api/info",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost:3000/api/info",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost:3000/api/info",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost:3000/api/info",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "https://example.com/api/path",
+   "headers": {
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "https://example.com/api/path",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "https://example.com/api/path",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "https://example.com/api/path",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "https://example.com/api/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "https://example.com/api/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "https://example.com/api/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "https://example.com/api/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "https://example.com/api/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "https://example.com/api/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "https://example.com/api/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "https://example.com/api/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "https://example.com/api/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "https://example.com/api/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "https://example.com/api/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "https://example.com/api/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "https://example.com/api/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "https://example.com/api/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "https://example.com/api/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "https://example.com/api/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost/",
+   "headers": {
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost/",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost/",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost/",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost/",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost/",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost/",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost/",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost/",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost/",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost/",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost/",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost/",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost/",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost/",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost/",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost/",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost/",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost/",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "http://localhost/",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/fs/read/../../../api/x",
+   "headers": {
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/fs/read/../../../api/x",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/fs/read/../../../api/x",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/fs/read/../../../api/x",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/fs/read/../../../api/x",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/fs/read/../../../api/x",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/fs/read/../../../api/x",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/fs/read/../../../api/x",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/fs/read/../../../api/x",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/fs/read/../../../api/x",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/fs/read/../../../api/x",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/fs/read/../../../api/x",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/fs/read/../../../api/x",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/fs/read/../../../api/x",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/fs/read/../../../api/x",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/fs/read/../../../api/x",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/fs/read/../../../api/x",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/fs/read/../../../api/x",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/fs/read/../../../api/x",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/fs/read/../../../api/x",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/",
+   "headers": {
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view",
+   "headers": {
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/viewer",
+   "headers": {
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/viewer",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/viewer",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/viewer",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/viewer",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/viewer",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/viewer",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/viewer",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/viewer",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/viewer",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/viewer",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/viewer",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/viewer",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/viewer",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/viewer",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/viewer",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/viewer",
+   "headers": {
+    "sec-fetch-site": "none",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/viewer",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/viewer",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/viewer",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/x",
+   "headers": {
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/x",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/x",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/x",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/x",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/x",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/x",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/x",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/x",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/x",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/x",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/x",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/x",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/x",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/x",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/x",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/x",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/x",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/x",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view/x",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts//view",
+   "headers": {
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts//view",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts//view",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts//view",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts//view",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts//view",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts//view",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts//view",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts//view",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts//view",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/experimental/artifacts//view",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/experimental/artifacts//view",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts//view",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts//view",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/experimental/artifacts//view",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts//view",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts//view",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts//view",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts//view",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts//view",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/view",
+   "headers": {
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/view",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/view",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/view",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/view",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/view",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/view",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/view",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/view",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/view",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/experimental/artifacts/view",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/view",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/view",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/experimental/artifacts/view",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/experimental/artifacts/view",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/view",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/view",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/view",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/view",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/view",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/VIEW/",
+   "headers": {
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/VIEW/",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/VIEW/",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/VIEW/",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/VIEW/",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/VIEW/",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/VIEW/",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/VIEW/",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/VIEW/",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/VIEW/",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/VIEW/",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/VIEW/",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/VIEW/",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/VIEW/",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/VIEW/",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/VIEW/",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/VIEW/",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/VIEW/",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/VIEW/",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/VIEW/",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view;x",
+   "headers": {
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view;x",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view;x",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view;x",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view;x",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view;x",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view;x",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view;x",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view;x",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view;x",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view;x",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view;x",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view;x",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view;x",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view;x",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view;x",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view;x",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view;x",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view;x",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/experimental/artifacts/art_1/view;x",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%41pi/path",
+   "headers": {
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%41pi/path",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%41pi/path",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%41pi/path",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%41pi/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%41pi/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%41pi/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%41pi/path",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%41pi/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%41pi/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/%41pi/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/%41pi/path",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%41pi/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%41pi/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/%41pi/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%41pi/path",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%41pi/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%41pi/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%41pi/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%41pi/path",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2Fpath",
+   "headers": {
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2Fpath",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2Fpath",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2Fpath",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2Fpath",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2Fpath",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2Fpath",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2Fpath",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2Fpath",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2Fpath",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2Fpath",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2Fpath",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2Fpath",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2Fpath",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2Fpath",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2Fpath",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2Fpath",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2Fpath",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2Fpath",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2Fpath",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2fpath",
+   "headers": {
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2fpath",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2fpath",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2fpath",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2fpath",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2fpath",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2fpath",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2fpath",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2fpath",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2fpath",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2fpath",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2fpath",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2fpath",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2fpath",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2fpath",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2fpath",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2fpath",
+   "headers": {
+    "sec-fetch-site": "none",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2fpath",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2fpath",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api%2fpath",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%E4%BD%A0/api",
+   "headers": {
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%E4%BD%A0/api",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%E4%BD%A0/api",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%E4%BD%A0/api",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%E4%BD%A0/api",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%E4%BD%A0/api",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%E4%BD%A0/api",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%E4%BD%A0/api",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%E4%BD%A0/api",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%E4%BD%A0/api",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%E4%BD%A0/api",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%E4%BD%A0/api",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%E4%BD%A0/api",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%E4%BD%A0/api",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%E4%BD%A0/api",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%E4%BD%A0/api",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%E4%BD%A0/api",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%E4%BD%A0/api",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%E4%BD%A0/api",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%E4%BD%A0/api",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%ZZ/api",
+   "headers": {
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%ZZ/api",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%ZZ/api",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%ZZ/api",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%ZZ/api",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%ZZ/api",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%ZZ/api",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%ZZ/api",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%ZZ/api",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%ZZ/api",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%ZZ/api",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%ZZ/api",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%ZZ/api",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%ZZ/api",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%ZZ/api",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%ZZ/api",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%ZZ/api",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%ZZ/api",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%ZZ/api",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%ZZ/api",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%C3%28/api",
+   "headers": {
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%C3%28/api",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%C3%28/api",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%C3%28/api",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%C3%28/api",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%C3%28/api",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%C3%28/api",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%C3%28/api",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%C3%28/api",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%C3%28/api",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%C3%28/api",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%C3%28/api",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%C3%28/api",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%C3%28/api",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%C3%28/api",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%C3%28/api",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%C3%28/api",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%C3%28/api",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%C3%28/api",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/%C3%28/api",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/apiary",
+   "headers": {
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/apiary",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/apiary",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/apiary",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/apiary",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/apiary",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/apiary",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/apiary",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/apiary",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/apiary",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/apiary",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/apiary",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/apiary",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/apiary",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/apiary",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/apiary",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/apiary",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/apiary",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/apiary",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/apiary",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/",
+   "headers": {
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/app",
+   "headers": {
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/app",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/app",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/app",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/app",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/app",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/app",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/app",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/app",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/app",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/app",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/app",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/app",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/app",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/app",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/app",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/app",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/app",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/app",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/app",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/workspace/api",
+   "headers": {
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/workspace/api",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/workspace/api",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/workspace/api",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/workspace/api",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/workspace/api",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/workspace/api",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/workspace/api",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/workspace/api",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/workspace/api",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/workspace/api",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/workspace/api",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/workspace/api",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/workspace/api",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/workspace/api",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/workspace/api",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/workspace/api",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/workspace/api",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/workspace/api",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/workspace/api",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%25",
+   "headers": {
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%25",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%25",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%25",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%25",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%25",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%25",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%25",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%25",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/%25",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/%25",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%25",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%25",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%25",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/%25",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%25",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/%25",
+   "headers": {
+    "sec-fetch-site": "none",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%25",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%25",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%25",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%2e%2e/x",
+   "headers": {
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%2e%2e/x",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%2e%2e/x",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%2e%2e/x",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%2e%2e/x",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%2e%2e/x",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%2e%2e/x",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%2e%2e/x",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%2e%2e/x",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%2e%2e/x",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/%2e%2e/x",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%2e%2e/x",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/%2e%2e/x",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%2e%2e/x",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/%2e%2e/x",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/%2e%2e/x",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%2e%2e/x",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%2e%2e/x",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%2e%2e/x",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/%2e%2e/x",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/a%20b",
+   "headers": {
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/a%20b",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/a%20b",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/a%20b",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/a%20b",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/a%20b",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/a%20b",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/a%20b",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/a%20b",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/a%20b",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/a%20b",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/a%20b",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/a%20b",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/a%20b",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": true
+  },
+  {
+   "url": "/api/a%20b",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/a%20b",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/a%20b",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/a%20b",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/a%20b",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "/api/a%20b",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "*",
+   "headers": {
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "*",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "*",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "*",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "*",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "*",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "*",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "*",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "*",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "*",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "*",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "*",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "*",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "*",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "*",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "*",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "*",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "*",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "*",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "*",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "",
+   "headers": {
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "",
+   "headers": {
+    "sec-fetch-mode": "navigate",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "",
+   "headers": {
+    "sec-fetch-mode": "cors",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "",
+   "headers": {
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "origin": "",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "navigate",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "cors",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "",
+   "headers": {
+    "sec-fetch-site": "same-origin",
+    "sec-fetch-mode": "no-cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "origin": "null",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "",
+   "headers": {
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "origin": "https://app.yukioshi.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "navigate",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "cors",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "",
+   "headers": {
+    "sec-fetch-site": "cross-site",
+    "sec-fetch-mode": "no-cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "",
+   "headers": {
+    "sec-fetch-site": "none",
+    "origin": "oc://renderer",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "navigate",
+    "origin": "http://localhost:3000",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "cors",
+    "origin": "https://example.com",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  },
+  {
+   "url": "",
+   "headers": {
+    "sec-fetch-site": "none",
+    "sec-fetch-mode": "no-cors",
+    "origin": "http://127.0.0.1:4096",
+    "host": "localhost:4096"
+   },
+   "cors": [],
+   "expected": false
+  }
+ ],
+ "decodeURI": [
+  {
+   "input": "",
+   "expected": ""
+  },
+  {
+   "input": "abc",
+   "expected": "abc"
+  },
+  {
+   "input": "%41",
+   "expected": "A"
+  },
+  {
+   "input": "%61pi",
+   "expected": "api"
+  },
+  {
+   "input": "%2e",
+   "expected": "."
+  },
+  {
+   "input": "%2F",
+   "expected": "%2F"
+  },
+  {
+   "input": "%3b",
+   "expected": "%3b"
+  },
+  {
+   "input": "%3B",
+   "expected": "%3B"
+  },
+  {
+   "input": "%3f",
+   "expected": "%3f"
+  },
+  {
+   "input": "%23",
+   "expected": "%23"
+  },
+  {
+   "input": "%25",
+   "expected": "%"
+  },
+  {
+   "input": "%7e",
+   "expected": "~"
+  },
+  {
+   "input": "%E4%BD%A0",
+   "expected": "你"
+  },
+  {
+   "input": "%e4%bd%a0",
+   "expected": "你"
+  },
+  {
+   "input": "%C3%A9",
+   "expected": "é"
+  },
+  {
+   "input": "%C3",
+   "expected": null
+  },
+  {
+   "input": "%C3%28",
+   "expected": null
+  },
+  {
+   "input": "%E4%BD",
+   "expected": null
+  },
+  {
+   "input": "%F0%9F%98%80",
+   "expected": "😀"
+  },
+  {
+   "input": "%F0%9F%98",
+   "expected": null
+  },
+  {
+   "input": "%ED%A0%80",
+   "expected": null
+  },
+  {
+   "input": "%C0%AF",
+   "expected": null
+  },
+  {
+   "input": "%80",
+   "expected": null
+  },
+  {
+   "input": "%ZZ",
+   "expected": null
+  },
+  {
+   "input": "%4",
+   "expected": null
+  },
+  {
+   "input": "%",
+   "expected": null
+  },
+  {
+   "input": "a%20b",
+   "expected": "a b"
+  },
+  {
+   "input": "%2e%2E",
+   "expected": ".."
+  },
+  {
+   "input": "%2e.",
+   "expected": ".."
+  },
+  {
+   "input": "%c3%a9%2f",
+   "expected": "é%2f"
+  },
+  {
+   "input": "/x%2Fy",
+   "expected": "/x%2Fy"
+  },
+  {
+   "input": "%5C",
+   "expected": "\\"
+  },
+  {
+   "input": "pässwörd",
+   "expected": "pässwörd"
+  },
+  {
+   "input": "%E6%96%87%E5%AD%97",
+   "expected": "文字"
+  },
+  {
+   "input": "%F4%90%80%80",
+   "expected": null
+  }
+ ],
+ "credential": [
+  {
+   "input": "",
+   "expected": null
+  },
+  {
+   "input": "eXVraW9zaGk6Z29sZGVuLXNlY3JldC0wMDAx",
+   "expected": {
+    "username": "yukioshi",
+    "password": "golden-secret-0001"
+   }
+  },
+  {
+   "input": "eXVraW9zaGk6Z29sZGVuLXNlY3JldC0wMDAx=",
+   "expected": null
+  },
+  {
+   "input": "eXVraW9zaGk6Z29sZGVu",
+   "expected": {
+    "username": "yukioshi",
+    "password": "golden"
+   }
+  },
+  {
+   "input": "eXVraW9zaGk6Z29sZGVuLXNlY3JldC0wMDAy",
+   "expected": {
+    "username": "yukioshi",
+    "password": "golden-secret-0002"
+   }
+  },
+  {
+   "input": "Zm9vOmJhcg==",
+   "expected": {
+    "username": "foo",
+    "password": "bar"
+   }
+  },
+  {
+   "input": "Zm9vOmJhcg",
+   "expected": null
+  },
+  {
+   "input": "Zm9vYmFy",
+   "expected": null
+  },
+  {
+   "input": "Zm9vOg==",
+   "expected": {
+    "username": "foo",
+    "password": ""
+   }
+  },
+  {
+   "input": "OmJhcg==",
+   "expected": {
+    "username": "",
+    "password": "bar"
+   }
+  },
+  {
+   "input": "Og==",
+   "expected": {
+    "username": "",
+    "password": ""
+   }
+  },
+  {
+   "input": "Zm9vOmJhcg==\n",
+   "expected": {
+    "username": "foo",
+    "password": "bar"
+   }
+  },
+  {
+   "input": " Zm9vOmJhcg==",
+   "expected": null
+  },
+  {
+   "input": "Zm9vOmJhcg== ",
+   "expected": null
+  },
+  {
+   "input": "Zm9v+mJhcg==",
+   "expected": null
+  },
+  {
+   "input": "Zm9vL2Jhcg==",
+   "expected": null
+  },
+  {
+   "input": "Zm9v_2Jhcg",
+   "expected": null
+  },
+  {
+   "input": "!!!!",
+   "expected": null
+  },
+  {
+   "input": "Zm9v%3A",
+   "expected": null
+  },
+  {
+   "input": "w6k=",
+   "expected": null
+  },
+  {
+   "input": "eHk6cGFzc3dvcmQ6d2l0aDpjb2xvbnM=",
+   "expected": {
+    "username": "xy",
+    "password": "password:with:colons"
+   }
+  },
+  {
+   "input": "dXNlcjpwYXNzd29yZA==",
+   "expected": {
+    "username": "user",
+    "password": "password"
+   }
+  },
+  {
+   "input": "dXNlcg==",
+   "expected": null
+  },
+  {
+   "input": "/w==",
+   "expected": null
+  },
+  {
+   "input": "wQ==",
+   "expected": null
+  },
+  {
+   "input": "eHk6w6k=",
+   "expected": {
+    "username": "xy",
+    "password": "é"
+   }
+  }
+ ]
+}

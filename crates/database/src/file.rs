@@ -1,6 +1,6 @@
 //! Owner-only file rights for the database file and its SQLite sidecars.
 
-use std::fs::{self, OpenOptions};
+use std::fs::OpenOptions;
 use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
 
@@ -61,7 +61,7 @@ fn create_owner_only(path: &Path) -> io::Result<()> {
 #[cfg(unix)]
 fn set_owner_only(path: &Path) -> io::Result<()> {
     use std::os::unix::fs::PermissionsExt;
-    fs::set_permissions(path, fs::Permissions::from_mode(0o600))
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))
 }
 
 #[cfg(not(unix))]
