@@ -1398,8 +1398,6 @@ mod tests {
         assert!(resolved > 0, "no case reached the arguments");
     }
 
-    /// The refusal names the link and says how to get the job started again.
-    #[cfg(unix)]
     #[test]
     fn a_project_that_is_the_data_folder_or_in_its_agents_folder_is_refused() {
         let dir = tempfile::tempdir().unwrap();
@@ -1430,6 +1428,8 @@ mod tests {
         }
     }
 
+    /// The refusal names the link and says how to get the job started again.
+    #[cfg(unix)]
     #[test]
     fn a_linked_git_folder_is_refused_with_the_path_and_the_way_out() {
         let dir = tempfile::tempdir().unwrap();

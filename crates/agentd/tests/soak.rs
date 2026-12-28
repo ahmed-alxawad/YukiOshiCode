@@ -36,7 +36,8 @@ const FAKE_AGENT: &str = r##"#!/bin/sh
 init() { echo '{"type":"system","subtype":"init","session_id":"s-'$$'","model":"fake"}'; }
 while read -r line; do
   case "$line" in
-    *'"subtype":"initialize"'*)
+    # The backend asks for the usage by itself; unanswered, that process would look like a leftover job.
+    *'"subtype":"initialize"'*|*'"subtype":"get_usage"'*)
       id=${line#*'"request_id":"'}; id=${id%%'"'*}
       echo '{"type":"control_response","response":{"subtype":"success","request_id":"'"$id"'","response":{}}}' ;;
     *'"content":"crash"'*) init; exit 1 ;;

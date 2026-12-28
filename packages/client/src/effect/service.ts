@@ -8,7 +8,7 @@ import { isRegisteredService } from "../service-process.js"
 import { decide, fallback, headers, probeResult, same, startTimedOut } from "../service-probe.js"
 
 export * from "../service.js"
-export { startMark } from "../process-start.js"
+export { processMark } from "../process-start.js"
 export { headers }
 /** Contents of the local service registration file. */
 export type Info = typeof Info.Type

@@ -1,6 +1,6 @@
 import { NodeFileSystem } from "@effect/platform-node"
 import { validateRoutes } from "@opentunnel/client/effect"
-import { Service, startMark, type Info } from "@yukioshi/client/effect/service"
+import { Service, processMark, type Info } from "@yukioshi/client/effect/service"
 import { Global } from "@yukioshi/util/global"
 import { YUKIOSHI_VERSION } from "../src/version"
 import { expect, test } from "bun:test"
@@ -807,7 +807,7 @@ test.concurrent("service registration replaces a stale owner with the bound addr
       version: YUKIOSHI_VERSION,
       url: "http://127.0.0.1:4321",
       pid: process.pid,
-      ...(process.platform === "win32" ? {} : { started: await startMark(process.pid) }),
+      started: await processMark(process.pid),
       password: "secret",
     })
     await Effect.runPromise(cleanup.pipe(Effect.provide(NodeFileSystem.layer)))

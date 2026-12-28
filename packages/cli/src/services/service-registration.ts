@@ -1,6 +1,6 @@
 export * as ServiceRegistration from "./service-registration"
 
-import { Service, startMark, type Info } from "@yukioshi/client/effect/service"
+import { Service, processMark, type Info } from "@yukioshi/client/effect/service"
 import path from "node:path"
 import { Duration, Effect, FileSystem, Schedule, Schema } from "effect"
 import { HttpServer } from "effect/http"
@@ -22,7 +22,7 @@ export const register = Effect.fnUntraced(function* (options: {
   const fs = yield* FileSystem.FileSystem
   const temp = options.file + "." + options.id + ".tmp"
   yield* fs.makeDirectory(path.dirname(options.file), { recursive: true })
-  const started = yield* Effect.promise(() => startMark(process.pid))
+  const started = yield* Effect.promise(() => processMark(process.pid))
   const info = {
     id: options.id,
     version: YUKIOSHI_VERSION,

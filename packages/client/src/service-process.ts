@@ -1,5 +1,5 @@
 import { stat } from "node:fs/promises"
-import { startMark, startTime } from "./process-start.js"
+import { processMark, startTime } from "./process-start.js"
 import type { Info } from "./service.js"
 import { probeResult } from "./service-probe.js"
 
@@ -16,7 +16,7 @@ const CLOCK_TOLERANCE = 3_000
  */
 export async function isRegisteredService(info: Info, file: string) {
   if (info.started !== undefined) {
-    const mark = await startMark(info.pid)
+    const mark = await processMark(info.pid)
     if (mark !== undefined) return mark === info.started
   }
   const [started, written] = await Promise.all([

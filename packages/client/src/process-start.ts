@@ -5,44 +5,34 @@ import { join } from "node:path"
 const COMMAND_TIMEOUT = 5_000
 
 /**
- * A text that no other process with the same pid has, now or after a restart of the computer. Unlike a time it stays
- * the same when the clock is set. Undefined on Windows, where asking takes about half a second, and when unknown.
+ * A text that tells a process from another one that has the same pid later. On Linux and macOS it is the exact start,
+ * which no other process has, and which stays the same when the clock is set. Windows tells the start only through
+ * PowerShell, which takes seconds to load, so there it is the program's file name. Undefined when unknown.
  */
-export async function startMark(pid: number) {
-  if (process.platform === "win32") return undefined
+export async function processMark(pid: number) {
   const read =
     process.platform === "linux"
       ? Promise.all([readFile("/proc/sys/kernel/random/boot_id", "utf8"), linuxTicks(pid)]).then(
           ([boot, ticks]) => `${boot.trim()}:${ticks}`,
         )
-      : macStart(pid)
+      : process.platform === "win32"
+        ? windowsProgram(pid)
+        : macStart(pid)
   return (await read.catch(() => "")) || undefined
 }
 
-/** When a process started, in milliseconds since 1970, or undefined when the system does not tell. */
+/** When a process started, in milliseconds since 1970, or undefined when the system does not tell quickly. */
 export async function startTime(pid: number) {
   const time = await readStartTime(pid)
   return Number.isFinite(time) ? time : undefined
 }
 
 async function readStartTime(pid: number) {
+  if (process.platform === "win32") return NaN
   if (process.platform === "linux") {
     const [ticks, system] = await Promise.all([linuxTicks(pid), readFile("/proc/stat", "utf8")])
     const boot = Number(system.match(/^btime (\d+)$/m)?.[1])
     return boot * 1000 + ticks * 10
-  }
-  if (process.platform === "win32") {
-    const root = process.env["SystemRoot"] ?? "C:\\Windows"
-    const script = `([DateTimeOffset](Get-Process -Id ${pid}).StartTime).ToUnixTimeMilliseconds()`
-    return Number.parseInt(
-      await output(join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"), [
-        "-NoProfile",
-        "-NonInteractive",
-        "-Command",
-        script,
-      ]),
-      10,
-    )
   }
   return Date.parse(`${await macStart(pid)} UTC`)
 }
@@ -56,6 +46,13 @@ async function linuxTicks(pid: number) {
 
 async function macStart(pid: number) {
   return (await output("/bin/ps", ["-o", "lstart=", "-p", String(pid)])).trim()
+}
+
+async function windowsProgram(pid: number) {
+  const tasklist = join(process.env["SystemRoot"] ?? "C:\\Windows", "System32", "tasklist.exe")
+  // A row is `"name.exe","123",...`. Without such a process the answer is a sentence, which has no pid column.
+  const text = await output(tasklist, ["/FI", `PID eq ${pid}`, "/FO", "CSV", "/NH"])
+  return text.match(new RegExp(`^"([^"]+)","${pid}",`, "m"))?.[1]?.toLowerCase() ?? ""
 }
 
 function output(command: string, args: string[]) {

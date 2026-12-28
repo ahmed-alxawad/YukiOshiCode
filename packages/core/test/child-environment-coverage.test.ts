@@ -13,6 +13,7 @@ const SHELL = "the shell tool: its environment drops YukiOshi's sign-ins through
 
 const ALLOWED: Record<string, string> = {
   "client/src/service-contender.ts": "starts the local server, which receives its own lease password on purpose",
+  "client/src/process-start.ts": "asks ps or tasklist about one process; the environment is three fixed variables, none of the host's secrets",
   "cli/src/services/standalone.ts": "starts the local server, which receives its own lease password on purpose",
   "core/src/delegate/client.ts": "delegate env comes from sanitizeDelegateEnv, which drops every YUKIOSHI_ variable",
   "core/src/mcp/client.ts": "the stdio transport it calls takes its environment from McpEnvironment.spawnEnvironment",
