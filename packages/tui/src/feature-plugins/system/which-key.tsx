@@ -55,7 +55,7 @@ export function WhichKeyPanel(props: { context: Plugin.Context }) {
 }
 
 export default Plugin.define({
-  id: "opencode.system.which-key",
+  id: "yukioshi.system.which-key",
   setup(context) {
     context.ui.slot({
       append: "app",

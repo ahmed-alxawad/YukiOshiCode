@@ -1,5 +1,6 @@
 export * as TuiConfigV1 from "."
 
+import { OwnName } from "@yukioshi/util/own-name"
 import { createBindingLookup } from "@opentui/keymap/extras"
 import { Schema } from "effect"
 import { createContext, type JSX, useContext } from "solid-js"
@@ -118,7 +119,7 @@ export function resolve(input: Info, options: ResolveOptions): Resolved {
       notifications: input.attention?.notifications ?? true,
       sound: input.attention?.sound ?? true,
       volume: input.attention?.volume ?? 0.4,
-      sound_pack: input.attention?.sound_pack ?? "opencode.default",
+      sound_pack: OwnName.current(input.attention?.sound_pack ?? "yukioshi.default"),
       sounds: input.attention?.sounds ?? {},
     },
     keybinds: createBindingLookup(TuiKeybind.toBindingConfig(TuiKeybind.parse(keybinds)), {

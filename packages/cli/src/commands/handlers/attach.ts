@@ -7,7 +7,7 @@ import { Commands } from "../commands"
 import { startMini } from "./mini"
 import root from "./default"
 import { Service } from "@yukioshi/client/effect/service"
-import { OpenCode } from "@yukioshi/client/promise"
+import { YukiOshi } from "@yukioshi/client/promise"
 import { resolveSessionTarget } from "../../session-target"
 import { errorMessage } from "../../util/error"
 import { interactiveProblem } from "../../ui/prompt"
@@ -41,7 +41,7 @@ export default Runtime.handler(Commands.commands.attach, (input) =>
       const target = yield* Effect.tryPromise({
         try: () =>
           resolveSessionTarget({
-            client: OpenCode.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) }),
+            client: YukiOshi.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) }),
             location: { directory: process.cwd() },
             continue: input.continue,
             session: Option.getOrUndefined(input.session),

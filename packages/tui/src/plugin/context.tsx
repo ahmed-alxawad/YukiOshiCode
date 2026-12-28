@@ -1,4 +1,5 @@
 import type { PluginInfo } from "@yukioshi/client"
+import { OwnName } from "@yukioshi/util/own-name"
 import type { Plugin } from "@yukioshi/plugin/tui"
 import type { MarkdownCodeBlockRenderer, MarkdownOptions } from "@opentui/core"
 import {
@@ -335,7 +336,8 @@ export function PluginProvider(props: ParentProps<{ packages: PackageSource; dir
     const failures: State[] = []
     for (const source of entries) {
       const entry = source.entry
-      const target = typeof entry === "string" ? entry : entry.package
+      const target =
+        typeof entry === "string" ? entry.replace(/^(-?)(.*)$/s, (_, off, id) => off + OwnName.current(id)) : entry.package
       if (target.startsWith("-")) {
         for (const item of desired.values()) if (matches(target.slice(1), item.plugin.id)) item.enabled = false
         continue

@@ -80,7 +80,7 @@ const runInFixture = (command: string, cwd: string) =>
 // #region bash-agent
 export const program = Effect.acquireUseRelease(
   Effect.sync(() => {
-    const dir = mkdtempSync(path.join(tmpdir(), "opencode-ai-bash-"))
+    const dir = mkdtempSync(path.join(tmpdir(), "yukioshi-ai-bash-"))
     mkdirSync(path.join(dir, "src"))
     writeFileSync(path.join(dir, "package.json"), '{"name":"demo"}\n')
     for (const name of FIXTURE_FILES) writeFileSync(path.join(dir, "src", name), "")

@@ -1,5 +1,5 @@
 import { Service, type Endpoint } from "@yukioshi/client/effect/service"
-import { OpenCode, type OpenCodeClient, type SessionMessageAssistantTool } from "@yukioshi/client/promise"
+import { YukiOshi, type YukiOshiClient, type SessionMessageAssistantTool } from "@yukioshi/client/promise"
 import { FSUtil } from "@yukioshi/util/fs-util"
 import { Global } from "@yukioshi/util/global"
 import { noTimeoutFetch } from "@yukioshi/util/no-timeout-fetch"
@@ -120,11 +120,11 @@ async function run(input: RunCommandInput, signal: AbortSignal) {
 }
 
 type Limits = Pick<Prepared, "auto" | "mode" | "maxTurns" | "maxCost" | "outputSchema"> & { maxCostOfRun?: number }
-type OpenSession = { client: OpenCodeClient; target: SessionTarget; runWaitMs?: number }
+type OpenSession = { client: YukiOshiClient; target: SessionTarget; runWaitMs?: number }
 type Turn = { message: string; command?: string; files: FilePart[] }
 
 function makeClient(endpoint: Endpoint) {
-  return OpenCode.make({
+  return YukiOshi.make({
     baseUrl: endpoint.url,
     headers: Service.headers(endpoint),
     // Bun's default five-minute deadline terminates the event stream used by long-running sessions.
@@ -155,7 +155,7 @@ async function execute(input: RunCommandInput, prepared: Prepared, endpoint: End
 /** Resolves the run's session, title and background wait: the part of a run that happens once, before its prompt. */
 async function openSession(
   input: RunCommandInput,
-  client: OpenCodeClient,
+  client: YukiOshiClient,
   directory: string,
   firstMessage: string,
 ): Promise<OpenSession | undefined> {
@@ -304,7 +304,7 @@ export function parseSlashCommand(message: string) {
  * server does not have, is left as the prompt it always was, so that the model still receives it.
  */
 export async function slashCommand(
-  client: OpenCodeClient,
+  client: YukiOshiClient,
   location: { directory: string } | undefined,
   message: string,
 ) {
@@ -340,7 +340,7 @@ async function runOptions(input: RunCommandInput, directory: string) {
  * unless background_shell is on in the config; the default is 60 seconds.
  */
 async function backgroundRunWait(
-  client: OpenCodeClient,
+  client: YukiOshiClient,
   location: { directory: string },
 ): Promise<number | undefined> {
   const entries = await client.config.get({ location }).catch(() => [])

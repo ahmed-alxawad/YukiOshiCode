@@ -1,5 +1,6 @@
 export * as Config from "."
 
+import { OwnName } from "@yukioshi/util/own-name"
 import { createBindingLookup } from "@opentui/keymap/extras"
 import { Vcs } from "@yukioshi/schema/vcs"
 import { ConfigBackgroundAgents } from "@yukioshi/schema/config/background-agents"
@@ -375,7 +376,7 @@ export function resolve(
       notifications: input.attention?.notifications ?? false,
       sound: input.attention?.sound ?? false,
       volume: input.attention?.volume ?? 0.4,
-      sound_pack: input.attention?.sound_pack ?? "opencode.default",
+      sound_pack: OwnName.current(input.attention?.sound_pack ?? "yukioshi.default"),
       sounds: input.attention?.sounds ?? {},
     },
     keybinds: createBindingLookup(TuiKeybind.toBindingConfig(TuiKeybind.parse(keybinds)), {

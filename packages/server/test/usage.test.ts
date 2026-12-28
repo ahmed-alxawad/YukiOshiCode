@@ -12,7 +12,7 @@ import { ServerFetch } from "../src/fetch"
 /** Requests a location's usage limits from a server whose UsageLimits answers with `get`. */
 const request = (get: UsageLimits.Interface["get"]) =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-usage-endpoint-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-usage-endpoint-")))
     const global = path.join(tmp.path, "global")
     yield* Effect.promise(() => fs.mkdir(global))
     const handler = yield* ServerFetch.make(
@@ -83,6 +83,6 @@ it.live("reports usage limits Console can't provide as unavailable", () =>
     )
 
     expect(result.status).toBe(503)
-    expect(result.body).toMatchObject({ message: "OpenCode Console budgets are unavailable", service: "opencode" })
+    expect(result.body).toMatchObject({ message: "OpenCode Console budgets are unavailable", service: "yukioshi" })
   }),
 )

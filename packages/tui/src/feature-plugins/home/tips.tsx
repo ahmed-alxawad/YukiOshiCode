@@ -47,7 +47,7 @@ export function HomeTips(props: { context: Plugin.Context }) {
 }
 
 export default Plugin.define({
-  id: "opencode.home.tips",
+  id: "yukioshi.home.tips",
   setup(context) {
     context.ui.slot({
       prepend: "home.footer",

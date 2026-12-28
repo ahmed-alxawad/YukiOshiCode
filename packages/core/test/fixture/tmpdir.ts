@@ -11,7 +11,7 @@ export const socketRoot = () => (process.platform === "win32" ? os.tmpdir() : "/
 
 type TempDir = { readonly path: string }
 
-export const tmpdir = async (prefix = "opencode-core-test-", root = os.tmpdir()) => {
+export const tmpdir = async (prefix = "yukioshi-core-test-", root = os.tmpdir()) => {
   const dir = await make(prefix, root)
   return {
     path: dir,
@@ -21,7 +21,7 @@ export const tmpdir = async (prefix = "opencode-core-test-", root = os.tmpdir())
   }
 }
 
-export const tmpdirScoped = (prefix = "opencode-core-test-", root = os.tmpdir()) =>
+export const tmpdirScoped = (prefix = "yukioshi-core-test-", root = os.tmpdir()) =>
   Effect.acquireRelease(
     Effect.tryPromise(() => make(prefix, root)),
     (dir) => Effect.tryPromise(() => remove(dir)).pipe(Effect.orDie),
@@ -29,7 +29,7 @@ export const tmpdirScoped = (prefix = "opencode-core-test-", root = os.tmpdir())
 
 export const withTempDir = <A, E, R>(body: (tmp: TempDir) => Effect.Effect<A, E, R>) =>
   Effect.acquireUseRelease(
-    Effect.tryPromise(() => make("opencode-core-test-")),
+    Effect.tryPromise(() => make("yukioshi-core-test-")),
     (path) => body({ path }),
     (dir) => Effect.tryPromise(() => remove(dir)).pipe(Effect.orDie),
   )

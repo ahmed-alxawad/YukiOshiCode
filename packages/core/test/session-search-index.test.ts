@@ -23,7 +23,7 @@ import { testEffect } from "./lib/effect"
 const it = testEffect(
   Layer.mergeAll(
     SqliteClient.layer({ filename: ":memory:", disableWAL: true }),
-    Layer.succeed(Global.Service, Global.make({ data: "/nonexistent/opencode-session-search" })),
+    Layer.succeed(Global.Service, Global.make({ data: "/nonexistent/yukioshi-session-search" })),
   ),
 )
 

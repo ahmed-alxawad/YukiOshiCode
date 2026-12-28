@@ -23,7 +23,7 @@ const Output = Schema.Struct({
 })
 
 export const Plugin = {
-  id: "opencode.tool.cd",
+  id: "yukioshi.tool.cd",
   effect: Effect.fn("CdTool.Plugin")(function* (ctx: Context) {
     if (!(yield* Flag.enabled("machines"))) return
     const access = yield* FileAccess.Service

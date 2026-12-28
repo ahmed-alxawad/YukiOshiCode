@@ -97,7 +97,7 @@ export const Output = Schema.Record(
   ),
 )
 export const Plugin = {
-  id: "opencode.tool.classify",
+  id: "yukioshi.tool.classify",
   effect: Effect.fn("ClassifyTool.Plugin")(function* (ctx: Context) {
     const available = ctx.model.list({ types: ["decision"] }).pipe(Effect.map((response) => response.data))
 

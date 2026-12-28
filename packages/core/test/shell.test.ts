@@ -42,8 +42,8 @@ describe("shell", () => {
     await withShell(undefined, async () => {
       const configured = ShellSelect.resolve({ priority: "config" })
       const compatible = ShellSelect.resolve({ priority: "compat" })
-      expect(ShellSelect.resolve({ priority: "config" }, "opencode-missing-shell")).toBe(configured)
-      expect(ShellSelect.resolve({ priority: "compat" }, "opencode-missing-shell")).toBe(compatible)
+      expect(ShellSelect.resolve({ priority: "config" }, "yukioshi-missing-shell")).toBe(configured)
+      expect(ShellSelect.resolve({ priority: "compat" }, "yukioshi-missing-shell")).toBe(compatible)
     })
   })
 
@@ -70,8 +70,8 @@ describe("shell", () => {
   const zsh = which("zsh")
   test.skipIf(!zsh || process.platform === "win32")("passes an unmatched zsh glob through to the command", () => {
     if (!zsh) return
-    const result = Bun.spawnSync([zsh, ...ShellSelect.args(zsh, "echo opencode-missing-*.nope; echo after")])
-    expect(result.stdout.toString()).toBe("opencode-missing-*.nope\nafter\n")
+    const result = Bun.spawnSync([zsh, ...ShellSelect.args(zsh, "echo yukioshi-missing-*.nope; echo after")])
+    expect(result.stdout.toString()).toBe("yukioshi-missing-*.nope\nafter\n")
     expect(result.exitCode).toBe(0)
   })
 

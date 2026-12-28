@@ -38,18 +38,18 @@ const recorded = (file: string, run: { stdout: string; stderr: string }) => {
 }
 
 describe("hooks", () => {
-  cliIt.live("adds UserPromptSubmit hook output to the real model request", ({ home, llm, opencode }) => Effect.gen(function* () {
+  cliIt.live("adds UserPromptSubmit hook output to the real model request", ({ home, llm, yukioshi }) => Effect.gen(function* () {
     const printed = process.platform === "win32" ? bunCommand("process.stdout.write('e2e-hook')") : "printf e2e-hook"
     globalConfig(home, { hooks: { userPromptSubmit: [{ command: printed }] } })
     yield* llm.text("hooked")
-    const result = yield* opencode.run("hello", { printLogs: true, env: { ...hookEnv(home), YUKIOSHI_CONFIG_CONTENT: defaultShell(llm.url) } })
-    opencode.expectExit(result, 0)
+    const result = yield* yukioshi.run("hello", { printLogs: true, env: { ...hookEnv(home), YUKIOSHI_CONFIG_CONTENT: defaultShell(llm.url) } })
+    yukioshi.expectExit(result, 0)
     const sent = JSON.stringify(yield* llm.inputs).includes("e2e-hook")
     expect({ sent, printed: result.stderr }).toMatchObject({ sent: true })
   }), 300_000)
   cliIt.live(
     "stop runs for the session you started, and subagentStop for its subagents",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const stops = path.join(home, "stop.log")
         const subagentStops = path.join(home, "subagent-stop.log")
@@ -62,13 +62,13 @@ describe("hooks", () => {
           reply().text("looked around").stop(),
           reply().text("done").stop(),
         )
-        const result = yield* opencode.run("check the project", {
+        const result = yield* yukioshi.run("check the project", {
           cwd: home,
           env: { ...hookEnv(home), YUKIOSHI_CONFIG_CONTENT: defaultShell(llm.url) },
           printLogs: true,
           extraArgs: ["--dangerously-skip-permissions"],
         })
-        opencode.expectExit(result, 0)
+        yukioshi.expectExit(result, 0)
         const stop = recorded(stops, result)
         const subagent = recorded(subagentStops, result)
         expect(stop).toHaveLength(1)
@@ -91,7 +91,7 @@ describe("hooks", () => {
 
   cliIt.live(
     "preCompact runs before a long conversation is compacted",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const compacts = path.join(home, "compact.log")
         globalConfig(home, { hooks: { preCompact: [record(compacts)] } })
@@ -101,14 +101,14 @@ describe("hooks", () => {
         // The compaction request answers with a summary that uses the template's heading, then the turn ends.
         yield* llm.text("## Objective\nread the notes")
         yield* llm.text("done")
-        const result = yield* opencode.run("read the notes", {
+        const result = yield* yukioshi.run("read the notes", {
           cwd: home,
           // The test harness turns automatic compaction off; this test needs it.
           env: { ...hookEnv(home), YUKIOSHI_CONFIG_CONTENT: defaultShell(llm.url), YUKIOSHI_DISABLE_AUTOCOMPACT: "0" },
           printLogs: true,
           extraArgs: ["--dangerously-skip-permissions"],
         })
-        opencode.expectExit(result, 0)
+        yukioshi.expectExit(result, 0)
         const compact = recorded(compacts, result)
         expect(compact.length).toBeGreaterThanOrEqual(1)
         expect(compact[0]).toMatchObject({ hook_event_name: "PreCompact" })
@@ -119,7 +119,7 @@ describe("hooks", () => {
 
   cliIt.live(
     "preCompact says it was triggered automatically",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const compacts = path.join(home, "compact.log")
         globalConfig(home, { hooks: { preCompact: [record(compacts)] } })
@@ -129,14 +129,14 @@ describe("hooks", () => {
         // The compaction request answers with a summary that uses the template's heading, then the turn ends.
         yield* llm.text("## Objective\nread the notes")
         yield* llm.text("done")
-        const result = yield* opencode.run("read the notes", {
+        const result = yield* yukioshi.run("read the notes", {
           cwd: home,
           // The test harness turns automatic compaction off; this test needs it.
           env: { ...hookEnv(home), YUKIOSHI_CONFIG_CONTENT: defaultShell(llm.url), YUKIOSHI_DISABLE_AUTOCOMPACT: "0" },
           printLogs: true,
           extraArgs: ["--dangerously-skip-permissions"],
         })
-        opencode.expectExit(result, 0)
+        yukioshi.expectExit(result, 0)
         const compact = recorded(compacts, result)
         expect(compact.length).toBeGreaterThanOrEqual(1)
         expect(compact[0]).toMatchObject({ hook_event_name: "PreCompact", trigger: "auto" })

@@ -89,7 +89,7 @@ const options = (directory: string, machines: boolean) => ({
 const home = Effect.fnUntraced(function* (
   input: { readonly machines?: boolean; readonly password?: boolean; readonly upgrades?: boolean } = {},
 ) {
-  const directory = (yield* tmpdirScoped("opencode-machine-link-")).path
+  const directory = (yield* tmpdirScoped("yukioshi-machine-link-")).path
   const server = createServer()
   const http = yield* NodeHttpServer.make(() => server, { port: 0, host: "127.0.0.1" })
   yield* Effect.addFinalizer(() => Effect.sync(() => server.closeAllConnections()))
@@ -473,7 +473,7 @@ const impostors: ReadonlyArray<{
 
 it.live("takes no server password for a GET WebSocket upgrade to exactly its path, and for nothing else", () =>
   Effect.gen(function* () {
-    const directory = (yield* tmpdirScoped("opencode-machine-link-")).path
+    const directory = (yield* tmpdirScoped("yukioshi-machine-link-")).path
     const started = yield* ServerProcess.start<never, never>({
       ...options(directory, true),
       hostname: "127.0.0.1",
@@ -555,7 +555,7 @@ it.live("logs no response for a request that became a WebSocket, and still logs 
   Effect.gen(function* () {
     // The status of each line the server's own response log writes for the link's path.
     const logged: Array<unknown> = []
-    const directory = (yield* tmpdirScoped("opencode-machine-link-")).path
+    const directory = (yield* tmpdirScoped("yukioshi-machine-link-")).path
     const started = yield* ServerProcess.start<never, never>({
       ...options(directory, true),
       hostname: "127.0.0.1",
@@ -933,7 +933,7 @@ it.effect("closes every link as the server begins to stop, without waiting out w
     // The whole server, with a peer that has only connected. Nothing here moves the clock, so neither its ten seconds
     // nor the server's twenty can pass.
     const process = yield* Scope.fork(yield* Effect.scope)
-    const directory = (yield* tmpdirScoped("opencode-machine-link-")).path
+    const directory = (yield* tmpdirScoped("yukioshi-machine-link-")).path
     const started = yield* ServerProcess.start<never, never>({
       ...options(directory, true),
       hostname: "127.0.0.1",

@@ -196,7 +196,7 @@ describe("KongPlugin", () => {
   )
 
   it.effect("is registered", () =>
-    Effect.sync(() => expect(ProviderPlugins.map((item) => item.id)).toContain("opencode.provider.kong")),
+    Effect.sync(() => expect(ProviderPlugins.map((item) => item.id)).toContain("yukioshi.provider.kong")),
   )
 
   it.effect("asks only for the route URL and the key, and only for the key when something sets the route", () =>
@@ -625,7 +625,7 @@ describe("KongPlugin", () => {
         const kong = yield* gateway
         const credentials = yield* Credential.Service
         const integrations = yield* Integration.Service
-        const identity = { issuer: "https://sso.corp.test", client_id: "opencode" }
+        const identity = { issuer: "https://sso.corp.test", client_id: "yukioshi" }
         kong.state.key = { header: "authorization", value: "Bearer corp-token" }
         yield* configure(
           {

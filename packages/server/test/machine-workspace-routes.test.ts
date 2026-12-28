@@ -14,7 +14,7 @@ const authorization = `Basic ${btoa("yukioshi:secret")}`
 // A workspace provider over an in-memory POSIX sandbox, as on every host: its home is `home`, and `broken` fails to
 // connect.
 const start = Effect.fnUntraced(function* () {
-  const directory = (yield* tmpdirScoped("opencode-machine-workspace-")).path
+  const directory = (yield* tmpdirScoped("yukioshi-machine-workspace-")).path
   const home = "/workspace"
   const driver = Environment.makeMemoryDriver()
   const files = Environment.makeFiles(driver)

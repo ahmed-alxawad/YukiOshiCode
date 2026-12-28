@@ -1,7 +1,7 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 import { expect } from "bun:test"
-import { OpenCode } from "@yukioshi/client"
+import { YukiOshi } from "@yukioshi/client"
 import { Agent } from "@yukioshi/core/agent"
 import { Environment } from "@yukioshi/core/environment/index"
 import { Generate } from "@yukioshi/core/generate"
@@ -50,7 +50,7 @@ const generate = makeLocationNode({
 
 it.live("resumes a running video job in ServerProcess.start with the route services", () =>
   Effect.gen(function* () {
-    const root = (yield* tmpdirScoped("opencode-server-video-restart-")).path
+    const root = (yield* tmpdirScoped("yukioshi-server-video-restart-")).path
     const directory = path.join(root, "project")
     const output = path.join(root, "output")
     const file = path.join(output, "restored.mp4")
@@ -70,7 +70,7 @@ it.live("resumes a running video job in ServerProcess.start with the route servi
         const { handler, context } = yield* ServerFetch.makeWithContext(options, {
           overrides: [Generate.node.replace(generate)],
         })
-        const client = OpenCode.make({
+        const client = YukiOshi.make({
           baseUrl: "http://yukioshi.local",
           fetch: Object.assign(
             (input: string | URL | Request, init?: RequestInit) => handler(new Request(input, init)),
@@ -126,7 +126,7 @@ it.live("resumes a running video job in ServerProcess.start with the route servi
       { ...options, hostname: "127.0.0.1", port: 0, password: "secret" },
       { onListen: () => Effect.succeed(Effect.void) },
     )
-    const api = OpenCode.make({
+    const api = YukiOshi.make({
       baseUrl: HttpServer.formatAddress(server.address),
       headers: { authorization: `Basic ${btoa("yukioshi:secret")}` },
     })

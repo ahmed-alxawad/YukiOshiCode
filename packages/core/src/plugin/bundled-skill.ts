@@ -13,7 +13,7 @@ import { Skill } from "../skill.js"
 export const BUNDLED_SKILLS_DIR = fileURLToPath(new URL("../../skills", import.meta.url))
 
 export const Plugin = define({
-  id: "opencode.bundled-skill",
+  id: "yukioshi.bundled-skill",
   effect: Effect.fn(function* () {
     const skills = yield* Skill.Service
     const bundled = yield* loadBundled(BUNDLED_SKILLS_DIR)

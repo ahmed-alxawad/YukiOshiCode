@@ -98,7 +98,7 @@ const execution = Layer.succeed(
 const userGrant = new Document({
   type: "document",
   path: AbsolutePath.make(path.join(Global.Path.config, "config.json")),
-  info: new Info({ permissions: [{ action: "opencode_automation_change", resource: "*", effect: "allow" }] }),
+  info: new Info({ permissions: [{ action: "yukioshi_automation_change", resource: "*", effect: "allow" }] }),
 })
 const enabledEntries = [
   new Document({
@@ -647,7 +647,7 @@ describe("Automation", () => {
         .create({ sessionID, name: "digest", trigger: every("1 hour"), action: { type: "prompt", prompt: "summarize" } }, invocation)
         .pipe(Effect.forkChild)
       const request = yield* Queue.take(asked)
-      expect(request).toMatchObject({ action: "opencode_automation_change", metadata: { automation: "digest" } })
+      expect(request).toMatchObject({ action: "yukioshi_automation_change", metadata: { automation: "digest" } })
       const preview = String((request.metadata as { preview: string }).preview)
       expect(preview).toContain('Create automation "digest"')
       expect(preview).toContain('the prompt "summarize"')

@@ -5,7 +5,7 @@ import { isolatedEnv } from "./fixture/environment"
 
 test("standalone server exits when its owner is killed", async () => {
   // Windows can hold the server's files briefly after it exits; the fixture retries removal on EBUSY.
-  await using root = await tmpdir("opencode-cli-standalone-")
+  await using root = await tmpdir("yukioshi-cli-standalone-")
   const owner = Bun.spawn([process.execPath, path.join(import.meta.dir, "fixture/standalone-owner.ts")], {
     cwd: path.join(import.meta.dir, ".."),
     env: isolatedEnv(root.path, { YUKIOSHI_SERVER_USERNAME: "custom" }),
@@ -37,7 +37,7 @@ test("standalone server exits when its owner is killed", async () => {
 // A password given with -p is this process's login only: the server it starts must not inherit it.
 test.skipIf(process.platform !== "linux")("standalone server child never receives the login given with -p", async () => {
   const secret = "login-sentinel-7f3a9c"
-  await using root = await tmpdir("opencode-cli-standalone-")
+  await using root = await tmpdir("yukioshi-cli-standalone-")
   const owner = Bun.spawn([process.execPath, path.join(import.meta.dir, "fixture/standalone-owner.ts")], {
     cwd: path.join(import.meta.dir, ".."),
     env: isolatedEnv(root.path, { YUKIOSHI_SERVER_PASSWORD: secret, YUKIOSHI_PASSWORD: secret }),

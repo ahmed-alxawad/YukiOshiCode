@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { RGBA } from "@opentui/core"
 import { blendColor } from "./core/color/style.js"
-import { createOpenCodeDiagramPalette, resolveOpenCodeDiagramPalette } from "./palette.js"
+import { createYukiOshiDiagramPalette, resolveYukiOshiDiagramPalette } from "./palette.js"
 
 type Rgb = readonly [number, number, number]
 
@@ -39,7 +39,7 @@ describe("YukiOshi diagram palette", () => {
       soft: RGBA.fromInts(180, 100, 40),
       clear: RGBA.fromInts(240, 160, 80),
     }
-    const palette = createOpenCodeDiagramPalette({
+    const palette = createYukiOshiDiagramPalette({
       text: primary,
       subdued: rgb(subdued),
       info,
@@ -94,7 +94,7 @@ describe("YukiOshi diagram palette", () => {
       background: { base: rgb([250, 250, 250]) },
       categorical: [accent],
     }
-    const palette = resolveOpenCodeDiagramPalette(theme, mode)
+    const palette = resolveYukiOshiDiagramPalette(theme, mode)
 
     expect(palette.group).toBe(accent[soft])
     expect(palette.noteBorder).toBe(accent[soft])

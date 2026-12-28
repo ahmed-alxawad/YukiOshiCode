@@ -9,7 +9,7 @@ import { httpClient } from "@yukioshi/util/effect/app-node-platform"
 import { Context, Clock, Duration, Effect, Layer, Schema } from "effect"
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http"
 import { ConsoleAccess } from "./console-access.js"
-import { isOpencodeHost } from "./opencode-guard.js"
+import { isBlockedHost } from "./blocked-hosts.js"
 import type { Credential } from "./credential.js"
 import { Integration } from "./integration.js"
 import { ProviderRefresh } from "./plugin/provider/refresh.js"
@@ -57,7 +57,7 @@ export const layer = Layer.effect(
       if (typeof workspaceID !== "string") return undefined
       const server = ConsoleAccess.server(credential)
       // A sign-in carried over from OpenCode is never used against OpenCode's own Console.
-      if (isOpencodeHost(server)) return undefined
+      if (isBlockedHost(server)) return undefined
       const [budgets, go] = yield* Effect.all(
         [readBudgets(http, server, credential), readGo(http, server, credential, workspaceID)],
         { concurrency: 2 },

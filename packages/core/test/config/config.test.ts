@@ -512,7 +512,7 @@ describe("Config", () => {
   test("reads the Config value from reg.exe output", () => {
     expect(
       ConfigHost.parseRegistryConfig(
-        '\r\nHKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\opencode\r\n    Config    REG_SZ    {\r\n  "share": "disabled"\r\n}\r\n\r\n',
+        '\r\nHKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\yukioshi\r\n    Config    REG_SZ    {\r\n  "share": "disabled"\r\n}\r\n\r\n',
       ),
     ).toBe('{\r\n  "share": "disabled"\r\n}')
     expect(ConfigHost.parseRegistryConfig("")).toBeUndefined()
@@ -857,7 +857,7 @@ describe("Config", () => {
         const global = path.join(tmp.path, "global")
         const project = path.join(tmp.path, "project")
         const allowed = "org_allowed"
-        const opencode = Integration.ID.make("opencode")
+        const yukioshi = Integration.ID.make("opencode")
         const origin = "https://ai.acme.com"
         const credentialID = Credential.ID.create()
         let org = "org_personal"
@@ -879,7 +879,7 @@ describe("Config", () => {
               Effect.succeed(
                 new Credential.Info({
                   id,
-                  integrationID: opencode,
+                  integrationID: yukioshi,
                   label: "Console",
                   value: Credential.Key.make({ type: "key", key: "secret", metadata: { orgID: org } }),
                 }),
@@ -931,9 +931,9 @@ describe("Config", () => {
               const config = yield* Config.Service
               const install = (policiesOnly = false) =>
                 config.integration!(
-                  opencode,
+                  yukioshi,
                   ConfigIntegration.make({
-                    integrationID: opencode,
+                    integrationID: yukioshi,
                     connection: { type: "credential", id: credentialID, label: "Console", method: "key" },
                     organization: org,
                     info: decodeInfo({
@@ -954,7 +954,7 @@ describe("Config", () => {
               expect(withheld._tag).toBe("Withheld")
               expect(yield* install(true)).toEqual(withheld)
               org = allowed
-              expect(yield* config.integration!(opencode, undefined)).toEqual({ _tag: "Cleared" })
+              expect(yield* config.integration!(yukioshi, undefined)).toEqual({ _tag: "Cleared" })
               expect((yield* install())._tag).toBe("Applied")
               expect(supplied(yield* config.entries())).toEqual([
                 { servers: ["docs"], policies: 1 },
@@ -1223,7 +1223,7 @@ describe("Config", () => {
       Effect.gen(function* () {
         const real = path.join(tmp.path, "real")
         const link = path.join(tmp.path, "link")
-        const file = path.join(real, process.platform === "linux" ? "opencode.json" : "OpenCode.JSON")
+        const file = path.join(real, process.platform === "linux" ? "opencode.json" : "YukiOshi.JSON")
         yield* Effect.promise(async () => {
           await fs.mkdir(real)
           await fs.symlink(real, link, "junction")

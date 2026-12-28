@@ -35,12 +35,12 @@ export const registry = {
     "Give sessions a shared global memory/, docs/ and scripts/ workspace the agent can use freely, tidied by a daily maintenance session that reads recent conversations across projects.",
   project_overlay:
     "Load a personal config dir for each project from ~/.config/yukioshi/project/<project-id>/, read like an extra .opencode dir that ranks above the repo's own.",
-  opencode_api:
+  yukioshi_api:
     'Let Code Mode scripts call the YukiOshi HTTP API with fetch("yukioshi:///api/..."), in-process and already signed in, with calls checked as the equivalent yukioshi api shell command. On by default in local and dev builds and unavailable in releases.',
   compaction_jobs:
     "List a session's subagents, with their session IDs, and its running background jobs in its compaction checkpoints, so the agent can still continue or account for them after compacting.",
   sqlite_fts:
-    "Build an SQLite full-text index of session titles and message text in the background, and enable the opencode.session.search and opencode.session.read tools. The index covers every session in the database and starts while any loaded location enables it; SQLite keeps it current from then on, also after this is turned off.",
+    "Build an SQLite full-text index of session titles and message text in the background, and enable the yukioshi.session.search and yukioshi.session.read tools. The index covers every session in the database and starts while any loaded location enables it; SQLite keeps it current from then on, also after this is turned off.",
   litellm_gateways: "Connect named LiteLLM gateways separately, each with its own browser sign-in and model catalog.",
   portkey:
     "Offer Portkey in /connect and load the models a Portkey API key can use from its Model Catalog, with limits, capabilities and prices from models.dev.",
@@ -68,7 +68,7 @@ export const ui: readonly Key[] = ["full_codemode", "mcp_apps", "sidebar_multi_s
 export const optInOnly: ReadonlySet<Key> = new Set(["todo", "model_speeds"])
 
 /** Flags that stay off outside local and dev builds, whatever `YUKIOSHI_FLAGS` or config say. */
-export const localOnly: ReadonlySet<Key> = new Set(["opencode_api"])
+export const localOnly: ReadonlySet<Key> = new Set(["yukioshi_api"])
 
 /** Flags that default to on in every build, releases included, and can still be turned off in config or the environment. */
 export const onInEveryBuild: ReadonlySet<Key> = new Set(["sqlite_fts"])

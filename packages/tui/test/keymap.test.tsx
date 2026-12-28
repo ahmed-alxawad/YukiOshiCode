@@ -164,7 +164,7 @@ test("re-registered commands keep their yukioshi object until its data changes",
   const [title, setTitle] = createSignal("Demo")
   const [description, setDescription] = createSignal<string | undefined>("Runs the demo")
   const [version, setVersion] = createSignal(0)
-  let opencode = () => undefined as KeymapCommand | undefined
+  let yukioshi = () => undefined as KeymapCommand | undefined
   let command = () => undefined as KeymapCommand | undefined
 
   function Harness() {
@@ -182,9 +182,9 @@ test("re-registered commands keep their yukioshi object until its data changes",
         },
       ],
     }))
-    opencode = () =>
+    yukioshi = () =>
       keymap.getCommandEntries({ visibility: "registered" }).find((entry) => entry.command.name === "demo.command")
-        ?.command.opencode
+        ?.command.yukioshi
     command = () => commands().find((item) => item.id === "demo.command")
     return <box />
   }
@@ -197,12 +197,12 @@ test("re-registered commands keep their yukioshi object until its data changes",
     </ConfigProvider>
   ))
   try {
-    const first = opencode()
+    const first = yukioshi()
     setVersion(1)
-    expect(opencode()).toBe(first)
+    expect(yukioshi()).toBe(first)
 
     setTitle("Renamed")
-    expect(opencode()).not.toBe(first)
+    expect(yukioshi()).not.toBe(first)
     expect(command()?.title).toBe("Renamed")
 
     setDescription(undefined)
@@ -215,7 +215,7 @@ test("re-registered commands keep their yukioshi object until its data changes",
 test("re-registered commands keep inline slash objects until their fields change", async () => {
   const [aliases, setAliases] = createSignal(["d"])
   const [version, setVersion] = createSignal(0)
-  let registered = () => undefined as { opencode?: unknown; slash?: unknown } | undefined
+  let registered = () => undefined as { yukioshi?: unknown; slash?: unknown } | undefined
   let command = () => undefined as KeymapCommand | undefined
 
   function Harness() {
@@ -249,11 +249,11 @@ test("re-registered commands keep inline slash objects until their fields change
   try {
     const first = registered()
     setVersion(1)
-    expect(registered()?.opencode).toBe(first?.opencode)
+    expect(registered()?.yukioshi).toBe(first?.yukioshi)
     expect(registered()?.slash).toBe(first?.slash)
 
     setAliases(["d", "dm"])
-    expect(registered()?.opencode).not.toBe(first?.opencode)
+    expect(registered()?.yukioshi).not.toBe(first?.yukioshi)
     expect(command()?.slash?.aliases).toEqual(["d", "dm"])
   } finally {
     app.renderer.destroy()

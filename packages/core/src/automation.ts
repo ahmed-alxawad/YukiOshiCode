@@ -1145,7 +1145,7 @@ const layer = Layer.effect(
           reason: "The session that authorized this watch moved or was deleted",
         })
       const authorized = record.schedule._tag === "Watch" ? record.schedule.agent : undefined
-      const action = "opencode_watch_mcp_event"
+      const action = "yukioshi_watch_mcp_event"
       yield* Effect.gen(function* () {
         yield* Plugin.awaitActivation
         const agents = yield* Agent.Service
@@ -1570,7 +1570,7 @@ const layer = Layer.effect(
           const permission = yield* Permission.Service
           yield* permission.assert({
             ...invocation,
-            action: "opencode_watch_mcp_event",
+            action: "yukioshi_watch_mcp_event",
             resources: [trigger.server],
             metadata: { automation: input.name, trigger },
           })

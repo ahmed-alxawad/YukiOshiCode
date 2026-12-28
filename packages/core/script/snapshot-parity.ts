@@ -17,7 +17,7 @@ import { AbsolutePath, RelativePath } from "../src/schema"
 import { Snapshot } from "../src/snapshot"
 import { Global } from "@yukioshi/util/global"
 
-const root = path.join(process.env.SNAPSHOT_BENCH_ROOT ?? os.tmpdir(), "opencode-snapshot-parity")
+const root = path.join(process.env.SNAPSHOT_BENCH_ROOT ?? os.tmpdir(), "yukioshi-snapshot-parity")
 
 // User-level Git configuration reaches every snapshot command, so the corpus runs under several.
 const variants: Record<string, string | undefined> = {
@@ -49,9 +49,9 @@ const env = {
   ...process.env,
   GIT_ALLOW_PROTOCOL: "file",
   GIT_AUTHOR_NAME: "Parity",
-  GIT_AUTHOR_EMAIL: "parity@opencode.test",
+  GIT_AUTHOR_EMAIL: "parity@yukioshi.test",
   GIT_COMMITTER_NAME: "Parity",
-  GIT_COMMITTER_EMAIL: "parity@opencode.test",
+  GIT_COMMITTER_EMAIL: "parity@yukioshi.test",
   GIT_AUTHOR_DATE: "2026-01-01T00:00:00Z",
   GIT_COMMITTER_DATE: "2026-01-01T00:00:00Z",
 }

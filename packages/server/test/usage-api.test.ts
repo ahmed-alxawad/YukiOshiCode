@@ -15,7 +15,7 @@ const empty = { today: period, week: period, month: period, skipped: { subscript
 /** Requests the API spend of a location from a server whose ApiUsageReport answers with `get`. */
 const request = (get: ApiUsageReport.Interface["get"]) =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-usage-api-endpoint-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-usage-api-endpoint-")))
     const global = path.join(tmp.path, "global")
     yield* Effect.promise(() => fs.mkdir(global))
     const handler = yield* ServerFetch.make(

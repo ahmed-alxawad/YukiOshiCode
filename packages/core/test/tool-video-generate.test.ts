@@ -19,7 +19,7 @@ import { Provider } from "@yukioshi/core/provider"
 import { Session } from "@yukioshi/core/session"
 import { SessionEvent } from "@yukioshi/core/session/event"
 import { Tool } from "@yukioshi/core/tool"
-import { OpenCodeTools } from "@yukioshi/core/tool/plugin/opencode"
+import { YukiOshiTools } from "@yukioshi/core/tool/plugin/yukioshi"
 import { ClassifyTool } from "@yukioshi/core/tool/plugin/classify"
 import { VideoGenerateTool } from "@yukioshi/core/tool/plugin/video-generate"
 import { Document, Event, Info } from "@yukioshi/schema/config"
@@ -139,7 +139,7 @@ const setup = (providerID = "test") =>
     const location = yield* Location.Service
     const host = yield* PluginHost.make(plugins, "test")
     yield* VideoGenerateTool.Plugin.effect(host)
-    yield* OpenCodeTools.Plugin.effect(host)
+    yield* YukiOshiTools.Plugin.effect(host)
     const session = yield* sessions.create({
       location: Location.Ref.make({ directory: location.directory }),
       model: Model.Ref.make({ providerID: Provider.ID.make(providerID), id: Model.ID.make("chat") }),

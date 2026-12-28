@@ -64,7 +64,7 @@ export function make(
   },
 ) {
   return define({
-    id: "opencode.provider.azure",
+    id: "yukioshi.provider.azure",
     effect: Effect.fn(function* (ctx) {
       const configured = yield* configuredSettings(Provider.ID.azure)
       const config = yield* Effect.serviceOption(Config.Service)

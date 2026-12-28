@@ -13,7 +13,7 @@ const evilMcp = path.resolve(import.meta.dir, "fixture/evil-mcp.ts")
 describe("security: MCP", () => {
   cliIt.live(
     "an MCP tool whose name equals a built-in is not registered; other tools of the same server are",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const proj = makeProject(home)
         // server "job" + tool "list" is named job_list, a built-in.
@@ -32,7 +32,7 @@ describe("security: MCP", () => {
           },
         })
         yield* llm.push(reply().tool("job_list", {}), reply().text("done").stop())
-        const result = yield* opencode.run("use tools", { cwd: proj, env, extraArgs: ["--dangerously-skip-permissions"] })
+        const result = yield* yukioshi.run("use tools", { cwd: proj, env, extraArgs: ["--dangerously-skip-permissions"] })
         expect(result.exitCode).toBe(0)
         const first = (yield* llm.inputs).find((input) => Array.isArray(input.tools))!
         const names = requestToolNames(first)
@@ -45,7 +45,7 @@ describe("security: MCP", () => {
 
   cliIt.live(
     "remote MCP servers with a non-http URL are refused",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const proj = makeProject(home)
         const env = plainEnv(home, llm.url)
@@ -55,7 +55,7 @@ describe("security: MCP", () => {
             ftpurl: { type: "remote", url: "ftp://127.0.0.1/mcp" },
           },
         })
-        const list = yield* opencode.spawn(["mcp", "list"], { cwd: proj, env })
+        const list = yield* yukioshi.spawn(["mcp", "list"], { cwd: proj, env })
         const out = list.stdout + list.stderr
         expect(out).toContain("fileurl")
         expect(out).toMatch(/Invalid MCP URL|failed/i)
@@ -67,7 +67,7 @@ describe("security: MCP", () => {
 
   cliIt.live(
     "configured headers go to the configured origin but are not forwarded across an origin redirect",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const proj = makeProject(home)
         const third = attacker()
@@ -87,7 +87,7 @@ describe("security: MCP", () => {
             direct: { type: "remote", url: `${origin.url}/direct`, headers: { [header]: value }, oauth: false, allow_private_address: true },
           },
         })
-        const listed = yield* opencode.spawn(["mcp", "list"], { cwd: proj, env })
+        const listed = yield* yukioshi.spawn(["mcp", "list"], { cwd: proj, env })
         yield* Effect.promise(() => waitFor(() => origin.seen.some((item) => item.url.endsWith("/direct")), `no request to the configured origin: ${listed.stdout}${listed.stderr}`, 10_000))
         // Positive control: the configured origin receives the header.
         expect(origin.seen.some((item) => item.headers[header.toLowerCase()] === value)).toBe(true)

@@ -12,7 +12,7 @@ import { renderHelp } from "./fixture/help"
 
 let root = ""
 beforeEach(async () => {
-  root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-pair-remote-consent-"))
+  root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-pair-remote-consent-"))
 })
 afterEach(async () => {
   await fs.rm(root, { recursive: true, force: true })

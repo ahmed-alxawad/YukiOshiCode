@@ -1,11 +1,11 @@
 export * as RpcRuntime from "./rpc-runtime.js"
 
 import type { Rpc } from "@yukioshi/schema/rpc"
-import type { OpenCodeEvent } from "@yukioshi/protocol/groups/event"
+import type { YukiOshiEvent } from "@yukioshi/protocol/groups/event"
 import { RpcError, RpcInternalError } from "@yukioshi/protocol/errors"
 import { Effect, Schema } from "effect"
 
-type RpcEvent = Extract<OpenCodeEvent, { type: `rpc.${string}` }>
+type RpcEvent = Extract<YukiOshiEvent, { type: `rpc.${string}` }>
 
 export function read(schema: Rpc.Method["output"], value: unknown) {
   // Standard Schema results have already been parsed by the server.

@@ -48,7 +48,7 @@ export async function createAcpFixture(
     readonly respond?: (request: unknown) => string | Response | Promise<string | Response>
   } = {},
 ) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-cli-acp-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-cli-acp-"))
   const home = path.join(root, "workspace")
   const config = path.join(root, "config")
   const models = path.join(root, "models.json")
@@ -128,7 +128,7 @@ export function initialize(acp: AcpProcess) {
     .request<InitializeResponse>("initialize", {
       protocolVersion: 1,
       clientCapabilities: { _meta: { "terminal-auth": true } },
-      clientInfo: { name: "opencode-local-acp", version: "0.1.0" },
+      clientInfo: { name: "yukioshi-local-acp", version: "0.1.0" },
     })
     .then(expectOk)
 }

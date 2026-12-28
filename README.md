@@ -345,7 +345,7 @@ yukioshi run --format json "list the TODO comments" > events.jsonl
 
 ## How it compares
 
-| | YukiOshi Code<br>0.5.1 | Claude Code<br>2.1.358 | Codex CLI<br>0.180.0 | Antigravity CLI<br>1.5.30 | OpenCode<br>2.6.7 |
+| | YukiOshi Code<br>0.5.2 | Claude Code<br>2.1.358 | Codex CLI<br>0.180.0 | Antigravity CLI<br>1.5.30 | OpenCode<br>2.6.7 |
 | --- | :---: | :---: | :---: | :---: | :---: |
 | Use models from many makers | ✅ | ❌ | 🟡 | 🟡 | ✅ |
 | Sign in with a subscription you already have | ✅ | ✅ | ✅ | ✅ | ✅ |

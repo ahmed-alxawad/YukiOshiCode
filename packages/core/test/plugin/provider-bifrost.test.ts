@@ -578,7 +578,7 @@ describe("BifrostPlugin", () => {
           const credentials = yield* Credential.Service
           const integrations = yield* Integration.Service
           const plugin = yield* Plugin.Service
-          const identity = { issuer: "https://sso.corp.test", client_id: "opencode" }
+          const identity = { issuer: "https://sso.corp.test", client_id: "yukioshi" }
           yield* configureIdentity(
             {
               identity: "corp",

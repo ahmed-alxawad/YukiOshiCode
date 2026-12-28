@@ -1130,7 +1130,7 @@ describe("Code Mode yukioshi:// fetch", () => {
       )
     const disabled = Context.add(never, CodeModeApi.Service, CodeModeApi.disabled)
     expect(await run(`try { await fetch("yukioshi:///api/info") } catch (e) { return e.message }`, disabled)).toContain(
-      "YUKIOSHI_FLAGS=opencode_api",
+      "YUKIOSHI_FLAGS=yukioshi_api",
     )
     expect(await run(`try { await fetch("yukioshi:///api/info") } catch (e) { return e.message }`)).toContain(
       "yukioshi:// URLs are unavailable",

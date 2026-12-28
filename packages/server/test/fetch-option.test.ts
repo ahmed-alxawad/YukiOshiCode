@@ -18,7 +18,7 @@ const mcpServer = "https://1.1.1.1/mcp"
 
 it.live("sends remote MCP requests through the embedder's fetch", () =>
   Effect.gen(function* () {
-    const tmp = yield* tmpdirScoped("opencode-fetch-option-")
+    const tmp = yield* tmpdirScoped("yukioshi-fetch-option-")
     const methods: string[] = []
     const mcp = echoMcpHandler()
     yield* Effect.addFinalizer(() => Effect.promise(() => mcp.close()))

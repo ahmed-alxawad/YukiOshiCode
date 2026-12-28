@@ -496,8 +496,8 @@ describe("MCP config boundary", () => {
         command: FastCheck.constantFrom(
           [],
           [""],
-          ["opencode-missing-mcp-server"],
-          ["opencode-missing-mcp-server", "--x"],
+          ["yukioshi-missing-mcp-server"],
+          ["yukioshi-missing-mcp-server", "--x"],
         ),
         cwd: FastCheck.constantFrom("", "~", "../..", "missing"),
         environment: FastCheck.constantFrom({}, { "": "" }),

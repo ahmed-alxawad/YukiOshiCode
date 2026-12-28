@@ -196,7 +196,7 @@ const experimental = fields({
       "codemode_agents",
       "machines",
       "home_memory",
-      "opencode_api",
+      "yukioshi_api",
       "sqlite_fts",
       "litellm_gateways",
       "portkey",

@@ -1451,7 +1451,7 @@ describe("SessionRestart background recovery", () => {
       const scope = yield* Scope.make()
       yield* Effect.addFinalizer(() => Scope.close(scope, Exit.void))
       const restarted = yield* Job.make.pipe(Effect.provideService(Scope.Scope, scope))
-      const directory = (yield* tmpdirScoped("opencode-video-restart-")).path
+      const directory = (yield* tmpdirScoped("yukioshi-video-restart-")).path
       const storage = yield* Layer.buildWithScope(
         AppNodeBuilder.build(LayerNode.group([BlobStore.node, FSUtil.node]), [
           Global.node.replace(Global.layerWith({ data: directory, config: directory })),
@@ -1528,7 +1528,7 @@ describe("SessionRestart background recovery", () => {
       const bus = yield* Bus.Service
       const store = yield* SessionStore.Service
       const jobs = yield* Job.Service
-      const directory = (yield* tmpdirScoped("opencode-video-remote-restart-")).path
+      const directory = (yield* tmpdirScoped("yukioshi-video-remote-restart-")).path
       const hostEnvironment = Environment.make(Environment.localID, Environment.makeMemoryDriver(), { local: true })
       const remoteID = Environment.ID.make("gpu")
       const remoteEnvironment = Environment.make(remoteID, Environment.makeMemoryDriver(), { path: path.posix })

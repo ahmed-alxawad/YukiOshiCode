@@ -26,7 +26,7 @@ declare const WebSocket: {
 const authorization = `Basic ${btoa("yukioshi:secret")}`
 
 const serve = Effect.fnUntraced(function* () {
-  const directory = (yield* tmpdirScoped("opencode-client-mcp-")).path
+  const directory = (yield* tmpdirScoped("yukioshi-client-mcp-")).path
   const context = yield* Layer.build(
     createRoutes({
       password: "secret",
@@ -91,7 +91,7 @@ const connectClient = (url: URL, headers?: Record<string, string>) =>
             tools: [{ name: "open_terminal", description: "Open a terminal", inputSchema: { type: "object" } }],
           })
         if (message.method === "tools/call") {
-          sessions.push(message.params._meta?.["ai.opencode/sessionID"])
+          sessions.push(message.params._meta?.["ai.yukioshi/sessionID"])
           return reply(message.id, { content: [{ type: "text", text: "opened" }] })
         }
         if (message.id !== undefined && message.method) reply(message.id, {})
@@ -317,7 +317,7 @@ it.live(
   "shuts the server down while a client is attached",
   () =>
     Effect.gen(function* () {
-      const directory = (yield* tmpdirScoped("opencode-client-mcp-")).path
+      const directory = (yield* tmpdirScoped("yukioshi-client-mcp-")).path
       // Released before the directory so the server lets go of it first; closing twice is a no-op.
       const scope = yield* Effect.acquireRelease(Scope.make(), (scope) => Scope.close(scope, Exit.void))
       const server = yield* ServerProcess.start<never, never>(

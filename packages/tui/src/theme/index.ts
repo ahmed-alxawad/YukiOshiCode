@@ -7,8 +7,8 @@ import {
 } from "@yukioshi/theme/tui"
 import { resolveThemeColors } from "./resolve"
 import { DEFAULT_THEMES, type Theme, type ThemeV1Json } from "./v1"
-import opencodeClassic from "./assets/v2/opencode-classic.json" with { type: "json" }
-import opencode from "./assets/v2/opencode.json" with { type: "json" }
+import originalClassic from "./assets/v2/original-classic.json" with { type: "json" }
+import original from "./assets/v2/original.json" with { type: "json" }
 
 export { DEFAULT_THEMES, type Theme, type ThemeV1Json } from "./v1"
 
@@ -22,27 +22,38 @@ type BothModes = ThemeDocument & {
   readonly light: ModeDefinition
   readonly dark: ModeDefinition
 }
-let opencodeTheme: BothModes | undefined
-let opencodeClassicTheme: BothModes | undefined
+let originalTheme: BothModes | undefined
+let originalClassicTheme: BothModes | undefined
 
-/** The default "opencode" theme. */
-export function getOpenCodeTheme() {
-  opencodeTheme ??= parseThemeDocument(opencode, "opencode") as BothModes
-  return opencodeTheme
+/** The default "original" theme. */
+export function getOriginalTheme() {
+  originalTheme ??= parseThemeDocument(original, "original") as BothModes
+  return originalTheme
 }
 
-/** The previous "opencode" theme, offered as "opencode-classic". */
-export function getOpenCodeClassicTheme() {
-  opencodeClassicTheme ??= parseThemeDocument(opencodeClassic, "opencode-classic") as BothModes
-  return opencodeClassicTheme
+/** The previous "original" theme, offered as "original-classic". */
+export function getOriginalClassicTheme() {
+  originalClassicTheme ??= parseThemeDocument(originalClassic, "original-classic") as BothModes
+  return originalClassicTheme
 }
+
+/** Names from before 0.5.2, which saved settings still use. */
+const RENAMED_THEMES: Record<string, string> = {
+  opencode: "original",
+  opencode2: "original",
+  "opencode-classic": "original-classic",
+}
+
+/** The theme a saved name means now. A user's own theme with that name comes first. */
+export const currentThemeName = (name: string, themes: Record<string, unknown>) =>
+  themes[name] === undefined ? (RENAMED_THEMES[name] ?? name) : name
 
 function listThemes(): Record<string, ThemeDocumentSource> {
   // Priority: defaults < custom files < generated system.
   const themes: Record<string, ThemeDocumentSource> = {
     ...DEFAULT_THEMES,
-    opencode: getOpenCodeTheme(),
-    "opencode-classic": getOpenCodeClassicTheme(),
+    original: getOriginalTheme(),
+    "original-classic": getOriginalClassicTheme(),
     ...customThemes,
   }
   return {

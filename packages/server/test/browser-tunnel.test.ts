@@ -13,7 +13,7 @@ import { Deferred, Effect, Fiber, Schedule, Stream } from "effect"
 import { HttpClient, HttpClientRequest, HttpServer } from "effect/http"
 import { once } from "node:events"
 import { connect } from "node:net"
-import { OpenCode } from "../../client/src/effect/index"
+import { YukiOshi } from "../../client/src/effect/index"
 import { tmpdirScoped } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
 import { Browser } from "../../plugin-browser/src/rpc"
@@ -70,7 +70,7 @@ const echoServer = Effect.acquireRelease(
 
 const bootServer = (enabled = true) =>
   Effect.gen(function* () {
-    const directory = (yield* tmpdirScoped("opencode-browser-tunnel-")).path
+    const directory = (yield* tmpdirScoped("yukioshi-browser-tunnel-")).path
     yield* trustProject(directory, Global.Path.state)
     const server = yield* ServerProcess.start<never, never>({
       hostname: "127.0.0.1",
@@ -88,7 +88,7 @@ const bootServer = (enabled = true) =>
     })
     const base = HttpServer.formatAddress(server.address)
     const http = yield* HttpClient.HttpClient
-    const client = yield* OpenCode.make({ baseUrl: base }).pipe(
+    const client = yield* YukiOshi.make({ baseUrl: base }).pipe(
       Effect.provideService(
         HttpClient.HttpClient,
         HttpClient.mapRequest(http, HttpClientRequest.setHeader("authorization", authHeader)),
@@ -97,7 +97,7 @@ const bootServer = (enabled = true) =>
     const location = { directory: AbsolutePath.make(directory) }
     yield* client.plugin.list({ location }).pipe(
       Effect.repeat({
-        until: (res) => res.data.some((p) => p.id === "opencode.browser"),
+        until: (res) => res.data.some((p) => p.id === "yukioshi.browser"),
         schedule: Schedule.spaced("50 millis").pipe(Schedule.upTo({ duration: "10 seconds" })),
       }),
     )

@@ -6,7 +6,7 @@ import FastCheck from "fast-check"
 import { appendText, readJson, readText, writeJsonAtomic, writeText } from "../../src/util/persistence"
 
 test("persistence creates parent directories and supports text, append, and JSON", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "opencode-tui-persistence-"))
+  const root = await mkdtemp(path.join(tmpdir(), "yukioshi-tui-persistence-"))
   try {
     const textPath = path.join(root, "nested", "state.jsonl")
     await writeText(textPath, "one\n")
@@ -30,7 +30,7 @@ const call = FastCheck.tuple(FastCheck.nat(2), FastCheck.boolean(), FastCheck.st
 const batch = FastCheck.tuple(FastCheck.tuple(block, block, block), FastCheck.array(call, { maxLength: 12 }))
 
 test("concurrent writes and appends to a file land in call order, and one that fails leaves no partial file", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "opencode-tui-persistence-"))
+  const root = await mkdtemp(path.join(tmpdir(), "yukioshi-tui-persistence-"))
   try {
     await FastCheck.assert(
       FastCheck.asyncProperty(FastCheck.array(batch, { minLength: 1, maxLength: 4 }), async (batches) => {

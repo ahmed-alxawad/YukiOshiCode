@@ -26,7 +26,7 @@ type Rule = {
 }
 
 const rules: Array<Rule> = []
-export const OpenAIPlugin = make("opencode.prompt.openai", (model) => {
+export const OpenAIPlugin = make("yukioshi.prompt.openai", (model) => {
   const id = model.id.toLowerCase()
   if (id.includes("gpt-astra-latest")) return PROMPT_ASTRA_6_3
   // Derived from Codex's prompts, where GPT-6.2 Sol and Astra share the same core instructions.
@@ -41,7 +41,7 @@ export const OpenAIPlugin = make("opencode.prompt.openai", (model) => {
 })
 
 export const AnthropicPlugin = make(
-  "opencode.prompt.anthropic",
+  "yukioshi.prompt.anthropic",
   (model) => {
     const id = model.id.toLowerCase()
     if (!id.includes("claude")) return undefined
@@ -50,10 +50,10 @@ export const AnthropicPlugin = make(
   "append",
 )
 
-export const ArceePlugin = make("opencode.prompt.arcee", (model) =>
+export const ArceePlugin = make("yukioshi.prompt.arcee", (model) =>
   model.id.toLowerCase().includes("trinity") ? PROMPT_TRINITY : undefined,
 )
-export const MetaPlugin = make("opencode.prompt.meta", [
+export const MetaPlugin = make("yukioshi.prompt.meta", [
   {
     optimize: (model) => (model.id.toLowerCase().includes("muse-ember") ? PROMPT_META_EMBER : undefined),
     mode: "after-first-line",
@@ -64,7 +64,7 @@ export const MetaPlugin = make("opencode.prompt.meta", [
   },
 ])
 export const KimiPlugin = make(
-  "opencode.prompt.kimi",
+  "yukioshi.prompt.kimi",
   (model) => {
     // models.dev families are kimi, kimi-code, kimi-pro and kimi-free. Some Kimi ids (k3, k3.1-pro, nw-large) carry
     // no "kimi", while a model outside the family can (kimiko). A catalogued model is decided by its family alone;

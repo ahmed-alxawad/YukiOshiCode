@@ -33,7 +33,7 @@ describe("app archive", () => {
   })
 
   test("buildAppArchive requires Rune Web bundle unless skipBuild is set, and skips .br/.map sidecars", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "opencode-rune-web-"))
+    const dir = await mkdtemp(path.join(tmpdir(), "yukioshi-rune-web-"))
     const previous = process.env.YUKIOSHI_WEB_DIR
     try {
       process.env.YUKIOSHI_WEB_DIR = path.join(dir, "missing")

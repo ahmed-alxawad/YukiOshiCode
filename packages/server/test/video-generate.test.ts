@@ -60,7 +60,7 @@ const unknown = `video_${"0".repeat(12)}${"A".repeat(14)}`
 
 it.live("generates a video in the background and serves its blob with Range and ETag support", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-video-route-")).path
+    const dir = (yield* tmpdirScoped("yukioshi-video-route-")).path
     const handler = yield* serve(dir)
     const call = (url: string, init?: RequestInit) => Effect.promise(() => handler(new Request(url, init)))
 
@@ -130,7 +130,7 @@ it.live("generates a video in the background and serves its blob with Range and 
 
 it.live("uploads a blob, labels it with a session and edits its metadata", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-blob-route-")).path
+    const dir = (yield* tmpdirScoped("yukioshi-blob-route-")).path
     const handler = yield* serve(dir)
     const call = (url: string, init?: RequestInit) => Effect.promise(() => handler(new Request(url, init)))
     const json = (response: Response) =>

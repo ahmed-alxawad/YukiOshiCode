@@ -88,7 +88,7 @@ describe("sandbox launch preparation", () => {
   })
 
   test("keeps the host network namespace in Linux allow mode", () => {
-    const root = mkdtempSync(path.join(os.tmpdir(), "opencode-bubblewrap-policy-"))
+    const root = mkdtempSync(path.join(os.tmpdir(), "yukioshi-bubblewrap-policy-"))
     const git = path.join(root, ".git")
     mkdirSync(git)
     writeFileSync(path.join(git, "config"), "original")
@@ -102,10 +102,10 @@ describe("sandbox launch preparation", () => {
     }
 
     try {
-      const result = generateBubblewrap(profile, { ...launch, cwd: root }, "/opt/opencode/bwrap")
+      const result = generateBubblewrap(profile, { ...launch, cwd: root }, "/opt/yukioshi/bwrap")
       const writable = result.args.indexOf("--bind")
       const protectedPath = result.args.indexOf("--ro-bind", writable + 1)
-      expect(result.command).toBe("/opt/opencode/bwrap")
+      expect(result.command).toBe("/opt/yukioshi/bwrap")
       expect(writable).toBeGreaterThan(-1)
       expect(protectedPath).toBeGreaterThan(writable)
       expect(result.args.slice(protectedPath, protectedPath + 3)).toEqual(["--ro-bind", git, git])
@@ -117,7 +117,7 @@ describe("sandbox launch preparation", () => {
   })
 
   test("isolates the Linux network namespace in deny mode", () => {
-    const root = mkdtempSync(path.join(os.tmpdir(), "opencode-bubblewrap-network-"))
+    const root = mkdtempSync(path.join(os.tmpdir(), "yukioshi-bubblewrap-network-"))
     const input = makeProfile("deny")
     const profile: Profile = {
       ...input,
@@ -129,7 +129,7 @@ describe("sandbox launch preparation", () => {
     }
 
     try {
-      const result = generateBubblewrap(profile, { ...launch, cwd: root }, "/opt/opencode/bwrap")
+      const result = generateBubblewrap(profile, { ...launch, cwd: root }, "/opt/yukioshi/bwrap")
       expect(result.args).toContain("--unshare-net")
       expect(result.args.indexOf("--unshare-net")).toBeGreaterThan(result.args.indexOf("--unshare-pid"))
       expect(result.args.slice(-3)).toEqual(["--", "/bin/echo", "hello"])
@@ -139,7 +139,7 @@ describe("sandbox launch preparation", () => {
   })
 
   test("re-binds unreadable directories read-only instead of failing Linux setup", () => {
-    const root = mkdtempSync(path.join(os.tmpdir(), "opencode-bubblewrap-unreadable-"))
+    const root = mkdtempSync(path.join(os.tmpdir(), "yukioshi-bubblewrap-unreadable-"))
     const git = path.join(root, ".git")
     const secrets = path.join(root, "secrets")
     mkdirSync(git)
@@ -156,7 +156,7 @@ describe("sandbox launch preparation", () => {
 
     try {
       if (readable(secrets)) return
-      const result = generateBubblewrap(profile, { ...launch, cwd: root }, "/opt/opencode/bwrap")
+      const result = generateBubblewrap(profile, { ...launch, cwd: root }, "/opt/yukioshi/bwrap")
       const writable = result.args.indexOf("--bind")
       expect(result.args.slice(writable, writable + 3)).toEqual(["--bind", root, root])
       const first = result.args.indexOf("--ro-bind", writable + 3)
@@ -170,7 +170,7 @@ describe("sandbox launch preparation", () => {
   })
 
   test("rejects an unreadable writable root", () => {
-    const root = mkdtempSync(path.join(os.tmpdir(), "opencode-bubblewrap-root-"))
+    const root = mkdtempSync(path.join(os.tmpdir(), "yukioshi-bubblewrap-root-"))
     chmodSync(root, 0o000)
     const profile: Profile = {
       ...makeProfile("allow"),
@@ -183,7 +183,7 @@ describe("sandbox launch preparation", () => {
 
     try {
       if (readable(root)) return
-      expect(() => generateBubblewrap(profile, { ...launch, cwd: root }, "/opt/opencode/bwrap")).toThrow(
+      expect(() => generateBubblewrap(profile, { ...launch, cwd: root }, "/opt/yukioshi/bwrap")).toThrow(
         `Writable root is not readable: ${root}`,
       )
     } finally {
@@ -205,7 +205,7 @@ describe("sandbox launch preparation", () => {
   })
 
   test("allows a mounted writable root but rejects nested mount points", () => {
-    const root = mkdtempSync(path.join(os.tmpdir(), "opencode-bubblewrap-mount-"))
+    const root = mkdtempSync(path.join(os.tmpdir(), "yukioshi-bubblewrap-mount-"))
     const nested = path.join(root, "nested mount")
     const profile: Profile = {
       ...makeProfile("allow"),
@@ -217,8 +217,8 @@ describe("sandbox launch preparation", () => {
     }
 
     try {
-      expect(() => generateBubblewrap(profile, launch, "/opt/opencode/bwrap", [root])).not.toThrow()
-      expect(() => generateBubblewrap(profile, launch, "/opt/opencode/bwrap", [root, nested])).toThrow(
+      expect(() => generateBubblewrap(profile, launch, "/opt/yukioshi/bwrap", [root])).not.toThrow()
+      expect(() => generateBubblewrap(profile, launch, "/opt/yukioshi/bwrap", [root, nested])).toThrow(
         `Writable root contains a nested mount point: ${nested}`,
       )
     } finally {
@@ -227,7 +227,7 @@ describe("sandbox launch preparation", () => {
   })
 
   test("rejects a Bubblewrap executable inside a writable root", () => {
-    const root = mkdtempSync(path.join(os.tmpdir(), "opencode-bubblewrap-helper-"))
+    const root = mkdtempSync(path.join(os.tmpdir(), "yukioshi-bubblewrap-helper-"))
     const helper = path.join(root, "bwrap")
     writeFileSync(helper, "helper")
     const profile: Profile = {
@@ -293,7 +293,7 @@ describe("sandbox launch preparation", () => {
       return
     }
     expect(Result.isSuccess(result)).toBe(true)
-    if (Result.isSuccess(result)) expect(result.success.environment?.HTTPS_PROXY).toContain("http://opencode:")
+    if (Result.isSuccess(result)) expect(result.success.environment?.HTTPS_PROXY).toContain("http://yukioshi:")
   })
 
   test("fails non-empty allowedHosts closed before launching a process", async () => {

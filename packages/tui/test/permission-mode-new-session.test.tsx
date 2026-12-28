@@ -3,8 +3,8 @@ import { createAppFixture } from "./fixture/app"
 import { json } from "./fixture/tui-client"
 
 const location = {
-  directory: "/tmp/opencode/packages/tui",
-  project: { id: "project", directory: "/tmp/opencode", canonical: "/tmp/opencode" },
+  directory: "/tmp/yukioshi/packages/tui",
+  project: { id: "project", directory: "/tmp/yukioshi", canonical: "/tmp/yukioshi" },
 }
 
 test("a permission mode chosen before the first message is stored once the session exists", async () => {

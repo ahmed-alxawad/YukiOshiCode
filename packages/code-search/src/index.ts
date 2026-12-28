@@ -29,7 +29,7 @@ const KNOWN_DIMENSIONS: Partial<Record<EmbedderConfig["provider"], Record<string
   "vercel-ai-gateway": { "text-embedding-3-small": 1536 },
 }
 
-export interface OpenCodeSearchConfig extends EmbedderConfig, Omit<CodeSearchOptions, "provider"> {
+export interface YukiOshiSearchConfig extends EmbedderConfig, Omit<CodeSearchOptions, "provider"> {
   root: string
   /** Data folder of the program; the LanceDB store lives in its "v2" subfolder unless lancedb.directory is set. */
   storageDir: string
@@ -40,17 +40,17 @@ export interface OpenCodeSearchConfig extends EmbedderConfig, Omit<CodeSearchOpt
   qdrant?: { url?: string; apiKey?: string }
 }
 
-export type OpenCodeSearchOptions = Omit<OpenCodeSearchConfig, "root" | "storageDir">
+export type YukiOshiSearchOptions = Omit<YukiOshiSearchConfig, "root" | "storageDir">
 
 /** Builds the embedder and store from config. The returned engine owns both and closes the store on dispose. */
-export async function openCodeSearch(config: OpenCodeSearchConfig): Promise<CodeSearch> {
+export async function yukiOshiSearch(config: YukiOshiSearchConfig): Promise<CodeSearch> {
   const embedder = createEmbedder(embedderConfig(config))
   const dimension = await resolveDimension(embedder, config)
   const store = await openStore(config, embedder.model, dimension)
   return new CodeSearch(config.root, embedder, store, config)
 }
 
-function embedderConfig(config: OpenCodeSearchConfig): EmbedderConfig {
+function embedderConfig(config: YukiOshiSearchConfig): EmbedderConfig {
   return {
     provider: config.provider,
     model: config.model,
@@ -62,7 +62,7 @@ function embedderConfig(config: OpenCodeSearchConfig): EmbedderConfig {
   }
 }
 
-async function resolveDimension(embedder: Embedder, config: OpenCodeSearchConfig): Promise<number> {
+async function resolveDimension(embedder: Embedder, config: YukiOshiSearchConfig): Promise<number> {
   const known = config.dimension ?? KNOWN_DIMENSIONS[config.provider]?.[embedder.model]
   if (known !== undefined && config.dimension === undefined) return known
 
@@ -81,7 +81,7 @@ async function probeDimension(embedder: Embedder): Promise<number> {
   return vector.length
 }
 
-function openStore(config: OpenCodeSearchConfig, model: string, dimension: number): Promise<VectorStore> {
+function openStore(config: YukiOshiSearchConfig, model: string, dimension: number): Promise<VectorStore> {
   if (config.vectorStore === "qdrant") {
     return openQdrantStore({
       url: config.qdrant?.url ?? DEFAULT_QDRANT_URL,
@@ -102,7 +102,7 @@ function openStore(config: OpenCodeSearchConfig, model: string, dimension: numbe
  * The "v2" folder keeps the store apart from the layout of older versions. A folder the user chose is shared by
  * all their projects, so each workspace gets its own store there; sharing one would delete the others' files.
  */
-export function lanceDirectory(config: Pick<OpenCodeSearchConfig, "root" | "storageDir" | "lancedb">): string {
+export function lanceDirectory(config: Pick<YukiOshiSearchConfig, "root" | "storageDir" | "lancedb">): string {
   const chosen = config.lancedb?.directory
   if (chosen === undefined) return join(config.storageDir, "v2")
   return join(chosen, "v2", `${basename(config.root)}-${sha256(config.root).slice(0, 16)}`)

@@ -62,7 +62,7 @@ const SkillDescription =
   "Optional advanced patterns for Code Mode scripts that call agent(), agent.start() or llm(): fan-out, verification, schemas, retries and worker lifetimes."
 
 export const Plugin = {
-  id: "opencode.tool.codemode-agents",
+  id: "yukioshi.tool.codemode-agents",
   effect: Effect.fn("CodeModeAgentsPlugin")(function* (ctx: Context) {
     if (!(yield* Flag.enabled("codemode_agents"))) return
     // Only full Code Mode resumes a script as a background job that outlives its session's turn.
@@ -463,7 +463,7 @@ export const Plugin = {
       const isTaskPrompt = (text: string) => taskVariants.some((variant) => variant === text)
 
       // Resuming joins the child's active run. When something else interrupts the child (e.g.
-      // opencode.session.interrupt), that run ends interrupted, and re-raising it here would interrupt the whole Code
+      // yukioshi.session.interrupt), that run ends interrupted, and re-raising it here would interrupt the whole Code
       // Mode run and every sibling agent() with it. Fail only this call instead.
       const resume = () => resumeSession(childID)
 
@@ -513,7 +513,7 @@ export const Plugin = {
           return yield* attempt()
         })
 
-      // An aborted turn was stopped on purpose (e.g. opencode.session.interrupt): retrying it would start the child
+      // An aborted turn was stopped on purpose (e.g. yukioshi.session.interrupt): retrying it would start the child
       // again right after it was told to stop, so reject this call instead.
       const failedTurn = (error: { readonly message: string; readonly type: string }) =>
         error.type === "aborted"

@@ -24,7 +24,7 @@ function readOnly(item: Types.DeepMutable<Agent.Info>) {
 }
 
 export const Plugin = define({
-  id: "opencode.mode",
+  id: "yukioshi.mode",
   effect: Effect.fn(function* (ctx) {
     yield* ctx.agent.transform((editor) => {
       editor.update(modeID("goal"), (item) => {

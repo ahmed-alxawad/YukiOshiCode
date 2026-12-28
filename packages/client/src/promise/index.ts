@@ -1,7 +1,7 @@
-import type { OpenCode } from "./client.js"
+import type { YukiOshi } from "./client.js"
 
 export * from "./generated/index.js"
-export { OpenCode } from "./client.js"
+export { YukiOshi } from "./client.js"
 export { mediaHashFromUri, withMediaRefs, type MediaRequestOptions } from "./media.js"
 export type {
   AgentApi,
@@ -21,9 +21,9 @@ export type {
   SessionApi,
   SkillApi,
 } from "./api.js"
-export type { EventSubscribeOutput as OpenCodeEvent } from "./generated/types.js"
+export type { EventSubscribeOutput as YukiOshiEvent } from "./generated/types.js"
 export type {
   MediaFileAttachment as PromptMediaFileAttachment,
   Attachment as PromptAttachment,
 } from "@yukioshi/schema/prompt"
-export type OpenCodeClient = ReturnType<typeof OpenCode.make>
+export type YukiOshiClient = ReturnType<typeof YukiOshi.make>

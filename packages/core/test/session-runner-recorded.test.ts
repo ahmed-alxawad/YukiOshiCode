@@ -279,9 +279,9 @@ describe("SessionRunnerLLM recorded", () => {
         "gen_ai.response.finish_reasons": ["stop"],
         "gen_ai.usage.input_tokens": 465,
         "gen_ai.usage.output_tokens": 2,
-        "opencode.usage.cost_usd": 0,
+        "yukioshi.usage.cost_usd": 0,
       })
-      expect(attempt?.attributes.get("opencode.llm.first_output_ms")).toBeNumber()
+      expect(attempt?.attributes.get("yukioshi.llm.first_output_ms")).toBeNumber()
       // The provider stream has its own span under the attempt, so model time splits from tool time.
       const stream = turn.find((span) => span.name === "LLM.stream")
       expect(Option.getOrUndefined(stream!.parent)?.spanId).toBe(attempt!.spanId)

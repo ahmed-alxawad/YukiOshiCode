@@ -1,7 +1,7 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 import { expect } from "bun:test"
-import { OpenCode } from "@yukioshi/client"
+import { YukiOshi } from "@yukioshi/client"
 import { Artifact } from "@yukioshi/core/artifact"
 import { LocationServiceMap } from "@yukioshi/core/location-service-map"
 import { Location } from "@yukioshi/schema/location"
@@ -14,7 +14,7 @@ import { Global } from "@yukioshi/util/global"
 import { trustProject } from "../../core/test/fixture/trust"
 
 const client = (handler: (request: Request) => Promise<Response>) =>
-  OpenCode.make({
+  YukiOshi.make({
     baseUrl: "http://yukioshi.local",
     fetch: Object.assign((input: string | URL | Request, init?: RequestInit) => handler(new Request(input, init)), {
       preconnect: fetch.preconnect,
@@ -23,7 +23,7 @@ const client = (handler: (request: Request) => Promise<Response>) =>
 
 it.live("manages local and plugin-backed artifacts through /api/experimental/artifacts when enabled", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-artifact-api-")).path
+    const dir = (yield* tmpdirScoped("yukioshi-artifact-api-")).path
     const global = path.join(dir, "global")
     const enabled = path.join(dir, "enabled")
     const enabledOther = path.join(dir, "enabled-other")

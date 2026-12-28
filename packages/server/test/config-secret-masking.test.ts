@@ -11,7 +11,7 @@ const environment = `env-${"e".repeat(32)}`
 
 it.live("masks MCP headers and environment values in /api/config responses", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-config-secrets-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-config-secrets-")))
     const global = path.join(tmp.path, "global")
     const config = path.join(global, "opencode.jsonc")
     yield* Effect.promise(() => fs.mkdir(global, { recursive: true }))
@@ -45,7 +45,7 @@ it.live("masks MCP headers and environment values in /api/config responses", () 
 
 it.live("keeps a project file from changing how secrets are masked", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-config-redact-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-config-redact-")))
     const global = path.join(tmp.path, "global")
     const project = path.join(tmp.path, "project")
     const config = path.join(project, "opencode.json")

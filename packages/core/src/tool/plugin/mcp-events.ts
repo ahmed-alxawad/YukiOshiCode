@@ -22,7 +22,7 @@ const EventType = Schema.Struct({
 })
 
 export const Plugin = {
-  id: "opencode.tools.mcp-events",
+  id: "yukioshi.tools.mcp-events",
   effect: Effect.fn("McpEventTools.Plugin")(function* (ctx: Context) {
     const mcp = yield* Mcp.Service
     const permission = yield* Permission.Service
@@ -31,7 +31,7 @@ export const Plugin = {
       .transform((editor) => {
         editor.add({
           name: "list_mcp_events",
-          options: { namespace: "opencode", codemode: { idempotent: true } },
+          options: { namespace: "yukioshi", codemode: { idempotent: true } },
           description: "List the events an MCP server sends. Use one as an automation's event trigger.",
           input: Schema.Struct({
             server: Schema.String.annotate({ description: "MCP server name as configured" }),
@@ -40,7 +40,7 @@ export const Plugin = {
           execute: (input, context) =>
             Effect.gen(function* () {
               yield* permission.assert({
-                action: "opencode_list_mcp_events",
+                action: "yukioshi_list_mcp_events",
                 resources: [input.server],
                 save: [input.server],
                 metadata: {},

@@ -42,7 +42,7 @@ const UnforwardInput = Schema.Struct({
 const UnforwardOutput = Schema.Struct({ removed: Schema.Boolean })
 
 export const Plugin = {
-  id: "opencode.tool.machine",
+  id: "yukioshi.tool.machine",
   effect: Effect.fn("MachineTools.Plugin")(function* (ctx: Context) {
     const environment = yield* Environment.Service
     const machines = yield* Machines.Service
@@ -148,7 +148,7 @@ export const Plugin = {
           if (move) yield* source.environment.files.remove(source.absolute)
           return
         }
-        const temporary = target.environment.path.join(directory, `.opencode-copy-${randomUUID()}.tmp`)
+        const temporary = target.environment.path.join(directory, `.yukioshi-copy-${randomUUID()}.tmp`)
         let created = false
         let moved = false
         const writeChunk = (bytes: Uint8Array) =>

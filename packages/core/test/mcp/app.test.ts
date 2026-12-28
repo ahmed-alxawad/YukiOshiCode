@@ -193,7 +193,7 @@ describe("MCP Apps", () => {
       })
       expect(asked).toEqual([])
       yield* read("docs://readme")
-      expect(asked).toMatchObject([{ action: "opencode_read_mcp_resource", resources: ["charts:docs://readme"] }])
+      expect(asked).toMatchObject([{ action: "yukioshi_read_mcp_resource", resources: ["charts:docs://readme"] }])
     }),
   )
 

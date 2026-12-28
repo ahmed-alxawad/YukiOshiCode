@@ -3407,7 +3407,7 @@ export type ConfigEntry =
           machines?: boolean
           home_memory?: boolean
           project_overlay?: boolean
-          opencode_api?: boolean
+          yukioshi_api?: boolean
           compaction_jobs?: boolean
           sqlite_fts?: boolean
           litellm_gateways?: boolean

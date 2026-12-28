@@ -31,7 +31,7 @@ const lines = {
 }
 
 export const Plugin = {
-  id: "opencode.tool.cancel",
+  id: "yukioshi.tool.cancel",
   effect: Effect.fn("CancelTool.Plugin")(function* (ctx: Context) {
     const jobs = yield* Job.Service
     const sessions = yield* Session.Service

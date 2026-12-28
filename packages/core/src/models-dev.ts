@@ -6,7 +6,7 @@ import { ModelsDev } from "@yukioshi/schema/models-dev"
 import { Money } from "@yukioshi/schema/money"
 import { FreeformFormat } from "@yukioshi/schema/tool"
 import { App } from "./app.js"
-import { stripOpencodeProviders } from "./opencode-guard.js"
+import { stripBlockedProviders } from "./blocked-hosts.js"
 import { bytesToBase64 } from "@yukioshi/util/base64"
 import { Hash } from "@yukioshi/util/hash"
 import { FSUtil } from "@yukioshi/util/fs-util"
@@ -258,8 +258,8 @@ const normalize = Effect.fnUntraced(function* (catalog: Record<string, unknown>,
   const failed: { readonly model: string; readonly issue: unknown }[] = []
   const unknown = new Set<string>()
   const today = utcDay()
-  // Providers operated by opencode are never offered, even when the catalog lists them.
-  const source = stripOpencodeProviders(isV1(catalog) ? toV2(catalog) : catalog)
+  // Providers operated by yukioshi are never offered, even when the catalog lists them.
+  const source = stripBlockedProviders(isV1(catalog) ? toV2(catalog) : catalog)
   const subscriptions = Object.fromEntries(
     OPENAI_SUBSCRIPTIONS.flatMap((id) => {
       const list = Option.getOrUndefined(decodeSubscription(source[id]))

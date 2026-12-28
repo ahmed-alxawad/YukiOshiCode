@@ -37,10 +37,10 @@ test("lists models of a provider declared only in config", async () => {
           location: { directory },
           data: [
             {
-              id: "opencode",
-              name: "OpenCode",
+              id: "yukioshi",
+              name: "YukiOshi",
               activation: "auto",
-              package: "opencode",
+              package: "yukioshi",
             },
             {
               id: "ollama",
@@ -76,10 +76,10 @@ test("opens the free models list without a connection or a configured provider",
           location: { directory },
           data: [
             {
-              id: "opencode",
-              name: "OpenCode",
+              id: "yukioshi",
+              name: "YukiOshi",
               activation: "auto",
-              package: "opencode",
+              package: "yukioshi",
             },
           ],
         })
@@ -123,7 +123,7 @@ test("checks the connection in the session location instead of the launch direct
         return json({
           location,
           data: [
-            { id: "opencode", name: "OpenCode", activation: "auto", package: "opencode" },
+            { id: "yukioshi", name: "YukiOshi", activation: "auto", package: "yukioshi" },
             ...(inSession
               ? [
                   {
@@ -162,8 +162,8 @@ test("lists every provider of the integration just connected", async () => {
           location: { directory },
           data: [
             {
-              id: "opencode",
-              name: "OpenCode",
+              id: "yukioshi",
+              name: "YukiOshi",
               methods: [{ type: "oauth", label: "YukiOshi account" }],
               connections: [{ type: "credential", id: "cred_1", label: "Personal", active: true }],
             },
@@ -174,18 +174,18 @@ test("lists every provider of the integration just connected", async () => {
           location: { directory },
           data: [
             {
-              id: "opencode",
+              id: "yukioshi",
               name: "Personal / YukiOshi",
               integrationID: "opencode",
               activation: "enabled",
-              package: "opencode",
+              package: "yukioshi",
             },
             {
               id: "opencode-go",
               name: "OpenCode Go",
               integrationID: "opencode",
               activation: "enabled",
-              package: "opencode",
+              package: "yukioshi",
             },
             { id: "ollama", name: "Ollama", activation: "enabled", package: "openai-compatible" },
           ],

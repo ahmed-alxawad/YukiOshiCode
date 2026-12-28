@@ -1,4 +1,4 @@
-import { OpenCode } from "@yukioshi/client"
+import { YukiOshi } from "@yukioshi/client"
 import { Service } from "@yukioshi/client/effect/service"
 import { Effect, Option } from "effect"
 import { EOL } from "node:os"
@@ -11,7 +11,7 @@ export default Runtime.handler(
   Commands.commands.models,
   Effect.fn("cli.models")(function* (input) {
     const server = yield* ServerConnection.resolve()
-    const client = OpenCode.make({
+    const client = YukiOshi.make({
       baseUrl: server.endpoint.url,
       headers: Service.headers(server.endpoint),
     })

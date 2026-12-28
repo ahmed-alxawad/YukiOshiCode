@@ -21,7 +21,7 @@ const UserModelsResponse = Schema.Struct({ data: Schema.Array(Schema.Unknown) })
 const decodeUserModel = Schema.decodeUnknownOption(Schema.Struct({ id: Schema.NonEmptyString }))
 
 export const OpenRouterPlugin = define({
-  id: "opencode.provider.openrouter",
+  id: "yukioshi.provider.openrouter",
   effect: Effect.fn(function* (ctx) {
     const providers = yield* Provider.Service
     const config = yield* Effect.serviceOption(Config.Service)

@@ -1,6 +1,6 @@
 import { EOL } from "os"
 import { Effect } from "effect"
-import { OpenCode } from "@yukioshi/client"
+import { YukiOshi } from "@yukioshi/client"
 import { Commands } from "../../commands"
 import { Runtime } from "../../../framework/runtime"
 import { Service } from "@yukioshi/client/effect/service"
@@ -11,7 +11,7 @@ export default Runtime.handler(
   Commands.commands.debug.commands.agents,
   Effect.fn("cli.debug.agents")(function* () {
     const { endpoint } = yield* ServerConnection.resolve()
-    const client = OpenCode.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
+    const client = YukiOshi.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
     yield* waitForPlugins(client, process.cwd())
     const response = yield* Effect.promise(() => client.agent.list({ location: { directory: process.cwd() } }))
     process.stdout.write(

@@ -7,13 +7,13 @@ const pkgDir = path.resolve(import.meta.dir, "..")
 const srcDir = path.resolve(pkgDir, "..", "desktop", "plugins")
 const dstDir = path.join(pkgDir, "gui-experimental")
 
-const files = ["opencode.d.ts", "plugin.schema.json", "types/plugin.d.ts", "types/ui.d.ts"] as const
+const files = ["yukioshi.d.ts", "plugin.schema.json", "types/plugin.d.ts", "types/ui.d.ts"] as const
 
 export async function syncGuiTypes() {
   const missing = files.map((file) => path.join(srcDir, file)).filter((file) => !existsSync(file))
   if (missing.length > 0) {
     throw new Error(
-      `Missing generated desktop plugin contract files:\n${missing.map((file) => `  - ${file}`).join("\n")}\nRun \`cargo run -p opencode-plugin-spec -- --write\` from packages/desktop first.`,
+      `Missing generated desktop plugin contract files:\n${missing.map((file) => `  - ${file}`).join("\n")}\nRun \`cargo run -p yukioshi-plugin-spec -- --write\` from packages/desktop first.`,
     )
   }
 

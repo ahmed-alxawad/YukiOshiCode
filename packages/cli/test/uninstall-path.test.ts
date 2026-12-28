@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test"
 import { cleanShellConfig, isYukiOshiPathLine } from "../src/commands/handlers/uninstall"
 
 describe("uninstall removes the PATH lines it added", () => {
-  test("recognises bash, zsh, fish and legacy OpenCode forms", () => {
+  test("recognises bash, zsh, fish and legacy YukiOshi forms", () => {
     expect(isYukiOshiPathLine("export PATH=/home/user/.yukioshi/bin:$PATH")).toBe(true)
     expect(isYukiOshiPathLine("fish_add_path /home/user/.yukioshi/bin")).toBe(true)
     expect(isYukiOshiPathLine("set -U fish_user_paths $HOME/.yukioshi/bin $fish_user_paths")).toBe(true)

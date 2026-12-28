@@ -34,7 +34,7 @@ const video: JobInfo = {
   path: "/work/out/clip.mp4",
   progress: { progress: 0.42 },
 }
-const image: JobInfo = { ...base, kind: "image", id: "image_1", path: "/work/out/hero", model: "opencode/painter" }
+const image: JobInfo = { ...base, kind: "image", id: "image_1", path: "/work/out/hero", model: "yukioshi/painter" }
 
 async function renderComposer(jobs: JobInfo[]) {
   const events = createEventStream()
@@ -127,7 +127,7 @@ test("the jobs tab lists running image and video jobs with their file, model, pr
     expect(frame).not.toContain("Scripts")
     expect(frame).toMatch(/Script Reindex +2h 0m/)
     expect(frame).toMatch(/Video  clip\.mp4 +42% 2h 0m/)
-    expect(frame).toMatch(/Image  hero opencode\/painter +2h 0m/)
+    expect(frame).toMatch(/Image  hero yukioshi\/painter +2h 0m/)
     expect(frame).toContain("cancel ctrl+d")
   } finally {
     composer.app.renderer.destroy()

@@ -33,11 +33,11 @@ test("managed service ports are stable per installation channel", () => {
   expect(ServiceConfig.defaultPort("preview-a", "linux")).not.toBe(ServiceConfig.defaultPort("preview-b", "linux"))
 })
 
-test("the default service ports are not the ones OpenCode uses", () => {
-  const opencode = [0xc0de, 0xc0df, 0x70de, 0x70df]
+test("the default service ports are not the ones YukiOshi uses", () => {
+  const yukioshi = [0xc0de, 0xc0df, 0x70de, 0x70df]
   for (const channel of ["latest", "dev", "beta", "next", "local"])
     for (const platform of ["linux", "darwin", "win32"] as const)
-      expect(opencode).not.toContain(ServiceConfig.defaultPort(channel, platform))
+      expect(yukioshi).not.toContain(ServiceConfig.defaultPort(channel, platform))
 })
 
 test("managed service ports on Windows stay below the ranges Windows and WSL reserve", () => {
@@ -54,7 +54,7 @@ test("managed service ports on Windows stay below the ranges Windows and WSL res
 })
 
 test("service disabled accepts only booleans without changing configuration on invalid input", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-disabled-config-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-service-disabled-config-"))
   const layer = Global.layerWith({ config: path.join(root, "config"), state: path.join(root, "state") })
   const run = <A, E>(effect: Effect.Effect<A, E, Global.Service | FileSystem.FileSystem>) =>
     Effect.runPromise(effect.pipe(Effect.provide(layer), Effect.provide(NodeFileSystem.layer)))
@@ -103,7 +103,7 @@ test.concurrent.each([
 
 // Enabling remote creates a real tunnel, so only the paths that stay local are covered here.
 test("service remote accepts only booleans and persists across set and unset", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-remote-config-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-service-remote-config-"))
   const layer = Global.layerWith({ config: path.join(root, "config"), state: path.join(root, "state") })
   const run = <A, E>(effect: Effect.Effect<A, E, Global.Service | FileSystem.FileSystem>) =>
     Effect.runPromise(effect.pipe(Effect.provide(layer), Effect.provide(NodeFileSystem.layer)))
@@ -122,7 +122,7 @@ test("service remote accepts only booleans and persists across set and unset", a
 })
 
 test("remote access route is random, stable once created, hidden, and forgotten when remote is turned off", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-remote-route-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-service-remote-route-"))
   const layer = Global.layerWith({ config: path.join(root, "config"), state: path.join(root, "state") })
   const run = <A, E>(effect: Effect.Effect<A, E, Global.Service | FileSystem.FileSystem>) =>
     Effect.runPromise(effect.pipe(Effect.provide(layer), Effect.provide(NodeFileSystem.layer)))
@@ -149,7 +149,7 @@ test("remote access route is random, stable once created, hidden, and forgotten 
 })
 
 test("reading a config with remote access stored as a boolean repairs it in place and keeps other settings", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-remote-legacy-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-service-remote-legacy-"))
   const layer = Global.layerWith({ config: path.join(root, "config"), state: path.join(root, "state") })
   const run = <A, E>(effect: Effect.Effect<A, E, Global.Service | FileSystem.FileSystem>) =>
     Effect.runPromise(effect.pipe(Effect.provide(layer), Effect.provide(NodeFileSystem.layer)))
@@ -179,7 +179,7 @@ test("reading a config with remote access stored as a boolean repairs it in plac
 })
 
 test("local channel stores service config with the local service filename", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-service-"))
   try {
     await Effect.runPromise(
       ServiceConfig.set("hostname", "127.0.0.2").pipe(
@@ -197,7 +197,7 @@ test("local channel stores service config with the local service filename", asyn
 })
 
 test("service config manages environment variables", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-env-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-service-env-"))
   const layer = Global.layerWith({ config: path.join(root, "config"), state: path.join(root, "state") })
   try {
     await Effect.runPromise(
@@ -241,7 +241,7 @@ test("saved service environment cannot move the registration's state directory",
     A: "1",
   })
 
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-env-state-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-service-env-state-"))
   const layer = Global.layerWith({ config: path.join(root, "config"), state: path.join(root, "state") })
   try {
     await fs.mkdir(path.join(root, "config"), { recursive: true })
@@ -277,7 +277,7 @@ test.skipIf(process.platform !== "win32" && !Bun.which("lsof"))("port owner name
 })
 
 test.skipIf(process.platform === "win32")("port owner gives up on a lookup that ignores SIGTERM", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-port-owner-stuck-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-port-owner-stuck-"))
   const PATH = process.env.PATH
   try {
     // The lookup would outlast the test, so only giving up at the 200ms budget lets the test finish.
@@ -365,7 +365,7 @@ test("service filenames share release channels and identify preview channels", (
 })
 
 test("service config migrates from the hashed channel filename", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-config-migration-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-service-config-migration-"))
   const legacy = path.join(root, ServiceConfig.legacyFilename("preview-a")!)
   const target = path.join(root, ServiceConfig.filename("preview-a"))
   try {
@@ -382,7 +382,7 @@ test("service config migrates from the hashed channel filename", async () => {
 })
 
 test("preview registration migration never moves stable discovery", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-migration-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-service-migration-"))
   const legacy = path.join(root, "service.json")
   const target = path.join(root, ServiceConfig.filename("preview-a"))
   try {
@@ -460,7 +460,7 @@ it.effect("replacing a managed service registration stops its owner and preserve
 test.concurrent(
   "deleting a failed service registration stops its owner",
   async () => {
-    const service = await startManagedService("opencode-service-failed-delete-", true)
+    const service = await startManagedService("yukioshi-service-failed-delete-", true)
     try {
       await waitForFailed(service.info)
       await fs.rm(service.registration)
@@ -476,7 +476,7 @@ test.concurrent(
 test.concurrent(
   "concurrent service processes elect one server",
   async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-election-"))
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-service-election-"))
     const env = serviceEnv(root)
     const command = [process.execPath, path.join(import.meta.dir, "../src/index.ts"), "serve", "--service"]
     const registration = path.join(root, "state", "yukioshi", "service-local.json")
@@ -542,7 +542,7 @@ test.concurrent(
     const content = JSON.stringify({
       policies: [{ action: "experimental.server.pair", resource: "*", effect: "deny" }],
     })
-    const service = await startManagedService("opencode-service-remote-policy-", false, content)
+    const service = await startManagedService("yukioshi-service-remote-policy-", false, content)
     try {
       for (const args of [
         ["pair", "--remote", "--yes"],
@@ -577,7 +577,7 @@ test.concurrent(
 test.concurrent(
   "configured managed service port overrides the channel default",
   async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-port-"))
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-service-port-"))
     const port = await availablePort()
     const env = serviceEnv(root)
     const registration = path.join(root, "state", "yukioshi", "service-local.json")
@@ -614,7 +614,7 @@ test.concurrent.each([
 ])(
   "managed service applies CORS configuration with flag overrides: $args",
   async ({ args, origins }) => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-cors-"))
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-service-cors-"))
     const config = path.join(root, "config", ServiceConfig.filename())
     const registration = path.join(root, "state", "yukioshi", ServiceConfig.filename())
     const cors = ["http://192.0.2.10:3001", "https://configured.example.com"]
@@ -652,7 +652,7 @@ test.concurrent.each([
 test("the original managed service contender binds when the occupied port is released", async () => {
   // The port is only asked while the registered process runs; this one is no service.
   await using other = Bun.spawn([process.execPath, "-e", "setInterval(() => {}, 1000)"])
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-bind-retry-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-service-bind-retry-"))
   const recognizing = Promise.withResolvers<void>()
   const requests: string[] = []
   using listener = Bun.serve({
@@ -725,7 +725,7 @@ test("the original managed service contender binds when the occupied port is rel
 test("port contender recognizes an incumbent registered during the bind race", async () => {
   // The port is only asked while the registered process runs; this one is no service.
   await using other = Bun.spawn([process.execPath, "-e", "setInterval(() => {}, 1000)"])
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-bind-race-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-service-bind-race-"))
   const recognizing = Promise.withResolvers<void>()
   const requests = { count: 0 }
   using listener = Bun.serve({
@@ -736,7 +736,7 @@ test("port contender recognizes an incumbent registered during the bind race", a
       // Probe 1 is preflight, probe 2 is the first bind-retry check, and probe 3 confirms a full retry cycle.
       if (requests.count === 3) recognizing.resolve()
       return Response.json(
-        { version: YUKIOSHI_VERSION, pid: process.pid, urls: [], paths: { tmp: "/tmp/opencode" } },
+        { version: YUKIOSHI_VERSION, pid: process.pid, urls: [], paths: { tmp: "/tmp/yukioshi" } },
         { status: 503 },
       )
     },
@@ -785,7 +785,7 @@ test("port contender recognizes an incumbent registered during the bind race", a
 }, 45_000)
 
 test.concurrent("service registration replaces a stale owner with the bound address", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-stale-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-service-stale-"))
   const registration = path.join(root, "state", "yukioshi", "service-local.json")
   await fs.mkdir(path.dirname(registration), { recursive: true })
   await fs.writeFile(
@@ -820,7 +820,7 @@ test.concurrent("service registration replaces a stale owner with the bound addr
 test.concurrent(
   "a failed service stays registered and owns the selected port until stopped",
   async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-failed-"))
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-service-failed-"))
     const port = await availablePort()
     const database = path.join(root, "database")
     await fs.mkdir(database)

@@ -29,12 +29,12 @@ const pushWebfetchTurn = (llm: CliFixture["llm"], url: string) =>
 describe("webfetch private-address protection (e2e)", () => {
   cliIt.live(
     "an allow rule plus a loopback URL is refused in an unattended run before connecting",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const target = yield* serveHitCounter()
         yield* pushWebfetchTurn(llm, target.url)
 
-        const result = yield* opencode.run("fetch the internal page", {
+        const result = yield* yukioshi.run("fetch the internal page", {
           env: { ...releaseFlags, ...runtimeEnv(home), YUKIOSHI_CONFIG_CONTENT: config(llm.url, { permission: { webfetch: "allow" } }) },
         })
 
@@ -52,13 +52,13 @@ describe("webfetch private-address protection (e2e)", () => {
 
   cliIt.live(
     "webfetch.allow_private in global config fetches the loopback address",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         globalConfig(home, { webfetch: { allow_private: true } })
         const target = yield* serveHitCounter()
         yield* pushWebfetchTurn(llm, target.url)
 
-        const result = yield* opencode.run("fetch the internal page", {
+        const result = yield* yukioshi.run("fetch the internal page", {
           env: { ...releaseFlags, ...runtimeEnv(home), YUKIOSHI_CONFIG_CONTENT: config(llm.url) },
         })
 
@@ -70,12 +70,12 @@ describe("webfetch private-address protection (e2e)", () => {
 
   cliIt.live(
     "webfetch.allow_private in project-level config does not disable the refusal",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const target = yield* serveHitCounter()
         yield* pushWebfetchTurn(llm, target.url)
 
-        const result = yield* opencode.run("fetch the internal page", {
+        const result = yield* yukioshi.run("fetch the internal page", {
           env: {
             ...releaseFlags,
             ...runtimeEnv(home),
@@ -98,7 +98,7 @@ describe("webfetch private-address protection (e2e)", () => {
   for (const allowed of [false, true])
     cliIt.live(
       `fetch in Code Mode ${allowed ? "reaches a loopback address the global config allows" : "refuses a loopback address in an unattended run"}`,
-      ({ home, llm, opencode }) =>
+      ({ home, llm, yukioshi }) =>
         Effect.gen(function* () {
           if (allowed) globalConfig(home, { webfetch: { allow_private: true } })
           const target = yield* serveHitCounter()
@@ -106,7 +106,7 @@ describe("webfetch private-address protection (e2e)", () => {
             reply().tool("execute", { code: `return await (await fetch(${JSON.stringify(target.url)})).text()` }),
             reply().text("done"),
           )
-          const result = yield* opencode.run("fetch the internal page", {
+          const result = yield* yukioshi.run("fetch the internal page", {
             env: { ...runtimeEnv(home), YUKIOSHI_CONFIG_CONTENT: config(llm.url, { permission: { webfetch: "allow" } }) },
           })
           expect(result.exitCode).toBe(0)

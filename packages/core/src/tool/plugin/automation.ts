@@ -48,7 +48,7 @@ const UpdateInput = Schema.Struct({ ...IDInput.fields, ...Automation.Update.fiel
 const RemoveOutput = Schema.Struct({ id: Automation.ID, removed: Schema.Boolean })
 
 export const Plugin = {
-  id: "opencode.tool.automation",
+  id: "yukioshi.tool.automation",
   effect: Effect.fn("AutomationTools.Plugin")(function* (ctx: Context) {
     const environment = yield* Environment.Service
     // Automations target the server Location (not a workspace sandbox), so none of their tools or

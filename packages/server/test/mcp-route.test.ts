@@ -6,7 +6,7 @@ import { startServer } from "./fixture/server"
 
 it.live("routes MCP server names longer than 100 characters to their handler (#53401)", () =>
   Effect.gen(function* () {
-    const tmp = yield* tmpdirScoped("opencode-mcp-route-")
+    const tmp = yield* tmpdirScoped("yukioshi-mcp-route-")
     const server = yield* startServer(tmp.path)
     const name = `t3-code-${"a".repeat(150)}`
     const url = new URL(`/api/experimental/mcp/${name}`, server.base)
@@ -21,7 +21,7 @@ it.live("routes MCP server names longer than 100 characters to their handler (#5
 
 it.live("refuses an MCP App's call of a tool its server does not offer it", () =>
   Effect.gen(function* () {
-    const tmp = yield* tmpdirScoped("opencode-mcp-app-route-")
+    const tmp = yield* tmpdirScoped("yukioshi-mcp-app-route-")
     const server = yield* startServer(tmp.path)
     const url = new URL("/api/experimental/mcp/charts/app/call", server.base)
     url.searchParams.set("location[directory]", tmp.path)

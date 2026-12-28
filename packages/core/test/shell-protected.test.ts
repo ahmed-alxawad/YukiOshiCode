@@ -137,7 +137,7 @@ const nodes = LayerNode.group([
   Global.node,
 ])
 
-const ripgrepDirectory = path.join(os.tmpdir(), "opencode-shell-test-ripgrep")
+const ripgrepDirectory = path.join(os.tmpdir(), "yukioshi-shell-test-ripgrep")
 const ripgrep = RipgrepBinary.node.replace(
   Layer.succeed(
     RipgrepBinary.Service,

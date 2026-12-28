@@ -1,5 +1,5 @@
 import { z } from "zod"
-import type { OpenCodeSearchConfig } from "./index"
+import type { YukiOshiSearchConfig } from "./index"
 import { normalizeExtensions } from "./scan"
 import type { ProviderName } from "./types"
 
@@ -63,7 +63,7 @@ export const IndexingConfig = z
 export type IndexingConfig = z.infer<typeof IndexingConfig>
 
 /** The embedder and store options, without the per-workspace fields the caller supplies. */
-export type OpenOptions = Omit<OpenCodeSearchConfig, "root" | "storageDir">
+export type OpenOptions = Omit<YukiOshiSearchConfig, "root" | "storageDir">
 
 export type OpenResult = { configured: true; options: OpenOptions } | { configured: false; reason: string }
 

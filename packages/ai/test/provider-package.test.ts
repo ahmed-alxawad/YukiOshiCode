@@ -146,7 +146,7 @@ describe("provider package entrypoints", () => {
     const settings = {
       apiKey: "fixture",
       baseURL: "https://gateway.example/v1",
-      headers: { "x-application": "opencode" },
+      headers: { "x-application": "yukioshi" },
       body: { service_tier: "priority" },
     }
     const routes = ["messages", "messages", "chat-completions", "responses"]
@@ -198,7 +198,7 @@ describe("provider package entrypoints", () => {
     const settings = {
       apiKey: "fixture",
       baseURL: "https://provider.example.test/v1/",
-      headers: { "x-application": "opencode" },
+      headers: { "x-application": "yukioshi" },
       body: { service_tier: "priority" },
       reasoningEffort: "high" as const,
     }
@@ -225,13 +225,13 @@ describe("provider package entrypoints", () => {
       const selected = entrypoint("provider-model", {
         accountId: "account",
         apiKey: "fixture",
-        headers: { "x-application": "opencode" },
+        headers: { "x-application": "yukioshi" },
         body: { custom: true },
         reasoningEffort: "high",
       })
       expect(selected.provider).toBe(configured.id)
       expect(selected.api.baseURL).toBe(configured.model("provider-model").api.baseURL)
-      expect(selected.options?.http?.headers).toMatchObject({ "x-application": "opencode" })
+      expect(selected.options?.http?.headers).toMatchObject({ "x-application": "yukioshi" })
       expect(selected.options?.http?.body).toEqual({ custom: true })
       expect(selected.options?.native).toEqual({ reasoningEffort: "high" })
     }
@@ -243,7 +243,7 @@ describe("provider package entrypoints", () => {
     const settings = {
       apiKey: "fixture",
       baseURL: "https://provider.example.test/v1",
-      headers: { "x-application": "opencode" },
+      headers: { "x-application": "yukioshi" },
       body: { service_tier: "priority" },
     }
     const openrouter = OpenRouter.model("anthropic/claude-sonnet-4", {
@@ -268,13 +268,13 @@ describe("provider package entrypoints", () => {
     const selected = model("gpt-5", {
       apiKey: "fixture",
       baseURL: "https://api.openai.test/v1",
-      headers: { "x-application": "opencode" },
+      headers: { "x-application": "yukioshi" },
       body: { service_tier: "priority" },
       unrelatedInheritedSetting: true,
     })
 
     expect(selected.api.name).toBe("responses")
-    expect(selected.options?.http?.headers).toEqual({ "x-application": "opencode" })
+    expect(selected.options?.http?.headers).toEqual({ "x-application": "yukioshi" })
     expect(selected.options?.http?.body).toEqual({ service_tier: "priority" })
   })
 
@@ -284,7 +284,7 @@ describe("provider package entrypoints", () => {
       apiKey: "fixture",
       baseURL: "https://responses.example.test/v1",
       provider: "example",
-      headers: { "x-application": "opencode" },
+      headers: { "x-application": "yukioshi" },
       body: { service_tier: "priority" },
       reasoningEffort: "low",
       store: true,
@@ -296,7 +296,7 @@ describe("provider package entrypoints", () => {
       baseURL: "https://responses.example.test/v1",
       path: "/responses",
     })
-    expect(selected.options?.http?.headers).toEqual({ "x-application": "opencode" })
+    expect(selected.options?.http?.headers).toEqual({ "x-application": "yukioshi" })
     expect(selected.options?.http?.body).toEqual({ service_tier: "priority" })
     expect(selected.options?.native).toEqual({
       reasoningEffort: "low",
@@ -311,7 +311,7 @@ describe("provider package entrypoints", () => {
       apiKey: "fixture",
       baseURL: "https://messages.example.test/v1",
       provider: "example",
-      headers: { "x-application": "opencode" },
+      headers: { "x-application": "yukioshi" },
       body: { metadata: { user_id: "user_1" } },
       effort: "low",
     })
@@ -331,7 +331,7 @@ describe("provider package entrypoints", () => {
         }),
       ).toString(),
     ).toBe("https://messages.example.test/v1/messages")
-    expect(selected.options?.http?.headers).toEqual({ "x-application": "opencode" })
+    expect(selected.options?.http?.headers).toEqual({ "x-application": "yukioshi" })
     expect(selected.options?.http?.body).toEqual({ metadata: { user_id: "user_1" } })
     expect(selected.options?.native).toEqual({ effort: "low" })
   })
@@ -416,8 +416,8 @@ describe("provider package entrypoints", () => {
     const AzureResponses = await import("@yukioshi/ai/providers/azure/responses")
     const settings = {
       apiKey: "fixture",
-      resourceName: "opencode-test",
-      headers: { "x-application": "opencode" },
+      resourceName: "yukioshi-test",
+      headers: { "x-application": "yukioshi" },
       body: { service_tier: "priority" },
     }
 
@@ -426,8 +426,8 @@ describe("provider package entrypoints", () => {
 
     expect(Azure.model("deployment", settings).api.name).toBe("responses")
     expect(responses.api.name).toBe("responses")
-    expect(responses.api.baseURL).toBe("https://opencode-test.openai.azure.com/openai/v1")
-    expect(responses.options?.http?.headers).toEqual({ "x-application": "opencode" })
+    expect(responses.api.baseURL).toBe("https://yukioshi-test.openai.azure.com/openai/v1")
+    expect(responses.options?.http?.headers).toEqual({ "x-application": "yukioshi" })
     expect(responses.options?.http?.body).toEqual({ service_tier: "priority" })
     expect(chat.api.name).toBe("chat-completions")
   })
@@ -436,7 +436,7 @@ describe("provider package entrypoints", () => {
     const Azure = await import("@yukioshi/ai/providers/azure")
     const deployment = Azure.model("custom-deployment", {
       apiKey: "fixture",
-      resourceName: "opencode-test",
+      resourceName: "yukioshi-test",
       apiVersion: "2025-01-01-preview",
       useDeploymentBasedUrls: true,
     })
@@ -446,7 +446,7 @@ describe("provider package entrypoints", () => {
     })
 
     expect(internal(deployment.api)).toMatchObject({
-      baseURL: "https://opencode-test.openai.azure.com/openai/deployments/custom-deployment",
+      baseURL: "https://yukioshi-test.openai.azure.com/openai/deployments/custom-deployment",
       query: { "api-version": "2025-01-01-preview" },
     })
     expect(
@@ -457,7 +457,7 @@ describe("provider package entrypoints", () => {
         }),
       ).toString(),
     ).toBe(
-      "https://opencode-test.openai.azure.com/openai/deployments/custom-deployment/responses?api-version=2025-01-01-preview",
+      "https://yukioshi-test.openai.azure.com/openai/deployments/custom-deployment/responses?api-version=2025-01-01-preview",
     )
     expect(gateway.api.baseURL).toBe("https://gateway.example/azure")
     expect(internal(gateway.api).query).toBeUndefined()
@@ -469,14 +469,14 @@ describe("provider package entrypoints", () => {
     const selected = Google.model("gemini-2.5-flash", {
       apiKey: "fixture",
       baseURL: "https://generativelanguage.test/v1beta",
-      headers: { "x-application": "opencode" },
+      headers: { "x-application": "yukioshi" },
       body: { safetySettings: [] },
       thinkingConfig: { thinkingBudget: 1_024 },
     })
 
     expect(selected.api.name).toBe("generate-content")
     expect(selected.api.baseURL).toBe("https://generativelanguage.test/v1beta")
-    expect(selected.options?.http?.headers).toEqual({ "x-application": "opencode" })
+    expect(selected.options?.http?.headers).toEqual({ "x-application": "yukioshi" })
     expect(selected.options?.http?.body).toEqual({ safetySettings: [] })
     expect(selected.options?.native).toEqual({ thinkingConfig: { thinkingBudget: 1_024 } })
     const interactions = GoogleInteractions.model("gemini-3.8-flash", {
@@ -500,7 +500,7 @@ describe("provider package entrypoints", () => {
     const GoogleVertexMessages = await import("@yukioshi/ai/providers/google-vertex/messages")
     const gemini = GoogleVertex.model("gemini-3.5-flash", {
       apiKey: "fixture",
-      headers: { "x-application": "opencode" },
+      headers: { "x-application": "yukioshi" },
       body: { safetySettings: [] },
     })
     const messages = GoogleVertexMessages.model("claude-sonnet-4-6", {
@@ -522,7 +522,7 @@ describe("provider package entrypoints", () => {
     expect(gemini.api.name).toBe("generate-content")
     expect(internal(gemini.api).protocol.id).toBe("gemini")
     expect(gemini.api.baseURL).toBe("https://aiplatform.googleapis.com/v1/publishers/google")
-    expect(gemini.options?.http?.headers).toEqual({ "x-application": "opencode" })
+    expect(gemini.options?.http?.headers).toEqual({ "x-application": "yukioshi" })
     expect(gemini.options?.http?.body).toEqual({ safetySettings: [] })
     expect(
       GoogleVertex.model("gemini-3.5-flash", {
@@ -560,7 +560,7 @@ describe("provider package entrypoints", () => {
       accessToken: "fixture",
       project: "vertex-project",
       location: "global",
-      headers: { "x-application": "opencode" },
+      headers: { "x-application": "yukioshi" },
       body: { generation_config: { temperature: 0.5 } },
       thinkingLevel: "low",
       store: false,
@@ -572,7 +572,7 @@ describe("provider package entrypoints", () => {
       path: "/interactions",
       query: { alt: "sse" },
     })
-    expect(selected.options?.http?.headers).toEqual({ "x-application": "opencode" })
+    expect(selected.options?.http?.headers).toEqual({ "x-application": "yukioshi" })
     expect(selected.options?.http?.body).toEqual({ generation_config: { temperature: 0.5 } })
     expect(selected.options?.native).toEqual({ thinkingLevel: "low", store: false })
   })

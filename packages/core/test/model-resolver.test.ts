@@ -2142,10 +2142,10 @@ describe("ModelResolver", () => {
         ).pipe(Effect.map((resolved) => resolved.options?.http?.timeout))
 
       expect(yield* timeout("google-vertex", "gemini")).toMatchObject({ headers: 180_000, chunk: 180_000 })
-      expect(yield* timeout("opencode", "gemini-pro")).toMatchObject({ headers: 180_000, chunk: 180_000 })
+      expect(yield* timeout("yukioshi", "gemini-pro")).toMatchObject({ headers: 180_000, chunk: 180_000 })
       expect(yield* timeout("deepseek", "deepseek-flash")).toMatchObject({ headers: 60_000, chunk: 60_000 })
-      expect(yield* timeout("opencode", "claude-sonnet")).toMatchObject({ headers: 60_000, chunk: 60_000 })
-      expect(yield* timeout("opencode", undefined)).toMatchObject({ headers: 60_000, chunk: 60_000 })
+      expect(yield* timeout("yukioshi", "claude-sonnet")).toMatchObject({ headers: 60_000, chunk: 60_000 })
+      expect(yield* timeout("yukioshi", undefined)).toMatchObject({ headers: 60_000, chunk: 60_000 })
       expect(yield* timeout("deepseek", "deepseek-flash", { chunkTimeout: false })).toMatchObject({ chunk: false })
       expect(yield* timeout("google-vertex", "gemini", { headerTimeout: 120_000 })).toMatchObject({ headers: 120_000 })
       expect(yield* timeout("deepseek", "deepseek-flash", { headerTimeout: false })).toMatchObject({ headers: false })
@@ -2176,7 +2176,7 @@ describe("ModelResolver", () => {
     ),
   )
 
-  it.effect("skips default gzip for non-opencode hosts, variant proxies, and other providers", () =>
+  it.effect("skips default gzip for non-yukioshi hosts, variant proxies, and other providers", () =>
     withEnv({ YUKIOSHI_DISABLE_GZIP: undefined }, () =>
       Effect.gen(function* () {
         const localModel = yield* ModelResolver.fromCatalogModel(
@@ -2297,7 +2297,7 @@ describe("ModelResolver", () => {
           baseURL: "https://responses.example.test/v1",
           reasoningEffort: "low",
         },
-        headers: { "x-application": "opencode" },
+        headers: { "x-application": "yukioshi" },
         body: { service_tier: "priority" },
       }
       const legacy = yield* ModelResolver.fromCatalogModel(

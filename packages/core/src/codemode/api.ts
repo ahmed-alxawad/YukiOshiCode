@@ -15,7 +15,7 @@ const failing = (message: string): Interface => ({ fetch: () => Effect.fail(new 
 export const unavailable = failing("yukioshi:// URLs are unavailable in this environment.")
 
 export const disabled = failing(
-  'yukioshi:// URLs are off. In a local or dev build, enable them with YUKIOSHI_FLAGS=opencode_api or "experimental": { "opencode_api": true }.',
+  'yukioshi:// URLs are off. In a local or dev build, enable them with YUKIOSHI_FLAGS=yukioshi_api or "experimental": { "yukioshi_api": true }.',
 )
 
 export const node = makeGlobalNode({

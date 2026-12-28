@@ -2,10 +2,10 @@ import { expect, test } from "bun:test"
 import { createAppFixture } from "./fixture/app"
 import { json } from "./fixture/tui-client"
 
-const directory = "/tmp/opencode/packages/tui"
+const directory = "/tmp/yukioshi/packages/tui"
 const location = {
   directory,
-  project: { id: "project", directory: "/tmp/opencode", canonical: "/tmp/opencode" },
+  project: { id: "project", directory: "/tmp/yukioshi", canonical: "/tmp/yukioshi" },
 }
 
 // The session's model is gone from the catalog, as a gateway's discovered models are after signing out.

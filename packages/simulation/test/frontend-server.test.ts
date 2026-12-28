@@ -36,7 +36,7 @@ test("scopes the frontend control server and reports malformed JSON", async () =
           result: {
             protocolVersion: 1,
             role: "ui",
-            server: { name: "opencode", version: expect.any(String) },
+            server: { name: "yukioshi", version: expect.any(String) },
             capabilities: expect.arrayContaining(["ui.state", "ui.snapshot", "ui.click.semantic", "ui.capture"]),
             surface: "terminal",
           },
@@ -63,7 +63,7 @@ test("scopes the frontend control server and reports malformed JSON", async () =
         expect(yield* Queue.take(messages)).toEqual({
           jsonrpc: "2.0",
           id: 3,
-          result: { format: "opencode-ui-snapshot-v1", nodes: [] },
+          result: { format: "yukioshi-ui-snapshot-v1", nodes: [] },
         })
 
         // The terminal surface has no image capture: the request is not part of its protocol.

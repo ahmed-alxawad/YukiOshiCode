@@ -1,5 +1,5 @@
 import type { CancelNotification, PromptRequest, PromptResponse, RequestError } from "@agentclientprotocol/sdk"
-import type { OpenCodeClient, OpenCodeEvent } from "@yukioshi/client/effect"
+import type { YukiOshiClient, YukiOshiEvent } from "@yukioshi/client/effect"
 import type { Session } from "@yukioshi/schema/session"
 import { TokenUsage } from "@yukioshi/schema/token-usage"
 import {
@@ -56,7 +56,7 @@ type Ask = {
   readonly settled: Deferred.Deferred<void>
 }
 
-type Event = OpenCodeEvent | "prompt" | "replied"
+type Event = YukiOshiEvent | "prompt" | "replied"
 
 type Subscription = {
   readonly scope: Scope.Closeable
@@ -83,7 +83,7 @@ type Background = {
 }
 
 export const make = Effect.fnUntraced(function* (input: {
-  readonly client: OpenCodeClient
+  readonly client: YukiOshiClient
   readonly connection: ACPConnection.Interface
   readonly sessions: ACPSessions.Interface
   readonly catalog: ACPCatalog.Interface
@@ -302,7 +302,7 @@ export const make = Effect.fnUntraced(function* (input: {
     yield* Deferred.succeed(ask.settled, undefined)
   })
 
-  const advance = Effect.fnUntraced(function* (turn: Turn, event: OpenCodeEvent) {
+  const advance = Effect.fnUntraced(function* (turn: Turn, event: YukiOshiEvent) {
     // A script can move to the background while one of its permissions is still pending.
     if (event.type === "session.tool.success" && typeof event.data.metadata?.jobID === "string") {
       for (const ask of turn.subscription.asks.values()) {
@@ -639,7 +639,7 @@ function inherit(state: ACPTranslate.TurnState): ACPTranslate.TurnState {
   }
 }
 
-function subagentCost(client: OpenCodeClient, sessionID: Session.ID): Effect.Effect<number, ACPError.Error> {
+function subagentCost(client: YukiOshiClient, sessionID: Session.ID): Effect.Effect<number, ACPError.Error> {
   return Stream.paginate(undefined, (cursor: Session.ListCursor | undefined) =>
     client.session.list(cursor ? { cursor, limit: 100 } : { parentID: sessionID, limit: 100 }).pipe(
       Effect.catch(ACPClient.classify),

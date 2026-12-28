@@ -1,6 +1,6 @@
 import { EOL } from "node:os"
 import { Effect } from "effect"
-import { OpenCode, type McpServer } from "@yukioshi/client"
+import { YukiOshi, type McpServer } from "@yukioshi/client"
 import { Commands } from "../../commands"
 import { Runtime } from "../../../framework/runtime"
 import { Service } from "@yukioshi/client/effect/service"
@@ -10,7 +10,7 @@ export default Runtime.handler(
   Commands.commands.mcp.commands.debug,
   Effect.fn("cli.mcp.debug")(function* (input) {
     const { endpoint } = yield* ServerConnection.resolve()
-    const client = OpenCode.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
+    const client = YukiOshi.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
     const response = yield* Effect.promise(() => client.mcp.list({ location: { directory: process.cwd() } }))
     const server = response.data.find((entry) => entry.name === input.name)
     if (!server) {

@@ -201,7 +201,7 @@ const nodes = LayerNode.group([
   Global.node,
 ])
 // Stands in for the rg the search tools resolve, so no command downloads one.
-const ripgrepDirectory = path.join(os.tmpdir(), "opencode-shell-test-ripgrep")
+const ripgrepDirectory = path.join(os.tmpdir(), "yukioshi-shell-test-ripgrep")
 const ripgrep = RipgrepBinary.node.replace(
   Layer.succeed(
     RipgrepBinary.Service,
@@ -2184,7 +2184,7 @@ describe("ShellTool", () => {
           name: `test/shell-plugins-${channel}`,
           layer: Layer.effectDiscard(
             registerToolPlugin(ShellTool.Plugin, {
-              app: { name: "opencode", version: "test", channel },
+              app: { name: "yukioshi", version: "test", channel },
             }),
           ),
           deps: [

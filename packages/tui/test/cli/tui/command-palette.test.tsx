@@ -93,7 +93,7 @@ test("searches settings globally and opens the matching setting", async () => {
 
 test("navigates to a session looked up by its ID", async () => {
   const sessionID = "ses_dc99b02a4ffewLjRLvd2CpSsmr"
-  const remote = { directory: "/tmp/opencode/remote", workspaceID: "ws_remote" }
+  const remote = { directory: "/tmp/yukioshi/remote", workspaceID: "ws_remote" }
   const events = createEventStream()
   const calls = createFetch((url) => {
     if (url.pathname !== `/api/session/${sessionID}`) return undefined

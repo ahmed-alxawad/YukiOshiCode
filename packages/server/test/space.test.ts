@@ -1,6 +1,6 @@
 import path from "node:path"
 import { expect } from "bun:test"
-import { OpenCode } from "@yukioshi/client"
+import { YukiOshi } from "@yukioshi/client"
 import { Effect } from "effect"
 import { tmpdirScoped } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
@@ -9,7 +9,7 @@ import { ServerFetch } from "../src/fetch"
 const authorization = `Basic ${btoa("yukioshi:secret")}`
 
 const client = (handler: (request: Request) => Promise<Response>, headers?: Record<string, string>) =>
-  OpenCode.make({
+  YukiOshi.make({
     baseUrl: "http://yukioshi.local",
     headers,
     fetch: Object.assign((input: string | URL | Request, init?: RequestInit) => handler(new Request(input, init)), {
@@ -46,7 +46,7 @@ const subscribe = async (
 
 it.live("syncs a space through the API and follows it on the event stream, across a restart", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-space-api-")).path
+    const dir = (yield* tmpdirScoped("yukioshi-space-api-")).path
     const boot = ServerFetch.make({
       app: { version: "test" },
       password: "secret",
@@ -329,7 +329,7 @@ it.live("syncs a space through the API and follows it on the event stream, acros
 
 it.live("two clients follow one space on their own streams, through unsubscribe and a reconnect", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-space-clients-")).path
+    const dir = (yield* tmpdirScoped("yukioshi-space-clients-")).path
     const handler = yield* ServerFetch.make({
       app: { version: "test" },
       password: "secret",

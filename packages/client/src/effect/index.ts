@@ -1,10 +1,10 @@
 // TODO: Keep additional network capabilities inside Schema and Protocol as the client grows; /effect must never import
 // Core or Server. Preserve these datatype exports so internal model reorganizations do not require caller migrations.
 import type { Effect } from "effect"
-import type { OpenCode } from "./client.js"
+import type { YukiOshi } from "./client.js"
 
 export * from "./generated/index"
-export { OpenCode } from "./client.js"
+export { YukiOshi } from "./client.js"
 export type {
   AgentApi,
   AppApi,
@@ -50,5 +50,5 @@ export { SessionMessage } from "@yukioshi/schema/session-message"
 export { Skill } from "@yukioshi/schema/skill"
 export { Prompt } from "@yukioshi/schema/prompt"
 export { PromptInput } from "@yukioshi/schema/prompt-input"
-export type { OpenCodeEvent } from "@yukioshi/protocol/groups/event"
-export type OpenCodeClient = Effect.Success<ReturnType<typeof OpenCode.make>>
+export type { YukiOshiEvent } from "@yukioshi/protocol/groups/event"
+export type YukiOshiClient = Effect.Success<ReturnType<typeof YukiOshi.make>>

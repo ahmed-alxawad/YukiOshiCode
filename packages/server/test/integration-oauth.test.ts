@@ -12,7 +12,7 @@ it.live(
   "answers an OAuth attempt's status after its integration's registration goes away",
   () =>
     Effect.gen(function* () {
-      const tmp = yield* tmpdirScoped("opencode-integration-oauth-")
+      const tmp = yield* tmpdirScoped("yukioshi-integration-oauth-")
       const server = yield* serveRoutes({
         password: "secret",
         database: { path: ":memory:" },

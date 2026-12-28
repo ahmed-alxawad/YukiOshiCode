@@ -234,7 +234,7 @@ const signIn = (app: App.Info, active: () => Credential.OAuth | undefined, stora
   }) satisfies IntegrationOAuthMethodRegistration
 
 export const ChatGPTPlugin = define({
-  id: "opencode.provider.chatgpt",
+  id: "yukioshi.provider.chatgpt",
   effect: Effect.fn(function* (ctx) {
     const credentials = yield* Credential.Service
     const loading = Semaphore.makeUnsafe(1)

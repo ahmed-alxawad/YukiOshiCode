@@ -51,7 +51,7 @@ Rules:
 - If the conversation ends with an imperative statement or request to the user (e.g. "Now please run the command and paste the console output"), always include that exact request in the summary`
 
 export const Plugin = define({
-  id: "opencode.agent",
+  id: "yukioshi.agent",
   effect: Effect.fn(function* (ctx) {
     const flags = yield* Flag.Service
     yield* flags.changes().pipe(

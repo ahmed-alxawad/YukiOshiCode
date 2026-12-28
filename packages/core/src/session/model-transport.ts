@@ -6,7 +6,7 @@ import { makeGlobalNode } from "@yukioshi/util/effect/app-node"
 import { SessionSchema } from "./schema.js"
 import { webSocketConstructor } from "../effect/app-node-platform.js"
 
-const events = Metric.counter("opencode_session_websocket_events_total", {
+const events = Metric.counter("yukioshi_session_websocket_events_total", {
   description: "Session WebSocket lifecycle events",
   incremental: true,
 })

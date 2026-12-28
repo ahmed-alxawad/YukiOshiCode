@@ -220,13 +220,13 @@ describe("native OpenAI-compatible providers", () => {
       const selected = native.model("provider-model", {
         apiKey: "fixture",
         baseURL: "https://gateway.example/v1",
-        headers: { "x-application": "opencode" },
+        headers: { "x-application": "yukioshi" },
         body: { service_tier: "priority" },
         reasoningEffort: "high",
       })
 
       expect(selected.api.baseURL).toBe("https://gateway.example/v1")
-      expect(selected.options?.http?.headers).toEqual({ "x-application": "opencode" })
+      expect(selected.options?.http?.headers).toEqual({ "x-application": "yukioshi" })
       expect(selected.options?.http?.body).toEqual({ service_tier: "priority" })
       expect(selected.options?.native).toEqual({ reasoningEffort: "high" })
     }

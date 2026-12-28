@@ -214,7 +214,7 @@ describe("PortkeyPlugin", () => {
   )
 
   it.effect("is registered", () =>
-    Effect.sync(() => expect(ProviderPlugins.map((item) => item.id)).toContain("opencode.provider.portkey")),
+    Effect.sync(() => expect(ProviderPlugins.map((item) => item.id)).toContain("yukioshi.provider.portkey")),
   )
 
   it.effect("offers a key method with an optional gateway URL", () =>
@@ -492,7 +492,7 @@ describe("PortkeyPlugin", () => {
           const credentials = yield* Credential.Service
           const integrations = yield* Integration.Service
           const plugin = yield* Plugin.Service
-          const identity = { issuer: "https://sso.corp.test", client_id: "opencode" }
+          const identity = { issuer: "https://sso.corp.test", client_id: "yukioshi" }
           yield* configureIdentity(
             {
               identity: "corp",

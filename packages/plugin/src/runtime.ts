@@ -15,7 +15,7 @@ export function ensurePluginRuntime() {
   const modules = loadRuntimeModules()
   installed = modules
   Bun.plugin({
-    name: "opencode-plugin-runtime",
+    name: "yukioshi-plugin-runtime",
     setup(build) {
       for (const [specifier, load] of Object.entries(modules)) {
         build.module(specifier, () => {

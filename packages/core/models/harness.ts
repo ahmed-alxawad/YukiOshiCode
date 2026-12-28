@@ -80,7 +80,7 @@ export interface OpenCoreAppOptions<S> {
 
 export async function openCoreApp<S>(options: OpenCoreAppOptions<S>): Promise<CoreApp<S>> {
   const db = await openPersistentDb()
-  const home = await mkdtemp(path.join(tmpdir(), `opencode-model-${options.prefix}-`))
+  const home = await mkdtemp(path.join(tmpdir(), `yukioshi-model-${options.prefix}-`))
   const dataDir = path.join(home, "data")
   const dir = (name: string) => {
     const full = path.join(home, name)

@@ -41,7 +41,7 @@ export const description = [
 ].join(" ")
 
 export const Plugin = {
-  id: "opencode.tool.subagent-message",
+  id: "yukioshi.tool.subagent-message",
   effect: Effect.fn("SubagentMessageTool.Plugin")(function* (ctx: Context) {
     const sessions = yield* Session.Service
     const jobs = yield* Job.Service

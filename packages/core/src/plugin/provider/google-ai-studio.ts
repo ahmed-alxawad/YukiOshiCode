@@ -64,7 +64,7 @@ const signIn = {
 }
 
 export const GoogleAIStudioPlugin = define({
-  id: "opencode.provider.google-ai-studio",
+  id: "yukioshi.provider.google-ai-studio",
   effect: Effect.fn(function* (ctx) {
     yield* ctx.integration.transform((integrations) => {
       integrations.method.update(signIn)

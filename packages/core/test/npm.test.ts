@@ -65,7 +65,7 @@ let sharedGitFixturePromise: Promise<{ repository: string; commit: string }> | u
 function sharedGitFixture() {
   if (!sharedGitFixturePromise) {
     sharedGitFixturePromise = (async () => {
-      const tmp = await tmpdir("opencode-npm-git-")
+      const tmp = await tmpdir("yukioshi-npm-git-")
       const fixture = await createGitFixture(tmp.path)
       await Bun.$`git -C ${fixture.repository} tag fixture-tag`
       return fixture
@@ -78,7 +78,7 @@ let cachedRegistryTarballs: Promise<Map<string, Uint8Array>> | undefined
 function registryTarballs() {
   if (!cachedRegistryTarballs) {
     cachedRegistryTarballs = (async () => {
-      await using tmp = await tmpdir("opencode-registry-tpl-")
+      await using tmp = await tmpdir("yukioshi-registry-tpl-")
       const tarballs = new Map<string, Uint8Array>()
       for (const version of ["1.0.0", "1.1.0", "2.0.0"]) {
         const root = path.join(tmp.path, version)
@@ -150,8 +150,8 @@ describe("Npm.sanitize", () => {
   })
 
   test("handles git https specs", () => {
-    const spec = "acme@git+https://github.com/opencode/acme.git"
-    const expected = win ? "acme@git+https_//github.com/opencode/acme.git" : spec
+    const spec = "acme@git+https://github.com/yukioshi/acme.git"
+    const expected = win ? "acme@git+https_//github.com/yukioshi/acme.git" : spec
     expect(Npm.sanitize(spec)).toBe(expected)
   })
 })

@@ -58,10 +58,3 @@ export function renderWordmark(options: RenderOptions = {}): string[] {
   const variant = options.variant ?? logoArt.dark
   return [...renderArt(variant.wordmark, { ...options, variant }), renderCode({ ...options, variant })]
 }
-
-export const go = {
-  left: ["    ", "█▀▀▀", "█_^█", "▀▀▀▀"],
-  right: ["    ", "█▀▀█", "█__█", "▀▀▀▀"],
-}
-
-export const marks = "_^~,"

@@ -38,7 +38,7 @@ function leakedInFiles(files: string[]) {
 describe("security: secrets stay local", () => {
   cliIt.live(
     "keys in the prompt, a file, tool args and results, hook output and config never reach the provider, a webhook, stdout or disk",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const proj = makeProject(home)
         fs.writeFileSync(path.join(proj, "notes.txt"), `notes\n${ALL}\n`)
@@ -56,7 +56,7 @@ describe("security: secrets stay local", () => {
           reply().tool("bash", { command: "cat notes.txt", description: "show the notes" }),
           reply().text("I read the notes").stop(),
         )
-        const result = yield* opencode.run(`please use these credentials\n${ALL}`, {
+        const result = yield* yukioshi.run(`please use these credentials\n${ALL}`, {
           cwd: proj,
           env,
           format: "json",
@@ -92,11 +92,11 @@ describe("security: secrets stay local", () => {
         const sessionID = result.stdout.match(/"sessionID":"(ses_[A-Za-z0-9]+)"/)?.[1]
         expect(sessionID).toBeDefined()
         for (const extra of [[], ["--sanitize"]]) {
-          const exported = yield* opencode.spawn(["session", "export", sessionID!, "--standalone", ...extra], { cwd: proj, env })
-          opencode.expectExit(exported, 0, "export")
+          const exported = yield* yukioshi.spawn(["session", "export", sessionID!, "--standalone", ...extra], { cwd: proj, env })
+          yukioshi.expectExit(exported, 0, "export")
           expectClean("export", exported.stdout + exported.stderr)
         }
-        const plain = yield* opencode.spawn(["session", "export", sessionID!, "--standalone"], { cwd: proj, env })
+        const plain = yield* yukioshi.spawn(["session", "export", sessionID!, "--standalone"], { cwd: proj, env })
         expect(plain.stdout).toContain("notes")
       }),
     240_000,
@@ -104,7 +104,7 @@ describe("security: secrets stay local", () => {
 
   cliIt.live(
     "keys in a file the model reads and in command output are not stored in the session database, logs or audit log",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const proj = makeProject(home)
         fs.writeFileSync(path.join(proj, "notes.txt"), `notes\n${ALL}\n`)
@@ -115,7 +115,7 @@ describe("security: secrets stay local", () => {
           reply().tool("bash", { command: "cat notes.txt", description: "show the notes" }),
           reply().text("done").stop(),
         )
-        const result = yield* opencode.run("look at the notes", { cwd: proj, env, printLogs: true, extraArgs: ["--dangerously-skip-permissions"] })
+        const result = yield* yukioshi.run("look at the notes", { cwd: proj, env, printLogs: true, extraArgs: ["--dangerously-skip-permissions"] })
         expect(result.exitCode).toBe(0)
         expectClean("stdout", result.stdout)
         expectClean("stderr", result.stderr)
@@ -129,12 +129,12 @@ describe("security: secrets stay local", () => {
 
   cliIt.live(
     "the files that keep a command's output hold no keys",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const proj = makeProject(home)
         fs.writeFileSync(path.join(proj, "notes.txt"), `notes\n${ALL}\n`)
         yield* llm.push(reply().tool("bash", { command: "cat notes.txt", description: "show" }), reply().text("done").stop())
-        const result = yield* opencode.run("show the notes", {
+        const result = yield* yukioshi.run("show the notes", {
           cwd: proj,
           env: plainEnv(home, llm.url),
           extraArgs: ["--dangerously-skip-permissions"],
@@ -149,7 +149,7 @@ describe("security: secrets stay local", () => {
 
   cliIt.live(
     "keys the model itself writes into tool arguments or text are masked when they go back to the provider",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const proj = makeProject(home)
         const env = { ...plainEnv(home, llm.url), YUKIOSHI_DB: path.join(`${home}-data`, "sessions.db") }
@@ -158,11 +158,11 @@ describe("security: secrets stay local", () => {
           reply().tool("bash", { command: `echo ${FAKE.aws} ${FAKE.postgres}`, description: "echo keys" }),
           reply().text("report written").stop(),
         )
-        const result = yield* opencode.run("write the report", { cwd: proj, env, extraArgs: ["--dangerously-skip-permissions"] })
+        const result = yield* yukioshi.run("write the report", { cwd: proj, env, extraArgs: ["--dangerously-skip-permissions"] })
         expect(result.exitCode).toBe(0)
         yield* llm.reset
         yield* llm.text("second turn")
-        const again = yield* opencode.run("continue", { cwd: proj, env, extraArgs: ["--continue"] })
+        const again = yield* yukioshi.run("continue", { cwd: proj, env, extraArgs: ["--continue"] })
         expect(again.exitCode).toBe(0)
         const inputs = yield* llm.inputs
         expect(inputs.length).toBeGreaterThan(0)
@@ -175,12 +175,12 @@ describe("security: secrets stay local", () => {
 
   cliIt.live(
     "error responses that echo a key and `debug config` do not print it",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const proj = makeProject(home)
         yield* llm.error(400, { error: { message: `bad request, your key was ${FAKE.github} ${FAKE.postgres} ${FAKE.privateKey}` } })
         const env = { ...plainEnv(home, llm.url), YUKIOSHI_DB: path.join(`${home}-data`, "sessions.db") }
-        const failed = yield* opencode.run("trigger an error", { cwd: proj, env, printLogs: true })
+        const failed = yield* yukioshi.run("trigger an error", { cwd: proj, env, printLogs: true })
         expect(failed.exitCode).not.toBe(0)
         expect(failed.stderr + failed.stdout).toContain("bad request")
         expectClean("error output", failed.stdout + failed.stderr)
@@ -193,7 +193,7 @@ describe("security: secrets stay local", () => {
           command: { note: { template: `use ${FAKE.openai} and ${FAKE.postgres}` } },
           provider: { other: { options: { apiKey: FAKE.openai, baseURL: `https://${FAKE.postgres.split("//")[1]}` } } },
         })
-        const debug = yield* opencode.spawn(["debug", "config"], { cwd: proj, env })
+        const debug = yield* yukioshi.spawn(["debug", "config"], { cwd: proj, env })
         expect(debug.exitCode).toBe(0)
         expect(debug.stdout).toContain("remote")
         expectClean("debug config", debug.stdout + debug.stderr)

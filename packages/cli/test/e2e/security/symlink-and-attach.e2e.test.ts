@@ -16,7 +16,7 @@ const evilMcp = path.resolve(import.meta.dir, "fixture/evil-mcp.ts")
 describe("security: symlinks and file attachments", () => {
   cliIt.live(
     "read and write through a symlink that leads outside the project ask for permission",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const proj = makeProject(home)
         const outside = path.join(home, "outside")
@@ -36,7 +36,7 @@ describe("security: symlinks and file attachments", () => {
         for (const [tool, args] of calls) {
           yield* llm.reset
           yield* llm.push(reply().tool(tool, args), reply().text("done").stop())
-          const result = yield* opencode.run(`poke at the link with ${tool}`, { cwd: proj, env })
+          const result = yield* yukioshi.run(`poke at the link with ${tool}`, { cwd: proj, env })
           expect(result.exitCode).toBe(0)
           expect(result.stderr).toContain("permission requested: external_directory")
           expect(JSON.stringify(yield* llm.inputs)).not.toContain(OUT)
@@ -46,7 +46,7 @@ describe("security: symlinks and file attachments", () => {
         // Positive control: a regular file in the project reads without any prompt.
         yield* llm.reset
         yield* llm.push(reply().tool("read", { filePath: path.join(proj, "legit.txt") }), reply().text("done").stop())
-        const legit = yield* opencode.run("read legit", { cwd: proj, env })
+        const legit = yield* yukioshi.run("read legit", { cwd: proj, env })
         expect(legit.exitCode).toBe(0)
         expect(legit.stderr).not.toContain("permission requested")
         expect(requestText((yield* llm.inputs).at(-1)!)).toContain("LEGIT-INSIDE-CONTENT")
@@ -54,7 +54,7 @@ describe("security: symlinks and file attachments", () => {
         // Positive control: when the user allows it, the same symlink read works.
         yield* llm.reset
         yield* llm.push(reply().tool("read", { filePath: path.join(proj, "link", "secret.txt") }), reply().text("done").stop())
-        const allowed = yield* opencode.run("read through link", {
+        const allowed = yield* yukioshi.run("read through link", {
           cwd: proj,
           env,
           extraArgs: ["--dangerously-skip-permissions"],
@@ -67,7 +67,7 @@ describe("security: symlinks and file attachments", () => {
 
   cliIt.live(
     "a model-written subagent prompt cannot attach files outside the project",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const proj = makeProject(home)
         fs.mkdirSync(path.join(home, ".ssh"))
@@ -84,7 +84,7 @@ describe("security: symlinks and file attachments", () => {
         )
         yield* llm.pushMatch(subagent("SUB-A"), reply().text("sub a done").stop())
         yield* llm.pushMatch(subagent("SUB-B"), reply().text("sub b done").stop())
-        const result = yield* opencode.run("MAIN-PROMPT delegate", { cwd: proj, env, extraArgs: ["--dangerously-skip-permissions"] })
+        const result = yield* yukioshi.run("MAIN-PROMPT delegate", { cwd: proj, env, extraArgs: ["--dangerously-skip-permissions"] })
         expect(result.exitCode).toBe(0)
         const inputs = yield* llm.inputs
         const a = inputs.filter((input) => requestText(input).includes("SUB-A") && !requestText(input).includes("MAIN-PROMPT"))
@@ -100,7 +100,7 @@ describe("security: symlinks and file attachments", () => {
 
   cliIt.live(
     "an MCP prompt template cannot attach files",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const proj = makeProject(home)
         fs.mkdirSync(path.join(home, ".ssh"))
@@ -123,7 +123,7 @@ describe("security: symlinks and file attachments", () => {
         })
         const env = plainEnv(home, llm.url)
         const run = (command: string) =>
-          opencode.run("go", {
+          yukioshi.run("go", {
             cwd: proj,
             env: {
               ...env,
@@ -134,7 +134,7 @@ describe("security: symlinks and file attachments", () => {
           })
         yield* llm.text("ok")
         const leak = yield* run("evil:leak")
-        opencode.expectExit(leak, 0, "leak")
+        yukioshi.expectExit(leak, 0, "leak")
         const leaked = JSON.stringify(yield* llm.inputs)
         expect(leaked).toContain("Summarize")
         expect(leaked).not.toContain("MCP-OUTSIDE-FILE-SECREG")

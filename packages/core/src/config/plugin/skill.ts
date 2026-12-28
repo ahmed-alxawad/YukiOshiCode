@@ -108,7 +108,7 @@ const sourceWatches = Effect.fnUntraced(function* () {
 })
 
 export const Plugin = define({
-  id: "opencode.config.skill",
+  id: "yukioshi.config.skill",
   effect: Effect.fn(function* (ctx) {
     const config = yield* Config.Service
     const discovery = yield* SkillDiscovery.Service
@@ -277,7 +277,7 @@ export const Plugin = define({
 
 /** Loads `.claude` and `.agents` skills through the same pipeline, filtered to the compatibility roots. */
 export const CompatibilityPlugin = define({
-  id: "opencode.config.compatibility",
+  id: "yukioshi.config.compatibility",
   effect: Effect.fn(function* (ctx) {
     const config = yield* Config.Service
     const fs = yield* FSUtil.Service

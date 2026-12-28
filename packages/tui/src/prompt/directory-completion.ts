@@ -1,11 +1,11 @@
 import type { KeymapCommand } from "@yukioshi/plugin/tui/context"
-import type { OpenCodeClient } from "@yukioshi/client"
+import type { YukiOshiClient } from "@yukioshi/client"
 import { measureEditText, type WidthMethod } from "@opentui/core"
 import path from "path"
 import { parseSlashHead } from "./parse"
 
 export async function directoryAutocomplete(
-  file: Pick<OpenCodeClient["file"], "list">,
+  file: Pick<YukiOshiClient["file"], "list">,
   location: { directory: string },
   query: string,
   home: string,

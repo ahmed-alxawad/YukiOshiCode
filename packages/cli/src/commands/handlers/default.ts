@@ -13,7 +13,7 @@ import { Npm } from "@yukioshi/util/npm"
 import { YUKIOSHI_ARTIFACT, YUKIOSHI_CHANNEL, YUKIOSHI_HIGHLIGHTS, YUKIOSHI_VERSION } from "../../version"
 import { Env } from "../../env"
 import { Service } from "@yukioshi/client/effect/service"
-import { OpenCode } from "@yukioshi/client/promise"
+import { YukiOshi } from "@yukioshi/client/promise"
 import { createWorktreeLocation, findSession } from "../../session-target"
 import { resolveRunAgent } from "../../run/agent-check"
 import { errorMessage } from "../../util/error"
@@ -118,7 +118,7 @@ export default Runtime.handler(Commands, (input) =>
       const created = yield* Effect.tryPromise({
         try: () =>
           createWorktreeLocation({
-            client: OpenCode.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) }),
+            client: YukiOshi.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) }),
             location: { directory: process.cwd() },
             name: worktree === true ? undefined : worktree,
           }),
@@ -134,7 +134,7 @@ export default Runtime.handler(Commands, (input) =>
         : yield* Effect.tryPromise({
             try: () =>
               resolveRunAgent(
-                OpenCode.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) }),
+                YukiOshi.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) }),
                 process.cwd(),
                 agentName,
               ),
@@ -145,7 +145,7 @@ export default Runtime.handler(Commands, (input) =>
       session !== undefined &&
       (yield* Effect.tryPromise({
         try: () =>
-          findSession(OpenCode.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) }), session),
+          findSession(YukiOshi.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) }), session),
         catch: (cause) => new Error(errorMessage(cause)),
       })) !== undefined
     const updater = yield* Updater.Service

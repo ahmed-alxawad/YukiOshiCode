@@ -81,7 +81,7 @@ test("listedJobs keeps the session's own scripts, images and videos", () => {
       status: "running",
       time: { started: 2 },
       path: "/work/hero",
-      model: "opencode/painter",
+      model: "yukioshi/painter",
     },
     { kind: "video", id: "video_own", sessionID: "session", status: "running", time: { started: 3 }, path: "clip.mp4" },
     { kind: "video", id: "video_child", sessionID: "child", status: "running", time: { started: 3 }, path: "b.mp4" },
@@ -101,11 +101,11 @@ test("listedJobs keeps the session's own scripts, images and videos", () => {
 test("jobLabel names a job's kind, its output file and the model it has", () => {
   const base = { sessionID: "session", status: "running", time: { started: 1 } } as const
   expect(
-    jobLabel([], { ...base, kind: "image", id: "image_1", path: "/work/out/hero", model: "opencode/painter" }),
+    jobLabel([], { ...base, kind: "image", id: "image_1", path: "/work/out/hero", model: "yukioshi/painter" }),
   ).toEqual({
     kind: "Image",
     title: "hero",
-    detail: "opencode/painter",
+    detail: "yukioshi/painter",
   })
   expect(jobLabel([], { ...base, kind: "video", id: "video_1", path: "C:\\work\\out\\clip.mp4" })).toEqual({
     kind: "Video",

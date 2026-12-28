@@ -85,7 +85,7 @@ describe("MCP identities", () => {
       const place = yield* (yield* world).open({
         integration: integration([]),
         identities: {
-          acme: { type: "oidc", name: "Acme SSO", issuer: "https://sso.acme.test", client_id: "opencode" },
+          acme: { type: "oidc", name: "Acme SSO", issuer: "https://sso.acme.test", client_id: "yukioshi" },
         },
         servers: { jira: remote(server.url, { oauth: undefined, identity: "acme" }) },
       })
@@ -162,7 +162,7 @@ describe("MCP identities", () => {
           ? undefined
           : new Response(null, { status: 401 }),
       )
-      const identity = { type: "oidc", name: "Acme SSO", issuer: idp.issuer, client_id: "opencode" } as const
+      const identity = { type: "oidc", name: "Acme SSO", issuer: idp.issuer, client_id: "yukioshi" } as const
       const place = yield* (yield* world).open({
         integration: "real",
         identities: { acme: identity },
@@ -239,7 +239,7 @@ describe("MCP identities", () => {
       expect(yield* methods).toEqual([])
 
       // Becoming an `oidc` identity, it offers that identity's sign-in.
-      const oidc = { type: "oidc", issuer: "https://sso.acme.test", client_id: "opencode" }
+      const oidc = { type: "oidc", issuer: "https://sso.acme.test", client_id: "yukioshi" }
       yield* place.configure({ identities: { vault: { ...oidc, name: "Old" } }, servers })
       expect(yield* until("the sign-in", methods, (labels) => labels.length > 0)).toEqual(["Sign in with Old"])
 
@@ -267,7 +267,7 @@ describe("MCP identities", () => {
         request.headers.get("authorization") === "Bearer t1" ? undefined : new Response(null, { status: 401 }),
       )
       const servers = { jira: remote(server.url, { oauth: undefined, identity: "vault" }) }
-      const oidc = { type: "oidc", issuer: "https://sso.acme.test", client_id: "opencode" }
+      const oidc = { type: "oidc", issuer: "https://sso.acme.test", client_id: "yukioshi" }
       const place = yield* (yield* world).open({ identities: { vault: { ...oidc, name: "Old" } }, servers })
       expect(yield* place.settled("jira")).toMatchObject({ error: expect.stringContaining("Sign in to Old") })
 

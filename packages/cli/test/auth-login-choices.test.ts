@@ -18,7 +18,7 @@ test("groups the CLI choices like /connect while keeping stable login IDs", () =
       integration({ id: "openai", name: "OpenAI" }),
       integration({ id: "linear", name: "Linear", metadata: { source: "mcp" } }),
       integration({ id: "github", name: "GitHub", metadata: { source: "mcp" } }),
-      integration({ id: "opencode", name: "OpenCode Console" }),
+      integration({ id: "yukioshi", name: "OpenCode Console" }),
       integration({
         id: "opencode-go",
         name: "OpenCode Go",
@@ -37,7 +37,7 @@ test("groups the CLI choices like /connect while keeping stable login IDs", () =
 test("lists only the selected providers; others are still reachable by name", () => {
   expect(
     loginChoices([
-      integration({ id: "opencode", name: "OpenCode Console" }),
+      integration({ id: "yukioshi", name: "OpenCode Console" }),
       integration({ id: "opencode-go", name: "OpenCode Go", connections: [{ type: "env", name: "OPENCODE_API_KEY" }] }),
       integration({ id: "xai", name: "xAI" }),
     ]).map((choice) => choice.value),

@@ -12,7 +12,7 @@ declare const YUKIOSHI_SANDBOX_MUTATION_WORKER_PATH: string
 
 function worker() {
   if (typeof YUKIOSHI_SANDBOX_MUTATION_WORKER_PATH === "undefined") {
-    return { path: fileURLToPath(new URL("./opencode-sandbox-mutation-worker.ts", import.meta.url)), environment: {} }
+    return { path: fileURLToPath(new URL("./yukioshi-sandbox-mutation-worker.ts", import.meta.url)), environment: {} }
   }
   const path = YUKIOSHI_SANDBOX_MUTATION_WORKER_PATH.startsWith(".")
     ? fileURLToPath(new URL(YUKIOSHI_SANDBOX_MUTATION_WORKER_PATH, import.meta.url))

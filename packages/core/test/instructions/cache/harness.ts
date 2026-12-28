@@ -131,7 +131,7 @@ const fixedGlobal = Global.make({
   cache: "/home/tear/.cache/yukioshi",
   config: "/home/tear/.config/yukioshi",
   state: "/home/tear/.local/state/yukioshi",
-  tmp: "/tmp/opencode-tear",
+  tmp: "/tmp/yukioshi-tear",
   bin: "/home/tear/.cache/yukioshi/bin",
   log: "/home/tear/.local/share/yukioshi/log",
   repos: "/home/tear/.local/share/yukioshi/repos",

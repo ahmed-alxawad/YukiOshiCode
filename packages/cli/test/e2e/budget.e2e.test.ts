@@ -14,16 +14,16 @@ function budgetEnv(home: string, url: string) {
 }
 
 function sessionBudget(report: boolean) {
-  return ({ home, llm, opencode }: CliFixture) =>
+  return ({ home, llm, yukioshi }: CliFixture) =>
     Effect.gen(function* () {
       globalConfig(home, { budget: { tokens: { session: 20 } } })
       yield* llm.text("first", { usage: { input: 10, output: 10 } })
       const env = budgetEnv(home, llm.url)
-      const first = yield* opencode.run("first turn", { env })
-      opencode.expectExit(first, 0)
+      const first = yield* yukioshi.run("first turn", { env })
+      yukioshi.expectExit(first, 0)
       expect(yield* llm.calls).toBe(1)
 
-      const second = yield* opencode.run("second turn", { env, extraArgs: ["--continue"] })
+      const second = yield* yukioshi.run("second turn", { env, extraArgs: ["--continue"] })
       expect(yield* llm.calls).toBe(1)
       if (!report) return
       expect(second.exitCode).toBe(6)
@@ -33,17 +33,17 @@ function sessionBudget(report: boolean) {
 }
 
 function dailyBudget(report: boolean) {
-  return ({ home, llm, opencode }: CliFixture) =>
+  return ({ home, llm, yukioshi }: CliFixture) =>
     Effect.gen(function* () {
       globalConfig(home, { budget: { tokens: { daily: 12 } } })
       yield* llm.text("first", { usage: { input: 7, output: 5 } })
       const env = budgetEnv(home, llm.url)
-      const first = yield* opencode.run("first session", { env })
-      opencode.expectExit(first, 0)
+      const first = yield* yukioshi.run("first session", { env })
+      yukioshi.expectExit(first, 0)
       expect(yield* llm.calls).toBe(1)
 
       const titles = yield* llm.titles
-      const second = yield* opencode.run("new session", { env })
+      const second = yield* yukioshi.run("new session", { env })
       expect(yield* llm.calls).toBe(1)
       if (!report) return
       // Naming the new session is a model request too.
@@ -55,18 +55,18 @@ function dailyBudget(report: boolean) {
 }
 
 function warning(report: boolean) {
-  return ({ home, llm, opencode }: CliFixture) =>
+  return ({ home, llm, yukioshi }: CliFixture) =>
     Effect.gen(function* () {
       globalConfig(home, { budget: { tokens: { session: 100 } } })
       const file = path.join(home, "warning.txt")
       yield* Effect.promise(() => Bun.write(file, "budget warning fixture"))
       yield* llm.push(reply().tool("read", { filePath: file }).usage({ input: 60, output: 20 }))
       yield* llm.text("finished", { usage: { input: 1, output: 1 } })
-      const result = yield* opencode.run("read the fixture", {
+      const result = yield* yukioshi.run("read the fixture", {
         env: budgetEnv(home, llm.url),
         extraArgs: ["--dangerously-skip-permissions"],
       })
-      opencode.expectExit(result, 0)
+      yukioshi.expectExit(result, 0)
       expect(yield* llm.calls).toBe(2)
       if (!report) return
       expect(result.stderr).toContain("Session budget is at 80% (80 tokens of 100 tokens used)")
@@ -82,21 +82,21 @@ describe("spending limits", () => {
 
   cliIt.live(
     "run exits with code 6 when a budget blocks the turn",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         globalConfig(home, { budget: { tokens: { session: 1 } } })
         yield* llm.text("charged", { usage: { input: 1, output: 0 } })
         const env = budgetEnv(home, llm.url)
-        const first = yield* opencode.run("consume budget", { env })
-        opencode.expectExit(first, 0)
+        const first = yield* yukioshi.run("consume budget", { env })
+        yukioshi.expectExit(first, 0)
 
-        const blocked = yield* opencode.run("must fail", {
+        const blocked = yield* yukioshi.run("must fail", {
           env,
           format: "json",
           extraArgs: ["--continue"],
         })
         expect(blocked.exitCode).toBe(6)
-        const events = opencode.parseJsonEvents(blocked.stdout)
+        const events = yukioshi.parseJsonEvents(blocked.stdout)
         expect(events.some((event) => event.type === "error" && JSON.stringify(event).includes("budget.tokens.session"))).toBe(
           true,
         )

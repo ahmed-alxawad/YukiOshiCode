@@ -20,7 +20,7 @@ async function makeUnreadable(file: string) {
 }
 
 const setup = Effect.fnUntraced(function* () {
-  const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-session-export-")))
+  const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-session-export-")))
   const global = path.join(tmp.path, "global")
   const project = path.join(tmp.path, "project")
   yield* Effect.promise(async () => {
@@ -95,7 +95,7 @@ it.live("never exports unmasked when the settings file cannot be read", () =>
 
 it.live("masks secrets in a session export that asks for the full transcript", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-session-export-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-session-export-")))
     const server = yield* startServer(tmp.path)
     const request = (path: string, body?: unknown) =>
       Effect.promise(async () => {

@@ -9,7 +9,7 @@ test.skipIf(process.platform === "darwin" && process.arch === "x64")("collects e
   const keys = assets.map((asset) => asset.key)
 
   expect(new Set(keys).size).toBe(keys.length)
-  expect(keys.filter((key) => key === nodeTarget(process.platform, process.arch).opencodePtyAsset)).toHaveLength(1)
+  expect(keys.filter((key) => key === nodeTarget(process.platform, process.arch).yukioshiPtyAsset)).toHaveLength(1)
   expect(assets.filter((asset) => asset.key === photonWasmAsset)).toEqual([
     {
       key: photonWasmAsset,

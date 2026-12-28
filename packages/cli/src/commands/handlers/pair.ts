@@ -2,7 +2,7 @@ import { cancel, confirm, isCancel, log } from "@clack/prompts"
 import { EOL } from "os"
 import { Effect, Option, Schedule } from "effect"
 import { Service } from "@yukioshi/client/effect/service"
-import { OpenCode } from "@yukioshi/client/promise"
+import { YukiOshi } from "@yukioshi/client/promise"
 import { renderUnicodeCompact } from "@yukioshi/util/qr"
 import { Commands } from "../commands"
 import { Runtime } from "../../framework/runtime"
@@ -29,7 +29,7 @@ export default Runtime.handler(
       yield* ServiceConfig.set("remote", "true")
     }
     const endpoint = yield* Service.ensure(yield* ServiceConfig.options())
-    const client = OpenCode.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
+    const client = YukiOshi.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
     // Before waiting for the tunnel URL, so a deny policy fails immediately instead of timing out.
     if (input.remote) yield* ServiceConfig.assertRemoteAllowed(client)
     const urls = yield* pairingURLs(client, input)
@@ -122,7 +122,7 @@ export const remoteConsent = Effect.fn("cli.pair.remote-consent")(function* (
 })
 
 const pairingURLs = Effect.fnUntraced(function* (
-  client: ReturnType<typeof OpenCode.make>,
+  client: ReturnType<typeof YukiOshi.make>,
   input: Runtime.Input<typeof Commands.commands.pair>,
 ) {
   if (input.remote) return [yield* remoteURL(client)]
@@ -130,7 +130,7 @@ const pairingURLs = Effect.fnUntraced(function* (
 })
 
 // The service attaches the tunnel in the background, so wait for its URL to appear in server info.
-const remoteURL = Effect.fnUntraced(function* (client: ReturnType<typeof OpenCode.make>) {
+const remoteURL = Effect.fnUntraced(function* (client: ReturnType<typeof YukiOshi.make>) {
   const tunnelURL = Effect.gen(function* () {
     const route = (yield* ServiceConfig.read()).remote?.route
     const hostname = route === undefined ? undefined : yield* RemoteTunnel.hostname(route)

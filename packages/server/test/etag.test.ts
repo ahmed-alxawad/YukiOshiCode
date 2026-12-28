@@ -119,7 +119,7 @@ test("skips mutations, unallowlisted paths, existing ETag, no-store, streams, en
 
 it.live("distinguishes directories, preserves weak ETag across gzip, skips gzip on 304, exposes CORS headers, and leaves /api/event untouched", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-etag-endpoint-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-etag-endpoint-")))
     const globalDir = path.join(tmp.path, "global")
     const projectA = path.join(tmp.path, "project-a")
     const projectB = path.join(tmp.path, "project-b")

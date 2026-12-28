@@ -81,7 +81,7 @@ const baseURLField = Form.StringField.make({
 })
 
 export const PortkeyPlugin = define({
-  id: "opencode.provider.portkey",
+  id: "yukioshi.provider.portkey",
   effect: Effect.fn(function* (ctx) {
     if (!(yield* Flag.enabled("portkey"))) return
     const config = yield* Effect.serviceOption(Config.Service)

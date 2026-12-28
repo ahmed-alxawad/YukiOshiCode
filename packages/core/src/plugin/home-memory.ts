@@ -69,7 +69,7 @@ ${transcripts}
 </conversations>`
 
 export const Plugin = define({
-  id: "opencode.home-memory",
+  id: "yukioshi.home-memory",
   effect: Effect.fn("HomeMemoryPlugin")(function* (ctx) {
     if (!(yield* Flag.enabled("home_memory"))) return
     const environment = yield* Effect.serviceOption(Environment.Service)

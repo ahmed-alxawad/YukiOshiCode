@@ -1,5 +1,5 @@
 import { Effect } from "effect"
-import type { OpenCodeClient } from "@yukioshi/client/promise"
+import type { YukiOshiClient } from "@yukioshi/client/promise"
 import { waitForPlugins } from "../services/plugin-startup"
 
 type AgentEntry = { readonly id: string; readonly name: string; readonly mode: string; readonly hidden?: boolean }
@@ -38,7 +38,7 @@ export function agentID(name: string, agents: readonly AgentEntry[]): string {
 }
 
 /** Looks up the agent named in `directory` and returns its id, or throws with the reason. */
-export async function resolveRunAgent(client: OpenCodeClient, directory: string, name: string) {
+export async function resolveRunAgent(client: YukiOshiClient, directory: string, name: string) {
   await Effect.runPromise(waitForPlugins(client, directory))
   const response = await client.agent.list({ location: { directory } })
   return agentID(name, response.data)

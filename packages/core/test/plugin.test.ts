@@ -116,7 +116,7 @@ it.live("serves a local plugin's Psychoscript GUI manifest, and reloads it alone
     const bus = yield* Bus.Service
     yield* plugins.awaitActivation
     const directory = yield* Effect.acquireRelease(
-      Effect.promise(() => mkdtemp(path.join(tmpdir(), "opencode-plugin-gui-"))),
+      Effect.promise(() => mkdtemp(path.join(tmpdir(), "yukioshi-plugin-gui-"))),
       (directory) => Effect.promise(() => rm(directory, { recursive: true, force: true })),
     )
     const starts = path.join(directory, "starts")
@@ -199,7 +199,7 @@ it.live("warns and drops GUI on a legacy .cjs bundle without failing server plug
     const plugins = yield* Plugin.Service
     yield* plugins.awaitActivation
     const directory = yield* Effect.acquireRelease(
-      Effect.promise(() => mkdtemp(path.join(tmpdir(), "opencode-plugin-legacy-gui-"))),
+      Effect.promise(() => mkdtemp(path.join(tmpdir(), "yukioshi-plugin-legacy-gui-"))),
       (directory) => Effect.promise(() => rm(directory, { recursive: true, force: true })),
     )
     yield* Effect.promise(async () => {

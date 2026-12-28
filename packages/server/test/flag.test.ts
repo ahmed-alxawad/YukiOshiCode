@@ -12,7 +12,7 @@ import { trustProject } from "../../core/test/fixture/trust"
 /** Requests the flags of a fresh location, written with `project` as its opencode.json, on a server of `channel`. */
 const request = (input: { channel: "dev" | "latest"; overrides?: string; project?: object }) =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-flag-endpoint-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-flag-endpoint-")))
     const global = path.join(tmp.path, "global")
     const project = path.join(tmp.path, "project")
     yield* Effect.promise(() => fs.mkdir(global))

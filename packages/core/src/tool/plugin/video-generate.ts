@@ -223,7 +223,7 @@ export const track = Effect.fnUntraced(function* (input: {
 })
 
 export const Plugin = {
-  id: "opencode.tool.video-generate",
+  id: "yukioshi.tool.video-generate",
   effect: Effect.fn("VideoGenerateTool.Plugin")(function* (ctx: Context) {
     const access = yield* FileAccess.Service
     const environment = yield* Environment.Service

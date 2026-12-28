@@ -22,5 +22,5 @@ test("the preset serves the Google catalog's models under its own provider id", 
 })
 
 test("the preset plugin is part of the provider plugins", () => {
-  expect(ProviderPlugins.some((plugin) => plugin.id === "opencode.provider.google-ai-studio")).toBe(true)
+  expect(ProviderPlugins.some((plugin) => plugin.id === "yukioshi.provider.google-ai-studio")).toBe(true)
 })

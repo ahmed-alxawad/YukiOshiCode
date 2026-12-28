@@ -209,7 +209,7 @@ describe("directoryAutocompleteMatches", () => {
 describe("directoryRecentValue", () => {
   test("abbreviates home paths", () => {
     expect(directoryRecentValue("/home/user", "/home/user")).toBe("~")
-    expect(directoryRecentValue("/home/user/projects/opencode", "/home/user")).toBe("~/projects/opencode")
+    expect(directoryRecentValue("/home/user/projects/yukioshi", "/home/user")).toBe("~/projects/yukioshi")
   })
 
   test("keeps paths outside home absolute", () => {

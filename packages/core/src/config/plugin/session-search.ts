@@ -7,7 +7,7 @@ import { SessionSearchBuild } from "../../session/search-build.js"
 
 /** Starts the session search build once this location has the `sqlite_fts` flag on. Goes away with the flag. */
 export const Plugin = define({
-  id: "opencode.config.session-search",
+  id: "yukioshi.config.session-search",
   effect: Effect.fn(function* () {
     const build = yield* SessionSearchBuild.Service
     const flags = yield* Flag.Service

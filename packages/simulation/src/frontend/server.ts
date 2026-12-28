@@ -15,7 +15,7 @@ function handle(harness: Harness, request: typeof Request.Type, version: string)
       return SimulationProtocol.Handshake.dispatch(
         {
           role: "ui",
-          server: { name: "opencode", version },
+          server: { name: "yukioshi", version },
           capabilities,
           surface: Terminal.Surface,
         },

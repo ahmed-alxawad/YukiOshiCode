@@ -1,6 +1,6 @@
 import path from "node:path"
 import { expect } from "bun:test"
-import { OpenCode } from "@yukioshi/client"
+import { YukiOshi } from "@yukioshi/client"
 import { Database } from "@yukioshi/core/database/database"
 import { Global } from "@yukioshi/util/global"
 import { Context, Effect, Logger, References } from "effect"
@@ -12,7 +12,7 @@ import { serveRoutes } from "./fixture/routes"
 const large = "x".repeat(60_000)
 
 const boot = Effect.gen(function* () {
-  const dir = yield* tmpdirScoped("opencode-defect-response-")
+  const dir = yield* tmpdirScoped("yukioshi-defect-response-")
   const server = yield* serveRoutes(
     {
       app: { version: "test" },
@@ -36,7 +36,7 @@ const boot = Effect.gen(function* () {
         })
         return { status: response.status, body: await response.text() }
       }),
-    api: OpenCode.make({
+    api: YukiOshi.make({
       baseUrl: "http://yukioshi.local",
       fetch: Object.assign(
         (input: string | URL | Request, init?: RequestInit) => server.handler(new Request(input, init)),

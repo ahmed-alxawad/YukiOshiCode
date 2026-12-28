@@ -1,6 +1,6 @@
 /** @jsxImportSource @opentui/solid */
 import { describe, expect, test } from "bun:test"
-import type { OpenCodeClient, OpenCodeEvent } from "@yukioshi/client"
+import type { YukiOshiClient, YukiOshiEvent } from "@yukioshi/client"
 import { testRender } from "@opentui/solid"
 import { onMount } from "solid-js"
 import { ClientProvider, useClient } from "../../../src/context/client"
@@ -12,14 +12,14 @@ import { until } from "../../fixture/turn"
 
 const wait = until
 
-function event(payload: OpenCodeEvent, input: { directory: string }): OpenCodeEvent {
+function event(payload: YukiOshiEvent, input: { directory: string }): YukiOshiEvent {
   return {
     ...payload,
     location: { directory: input.directory },
   }
 }
 
-function vcs(branch: string): OpenCodeEvent {
+function vcs(branch: string): YukiOshiEvent {
   return {
     id: `evt_vcs_${branch}`,
     created: 0,
@@ -30,7 +30,7 @@ function vcs(branch: string): OpenCodeEvent {
   }
 }
 
-function update(version: string): OpenCodeEvent {
+function update(version: string): YukiOshiEvent {
   return {
     id: `evt_update_${version}`,
     created: 0,
@@ -41,10 +41,10 @@ function update(version: string): OpenCodeEvent {
   }
 }
 
-async function mount(reconnect?: (signal: AbortSignal) => Promise<{ api: OpenCodeClient }>, log?: LogSink) {
+async function mount(reconnect?: (signal: AbortSignal) => Promise<{ api: YukiOshiClient }>, log?: LogSink) {
   const events = createEventStream()
   const calls = createFetch(undefined, events)
-  const seen: OpenCodeEvent[] = []
+  const seen: YukiOshiEvent[] = []
   const directories: Array<string | undefined> = []
   let client!: ReturnType<typeof useClient>
   let done!: () => void
@@ -76,7 +76,7 @@ async function mount(reconnect?: (signal: AbortSignal) => Promise<{ api: OpenCod
 }
 
 function Probe(props: {
-  seen: OpenCodeEvent[]
+  seen: YukiOshiEvent[]
   directories: Array<string | undefined>
   onReady: (ctx: { client: ReturnType<typeof useClient> }) => void
 }) {

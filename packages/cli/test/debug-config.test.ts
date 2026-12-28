@@ -56,7 +56,7 @@ describe("debug config command", () => {
             version: YUKIOSHI_VERSION,
             pid: process.pid,
             urls: [],
-            paths: { tmp: "/tmp/opencode" },
+            paths: { tmp: "/tmp/yukioshi" },
           })
         }
         requested = url

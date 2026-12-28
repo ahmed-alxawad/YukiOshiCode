@@ -3,8 +3,8 @@ import { testRender } from "@opentui/solid"
 import { expect, test } from "bun:test"
 import { RGBA } from "@opentui/core"
 import { createTuiResolvedConfig } from "../../fixture/tui-runtime"
-import { getOpenCodeClassicTheme } from "../../../src/theme"
-import opencodeSource from "../../../src/theme/assets/opencode.json" with { type: "json" }
+import { getOriginalClassicTheme } from "../../../src/theme"
+import yukioshiSource from "../../../src/theme/assets/original.json" with { type: "json" }
 import type { ThemeV1Json } from "@yukioshi/theme/tui/v1"
 import { ConfigProvider } from "../../../src/config"
 import { ThemeContextProvider, ThemeProvider, type ThemeError, useTheme, useThemes } from "../../../src/context/theme"
@@ -13,19 +13,19 @@ import { until } from "../../fixture/turn"
 const wait = until
 
 test("uses an available mode while retaining the pinned preference", async () => {
-  const opencodeV1 = opencodeSource as ThemeV1Json
-  const lightOnly = structuredClone(opencodeV1)
+  const yukioshiV1 = yukioshiSource as ThemeV1Json
+  const lightOnly = structuredClone(yukioshiV1)
   lightOnly.theme.background = "#eeeeee"
   lightOnly.theme.text = "#111111"
-  const dual = structuredClone(opencodeV1)
+  const dual = structuredClone(yukioshiV1)
   dual.theme.background = { light: "#eeeeee", dark: "#111111" }
   dual.theme.text = { light: "#111111", dark: "#eeeeee" }
-  const darkOnly = structuredClone(opencodeV1)
+  const darkOnly = structuredClone(yukioshiV1)
   darkOnly.theme.background = "#111111"
   darkOnly.theme.text = "#eeeeee"
   const native = {
-    base: { ...getOpenCodeClassicTheme().base, text: { ...getOpenCodeClassicTheme().base.text, base: "#abcdef" } },
-    dark: { hue: getOpenCodeClassicTheme().dark.hue },
+    base: { ...getOriginalClassicTheme().base, text: { ...getOriginalClassicTheme().base.text, base: "#abcdef" } },
+    dark: { hue: getOriginalClassicTheme().dark.hue },
   } as const
   let themes: ReturnType<typeof useThemes> | undefined
 
@@ -84,8 +84,8 @@ test.each([
   [
     "token reference",
     {
-      base: { ...getOpenCodeClassicTheme().base, text: { ...getOpenCodeClassicTheme().base.text, base: "$missing" } },
-      light: getOpenCodeClassicTheme().light,
+      base: { ...getOriginalClassicTheme().base, text: { ...getOriginalClassicTheme().base.text, base: "$missing" } },
+      light: getOriginalClassicTheme().light,
     },
   ],
 ] as const)("falls back to YukiOshi when configured V2 theme %s is invalid", async (_label, source) => {
@@ -148,7 +148,7 @@ test("dialog surfaces are absolute and can be inherited through the theme contex
 
   const app = await testRender(
     () => (
-      <ConfigProvider config={createTuiResolvedConfig({ theme: { name: "opencode", mode: "dark" } })}>
+      <ConfigProvider config={createTuiResolvedConfig({ theme: { name: "original", mode: "dark" } })}>
         <ThemeProvider mode="dark" source={{ discover: async () => ({}) }}>
           <Probe />
         </ThemeProvider>

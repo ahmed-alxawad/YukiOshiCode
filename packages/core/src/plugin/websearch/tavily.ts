@@ -34,7 +34,7 @@ export const Plugin = WebSearchProvider.definePlugin({
         },
         {
           "User-Agent": App.useragent(ctx.app),
-          "X-Client-Name": "opencode2",
+          "X-Client-Name": "yukioshi2",
           ...(credential?.type === "key"
             ? { Authorization: `Bearer ${credential.key}` }
             : { "X-Tavily-Access-Mode": "keyless" }),

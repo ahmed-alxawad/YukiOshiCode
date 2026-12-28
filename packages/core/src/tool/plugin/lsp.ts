@@ -58,7 +58,7 @@ const METHODS = {
 } as const
 
 export const Plugin = {
-  id: "opencode.tool.lsp",
+  id: "yukioshi.tool.lsp",
   effect: Effect.fn("LspTool.Plugin")(function* (ctx: Context) {
     if (!(yield* Flag.enabled("lsp_tool"))) return
     // The tool exists only when the settings enable a language server: without one it could only ever fail.

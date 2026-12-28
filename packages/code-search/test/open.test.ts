@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, spyOn, test } from "bun:test"
 import { mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { openCodeSearch } from "../src"
+import { yukiOshiSearch } from "../src"
 
 let root: string
 let storageDir: string
@@ -25,7 +25,7 @@ test("indexes into LanceDB and finds the chunk, with a fake Ollama server", asyn
   }
   const fetchSpy = spyOn(globalThis, "fetch").mockImplementation(fake as typeof fetch)
   try {
-    const search = await openCodeSearch({ root, storageDir, provider: "ollama", model: "tiny", watch: false })
+    const search = await yukiOshiSearch({ root, storageDir, provider: "ollama", model: "tiny", watch: false })
     await search.start()
     const hits = await search.search("alphabet", 5)
     expect(hits.map((hit) => hit.path)).toEqual(["a.ts"])

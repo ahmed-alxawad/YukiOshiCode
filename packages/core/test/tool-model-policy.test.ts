@@ -199,7 +199,7 @@ const setupContext = Effect.gen(function* () {
       description: "Move session",
       input: Schema.Struct({}),
       output: Schema.String,
-      options: { namespace: "opencode", codemode: { pinned: true } },
+      options: { namespace: "yukioshi", codemode: { pinned: true } },
       execute: () => Effect.succeed({ output: "moved" }),
     })
   })
@@ -264,11 +264,11 @@ describe("SessionContext.select model tool policy", () => {
         const gptListings = codeModeListings(gpt.tools.codeModeCatalog!)
         expect(gptListings.map((entry) => entry.path)).toEqual([
           "alpha.search",
-          "opencode.session_move",
           "patch",
           "read",
           "shell",
           "websearch",
+          "yukioshi.session_move",
         ])
         expect(gptListings.find((entry) => entry.path === "patch")?.line).toContain("*** Begin Patch")
         expect(gptListings.find((entry) => entry.path === "read")?.line).toContain("Code Mode read")
@@ -289,11 +289,11 @@ describe("SessionContext.select model tool policy", () => {
 
         const claude = yield* select("anthropic", "claude-sonnet-4-5")
         expect(names(claude)).toEqual(["execute"])
-        expect(paths(claude).join(",")).toBe("alpha.search,edit,opencode.session_move,read,shell,websearch,write")
+        expect(paths(claude).join(",")).toBe("alpha.search,edit,read,shell,websearch,write,yukioshi.session_move")
 
         const deepseek = yield* select("deepseek", "deepseek-reasoner")
         expect(names(deepseek)).toEqual(["execute"])
-        expect(paths(deepseek).join(",")).toBe("alpha.search,edit,opencode.session_move,read,shell,websearch,write")
+        expect(paths(deepseek).join(",")).toBe("alpha.search,edit,read,shell,websearch,write,yukioshi.session_move")
 
         yield* websearch.select(false)
         expect(paths(yield* select("openai", "gpt-5"))).not.toContain("websearch")

@@ -21,7 +21,7 @@ const config = (directories: string[], extra: Record<string, unknown> = {}) =>
   JSON.stringify({ triggers: { enabled: true, token_env: ENV, directories, ...extra } })
 
 const routes = Effect.fnUntraced(function* (content: string, password?: string, directoryOverride?: string) {
-  const tmp = yield* tmpdirScoped("opencode-trigger-")
+  const tmp = yield* tmpdirScoped("yukioshi-trigger-")
   const allowed = directoryOverride ?? tmp.path
   // Triggers are read from the global config folder only, so the settings are written there as a file.
   yield* Effect.promise(() => fs.writeFile(path.join(tmp.path, "opencode.jsonc"), content.replace("__DIR__", JSON.stringify(allowed).slice(1, -1))))
@@ -114,7 +114,7 @@ it.live("POST /trigger reads triggers only from the global config", () =>
 for (const mode of ["review", "plan"] as const)
   it.live(`POST /trigger starts a run in permission mode ${mode}`, () =>
     Effect.gen(function* () {
-      const directory = (yield* tmpdirScoped("opencode-trigger-run-")).path
+      const directory = (yield* tmpdirScoped("yukioshi-trigger-run-")).path
       const request = yield* routes(config(["__DIR__"], { mode }), undefined, directory)
       const body = JSON.stringify({ prompt: "check", directory })
       const response = yield* request({ authorization: bearer, body })

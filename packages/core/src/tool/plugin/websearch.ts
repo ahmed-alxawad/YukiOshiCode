@@ -37,7 +37,7 @@ const Output = Schema.Array(
   }),
 )
 export const Plugin = {
-  id: "opencode.tool.websearch",
+  id: "yukioshi.tool.websearch",
   effect: Effect.fn("WebSearchTool.Plugin")(function* (ctx: Context) {
     const permission = yield* Permission.Service
     const forms = yield* Form.Service

@@ -1,4 +1,4 @@
-import { ClientError, OpenCode } from "@yukioshi/client"
+import { ClientError, YukiOshi } from "@yukioshi/client"
 import { Service } from "@yukioshi/client/effect/service"
 import { Effect, Option, Predicate } from "effect"
 import { EOL } from "node:os"
@@ -14,7 +14,7 @@ const handler = Effect.fn("cli.debug.heap-dump")(function* (
 ) {
   const server = yield* Effect.serviceOption(Server).pipe(Effect.map(Option.flatten))
   const endpoint = yield* running(Option.getOrUndefined(server))
-  const client = OpenCode.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
+  const client = YukiOshi.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
   // The server writes the file, so a relative directory resolves against this shell. An absolute one passes through
   // untouched, which keeps a POSIX path for a remote server intact on Windows.
   const directory = Option.match(input.directory, {

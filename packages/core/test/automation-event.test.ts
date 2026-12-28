@@ -93,7 +93,7 @@ const app = (replacements: LayerNode.Replacements) =>
             type: "document",
             path: AbsolutePath.make(path.join(Global.Path.config, "config.json")),
             info: new Info({
-              permissions: [{ action: "opencode_automation_change", resource: "*", effect: "allow" }],
+              permissions: [{ action: "yukioshi_automation_change", resource: "*", effect: "allow" }],
             }),
           }),
         ]),
@@ -782,7 +782,7 @@ it.effect("validates permission, push capability and arguments before creating a
       sessionID,
       permissions: [
         {
-          action: "opencode_watch_mcp_event",
+          action: "yukioshi_watch_mcp_event",
           resource: "ci",
           effect: "deny",
         },
@@ -1040,7 +1040,7 @@ for (const stop of ["terminated", "permission revoked", "expired"]) {
             sessionID,
             permissions: [
               {
-                action: "opencode_watch_mcp_event",
+                action: "yukioshi_watch_mcp_event",
                 resource: "ci",
                 effect: "deny",
               },

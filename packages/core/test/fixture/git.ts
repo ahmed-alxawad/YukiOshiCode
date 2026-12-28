@@ -17,7 +17,7 @@ const repositoryConfig = `[core]
 [commit]
 	gpgsign = false
 [user]
-	email = test@opencode.test
+	email = test@yukioshi.test
 	name = Test
 `
 
@@ -31,7 +31,7 @@ let remoteTemplate: Promise<{ readonly root: string; readonly originUrl: string 
 function getRemoteTemplate() {
   if (!remoteTemplate) {
     remoteTemplate = (async () => {
-      const dir = await tmpdir("opencode-git-remote-tpl-")
+      const dir = await tmpdir("yukioshi-git-remote-tpl-")
       const origin = path.join(dir.path, "origin.git")
       const source = path.join(dir.path, "source")
       const originUrl = pathToFileURL(origin).href

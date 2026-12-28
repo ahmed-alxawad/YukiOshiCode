@@ -23,6 +23,7 @@
     "./model-preference": "./src/model-preference.ts",
     "./util/form": "./src/util/form.ts",
     "./logo": "./src/logo.ts",
+    "./component/logo": "./src/component/logo.tsx",
     "./component/spinner": "./src/component/spinner.tsx",
     "./component/spinner-renderable": "./src/component/spinner-renderable.ts"
   },

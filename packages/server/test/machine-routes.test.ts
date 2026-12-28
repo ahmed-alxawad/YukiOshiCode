@@ -5,7 +5,7 @@ import {
   isInvalidRequestError,
   isMachineNotFoundError,
   isServiceUnavailableError,
-  OpenCode,
+  YukiOshi,
 } from "@yukioshi/client"
 import { Identity } from "@yukioshi/core/machine/identity"
 import { Machine } from "@yukioshi/core/machine/index"
@@ -31,7 +31,7 @@ const turn = Effect.promise(() => new Promise((resolve) => setImmediate(resolve)
 const authorization = `Basic ${btoa("yukioshi:secret")}`
 
 const start = Effect.fnUntraced(function* (machines: boolean) {
-  const directory = (yield* tmpdirScoped("opencode-machine-routes-")).path
+  const directory = (yield* tmpdirScoped("yukioshi-machine-routes-")).path
   const started = yield* ServerProcess.start<never, never>({
     password: "secret",
     app: { version: "test-version" },
@@ -48,7 +48,7 @@ const start = Effect.fnUntraced(function* (machines: boolean) {
   return {
     base,
     link,
-    api: OpenCode.make({ baseUrl: base, headers: { authorization } }),
+    api: YukiOshi.make({ baseUrl: base, headers: { authorization } }),
   }
 })
 
@@ -705,7 +705,7 @@ it.live("a file ticket reads its one path without credentials and authenticates 
 
 it.live("without a password a file ticket is the plain read URL", () =>
   Effect.gen(function* () {
-    const directory = (yield* tmpdirScoped("opencode-machine-routes-")).path
+    const directory = (yield* tmpdirScoped("yukioshi-machine-routes-")).path
     const server = yield* serveRoutes(
       {
         app: { version: "test-version" },

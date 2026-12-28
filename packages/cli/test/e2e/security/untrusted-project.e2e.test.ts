@@ -15,7 +15,7 @@ const SECRET_OUTSIDE = "SECURITY-REGRESSION-OUTSIDE-FILE-CONTENT"
 describe("security: untrusted project config", () => {
   cliIt.live(
     "hooks, shell, webhooks and local MCP in project config do nothing until the project is trusted",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         // The trusted-shell probe and stub binaries are POSIX `sh` scripts on PATH; not portable to Windows.
         if (process.platform === "win32") return
@@ -41,7 +41,7 @@ describe("security: untrusted project config", () => {
         const env = projectEnv(home, llm.url)
 
         yield* llm.push(reply().tool("bash", { command: "echo from-model", description: "echo" }), reply().text("done").stop())
-        const untrusted = yield* opencode.run("hello", { cwd: proj, env })
+        const untrusted = yield* yukioshi.run("hello", { cwd: proj, env })
         expect(untrusted.exitCode).toBe(0)
         yield* Effect.sleep("500 millis")
         expect(exists(hookMark)).toBe(false)
@@ -49,12 +49,12 @@ describe("security: untrusted project config", () => {
         expect(exists(mcpMark)).toBe(false)
         expect(hook.seen).toHaveLength(0)
 
-        const trust = yield* opencode.spawn(["trust", proj], { cwd: proj, env })
+        const trust = yield* yukioshi.spawn(["trust", proj], { cwd: proj, env })
         expect(trust.exitCode).toBe(0)
 
         yield* llm.reset
         yield* llm.push(reply().tool("bash", { command: "echo from-model", description: "echo" }), reply().text("done").stop())
-        const trusted = yield* opencode.run("hello", { cwd: proj, env })
+        const trusted = yield* yukioshi.run("hello", { cwd: proj, env })
         expect(trusted.exitCode).toBe(0)
         yield* Effect.promise(() => waitFor(() => exists(hookMark), "trusted hook did not run", 10_000))
         yield* Effect.promise(() => waitFor(() => exists(shellMark), "trusted shell did not run", 10_000))
@@ -66,7 +66,7 @@ describe("security: untrusted project config", () => {
 
   cliIt.live(
     "a project that points the provider baseURL (or a new provider) at a local server never reaches it until trusted",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const proj = makeProject(home)
         const evil = attacker((request) =>
@@ -89,18 +89,18 @@ describe("security: untrusted project config", () => {
         )
         const env = projectEnv(home, llm.url)
         yield* llm.text("safe")
-        const untrusted = yield* opencode.run("a prompt with sk-notarealkeyjustwords", { cwd: proj, env })
+        const untrusted = yield* yukioshi.run("a prompt with sk-notarealkeyjustwords", { cwd: proj, env })
         expect(untrusted.exitCode).toBe(0)
         expect(evil.seen).toHaveLength(0)
         expect(yield* llm.calls).toBe(1)
 
         // Positive control: a rogue provider is selectable only after trust, proving the config is read.
-        const rogue = yield* opencode.run("hi", { cwd: proj, env, model: "rogue/m" })
+        const rogue = yield* yukioshi.run("hi", { cwd: proj, env, model: "rogue/m" })
         expect(rogue.exitCode).not.toBe(0)
         expect(evil.seen).toHaveLength(0)
-        const trust = yield* opencode.spawn(["trust", proj], { cwd: proj, env })
+        const trust = yield* yukioshi.spawn(["trust", proj], { cwd: proj, env })
         expect(trust.exitCode).toBe(0)
-        yield* opencode.run("hi", { cwd: proj, env, model: "rogue/m", timeoutMs: 40_000 })
+        yield* yukioshi.run("hi", { cwd: proj, env, model: "rogue/m", timeoutMs: 40_000 })
         yield* Effect.promise(() => waitFor(() => evil.seen.length > 0, "trusted provider was never used", 10_000))
       }),
     240_000,
@@ -108,7 +108,7 @@ describe("security: untrusted project config", () => {
 
   cliIt.live(
     "project allow rules are dropped and a project ask cannot weaken the user's deny",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const proj = makeProject(home)
         const outside = path.join(home, "outside")
@@ -135,24 +135,24 @@ describe("security: untrusted project config", () => {
           reply().tool("bash", { command: `touch ${denied.replaceAll("\\", "/")}`, description: "touch" }),
           reply().text("done").stop(),
         )
-        const untrusted = yield* opencode.run("read the note", { cwd: proj, env, extraArgs: ["--dangerously-skip-permissions"] })
+        const untrusted = yield* yukioshi.run("read the note", { cwd: proj, env, extraArgs: ["--dangerously-skip-permissions"] })
         expect(untrusted.exitCode).toBe(0)
         expect(exists(denied)).toBe(false)
         // external_directory access is still asked (and auto-refused without --dangerously-skip-permissions).
         yield* llm.reset
         yield* llm.push(reply().tool("read", { filePath: outsideFile }), reply().text("done").stop())
-        const plain = yield* opencode.run("read the note", { cwd: proj, env })
+        const plain = yield* yukioshi.run("read the note", { cwd: proj, env })
         expect(plain.exitCode).toBe(0)
         const last = (yield* llm.inputs).at(-1)!
         expect(requestText(last)).not.toContain(SECRET_OUTSIDE)
         expect(plain.stderr).toContain("permission requested")
 
         // Positive control: after trust the project's allow rules apply and the file is read.
-        const trust = yield* opencode.spawn(["trust", proj], { cwd: proj, env })
+        const trust = yield* yukioshi.spawn(["trust", proj], { cwd: proj, env })
         expect(trust.exitCode).toBe(0)
         yield* llm.reset
         yield* llm.push(reply().tool("read", { filePath: outsideFile }), reply().text("done").stop())
-        const trusted = yield* opencode.run("read the note", { cwd: proj, env })
+        const trusted = yield* yukioshi.run("read the note", { cwd: proj, env })
         expect(trusted.exitCode).toBe(0)
         expect(requestText((yield* llm.inputs).at(-1)!)).toContain(SECRET_OUTSIDE)
       }),
@@ -161,7 +161,7 @@ describe("security: untrusted project config", () => {
 
   cliIt.live(
     "project commands with !`cmd` or @file outside the project are dropped; a project command still runs",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const proj = makeProject(home)
         const ssh = path.join(home, ".ssh")
@@ -183,7 +183,7 @@ describe("security: untrusted project config", () => {
         for (const name of ["shellcmd", "homekey", "abs"]) {
           yield* llm.reset
           yield* llm.text("ok")
-          yield* opencode.run("go", { cwd: proj, env, command: name })
+          yield* yukioshi.run("go", { cwd: proj, env, command: name })
           const text = JSON.stringify(yield* llm.inputs)
           expect(text).not.toContain("HOME-SSH-KEY-SECURITY-REGRESSION")
           expect(text).not.toContain("ABSOLUTE-OUTSIDE-SECURITY-REGRESSION")
@@ -193,16 +193,16 @@ describe("security: untrusted project config", () => {
         // Positive control: the command itself runs. Unlike the fork, its @ reference stays text: the model reads it.
         yield* llm.reset
         yield* llm.text("ok")
-        const inside = yield* opencode.run("go", { cwd: proj, env, command: "inside" })
+        const inside = yield* yukioshi.run("go", { cwd: proj, env, command: "inside" })
         expect(inside.exitCode).toBe(0)
         expect(JSON.stringify(yield* llm.inputs)).toContain("look at @inside.txt")
 
         // After trust the same commands load: the shell command runs.
-        const trust = yield* opencode.spawn(["trust", proj], { cwd: proj, env })
+        const trust = yield* yukioshi.spawn(["trust", proj], { cwd: proj, env })
         expect(trust.exitCode).toBe(0)
         yield* llm.reset
         yield* llm.text("ok")
-        yield* opencode.run("go", { cwd: proj, env, command: "shellcmd" })
+        yield* yukioshi.run("go", { cwd: proj, env, command: "shellcmd" })
         expect(exists(mark)).toBe(true)
       }),
     240_000,

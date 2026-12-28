@@ -229,7 +229,7 @@ testEffect(Layer.empty).effect("attributes each stateless completion without cre
       HttpClient.HttpClient,
       HttpClient.make((request) =>
         Effect.sync(() => {
-          const session = request.headers["x-opencode-session"]
+          const session = request.headers["x-yukioshi-session"]
           if (!session)
             return HttpClientResponse.fromWeb(
               request,
@@ -1022,7 +1022,7 @@ describe("image and decision generation", () => {
       const request = requests[0]
       expect(request?.url).toBe("https://lalm.test/v1/chat/completions")
       expect(request?.headers.authorization).toBe("Bearer lalm-key")
-      expect(request?.headers["x-opencode-session"]).toStartWith("ses_")
+      expect(request?.headers["x-yukioshi-session"]).toStartWith("ses_")
       expect(request?.headers["x-yukioshi-variant"]).toBe("high")
       const body = request?.body as {
         model: string
@@ -1153,7 +1153,7 @@ describe("image and decision generation", () => {
       const request = requests[0]
       expect(request?.url).toBe("https://gemini.test/v1beta/models/gemini-audio:streamGenerateContent?alt=sse")
       expect(request?.headers["x-goog-api-key"]).toBe("google-key")
-      expect(request?.headers["x-opencode-session"]).toStartWith("ses_")
+      expect(request?.headers["x-yukioshi-session"]).toStartWith("ses_")
       const body = request?.body as {
         safetySettings?: unknown
         systemInstruction?: unknown

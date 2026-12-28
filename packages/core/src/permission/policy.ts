@@ -1,5 +1,6 @@
 export * as PermissionPolicy from "./policy.js"
 
+import { OwnName } from "@yukioshi/util/own-name"
 import { Machine } from "@yukioshi/schema/machine"
 import type { Permission } from "@yukioshi/schema/permission"
 import { Workspace } from "@yukioshi/schema/workspace"
@@ -59,7 +60,7 @@ export function isUniversalPattern(pattern: string): boolean {
  * The permission for a change a model makes to an automation: its creation, prompt, action, schedule, model or target,
  * or switching a paused one on. Explicit, so no mode approves it and only an allow rule naming it does.
  */
-export const AUTOMATION_CHANGE = "opencode_automation_change"
+export const AUTOMATION_CHANGE = "yukioshi_automation_change"
 
 /**
  * Actions only an allow rule naming them grants, such as one saved by "Allow always". A blanket allow, like
@@ -68,8 +69,9 @@ export const AUTOMATION_CHANGE = "opencode_automation_change"
 export const explicitActions = ["artifact_publish", AUTOMATION_CHANGE]
 
 function matchesAction(rule: Permission.Rule, action: string) {
-  if (rule.effect === "allow" && rule.action !== action && explicitActions.includes(action)) return false
-  return Wildcard.match(action, rule.action)
+  const named = OwnName.current(rule.action)
+  if (rule.effect === "allow" && named !== action && explicitActions.includes(action)) return false
+  return Wildcard.match(action, named)
 }
 
 /**

@@ -1,7 +1,7 @@
 import { expect, jest, test } from "bun:test"
 import { createRoot } from "solid-js"
 import { createData, settleMs, type CreateDataInput } from "../src/solid"
-import { OpenCode, type OpenCodeEvent, type SessionInfo } from "../src/promise"
+import { YukiOshi, type YukiOshiEvent, type SessionInfo } from "../src/promise"
 import { turn, until } from "./fixture/turn"
 
 test("config reads and update refreshes are opt-in", async () => {
@@ -9,7 +9,7 @@ test("config reads and update refreshes are opt-in", async () => {
   const requests: string[] = []
   const location = { directory: "/project" }
   let model = "provider/first"
-  const api = OpenCode.make({
+  const api = YukiOshi.make({
     baseUrl: "http://yukioshi.local",
     fetch: async (input, init) => {
       const request = input instanceof Request ? input : new Request(input, init)
@@ -36,7 +36,7 @@ test("config reads and update refreshes are opt-in", async () => {
     }),
     dispose,
   }))
-  const event: OpenCodeEvent = { id: "evt_config", created: 1, type: "config.updated", location, data: {} }
+  const event: YukiOshiEvent = { id: "evt_config", created: 1, type: "config.updated", location, data: {} }
   try {
     await setup.data.location.sync()
     listeners.forEach((listener) => listener({ name: event.type, details: event }))
@@ -67,7 +67,7 @@ test("event refreshes report failures, remain retryable, and preserve explicit r
     time: { created: 0, updated: 0, idle: 2 },
     location: { directory: "/project" },
   }
-  const api = OpenCode.make({
+  const api = YukiOshi.make({
     baseUrl: "http://yukioshi.local",
     fetch: async () => {
       state.requests++
@@ -93,7 +93,7 @@ test("event refreshes report failures, remain retryable, and preserve explicit r
     }),
     dispose,
   }))
-  const event: OpenCodeEvent = {
+  const event: YukiOshiEvent = {
     id: "evt_refresh_failure",
     created: 2,
     type: "session.viewed",
@@ -124,7 +124,7 @@ test.each(["reconnecting", "disposed"] as const)("background reads respect %s ow
   const pending = Promise.withResolvers<Response>()
   const errors: unknown[] = []
   const state = { requests: 0, status: "connected" as "connected" | "reconnecting" }
-  const api = OpenCode.make({
+  const api = YukiOshi.make({
     baseUrl: "http://yukioshi.local",
     fetch: () => {
       if (state.requests++ === 0)
@@ -150,7 +150,7 @@ test.each(["reconnecting", "disposed"] as const)("background reads respect %s ow
   }))
   await setup.data.location.command.sync()
   state.status = mode === "reconnecting" ? "reconnecting" : "connected"
-  const event: OpenCodeEvent = {
+  const event: YukiOshiEvent = {
     id: "evt_refresh_owner",
     type: "command.updated",
     location: { directory: "/project" },
@@ -174,7 +174,7 @@ test("a burst of mcp.status.changed events refetches the server list once it set
   const listeners = new Set<Parameters<CreateDataInput["event"]["listen"]>[0]>()
   const requests: string[] = []
   const location = { directory: "/project" }
-  const api = OpenCode.make({
+  const api = YukiOshi.make({
     baseUrl: "http://yukioshi.local",
     fetch: async (input, init) => {
       const request = input instanceof Request ? input : new Request(input, init)
@@ -201,7 +201,7 @@ test("a burst of mcp.status.changed events refetches the server list once it set
     expect(requests.filter((path) => path === "/api/mcp")).toHaveLength(1)
     jest.useFakeTimers()
     for (const server of ["a", "b", "c", "d", "e"]) {
-      const event: OpenCodeEvent = {
+      const event: YukiOshiEvent = {
         id: `evt_${server}`,
         created: 1,
         type: "mcp.status.changed",
@@ -225,7 +225,7 @@ test("a burst of mcp.status.changed events refetches the server list once it set
 test("invalidations that land before a queued reload starts are absorbed by it", async () => {
   const pending: Array<PromiseWithResolvers<Response>> = []
   const location = { directory: "/project" }
-  const api = OpenCode.make({
+  const api = YukiOshi.make({
     baseUrl: "http://yukioshi.local",
     fetch: () => {
       const deferred = Promise.withResolvers<Response>()
@@ -275,7 +275,7 @@ test("event-driven session reads evict missing sessions without reporting an err
     time: { created: 0, updated: 0, idle: 1 },
     location: { directory: "/project" },
   }
-  const api = OpenCode.make({
+  const api = YukiOshi.make({
     baseUrl: "http://yukioshi.local",
     fetch: async () =>
       Response.json(
@@ -298,7 +298,7 @@ test("event-driven session reads evict missing sessions without reporting an err
     }),
     dispose,
   }))
-  const viewed: OpenCodeEvent = {
+  const viewed: YukiOshiEvent = {
     id: "evt_ephemeral_viewed",
     created: 2,
     type: "session.viewed",
@@ -342,7 +342,7 @@ test("delayed metadata and family reads do not resurrect sessions deleted while 
   const familyStarted = Promise.withResolvers<void>()
   const familyRelease = Promise.withResolvers<void>()
   const requests: string[] = []
-  const api = OpenCode.make({
+  const api = YukiOshi.make({
     baseUrl: "http://yukioshi.local",
     fetch: async (input, init) => {
       const url = new URL((input instanceof Request ? input : new Request(input, init)).url)
@@ -382,7 +382,7 @@ test("delayed metadata and family reads do not resurrect sessions deleted while 
     dispose,
   }))
   const emitDeleted = (sessionID: string, seq: number) => {
-    const event: OpenCodeEvent = {
+    const event: YukiOshiEvent = {
       id: `evt_del_${seq}`,
       created: seq,
       type: "session.deleted",

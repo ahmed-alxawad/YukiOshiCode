@@ -49,9 +49,9 @@ describe("SkillPlugin.Plugin", () => {
 
       expect(skills).toContainEqual(
         expect.objectContaining({
-          id: "opencode",
+          id: "yukioshi",
           name: "YukiOshi",
-          path: "skill://opencode/SKILL.md",
+          path: "skill://yukioshi/SKILL.md",
           description: expect.stringContaining("any question about YukiOshi itself"),
         }),
       )
@@ -103,9 +103,9 @@ describe("SkillPlugin.Plugin", () => {
         Effect.provide(Flag.testLayer([], { app: { channel: "local" } })),
         Effect.provide(sandboxEnvironment),
       )
-      const opencode = (yield* skill.list()).find((item) => item.id === "opencode")
-      expect(opencode?.content).toBe(SkillPlugin.OpencodeContent)
-      expect(opencode?.content).not.toContain("yukioshi://")
+      const yukioshi = (yield* skill.list()).find((item) => item.id === "yukioshi")
+      expect(yukioshi?.content).toBe(SkillPlugin.YukiOshiContent)
+      expect(yukioshi?.content).not.toContain("yukioshi://")
     }),
   )
 
@@ -121,8 +121,8 @@ describe("SkillPlugin.Plugin", () => {
         Effect.provide(Flag.testLayer([], { app: { channel: "local" } })),
         Effect.provide(localEnvironment),
       )
-      const opencode = (yield* skill.list()).find((item) => item.id === "opencode")
-      expect(opencode?.content).toContain("yukioshi://")
+      const yukioshi = (yield* skill.list()).find((item) => item.id === "yukioshi")
+      expect(yukioshi?.content).toContain("yukioshi://")
     }),
   )
 })

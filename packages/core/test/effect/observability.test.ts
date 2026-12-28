@@ -49,7 +49,7 @@ describe("resource", () => {
 })
 
 test("falls back to local logging when OTLP initialization fails", async () => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-observability-test-"))
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-observability-test-"))
   await using _ = {
     async [Symbol.asyncDispose]() {
       await fs.rm(dir, { recursive: true, force: true })

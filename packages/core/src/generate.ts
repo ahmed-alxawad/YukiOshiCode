@@ -180,7 +180,7 @@ export const text = Effect.fn("Generate.text")(function* (
     prompt: input.prompt,
     system: input.system,
     // Gateways require session attribution even for a stateless call; no Session is stored.
-    http: { headers: { "x-opencode-session": SessionID.create() }, fetch: model.fetch },
+    http: { headers: { "x-yukioshi-session": SessionID.create() }, fetch: model.fetch },
     tools:
       input.output === undefined
         ? []
@@ -427,7 +427,7 @@ export const layer = Layer.effect(
                 }
               : {}),
             // Gateways require session attribution even for a stateless call; no Session is stored.
-            http: { headers: { "x-opencode-session": SessionID.create() }, fetch: resolved.fetch },
+            http: { headers: { "x-yukioshi-session": SessionID.create() }, fetch: resolved.fetch },
           }),
         )
         .pipe(

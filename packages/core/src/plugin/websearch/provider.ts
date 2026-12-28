@@ -85,7 +85,7 @@ export const definePlugin = (provider: {
   ) => Effect.Effect<readonly WebSearch.Result[], unknown>
 }) =>
   define<HttpClient.HttpClient | Scope.Scope>({
-    id: `opencode.websearch.${provider.id}`,
+    id: `yukioshi.websearch.${provider.id}`,
     effect: Effect.fn(`WebSearch.${provider.id}`)(function* (ctx) {
       const http = yield* HttpClient.HttpClient
       yield* register(ctx, {

@@ -27,7 +27,7 @@ import type { Patch } from "../../vcs/patch.js"
 import { internalGitArgs, internalGitEnvironment, internalGitGrace, internalGitTimeout } from "../../git-internal.js"
 
 export const Plugin = define({
-  id: "opencode.vcs.git",
+  id: "yukioshi.vcs.git",
   effect: Effect.fn("VcsGitPlugin")(function* (ctx) {
     const environment = yield* Environment.Service
     if (!environment.local) return
@@ -566,7 +566,7 @@ const untrackedBatch = Effect.fnUntraced(function* (
 
   return yield* Effect.acquireUseRelease(
     Effect.promise(async () => {
-      const base = path.join(os.tmpdir(), `opencode-untracked-${randomUUID()}`)
+      const base = path.join(os.tmpdir(), `yukioshi-untracked-${randomUUID()}`)
       await fs.writeFile(`${base}.list`, eligible.map((file) => `${file}\0`).join(""))
       return base
     }),

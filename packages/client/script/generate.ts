@@ -149,8 +149,8 @@ await Effect.runPromise(
           typeReferences: effectTypeReferences,
           outputTypes: {
             "event.subscribe": {
-              name: "OpenCodeEvent",
-              import: 'import type { OpenCodeEvent } from "@yukioshi/protocol/groups/event"',
+              name: "YukiOshiEvent",
+              import: 'import type { YukiOshiEvent } from "@yukioshi/protocol/groups/event"',
             },
           },
         }),

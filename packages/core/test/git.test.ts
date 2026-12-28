@@ -372,11 +372,11 @@ describe("Git trees", () => {
         yield* Effect.promise(() => $`git --git-dir ${storage} config --local --includes core.autocrlf`.text()),
       ).toBe("false\n")
       expect(
-        (yield* Effect.promise(() => fs.readFile(path.join(storage, "config"), "utf8"))).match(/opencode\.gitconfig/g),
+        (yield* Effect.promise(() => fs.readFile(path.join(storage, "config"), "utf8"))).match(/yukioshi\.gitconfig/g),
       ).toHaveLength(1)
       expect(
         yield* Effect.promise(() => $`git --git-dir ${storage} config --local --get-all include.path`.text()),
-      ).toBe("opencode.gitconfig\nfirst.gitconfig\nsecond.gitconfig\n")
+      ).toBe("yukioshi.gitconfig\nfirst.gitconfig\nsecond.gitconfig\n")
       const before = yield* git.tree.capture({ repository, scopes: [RelativePath.make("scope")] })
 
       yield* Effect.promise(async () => {
@@ -655,8 +655,8 @@ describe("Git capture recovery", () => {
     Effect.gen(function* () {
       const { repository, capture } = yield* setup
       const twoHoursAgo = Date.now() - 2 * 60 * 60 * 1000
-      const live = path.join(repository.gitDirectory, `index.opencode-${Date.now()}-1-live`)
-      const abandoned = path.join(repository.gitDirectory, `index.opencode-${twoHoursAgo}-1-abandoned`)
+      const live = path.join(repository.gitDirectory, `index.yukioshi-${Date.now()}-1-live`)
+      const abandoned = path.join(repository.gitDirectory, `index.yukioshi-${twoHoursAgo}-1-abandoned`)
       yield* Effect.promise(async () => {
         await Bun.write(live, "")
         await Bun.write(abandoned, "")

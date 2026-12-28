@@ -37,7 +37,7 @@ import type { PtyTicket } from "@yukioshi/schema/pty-ticket"
 import type { PermissionSaved } from "@yukioshi/schema/permission-saved"
 import type { FileSystem } from "@yukioshi/schema/filesystem"
 import type { Command } from "@yukioshi/schema/command"
-import type { OpenCodeEvent } from "@yukioshi/protocol/groups/event"
+import type { YukiOshiEvent } from "@yukioshi/protocol/groups/event"
 import type { Pty } from "@yukioshi/schema/pty"
 import type { BlobStore } from "@yukioshi/schema/blob-store"
 import type { Automation } from "@yukioshi/schema/automation"
@@ -2368,7 +2368,7 @@ export type EventSubscribeInput = {
       >
     | undefined
 }
-export type EventSubscribeOutput = OpenCodeEvent
+export type EventSubscribeOutput = YukiOshiEvent
 export type EventSubscribeOperation<E = never> = (input?: EventSubscribeInput) => Stream.Stream<EventSubscribeOutput, E>
 
 export interface EventApi<E = never> {

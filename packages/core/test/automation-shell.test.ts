@@ -47,7 +47,7 @@ const it = testEffect(
 const grantUserChanges = Effect.promise(() =>
   Bun.write(
     path.join(Global.Path.config, "yukioshi.json"),
-    JSON.stringify({ permissions: [{ action: "opencode_automation_change", resource: "*", effect: "allow" }] }),
+    JSON.stringify({ permissions: [{ action: "yukioshi_automation_change", resource: "*", effect: "allow" }] }),
   ),
 )
 

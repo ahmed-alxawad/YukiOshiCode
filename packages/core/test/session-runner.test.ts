@@ -6114,13 +6114,13 @@ describe("SessionRunnerLLM", () => {
     yield* s.runPrompt("Run correlated request")
 
     expect(s.requests[0]?.http?.headers).toEqual({
-      "x-opencode-session-id": sessionID,
+      "x-yukioshi-session-id": sessionID,
       "x-session-affinity": sessionID,
       "X-Session-Id": sessionID,
       "User-Agent": App.useragent(App.make()),
-      "x-opencode-project": Project.ID.global,
-      "x-opencode-session": sessionID,
-      "x-opencode-client": "yukioshi",
+      "x-yukioshi-project": Project.ID.global,
+      "x-yukioshi-session": sessionID,
+      "x-yukioshi-client": "yukioshi",
     })
   })
 
@@ -6136,12 +6136,12 @@ describe("SessionRunnerLLM", () => {
     yield* s.runPrompt("Run child request")
 
     expect(s.requests[0]?.http?.headers).toMatchObject({
-      "x-opencode-session-id": sessionID,
-      "x-opencode-parent-session-id": parentID,
+      "x-yukioshi-session-id": sessionID,
+      "x-yukioshi-parent-session-id": parentID,
       "x-session-affinity": parentID,
       "X-Session-Id": parentID,
       "x-parent-session-id": parentID,
-      "x-opencode-session": parentID,
+      "x-yukioshi-session": parentID,
     })
     expect(s.requests[0]?.affinity).toBe(parentID)
   })
@@ -7554,7 +7554,7 @@ describe("SessionRunnerLLM", () => {
           .filter((span) => span.name === "SessionStep.attempt")
           .map((span) => ({
             error: span.attributes.get("error.type"),
-            attempt: span.attributes.get("opencode.retry.attempt"),
+            attempt: span.attributes.get("yukioshi.retry.attempt"),
           })),
       ).toEqual([
         { error: "Transport", attempt: undefined },

@@ -18,7 +18,7 @@ import { SkillDiscovery } from "../skill/discovery.js"
  * kept in memory by server, skill and digest, so a skill whose SKILL.md was loaded once lists its content.
  */
 export const Plugin = define({
-  id: "opencode.mcp.skill",
+  id: "yukioshi.mcp.skill",
   effect: Effect.fn(function* () {
     const mcp = yield* Mcp.Service
     const bus = yield* Bus.Service

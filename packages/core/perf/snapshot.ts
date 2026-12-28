@@ -25,7 +25,7 @@ import { Snapshot } from "../src/snapshot"
 // (/var/folders/… is /private/var/folders/…), so a fixture under it would read as outside its own project.
 const base = process.env.SNAPSHOT_BENCH_ROOT ?? os.tmpdir()
 mkdirSync(base, { recursive: true })
-const root = path.join(realpathSync(base), "opencode-snapshot-bench")
+const root = path.join(realpathSync(base), "yukioshi-snapshot-bench")
 
 const fixtures: Record<string, { tracked: number; ignored: number; dirs: number }> = {
   small: { tracked: 1_000, ignored: 0, dirs: 20 },
@@ -355,7 +355,7 @@ if (import.meta.main) {
   await fs.mkdir(root, { recursive: true })
   for (const name of process.argv.slice(2).length ? process.argv.slice(2) : ["medium"]) {
     const started = performance.now()
-    const dir = name === "opencode" ? await cloneOpencode() : await generate(name)
+    const dir = name === "yukioshi" ? await cloneYukiOshi() : await generate(name)
     console.log(`${name}: ${dir} (${((performance.now() - started) / 1000).toFixed(0)} s)`)
   }
 }
@@ -389,8 +389,8 @@ async function generate(name: string) {
 }
 
 // This repository, cloned, with a realistic ignored dependency tree instead of a full install.
-async function cloneOpencode() {
-  const dir = path.join(root, "fixtures", "opencode")
+async function cloneYukiOshi() {
+  const dir = path.join(root, "fixtures", "yukioshi")
   if (await Bun.file(path.join(dir, ".bench-ready")).exists()) return dir
   await fs.rm(dir, { recursive: true, force: true })
   const source = (await $`git rev-parse --show-toplevel`.cwd(import.meta.dir).text()).trim()
@@ -411,7 +411,7 @@ async function gitInit(dir: string) {
   await $`git init -q`.cwd(dir).quiet()
   await Bun.write(path.join(dir, ".git", "info", "exclude"), ".bench-ready\n")
   await $`git -c core.fsmonitor=false -c core.fscache=true -c core.preloadindex=true add -A`.cwd(dir).quiet()
-  await $`git -c user.email=bench@opencode.test -c user.name=Bench commit -q --no-gpg-sign -m initial`.cwd(dir).quiet()
+  await $`git -c user.email=bench@yukioshi.test -c user.name=Bench commit -q --no-gpg-sign -m initial`.cwd(dir).quiet()
 }
 
 async function reset(dir: string) {

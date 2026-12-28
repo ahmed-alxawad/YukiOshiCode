@@ -13,7 +13,7 @@ const it = testEffect(LayerNode.compile(Git.node))
 
 async function initRepo(directory: string) {
   await $`git init`.cwd(directory).quiet()
-  await $`git config user.email test@opencode.test`.cwd(directory).quiet()
+  await $`git config user.email test@yukioshi.test`.cwd(directory).quiet()
   await $`git config user.name Test`.cwd(directory).quiet()
   await $`git commit --allow-empty -m root`.cwd(directory).quiet()
 }

@@ -5,7 +5,7 @@ import { expect, test } from "bun:test"
 import { resolveThemeDocument } from "@yukioshi/theme/tui"
 import { ConfigProvider, useConfig, type Info } from "../../src/config"
 import { ThemeProvider, useTheme, useThemes } from "../../src/context/theme"
-import { DEFAULT_THEMES, getOpenCodeTheme, getOpenCodeClassicTheme, parseTheme } from "../../src/theme"
+import { DEFAULT_THEMES, getOriginalTheme, getOriginalClassicTheme, parseTheme } from "../../src/theme"
 import { emptyThemeSource, tmpdir } from "../fixture/fixture"
 import { TestTuiContexts } from "../fixture/tui-environment"
 import { createTuiResolvedConfig } from "../fixture/tui-runtime"
@@ -58,7 +58,7 @@ test("the system theme follows a palette reply that arrives after the query", as
   }
 })
 
-test("names the new theme yukioshi and the previous one opencode-classic", async () => {
+test("reads theme names saved before 0.5.2", async () => {
   await using temporary = await tmpdir()
   const settings: Info = { theme: { name: "opencode" } }
   let config!: ReturnType<typeof useConfig>
@@ -92,8 +92,8 @@ test("names the new theme yukioshi and the previous one opencode-classic", async
   try {
     app.renderer.start()
     await app.waitForFrame(() => themes !== undefined)
-    const newTheme = resolveThemeDocument(getOpenCodeTheme(), "dark").background.base
-    const classic = resolveThemeDocument(getOpenCodeClassicTheme(), "dark").background.base
+    const newTheme = resolveThemeDocument(getOriginalTheme(), "dark").background.base
+    const classic = resolveThemeDocument(getOriginalClassicTheme(), "dark").background.base
     expect(theme.background.base.equals(newTheme)).toBeTrue()
     expect(themes.set("opencode-classic")).toBeTrue()
     expect(theme.background.base.equals(classic)).toBeTrue()
@@ -149,11 +149,11 @@ test("removing theme or theme.name from config reverts to yukioshi", async () =>
 
   try {
     await app.renderOnce()
-    const opencodeLight = resolveThemeDocument(getOpenCodeTheme(), "light").background.base
+    const originalLight = resolveThemeDocument(getOriginalTheme(), "light").background.base
     const yukioshiLight = resolveThemeDocument(parseTheme(DEFAULT_THEMES.yukioshi), "light").background.base
     expect(themes.selected).toBe("gruvbox")
     expect(themes.mode()).toBe("light")
-    expect(theme.background.base.equals(opencodeLight)).toBeFalse()
+    expect(theme.background.base.equals(originalLight)).toBeFalse()
 
     // Removing theme.name reverts to yukioshi while preserving pinned mode.
     await config.update((draft) => {
@@ -170,7 +170,7 @@ test("removing theme or theme.name from config reverts to yukioshi", async () =>
     })
     await app.renderOnce()
     expect(themes.selected).toBe("gruvbox")
-    expect(theme.background.base.equals(opencodeLight)).toBeFalse()
+    expect(theme.background.base.equals(originalLight)).toBeFalse()
 
     await config.update((draft) => {
       delete draft.theme

@@ -12,7 +12,7 @@ import { brotliCompressSync } from "node:zlib"
 import { WebUi } from "../src/services/web-ui"
 import { it } from "../../core/test/lib/effect"
 
-const root = await mkdtemp(path.join(tmpdir(), "opencode-web-ui-"))
+const root = await mkdtemp(path.join(tmpdir(), "yukioshi-web-ui-"))
 afterAll(() => rm(root, { recursive: true, force: true }))
 
 describe("web UI", () => {
@@ -181,7 +181,7 @@ describe("web UI", () => {
                     version: "test",
                     pid: 1,
                     urls: [origin],
-                    paths: { tmp: "/tmp/opencode" },
+                    paths: { tmp: "/tmp/yukioshi" },
                   })
                 return yield* Effect.fail(
                   new HttpServerError.HttpServerError({
@@ -198,7 +198,7 @@ describe("web UI", () => {
             version: "test",
             pid: 1,
             urls: [origin],
-            paths: { tmp: "/tmp/opencode" },
+            paths: { tmp: "/tmp/yukioshi" },
           })
 
           const missing = yield* Effect.promise(() => fetch(`${origin}/api/missing`))
@@ -311,7 +311,7 @@ describe("web UI", () => {
   })
 
   test("resolves local disk-backed Rune Web builds dynamically across first build, snippet swaps, and edits", async () => {
-    const parent = await mkdtemp(path.join(tmpdir(), "opencode-web-live-"))
+    const parent = await mkdtemp(path.join(tmpdir(), "yukioshi-web-live-"))
     const dir = path.join(parent, "web")
     const previous = process.env.YUKIOSHI_WEB_DIR
     try {

@@ -1,5 +1,5 @@
 import { expect } from "bun:test"
-import { OpenCode } from "@yukioshi/client/effect"
+import { YukiOshi } from "@yukioshi/client/effect"
 import { ClientApi } from "@yukioshi/protocol/client"
 import { Authorization } from "@yukioshi/protocol/middleware/authorization"
 import { Event } from "@yukioshi/schema/event"
@@ -57,7 +57,7 @@ it.live("the generated Effect client fails the session log stream with the serve
     )
     const received: unknown[] = []
     const exit = yield* Effect.gen(function* () {
-      const client = yield* OpenCode.make({ baseUrl: "http://yukioshi.local" })
+      const client = yield* YukiOshi.make({ baseUrl: "http://yukioshi.local" })
       return yield* client.experimental.session
         .log({ sessionID: Session.ID.make("ses_test") })
         .pipe(Stream.runForEach((item) => Effect.sync(() => received.push(item))))

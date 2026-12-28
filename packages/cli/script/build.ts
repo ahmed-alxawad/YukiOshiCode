@@ -15,7 +15,7 @@ import { discoverPluginRuntimeSpecifiers, pluginRuntimeLoaderCode } from "@yukio
 import { buildAppArchive } from "./app-assets"
 import { archiveRelease } from "./archive"
 import { verifyArtifact, verifySimulationGraph } from "./verify-artifact"
-import { resolveOpencodePty } from "./opencode-pty"
+import { resolveYukiOshiPty } from "./opencode-pty"
 import { resolveRipgrep } from "./ripgrep"
 import { NativeArch } from "../../../script/native-arch"
 import { bundledModelsSnapshot, modelsSnapshotPlugin } from "../../core/script/models-snapshot"
@@ -166,13 +166,13 @@ if (!skipInstall)
 const appArchive = path.join(dir, ".cache", "bun-app-archive.bin")
 await Bun.write(appArchive, await buildAppArchive(Script.channel, Script.version, { skipBuild: skipWebUi }))
 const appAssetsPlugin: BunPlugin = {
-  name: "opencode-app-assets",
+  name: "yukioshi-app-assets",
   setup(build) {
-    build.onResolve({ filter: /^virtual:opencode-app-assets$/ }, () => ({
-      path: "opencode-app-assets",
-      namespace: "opencode",
+    build.onResolve({ filter: /^virtual:yukioshi-app-assets$/ }, () => ({
+      path: "yukioshi-app-assets",
+      namespace: "yukioshi",
     }))
-    build.onLoad({ filter: /^opencode-app-assets$/, namespace: "opencode" }, () => ({
+    build.onLoad({ filter: /^yukioshi-app-assets$/, namespace: "yukioshi" }, () => ({
       loader: "js",
       // Embedded as a file, not a string: its bytes go into the executable once and unencoded.
       contents: `import { readFileSync } from "node:fs"
@@ -192,7 +192,7 @@ const pluginRuntimeModulesSource = [
   "export const loadRuntimeModules = () => modules",
 ].join("\n")
 const pluginRuntimePlugin: BunPlugin = {
-  name: "opencode-plugin-runtime",
+  name: "yukioshi-plugin-runtime",
   setup(build) {
     build.onLoad({ filter: /plugin[/\\]src[/\\]runtime-modules\.ts$/ }, () => ({
       contents: pluginRuntimeModulesSource,
@@ -269,19 +269,19 @@ function codeSearchPack(item: (typeof allTargets)[number]) {
 }
 
 for (const item of targets) {
-  const opencodePty = await resolveOpencodePty({
+  const yukioshiPty = await resolveYukiOshiPty({
     platform: item.os,
     arch: item.arch,
     ...(item.os === "linux" ? { libc: item.abi ?? "glibc" } : {}),
   })
-  const opencodePtyPlugin: BunPlugin = {
+  const yukioshiPtyPlugin: BunPlugin = {
     name: "opencode-pty-binary",
     setup(build) {
       build.onLoad({ filter: /persistent-pty[/\\]pty-binding\.ts$/ }, () => ({
         loader: "js",
-        contents: opencodePty
-          ? `import file from ${JSON.stringify(opencodePty.source)} with { type: "file" }
-export default { path: file, version: ${JSON.stringify(opencodePty.version)}, sha256: ${JSON.stringify(opencodePty.sha256)} }`
+        contents: yukioshiPty
+          ? `import file from ${JSON.stringify(yukioshiPty.source)} with { type: "file" }
+export default { path: file, version: ${JSON.stringify(yukioshiPty.version)}, sha256: ${JSON.stringify(yukioshiPty.sha256)} }`
           : "export default undefined",
       }))
     },
@@ -301,7 +301,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
   }
   const simulationInputs = new Set<string>()
   const simulationGraphPlugin: BunPlugin = {
-    name: "opencode-simulation-graph",
+    name: "yukioshi-simulation-graph",
     setup(build) {
       build.onLoad(
         { filter: /packages[/\\]simulation[/\\]src[/\\](frontend[/\\](simulation|server)|control-server)\.ts$/ },
@@ -381,7 +381,7 @@ module.exports = require(globalThis.yukioshiLanceDBBinding)`,
       lancedbBindingPlugin,
       agentdPlugin,
       codeSearchPlugin,
-      opencodePtyPlugin,
+      yukioshiPtyPlugin,
       ripgrepPlugin,
       pluginRuntimePlugin,
       wsReexportPlugin,

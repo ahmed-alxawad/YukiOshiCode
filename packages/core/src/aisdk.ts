@@ -69,7 +69,7 @@ export interface LanguageEvent {
  * wherever it sends its key (a header, a query parameter); the transport removes it there and sends the identity's
  * bearer token from the model's headers.
  */
-export const IDENTITY_KEY = "opencode-identity-bearer"
+export const IDENTITY_KEY = "yukioshi-identity-bearer"
 
 // Removes the placeholder key from the request and sends the identity's `Authorization` header instead.
 function identityBearer(input: Parameters<typeof fetch>[0], init: RequestInit, authorization: string | undefined) {

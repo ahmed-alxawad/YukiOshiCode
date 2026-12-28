@@ -41,7 +41,7 @@ export type Output = typeof Output.Type
 type Invocation = Parameters<typeof Permission.invocation>[0]
 
 export const Plugin = {
-  id: "opencode.tool.skill-save",
+  id: "yukioshi.tool.skill-save",
   effect: Effect.fn("SkillSaveTool.Plugin")(function* (ctx: Context) {
     const config = yield* Config.Service
     const global = yield* Global.Service

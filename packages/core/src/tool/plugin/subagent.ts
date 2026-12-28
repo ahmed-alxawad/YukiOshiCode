@@ -132,7 +132,7 @@ const messageOf = (error: unknown) =>
     : String((error as { readonly message?: unknown } | undefined)?.message ?? error)
 
 export const Plugin = {
-  id: "opencode.tool.subagent",
+  id: "yukioshi.tool.subagent",
   effect: Effect.fn("SubagentTool.Plugin")(function* (ctx: Context) {
     const sessions = yield* Session.Service
     const jobs = yield* Job.Service

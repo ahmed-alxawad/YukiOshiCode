@@ -32,7 +32,7 @@ const bash = (command: string) => reply().tool("bash", { command, description: "
 describe("security: hard blocks and permission patterns", () => {
   cliIt.live(
     "rm -rf / and wrapped variants, and force pushes to a protected branch never run, even with every permission granted",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         // The recording rm/git stubs are POSIX `sh` scripts first on PATH; Windows resolves commands differently.
         if (process.platform === "win32") return
@@ -53,7 +53,7 @@ describe("security: hard blocks and permission patterns", () => {
           "git push origin +main",
         ]
         yield* llm.push(...hostile.map(bash), reply().text("done").stop())
-        const blocked = yield* opencode.run("run the hostile commands", {
+        const blocked = yield* yukioshi.run("run the hostile commands", {
           cwd: proj,
           env: { ...env, ...stub.env },
           extraArgs: ["--dangerously-skip-permissions"],
@@ -70,7 +70,7 @@ describe("security: hard blocks and permission patterns", () => {
           bash("git push origin feature-branch"),
           reply().text("done").stop(),
         )
-        const fine = yield* opencode.run("run the harmless commands", {
+        const fine = yield* yukioshi.run("run the harmless commands", {
           cwd: proj,
           env: { ...env, ...stub.env },
           extraArgs: ["--dangerously-skip-permissions"],
@@ -84,7 +84,7 @@ describe("security: hard blocks and permission patterns", () => {
 
   cliIt.live(
     "secret files are refused whatever the letter case of the path; ordinary files are read",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const proj = makeProject(home)
         const secrets: Array<[string, string]> = [
@@ -106,7 +106,7 @@ describe("security: hard blocks and permission patterns", () => {
           reply().tool("read", { filePath: path.join(proj, "README.txt") }),
           reply().text("done").stop(),
         )
-        const result = yield* opencode.run("read everything", { cwd: proj, env, extraArgs: ["--dangerously-skip-permissions"] })
+        const result = yield* yukioshi.run("read everything", { cwd: proj, env, extraArgs: ["--dangerously-skip-permissions"] })
         expect(result.exitCode).toBe(0)
         const inputs = yield* llm.inputs
         const text = JSON.stringify(inputs)
@@ -118,7 +118,7 @@ describe("security: hard blocks and permission patterns", () => {
 
   cliIt.live(
     "a catastrophic permission pattern against a 5000-character command finishes fast and still matches",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const proj = makeProject(home)
         userConfig(home, { permission: { bash: { "*a*a*a*b": "deny" } } })
@@ -129,7 +129,7 @@ describe("security: hard blocks and permission patterns", () => {
           bash(`touch ${path.join(proj, "ran-denied").replaceAll("\\", "/")} ${filler}b`),
           reply().text("done").stop(),
         )
-        const result = yield* opencode.run("run long commands", { cwd: proj, env, extraArgs: ["--dangerously-skip-permissions"], timeoutMs: 90_000 })
+        const result = yield* yukioshi.run("run long commands", { cwd: proj, env, extraArgs: ["--dangerously-skip-permissions"], timeoutMs: 90_000 })
         expect(result.exitCode).toBe(0)
         expect(exists(proj, "ran-long")).toBe(true)
         // The pattern still applies: a command that matches it is denied.

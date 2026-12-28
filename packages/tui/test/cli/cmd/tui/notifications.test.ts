@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import Notifications from "../../../../src/feature-plugins/system/notifications"
-import type { OpenCodeEvent, PermissionAsked } from "@yukioshi/client"
+import type { YukiOshiEvent, PermissionAsked } from "@yukioshi/client"
 import type { AttentionNotifyOptions, Context, Route, ToastOptions } from "@yukioshi/plugin/tui/context"
 
 type Session = { id: string; title: string; parentID?: string }
@@ -8,7 +8,7 @@ type Session = { id: string; title: string; parentID?: string }
 async function setup(route: Route = { type: "session", sessionID: "session" }) {
   const notifications: AttentionNotifyOptions[] = []
   const toasts: ToastOptions[] = []
-  const handlers = new Map<OpenCodeEvent["type"], ((event: OpenCodeEvent) => void)[]>()
+  const handlers = new Map<YukiOshiEvent["type"], ((event: YukiOshiEvent) => void)[]>()
   const session = (id: string, title: string, parentID?: string): Session => ({
     id,
     title,
@@ -36,12 +36,12 @@ async function setup(route: Route = { type: "session", sessionID: "session" }) {
       },
     },
     data: {
-      on: <Type extends OpenCodeEvent["type"]>(
+      on: <Type extends YukiOshiEvent["type"]>(
         type: Type,
-        handler: (event: Extract<OpenCodeEvent, { type: Type }>) => void,
+        handler: (event: Extract<YukiOshiEvent, { type: Type }>) => void,
       ) => {
         const list = handlers.get(type) ?? []
-        const wrapped = handler as (event: OpenCodeEvent) => void
+        const wrapped = handler as (event: YukiOshiEvent) => void
         list.push(wrapped)
         handlers.set(type, list)
         return () => {
@@ -63,13 +63,13 @@ async function setup(route: Route = { type: "session", sessionID: "session" }) {
     notifications,
     toasts,
     running,
-    emit(event: OpenCodeEvent) {
+    emit(event: YukiOshiEvent) {
       for (const handler of handlers.get(event.type) ?? []) handler(event)
     },
   }
 }
 
-function form(id: string, sessionID = "session"): Extract<OpenCodeEvent, { type: "form.created" }>["data"]["form"] {
+function form(id: string, sessionID = "session"): Extract<YukiOshiEvent, { type: "form.created" }>["data"]["form"] {
   return {
     id,
     sessionID,
@@ -93,7 +93,7 @@ function durable(sessionID: string): { aggregateID: string; seq: number; version
   return { aggregateID: sessionID, seq: 0, version: 1 }
 }
 
-function executionStarted(id: string, sessionID = "session"): OpenCodeEvent {
+function executionStarted(id: string, sessionID = "session"): YukiOshiEvent {
   return {
     id,
     created: 0,
@@ -103,7 +103,7 @@ function executionStarted(id: string, sessionID = "session"): OpenCodeEvent {
   }
 }
 
-function executionSucceeded(id: string, sessionID = "session"): OpenCodeEvent {
+function executionSucceeded(id: string, sessionID = "session"): YukiOshiEvent {
   return {
     id,
     created: 0,
@@ -113,7 +113,7 @@ function executionSucceeded(id: string, sessionID = "session"): OpenCodeEvent {
   }
 }
 
-function executionFailed(id: string, sessionID = "session"): OpenCodeEvent {
+function executionFailed(id: string, sessionID = "session"): YukiOshiEvent {
   return {
     id,
     created: 0,
@@ -172,7 +172,7 @@ describe("internal notifications TUI plugin", () => {
         sessionID: "session",
         error: { type: "provider.free-limit", message: "Free usage limit reached." },
       },
-    } as OpenCodeEvent)
+    } as YukiOshiEvent)
     expect(harness.toasts).toHaveLength(2)
     expect(harness.notifications).toHaveLength(2)
 
@@ -185,7 +185,7 @@ describe("internal notifications TUI plugin", () => {
         sessionID: "session",
         error: { type: "provider.go-limit", message: "OpenCode Go usage limit reached." },
       },
-    } as OpenCodeEvent)
+    } as YukiOshiEvent)
     expect(harness.toasts).toHaveLength(2)
     expect(harness.notifications).toHaveLength(2)
 
@@ -198,7 +198,7 @@ describe("internal notifications TUI plugin", () => {
         sessionID: "session",
         error: { type: "provider.go-access", message: "OpenCode Go has ended." },
       },
-    } as OpenCodeEvent)
+    } as YukiOshiEvent)
     expect(harness.toasts).toHaveLength(2)
     expect(harness.notifications).toHaveLength(2)
   })

@@ -1,4 +1,4 @@
-import type { LocationGetOutput, ModelRef, OpenCodeClient, SessionInfo } from "@yukioshi/client/promise"
+import type { LocationGetOutput, ModelRef, YukiOshiClient, SessionInfo } from "@yukioshi/client/promise"
 import { Model } from "@yukioshi/schema/model"
 import { execFile } from "node:child_process"
 import path from "node:path"
@@ -16,7 +16,7 @@ export type SessionTarget = {
 }
 
 export type SessionTargetPreparation = (input: {
-  client: OpenCodeClient
+  client: YukiOshiClient
   location: LocationGetOutput
   session: SessionInfo | undefined
   model: ModelRef | undefined
@@ -33,7 +33,7 @@ export class SessionTargetMutationError extends Error {
 }
 
 export async function resolveSessionTarget(input: {
-  client: OpenCodeClient
+  client: YukiOshiClient
   location?: { directory?: string; workspace?: string }
   continue?: boolean
   session?: string
@@ -98,7 +98,7 @@ export function parseSessionTargetModel(value?: string): ModelRef | undefined {
 }
 
 async function selectSession(input: {
-  client: OpenCodeClient
+  client: YukiOshiClient
   location?: { directory?: string }
   continue?: boolean
   session?: string
@@ -147,7 +147,7 @@ export async function branchOf(directory: string) {
 
 /** Create a new worktree of the location's project, keeping the caller's subfolder when the worktree has it. */
 export async function createWorktreeLocation(input: {
-  client: OpenCodeClient
+  client: YukiOshiClient
   location?: { directory?: string }
   name?: string
   signal?: AbortSignal
@@ -172,7 +172,7 @@ export async function createWorktreeLocation(input: {
   )
 }
 
-export function findSession(client: OpenCodeClient, sessionID: string, signal?: AbortSignal) {
+export function findSession(client: YukiOshiClient, sessionID: string, signal?: AbortSignal) {
   return client.session.get({ sessionID }, ...requestOptions(signal)).catch((error) => {
     if (error && typeof error === "object" && "_tag" in error && error._tag === "SessionNotFoundError") return undefined
     throw error
@@ -180,7 +180,7 @@ export function findSession(client: OpenCodeClient, sessionID: string, signal?: 
 }
 
 async function latestSession(
-  client: OpenCodeClient,
+  client: YukiOshiClient,
   location: LocationGetOutput,
   cursor?: string,
   signal?: AbortSignal,
@@ -202,7 +202,7 @@ async function latestSession(
   return latestSession(client, location, page.cursor.next, signal)
 }
 
-function resolveLocation(client: OpenCodeClient, location?: { directory?: string }, signal?: AbortSignal) {
+function resolveLocation(client: YukiOshiClient, location?: { directory?: string }, signal?: AbortSignal) {
   if (!location && !signal) return client.location.get()
   if (!location) return client.location.get(undefined, { signal })
   return client.location.get({ location }, ...requestOptions(signal))

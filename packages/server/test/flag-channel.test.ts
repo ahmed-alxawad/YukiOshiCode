@@ -32,7 +32,7 @@ const pngHash = BlobStore.Bytes.of(Buffer.from(pngBase64, "base64")).hash
 
 const runChannel = (channel: "dev" | "latest") =>
   Effect.gen(function* () {
-    const dir = yield* tmpdirScoped(`opencode-flag-channel-${channel}-`)
+    const dir = yield* tmpdirScoped(`yukioshi-flag-channel-${channel}-`)
     const location = Location.Ref.make({ directory: AbsolutePath.make(dir.path) })
     const llm = yield* TestLLM.Test.pipe(Effect.provide(TestLLM.layer()))
     const model = SessionRunnerModel.resolved(

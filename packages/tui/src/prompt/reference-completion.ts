@@ -1,5 +1,5 @@
 import path from "node:path"
-import { isFileNotFoundError, type FileSystemEntry, type OpenCodeClient } from "@yukioshi/client"
+import { isFileNotFoundError, type FileSystemEntry, type YukiOshiClient } from "@yukioshi/client"
 import { parseFileLineRange } from "./parse"
 
 export type ReferenceEntry = {
@@ -139,7 +139,7 @@ function listDirectEntries(
  * in the active location—never activating another Location, following symlinks, or leaking workspace files.
  */
 export async function listReferenceEntries(
-  file: Pick<OpenCodeClient["file"], "list">,
+  file: Pick<YukiOshiClient["file"], "list">,
   location: { directory?: string },
   referencePath: string,
   subquery: string,

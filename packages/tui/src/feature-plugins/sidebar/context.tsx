@@ -55,7 +55,7 @@ export function SidebarContext(props: { context: Plugin.Context; sessionID: stri
 }
 
 export default Plugin.define({
-  id: "opencode.sidebar.context",
+  id: "yukioshi.sidebar.context",
   setup(context) {
     context.ui.slot({
       append: "sidebar.content",

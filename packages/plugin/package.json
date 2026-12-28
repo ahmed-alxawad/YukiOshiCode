@@ -19,7 +19,7 @@
     "./tui": "./src/tui/index.ts",
     "./gui-experimental/tsconfig.json": "./gui-experimental/tsconfig.json",
     "./gui-experimental/plugin.schema.json": "./gui-experimental/plugin.schema.json",
-    "./gui-experimental/opencode.d.ts": "./gui-experimental/opencode.d.ts",
+    "./gui-experimental/yukioshi.d.ts": "./gui-experimental/yukioshi.d.ts",
     "./gui-experimental/types/*": "./gui-experimental/types/*",
     "./*": "./src/*.ts"
   },

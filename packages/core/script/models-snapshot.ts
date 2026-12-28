@@ -96,7 +96,7 @@ export async function bundledModelsSnapshot() {
 export function modelsSnapshotPlugin(compiled: ModelsDev.CompiledSnapshot): BunPlugin {
   const contents = compiledModelsSnapshotModule(compiled)
   return {
-    name: "opencode-models-snapshot",
+    name: "yukioshi-models-snapshot",
     setup(build) {
       build.onLoad({ filter: /models-dev[/\\]bundled\.[jt]s$/ }, () => ({ contents, loader: "js" }))
     },

@@ -8,7 +8,7 @@ import { serveRoutes } from "./fixture/routes"
 const authorization = `Basic ${btoa("yukioshi:secret")}`
 
 const start = Effect.fnUntraced(function* () {
-  const directory = (yield* tmpdirScoped("opencode-shell-machine-")).path
+  const directory = (yield* tmpdirScoped("yukioshi-shell-machine-")).path
   // Inline config is restricted like an untrusted project; the flag belongs in the user's own config folder.
   yield* Effect.promise(() =>
     Bun.write(path.join(directory, "config", "yukioshi.json"), JSON.stringify({ experimental: { machines: true } })),
@@ -43,7 +43,7 @@ const start = Effect.fnUntraced(function* () {
 it.live("runs a command in a plain local cwd", () =>
   Effect.gen(function* () {
     const { call } = yield* start()
-    const cwd = (yield* tmpdirScoped("opencode-shell-cwd-")).path
+    const cwd = (yield* tmpdirScoped("yukioshi-shell-cwd-")).path
     const created = yield* call("/api/shell", { command: "echo hi", cwd })
     expect(created.status).toBe(200)
     const id = created.body.data.id

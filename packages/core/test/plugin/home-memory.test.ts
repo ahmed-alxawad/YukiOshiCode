@@ -274,7 +274,7 @@ describe("HomeMemoryPlugin", () => {
       const kv = yield* KV.Service
       const sessionStore = yield* SessionStore.Service
       const project = yield* tmpdirScoped()
-      const storage = PluginHost.storage(kv, "opencode.home-memory")
+      const storage = PluginHost.storage(kv, "yukioshi.home-memory")
       const twoDaysAgo = Date.now() - 2 * 24 * 60 * 60 * 1000
       yield* storage.set("state/global", { last: twoDaysAgo })
 

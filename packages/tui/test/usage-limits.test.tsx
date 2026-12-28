@@ -97,7 +97,7 @@ test("shows what the workspace's limits leave and why a refused turn stopped", a
       if (url.pathname === "/api/agent")
         return json({ location, data: [{ id: "build", mode: "primary", hidden: false, permissions: [] }] })
       if (url.pathname === "/api/provider")
-        return json({ location, data: [{ id: "opencode", integrationID: "opencode", name: "OpenCode" }] })
+        return json({ location, data: [{ id: "opencode", integrationID: "opencode", name: "YukiOshi" }] })
       if (url.pathname === "/api/model")
         return json({
           location,
@@ -127,7 +127,7 @@ test("shows what the workspace's limits leave and why a refused turn stopped", a
     (frame) =>
       frame.includes("GPT 5.6 Sol usage limit reached") &&
       frame.includes("Switch model with") &&
-      /GPT 5\.6 Sol OpenCode +\$6 left/.test(frame) &&
+      /GPT 5\.6 Sol YukiOshi +\$6 left/.test(frame) &&
       frame.includes("Running low on GPT 5.6 Sol"),
   )
 
@@ -211,7 +211,7 @@ test("a Go-active refusal points at the model picker", async () => {
       if (url.pathname === "/api/agent")
         return json({ location, data: [{ id: "build", mode: "primary", hidden: false, permissions: [] }] })
       if (url.pathname === "/api/provider")
-        return json({ location, data: [{ id: "opencode", integrationID: "opencode", name: "OpenCode" }] })
+        return json({ location, data: [{ id: "opencode", integrationID: "opencode", name: "YukiOshi" }] })
       if (url.pathname === "/api/model")
         return json({ location, data: [model("gpt-5.6-sol", "GPT 5.6 Sol", 4)] })
       if (url.pathname === "/api/experimental/usage/limits")

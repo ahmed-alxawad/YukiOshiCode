@@ -29,7 +29,7 @@ const aliases = new Map([
 ])
 
 export const Plugin = define({
-  id: "opencode.tool.input.repair",
+  id: "yukioshi.tool.input.repair",
   effect: (ctx) =>
     Effect.gen(function* () {
       // Calls run under another tool or inside Code Mode, so the result can say how to call it next time. Keyed by the

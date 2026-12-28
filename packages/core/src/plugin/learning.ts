@@ -29,7 +29,7 @@ export function qualifies(turn: Turn, minToolCalls: number) {
 }
 
 export const Plugin = define({
-  id: "opencode.learning",
+  id: "yukioshi.learning",
   effect: Effect.fn(function* (ctx) {
     const config = yield* Config.Service
     const global = yield* Global.Service

@@ -49,7 +49,7 @@ const decodeVerdict = Schema.decodeUnknownOption(Schema.fromJsonString(Verdict))
 const USAGE = "Usage: /goal <objective> | status | pause | resume | clear"
 
 export const Plugin = define({
-  id: "opencode.goal",
+  id: "yukioshi.goal",
   effect: Effect.fn(function* (ctx) {
     const sessions = yield* Session.Service
     const database = yield* Database.Service

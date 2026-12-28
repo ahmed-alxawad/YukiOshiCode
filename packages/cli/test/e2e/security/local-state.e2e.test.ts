@@ -1,4 +1,4 @@
-// Scenarios 10, 11, 12 and 13: the opencode-hosted provider refusal, owner-only data directories and
+// Scenarios 10, 11, 12 and 13: the yukioshi-hosted provider refusal, owner-only data directories and
 // files, scheduled-job injection into crontab, and credentials in the environment of a delegated agent.
 import { describe, expect } from "bun:test"
 import { Effect } from "effect"
@@ -13,10 +13,10 @@ const DISABLED = "this provider is operated by opencode and is disabled in YukiO
 const mode = (file: string) => fs.statSync(file).mode & 0o777
 const posix = process.platform !== "win32"
 
-describe("security: opencode-hosted providers", () => {
+describe("security: yukioshi-hosted providers", () => {
   cliIt.live(
-    "a provider id or base URL operated by opencode is refused with the documented message and nothing is sent",
-    ({ home, llm, opencode }) =>
+    "a provider id or base URL operated by yukioshi is refused with the documented message and nothing is sent",
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const proj = makeProject(home)
         const base = plainEnv(home, llm.url)
@@ -33,18 +33,18 @@ describe("security: opencode-hosted providers", () => {
         const hosts = ["https://opencode.ai/zen/v1", "https://api.OPENCODE.AI./v1"]
         for (const url of hosts) {
           const env = { ...base, YUKIOSHI_CONFIG_CONTENT: JSON.stringify({ ...JSON.parse(base.YUKIOSHI_CONFIG_CONTENT), ...zen(url) , provider: { ...JSON.parse(base.YUKIOSHI_CONFIG_CONTENT).provider, ...zen(url).provider } }) }
-          const result = yield* opencode.run("hello", { cwd: proj, env, model: "zen/m" })
+          const result = yield* yukioshi.run("hello", { cwd: proj, env, model: "zen/m" })
           expect(result.exitCode).not.toBe(0)
           expect(result.stderr + result.stdout).toContain(DISABLED)
         }
-        const byId = yield* opencode.run("hello", { cwd: proj, env: base, model: "opencode/big-pickle" })
+        const byId = yield* yukioshi.run("hello", { cwd: proj, env: base, model: "yukioshi/big-pickle" })
         // The provider is not in the catalog at all, so it is reported as unknown.
         expect(byId.exitCode).not.toBe(0)
         expect(yield* llm.calls).toBe(0)
 
         // Positive control: the configured test provider still answers.
         yield* llm.text("still works")
-        const ok = yield* opencode.run("hello", { cwd: proj, env: base, timeoutMs: 120_000 })
+        const ok = yield* yukioshi.run("hello", { cwd: proj, env: base, timeoutMs: 120_000 })
         expect(ok.exitCode).toBe(0)
         expect(yield* llm.calls).toBeGreaterThan(0)
       }),
@@ -55,7 +55,7 @@ describe("security: opencode-hosted providers", () => {
 describe("security: data directory permissions", () => {
   cliIt.live(
     "data, state and config directories are owner-only, even when they existed with wider modes; secrets files are 0600",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         if (!posix) return
         const proj = makeProject(home)
@@ -68,11 +68,11 @@ describe("security: data directory permissions", () => {
         userConfig(home, { audit: { enabled: true } })
         const env = plainEnv(home, llm.url)
         yield* llm.push(reply().tool("bash", { command: "echo hi", description: "say hi" }), reply().text("done").stop())
-        const result = yield* opencode.run("hello", { cwd: proj, env, timeoutMs: 120_000 })
+        const result = yield* yukioshi.run("hello", { cwd: proj, env, timeoutMs: 120_000 })
         expect(result.exitCode).toBe(0)
-        const trust = yield* opencode.spawn(["trust", proj], { cwd: proj, env })
+        const trust = yield* yukioshi.spawn(["trust", proj], { cwd: proj, env })
         expect(trust.exitCode).toBe(0)
-        const added = yield* opencode.spawn(["schedule", "add", "*/5 * * * *", "do it", "--name", "perm", "--dir", proj], {
+        const added = yield* yukioshi.spawn(["schedule", "add", "*/5 * * * *", "do it", "--name", "perm", "--dir", proj], {
           cwd: proj,
           timeoutMs: 120_000,
           env: { ...env, YUKIOSHI_CRONTAB: path.join(home, "fake-crontab") },
@@ -124,7 +124,7 @@ esac
 describe("security: schedule", () => {
   cliIt.live(
     "job ids and cron expressions with newlines or spaces cannot inject a crontab line",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         // macOS schedules through LaunchAgents and only falls back to cron, so the fake crontab is never used there.
         if (!posix || process.platform === "darwin") return
@@ -132,7 +132,7 @@ describe("security: schedule", () => {
         const pwn = path.join(home, "pwned")
         const cron = fakeCrontab(home)
         const env = { ...plainEnv(home, llm.url), ...cron.env }
-        const schedule = (...args: string[]) => opencode.spawn(["schedule", ...args], { cwd: proj, env })
+        const schedule = (...args: string[]) => yukioshi.spawn(["schedule", ...args], { cwd: proj, env })
 
         // Positive control: a normal job lands in the table through the fake crontab.
         const added = yield* schedule("add", "*/5 * * * *", "summarize", "--name", "good", "--dir", proj)
@@ -182,7 +182,7 @@ describe("security: schedule", () => {
 describe("security: delegated agent environment", () => {
   cliIt.live(
     "credential-like variables are not passed to a delegated agent; ordinary ones and the agent's own env are",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         if (!posix) return
         const proj = makeProject(home)
@@ -215,7 +215,7 @@ describe("security: delegated agent environment", () => {
           SECREG_HARMLESS_SETTING: "visible",
         }
         yield* llm.push(reply().tool("delegate", { agent: "stub", prompt: "list files" }), reply().text("done").stop())
-        const result = yield* opencode.run("delegate something", {
+        const result = yield* yukioshi.run("delegate something", {
           cwd: proj,
           env: { ...plainEnv(home, llm.url), ...hostileEnv },
           extraArgs: ["--dangerously-skip-permissions"],

@@ -78,7 +78,7 @@ export function SidebarFiles(props: { context: Plugin.Context; sessionID: string
 }
 
 export default Plugin.define({
-  id: "opencode.sidebar.files",
+  id: "yukioshi.sidebar.files",
   setup(context) {
     context.ui.slot({
       append: "sidebar.content",

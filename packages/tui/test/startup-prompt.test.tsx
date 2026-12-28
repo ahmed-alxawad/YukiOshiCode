@@ -7,8 +7,8 @@ import { takeDraft } from "../src/component/prompt/draft-stash"
 type SessionInput = { id?: string; location?: { directory: string } }
 
 const location = {
-  directory: "/tmp/opencode/packages/tui",
-  project: { id: "project", directory: "/tmp/opencode", canonical: "/tmp/opencode" },
+  directory: "/tmp/yukioshi/packages/tui",
+  project: { id: "project", directory: "/tmp/yukioshi", canonical: "/tmp/yukioshi" },
 }
 
 function sessionInfo(record: SessionInput) {

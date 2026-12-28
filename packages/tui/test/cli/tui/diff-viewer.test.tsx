@@ -48,7 +48,7 @@ test("closing the diff viewer returns to the route it opened from", async () => 
   try {
     expect(viewer.current()).toEqual({
       type: "plugin",
-      id: "opencode.diffs",
+      id: "yukioshi.diffs",
       name: "diff",
       data: { sessionID: "session-1", returnRoute: startRoute },
     })
@@ -74,7 +74,7 @@ test.each([160])("standalone full-screen diff does not expose panel-only togglin
     width,
     initialRoute: {
       type: "plugin",
-      id: "opencode.diffs",
+      id: "yukioshi.diffs",
       name: "diff",
       data: { sessionID: "session-1", returnRoute: startRoute, split: true },
     },
@@ -221,7 +221,7 @@ test.each(["branch", "committed", "working"] as const)(
 test("explicit route source overrides the configured default", async () => {
   const viewer = await renderDiffViewer(hunkDiff, {
     source: "working",
-    initialRoute: { type: "plugin", id: "opencode.diffs", name: "diff", data: { mode: "committed" } },
+    initialRoute: { type: "plugin", id: "yukioshi.diffs", name: "diff", data: { mode: "committed" } },
   })
   try {
     expect(viewer.vcsDiffInput()).toMatchObject({ mode: "committed", base: "refs/heads/v2" })
@@ -2111,7 +2111,7 @@ async function renderDiffViewer(
             navigate(destination: Destination) {
               setCurrent(
                 destination.type === "plugin" && !("id" in destination)
-                  ? { ...destination, id: "opencode.diffs" }
+                  ? { ...destination, id: "yukioshi.diffs" }
                   : destination,
               )
             },
@@ -2466,7 +2466,7 @@ test.each([160])("the sidebar source picker switches VCS sources at %i columns",
     kittyKeyboard: true,
     initialRoute: {
       type: "plugin",
-      id: "opencode.diffs",
+      id: "yukioshi.diffs",
       name: "diff",
       data: { mode: "branch", sessionID: "session-1", returnRoute: startRoute },
     },
@@ -2474,7 +2474,7 @@ test.each([160])("the sidebar source picker switches VCS sources at %i columns",
   try {
     expect(viewer.current()).toEqual({
       type: "plugin",
-      id: "opencode.diffs",
+      id: "yukioshi.diffs",
       name: "diff",
       data: { mode: "branch", sessionID: "session-1", returnRoute: startRoute },
     })

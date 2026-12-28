@@ -102,7 +102,7 @@ export async function startProxy(
   server.on("connect", (request, client, head) => {
     client.on("error", () => undefined)
     if (!authenticate(request.headers["proxy-authorization"], token)) {
-      client.end('HTTP/1.1 407 Proxy Authentication Required\r\nProxy-Authenticate: Basic realm="opencode"\r\n\r\n')
+      client.end('HTTP/1.1 407 Proxy Authentication Required\r\nProxy-Authenticate: Basic realm="yukioshi"\r\n\r\n')
       return
     }
     try {
@@ -182,7 +182,7 @@ export async function startProxy(
   })
   server.on("request", async (request, response) => {
     if (!authenticate(request.headers["proxy-authorization"], token)) {
-      response.writeHead(407, { "Proxy-Authenticate": 'Basic realm="opencode"' })
+      response.writeHead(407, { "Proxy-Authenticate": 'Basic realm="yukioshi"' })
       response.end()
       return
     }
@@ -236,7 +236,7 @@ export async function startProxy(
   const port = typeof address === "object" && address ? address.port : undefined
   if (!port) throw new Error("Sandbox proxy did not bind a TCP port")
 
-  const dir = platform === "linux" ? await mkdtemp(path.join(os.tmpdir(), "opencode-sandbox-proxy-")) : undefined
+  const dir = platform === "linux" ? await mkdtemp(path.join(os.tmpdir(), "yukioshi-sandbox-proxy-")) : undefined
   const socket = dir ? path.join(dir, "proxy.sock") : undefined
   const bridgeSockets = new Set<Socket>()
   const bridge = socket
@@ -266,7 +266,7 @@ export async function startProxy(
     })
     await chmod(socket, 0o600)
   }
-  const url = `http://opencode:${encodeURIComponent(token)}@127.0.0.1:${port}`
+  const url = `http://yukioshi:${encodeURIComponent(token)}@127.0.0.1:${port}`
   return {
     url,
     token,

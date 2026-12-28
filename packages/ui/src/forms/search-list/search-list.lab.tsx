@@ -34,7 +34,7 @@ function SearchListLab(props: typeof args) {
           id: `${section}-${index}`,
           section,
           title: `${words[(index + s) % words.length]} ${index + 1}`,
-          description: section === "Sessions" ? "opencode" : section,
+          description: section === "Sessions" ? "yukioshi" : section,
           keybind: section === "Commands" && index < 3 ? ["⌥", index % 2 ? "↓" : "↑"] : undefined,
         }),
       ),

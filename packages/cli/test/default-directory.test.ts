@@ -14,7 +14,7 @@ describe.concurrent("default command directory", () => {
   })
 
   test("shows help for a path that is a file", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-default-directory-"))
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-default-directory-"))
     const file = path.join(root, "file.txt")
     await fs.writeFile(file, "")
 

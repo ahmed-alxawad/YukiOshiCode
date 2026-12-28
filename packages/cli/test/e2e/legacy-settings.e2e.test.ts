@@ -23,14 +23,14 @@ const legacy = {
 describe("0.4.2 settings file", () => {
   cliIt.live(
     "a whole 0.4.2 settings file starts the program and a run finishes",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         globalConfig(home, { ...testProviderConfig(llm.url), ...legacy })
         yield* llm.text("done with the legacy settings")
-        const result = yield* opencode.run("hello", {
+        const result = yield* yukioshi.run("hello", {
           env: runtimeEnv(home),
         })
-        opencode.expectExit(result, 0)
+        yukioshi.expectExit(result, 0)
         expect(result.stderr).not.toMatch(/Invalid config|Failed to load config/)
         expect(result.stdout).toContain("done with the legacy settings")
       }),

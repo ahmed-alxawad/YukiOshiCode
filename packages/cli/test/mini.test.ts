@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { renderHelp } from "./fixture/help"
-import { ClientError, OpenCode } from "@yukioshi/client/promise"
+import { ClientError, YukiOshi } from "@yukioshi/client/promise"
 import { YUKIOSHI_VERSION } from "../src/version"
 import path from "node:path"
 import { createMiniConnection, mergeInput as mergeInteractiveInput, resolveMiniTarget } from "../src/mini"
@@ -36,7 +36,7 @@ describe.concurrent("mini command", () => {
           version: YUKIOSHI_VERSION,
           pid: process.pid,
           urls: [],
-          paths: { tmp: "/tmp/opencode" },
+          paths: { tmp: "/tmp/yukioshi" },
         })
       },
     })
@@ -48,7 +48,7 @@ describe.concurrent("mini command", () => {
           version: YUKIOSHI_VERSION,
           pid: process.pid,
           urls: [],
-          paths: { tmp: "/tmp/opencode" },
+          paths: { tmp: "/tmp/yukioshi" },
         })
       },
     })
@@ -81,8 +81,8 @@ describe.concurrent("mini command", () => {
   })
 
   test("re-resolves a managed target when the endpoint moves before transport construction", async () => {
-    const initial = OpenCode.make({ baseUrl: "https://initial.opencode.test" })
-    const replacement = OpenCode.make({ baseUrl: "https://replacement.opencode.test" })
+    const initial = YukiOshi.make({ baseUrl: "https://initial.yukioshi.test" })
+    const replacement = YukiOshi.make({ baseUrl: "https://replacement.yukioshi.test" })
     const controller = new AbortController()
     const seen: (typeof initial)[] = []
     let reconnects = 0
@@ -163,7 +163,7 @@ describe.concurrent("mini command", () => {
             version: YUKIOSHI_VERSION,
             pid: process.pid,
             urls: [],
-            paths: { tmp: "/tmp/opencode" },
+            paths: { tmp: "/tmp/yukioshi" },
           })
         if (url.pathname === "/api/location")
           return Response.json({ directory: process.cwd(), project: { id: "global", directory: process.cwd() } })
@@ -217,7 +217,7 @@ describe.concurrent("mini command", () => {
           version: "incompatible",
           pid: process.pid,
           urls: [],
-          paths: { tmp: "/tmp/opencode" },
+          paths: { tmp: "/tmp/yukioshi" },
         })
       },
     })

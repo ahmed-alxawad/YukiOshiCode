@@ -14,7 +14,7 @@
 import type {
   FormAnswer,
   FormInfo,
-  OpenCodeClient,
+  YukiOshiClient,
   LocationGetOutput,
   LocationRef,
   PermissionRequest,
@@ -111,7 +111,7 @@ export type RunAgent = {
 export type RunReference = ReferenceListOutput["data"][number]
 
 export type RunInput = {
-  sdk: OpenCodeClient
+  sdk: YukiOshiClient
   location: LocationGetOutput
   agent: string | undefined
   model: PromptModel | undefined
@@ -391,7 +391,7 @@ export type FooterEvent =
       state: FooterSubagentState
     }
 
-export type PermissionReply = Parameters<OpenCodeClient["permission"]["reply"]>[0]
+export type PermissionReply = Parameters<YukiOshiClient["permission"]["reply"]>[0]
 
 export type FormReply = {
   sessionID: string

@@ -65,9 +65,9 @@ const setup = Effect.fn(function* (value: Credential.Value) {
       model.cost = [base, { ...base, tier: { type: "context", size: 300_000 }, output: price(15) }]
     })
     for (const [provider, id] of [
-      ["opencode", "gpt-6.3-astra"],
+      ["yukioshi", "gpt-6.3-astra"],
       ["openrouter", "openai/gpt-6.2-sol"],
-      ["opencode", "grok-4.6"],
+      ["yukioshi", "grok-4.6"],
     ]) {
       catalog.models.update(Provider.ID.make(provider), Model.ID.make(id), (model) => {
         model.limit = full
@@ -137,10 +137,10 @@ describe("OpenAIContextCapsPlugin", () => {
       expect(yield* limit("gpt-6.2-sol")).toEqual(current)
       expect(yield* limit("gpt-6.1-terra")).toEqual(current)
       expect(yield* limit("gpt-6.1-sol")).toEqual(current)
-      expect(yield* limit("gpt-6.3-astra", "opencode")).toEqual(capped)
+      expect(yield* limit("gpt-6.3-astra", "yukioshi")).toEqual(capped)
       expect(yield* limit("openai/gpt-6.2-sol", "openrouter")).toEqual(capped)
       expect(yield* limit("deployment", "azure")).toEqual({ context: 428_000, input: 300_000, output: 128_000 })
-      expect(yield* limit("grok-4.6", "opencode")).toEqual(full)
+      expect(yield* limit("grok-4.6", "yukioshi")).toEqual(full)
       expect(yield* limit("gpt-6.1-sol-fast")).toEqual(current)
     }),
   )

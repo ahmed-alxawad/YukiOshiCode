@@ -1703,11 +1703,11 @@ describe("shell scanner permission impact", () => {
   )
 })
 
-// A model's change to an automation ("opencode_automation_change") is asked of the user. Only an allow in the user's own
+// A model's change to an automation ("yukioshi_automation_change") is asked of the user. Only an allow in the user's own
 // global config, or a saved "Allow always", answers it: a project's rules, a blanket allow and every mode do not.
 describe("automation changes are asked", () => {
   const blanket: Permission.Ruleset = [{ action: "*", resource: "*", effect: "allow" }]
-  const change = () => assertion({ action: "opencode_automation_change", resources: ["/project"] })
+  const change = () => assertion({ action: "yukioshi_automation_change", resources: ["/project"] })
   const documentAt = (file: string, permissions: Permission.Ruleset) =>
     new Document({
       type: "document",
@@ -1715,10 +1715,10 @@ describe("automation changes are asked", () => {
       info: decodeConfig({ permissions }),
     })
   const globalAllow = documentAt(path.join(Global.Path.config, "config.json"), [
-    { action: "opencode_automation_change", resource: "*", effect: "allow" },
+    { action: "yukioshi_automation_change", resource: "*", effect: "allow" },
   ])
   const projectAllow = documentAt("/project/yukioshi.json", [
-    { action: "opencode_automation_change", resource: "*", effect: "allow" },
+    { action: "yukioshi_automation_change", resource: "*", effect: "allow" },
   ])
   const decide = (service: Permission.Interface) =>
     service.ask({ ...change(), id: Permission.ID.create() }).pipe(Effect.map((result) => result.effect))
@@ -1745,7 +1745,7 @@ describe("automation changes are asked", () => {
 
   it.effect("a deny rule wins over the user's own allow", () =>
     Effect.gen(function* () {
-      yield* setup([{ action: "opencode_automation_change", resource: "*", effect: "deny" }])
+      yield* setup([{ action: "yukioshi_automation_change", resource: "*", effect: "deny" }])
       const config = yield* Config.Test
       yield* config.setEntries([globalAllow])
       const service = yield* Permission.Service
@@ -1766,8 +1766,8 @@ describe("automation changes are asked", () => {
   )
 
   test("no mode approves it, and other actions keep their allow", () => {
-    expect(PermissionMode.approves("auto-all", "opencode_automation_change", true)).toBe(false)
-    expect(PermissionMode.approves("auto", "opencode_automation_change", true)).toBe(false)
+    expect(PermissionMode.approves("auto-all", "yukioshi_automation_change", true)).toBe(false)
+    expect(PermissionMode.approves("auto", "yukioshi_automation_change", true)).toBe(false)
     expect(Permission.evaluate("read", "src/index.ts", blanket).effect).toBe("allow")
   })
 })

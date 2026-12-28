@@ -93,7 +93,7 @@ export const Input = Schema.Struct({
 export const Output = Schema.String
 
 export const Plugin = {
-  id: "opencode.tool.image-generate",
+  id: "yukioshi.tool.image-generate",
   effect: Effect.fn("ImageGenerateTool.Plugin")(function* (ctx: Context) {
     const access = yield* FileAccess.Service
     const environment = yield* Environment.Service

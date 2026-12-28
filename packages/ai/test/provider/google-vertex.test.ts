@@ -171,14 +171,14 @@ describe("Google Vertex providers", () => {
           model: GoogleVertex.googleVertex({
             accessToken: "vertex-token",
             project: "vertex-project",
-            labels: { component: "opencode", environment: "test" },
+            labels: { component: "yukioshi", environment: "test" },
           }).model("gemini-3.5-flash"),
           prompt: "Say hello.",
         }),
       )
 
       expect(prepared.body).toMatchObject({
-        labels: { component: "opencode", environment: "test" },
+        labels: { component: "yukioshi", environment: "test" },
       })
     }),
   )
@@ -619,7 +619,7 @@ describe("Google Vertex providers", () => {
           model: GoogleVertex.googleVertex({
             accessToken: "vertex-token",
             project: "vertex-project",
-            labels: { component: "opencode" },
+            labels: { component: "yukioshi" },
             serviceTier: "flex",
           }).model("gemini-test"),
           prompt: "Say hello.",
@@ -638,7 +638,7 @@ describe("Google Vertex providers", () => {
       expect(response.text).toBe("Hello.")
       expect(response.events.filter((event) => event.type === "text-start")).toHaveLength(1)
       expect(sent.map((request) => request.authorization)).toEqual(["Bearer vertex-token", "Bearer vertex-token"])
-      expect(sent[0].body).toMatchObject({ labels: { component: "opencode" } })
+      expect(sent[0].body).toMatchObject({ labels: { component: "yukioshi" } })
       expect(sent[0].body).not.toHaveProperty("serviceTier")
       expect(sent[1].body).toEqual({ ...sent[0].body, continuationToken: "token-1" })
     }),

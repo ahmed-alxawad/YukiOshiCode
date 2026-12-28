@@ -19,7 +19,7 @@ import * as Webhook from "./index.js"
  * Only the user's global config and a trusted project's config count, and nothing that waits on delivery.
  */
 export const Plugin = define({
-  id: "opencode.webhook",
+  id: "yukioshi.webhook",
   effect: (ctx: Context) =>
     Effect.gen(function* () {
       const bus = yield* Bus.Service

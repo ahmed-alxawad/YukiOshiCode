@@ -42,7 +42,7 @@ export function SidebarApiUsage(props: { context: Plugin.Context }) {
 }
 
 export default Plugin.define({
-  id: "opencode.sidebar.api-usage",
+  id: "yukioshi.sidebar.api-usage",
   setup(context) {
     context.ui.slot({
       append: "sidebar.content",

@@ -1,5 +1,6 @@
 export * as ConfigPluginSource from "./source.js"
 
+import { OwnName } from "@yukioshi/util/own-name"
 import { Directory, Document, type Entry } from "@yukioshi/schema/config"
 import { ConfigPlugin } from "@yukioshi/schema/config/plugin"
 import { FSUtil } from "@yukioshi/util/fs-util"
@@ -119,9 +120,9 @@ function parse(input: ConfigPlugin.Plugin): Operation {
   if (typeof input !== "string") {
     return { type: "add", target: input.package, options: input.options ?? {} }
   }
-  if (!input.startsWith("-")) return { type: "add", target: input, options: {} }
+  if (!input.startsWith("-")) return { type: "add", target: OwnName.current(input), options: {} }
   if (input.length === 1) throw new Error("Plugin remove operation requires a target")
-  return { type: "remove", target: input.slice(1) }
+  return { type: "remove", target: OwnName.current(input.slice(1)) }
 }
 
 const scan = Effect.fn("ConfigPluginSource.scan")(function* (

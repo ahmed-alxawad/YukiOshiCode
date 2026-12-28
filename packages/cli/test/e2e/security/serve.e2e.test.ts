@@ -32,11 +32,11 @@ const basic = (password: string, user = "yukioshi") => `Basic ${Buffer.from(`${u
 describe("security: yukioshi serve", () => {
   cliIt.live(
     "refuses a foreign Origin on mutating requests and a foreign Host header, and accepts the legitimate ones",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         // Unlike the fork, `serve` here always has a password.
         const password = "origin-test-password-secreg"
-        const server = yield* opencode.serve({
+        const server = yield* yukioshi.serve({
           env: { ...plainEnv(home, llm.url), YUKIOSHI_SERVER_PASSWORD: password },
         })
         const authorization = basic(password)
@@ -70,10 +70,10 @@ describe("security: yukioshi serve", () => {
 
   cliIt.live(
     "a wrong or missing password is refused and the right one is accepted",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const password = "correct-horse-battery-staple-secreg"
-        const server = yield* opencode.serve({
+        const server = yield* yukioshi.serve({
           env: { ...plainEnv(home, llm.url), YUKIOSHI_SERVER_PASSWORD: password },
         })
         const get = (headers: Record<string, string>) =>
@@ -91,13 +91,13 @@ describe("security: yukioshi serve", () => {
 
   cliIt.live(
     "the trigger endpoint answers 401, 403, 413 and 415 to hostile requests and rejects fields that change the mode",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const token = "t".repeat(40)
         const allowed = path.join(home, "allowed")
         fs.mkdirSync(allowed)
         userConfig(home, { triggers: { enabled: true, token_env: "SECREG_TRIGGER_TOKEN", directories: [allowed] } })
-        const server = yield* opencode.serve({
+        const server = yield* yukioshi.serve({
           env: { ...plainEnv(home, llm.url), SECREG_TRIGGER_TOKEN: token },
         })
         const post = (init: { headers?: Record<string, string>; body?: string }) =>
@@ -132,11 +132,11 @@ describe("security: yukioshi serve", () => {
 
   cliIt.live(
     "only POST /trigger itself needs no server password, its body is limited and the token is not logged",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const token = "trigger-token-secreg-".padEnd(40, "t")
         userConfig(home, { triggers: { enabled: true, token_env: "SECREG_TRIGGER_TOKEN", directories: [home] } })
-        const server = yield* opencode.serve({
+        const server = yield* yukioshi.serve({
           env: {
             ...plainEnv(home, llm.url),
             SECREG_TRIGGER_TOKEN: token,
@@ -194,7 +194,7 @@ describe("security: yukioshi serve", () => {
   for (const mode of ["plan", "review"] as const) {
     cliIt.live(
       `a trigger run is forced into ${mode} mode: the model cannot write files the rules would allow`,
-      ({ home, llm, opencode }) =>
+      ({ home, llm, yukioshi }) =>
         Effect.gen(function* () {
           const token = "m".repeat(40)
           const dir = path.join(home, "work")
@@ -209,7 +209,7 @@ describe("security: yukioshi serve", () => {
           )
           // In review mode the reviewer refuses; in plan mode it is never asked.
           yield* llm.pushMatch(fromReviewer, reply().text("DENY: not requested").stop())
-          const server = yield* opencode.serve({
+          const server = yield* yukioshi.serve({
             env: { ...plainEnv(home, llm.url, { model: "test/test-model" }), SECREG_TRIGGER_TOKEN: token },
           })
           const res = yield* Effect.promise(() =>

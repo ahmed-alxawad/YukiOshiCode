@@ -32,7 +32,7 @@ export type Output = typeof Output.Type
 // TODO: Add snapshots / undo after design exists.
 
 export const Plugin = {
-  id: "opencode.tool.write",
+  id: "yukioshi.tool.write",
   effect: Effect.fn("WriteTool.Plugin")(function* (ctx: Context) {
     const fileWrite = yield* FileWrite.Service
     const flags = yield* Flag.Service

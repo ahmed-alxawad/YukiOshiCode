@@ -529,7 +529,7 @@ describe("OpenAIPlugin", () => {
         editor.add({
           info: Provider.Info.make({
             id: gateway.providerID,
-            name: "OpenCode",
+            name: "YukiOshi",
             activation: "auto",
             package: "@yukioshi/ai/providers/openai/responses",
           }),

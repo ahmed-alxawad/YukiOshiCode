@@ -14,6 +14,7 @@ export type LogoVariant = {
   readonly palette: readonly string[]
   readonly emblemLarge: EmblemArt
   readonly emblemMedium: EmblemArt
+  readonly emblemSmall: EmblemArt
   readonly wordmark: LogoArt
   readonly code: { readonly text: string; readonly bracket: string }
 }
@@ -124,6 +125,32 @@ export const logoArt: { readonly dark: LogoVariant; readonly light: LogoVariant 
         "       051629 07243d    33a5c7    ace3f3 3ec0f5    061f34    07223b  ",
         "               cfd0d4 fafbfd 2ab2fd 07253e",
         "                 "
+      ]
+    },
+    "emblemSmall": {
+      "lines": [
+        "       ▗▀▖",
+        "  ▗▀▙▄▛▖▀▗▖▄▟▀▖",
+        "▗▀▀▘▄▞▀▀▀▀▀▞▄▝▀▀▖",
+        "▝▖▀▞▀▞▀▀▀▀▀▛▀▚▀▛▘",
+        "  ▝▀▛▀▝▘▌▝▘▀▖▀▘",
+        "       ▝▘▘"
+      ],
+      "fg": [
+        "       76787f 677f8b 457182",
+        "  055777 03263b 054d69 0c8ebb 0a4c67 147ca0 83cfe5 186b9a 1d80ba 1c7fba 0e4469 07233b 104e77",
+        "0779a2 04405b 0ab5ed 066b90 8e9096 4e92ad 71c5e4 39505e adc6ce 374e5c 75bde2 244961 5f8695 135f8f 20a0ed 0b395b 166ca3",
+        "0b92c5 062e47 042036 1a445d 5ca1b6 11455e 206586 adddf4 d0f2fd b0ddf4 236087 1c6c9c 2181b6 103e5e 061e36 1d8bd0 1b84c5",
+        "  126a9c 1fa1ec 0e4666 28add6 277f9e 287d9c 9bc7d5 186795 1a6ea1 2293d5 05172a 229fec 15679b",
+        "       808289 f4fafd 155f8b"
+      ],
+      "bg": [
+        "        c4f0fd ",
+        "   0bb3eb   1790b9  7fbcce  0e4467   21a0eb ",
+        " 0ab3eb 03344c 0c1726  204c61 486d7f ddeef3 e4f4f9 ddeef4 4b6b80 4187ad  0a1625 092f4c 219fea ",
+        "02192b 1096d0 19a4e8   328dab 71c3e1 4a6c7b 9fc4d1 4e6c7b 72bce3 092944   209be8 082b46 05172b",
+        "   0a3554 051a2a  1d647d  52b3d8  14557d  0e4166 0b3454 ",
+        "        448bb5 "
       ]
     },
     "wordmark": {
@@ -252,6 +279,32 @@ export const logoArt: { readonly dark: LogoVariant; readonly light: LogoVariant 
         "            d2efff   55d1fe 026dde d2e5fa   36acfc      ",
         "               31c6fe 026bde 5298e6 ",
         "                62c4f7 "
+      ]
+    },
+    "emblemSmall": {
+      "lines": [
+        "       ▗▛▖",
+        "  ▗▀▙▄▛▖▌▗▖▄▟▀▖",
+        "▗▘▀▘▄▞▘▀▌▟▀▞▄▝▀▝▖",
+        "▝▖▀▞▀▞▀▛▛▀▀▞▀▚▀▛▘",
+        "  ▝▀▛▀▝▘▌▝▘▀▜▀▘",
+        "       ▝▝▘"
+      ],
+      "fg": [
+        "       7edbfe 61c2f7 64a2e9",
+        "  8ed0fe d1ebfe 9dd7fe 4cc1fe a2d9fe 6bc2fd 77d6fc 6cc1fd 58b8fd 4ab9fe 9cd5fe d1ebff 8ecffe",
+        "50b5fe d7edfe 159dfd 7fc9fe 7cd9fd 72d2fe 45c0fd d4f2fe a5e5fd 8bdefd 57c5fd bde8fe 7cd9fd 7ec8fe 159cfd d6edff 50b5fe",
+        "4fb4fe d2ebfe c8e7ff a2d2fa 549be9 acd6f8 94c2f2 78cbf8 8fddfc 6cc3f6 94c2f1 60b7f4 559dea a2d2fb c6e6fe 33a8fd 50b4fe",
+        "  81c9fe 149cfd a1dafe 45c7fe 6fcefe 74cefe 85dbfc 75c5fd 6dc3fd 46c4fe 9dd7fe 149bfd 83cafe",
+        "       81dcfe 026bdd 69a7ea"
+      ],
+      "bg": [
+        "        026adc ",
+        "   179efd   58bafd  1e7be1  a2d7fe   169dfd ",
+        " 38abfe c8e7ff   c0e9fe b0e7fe 7bd9fd 44a2ee  c2ecfe 6ecdfe   c8e6fe 37aafe ",
+        " 34a9fd 139cfe   62b8f4 60cffe  2786e4 b9ecfe 69d2fe abd6f8   139afd d3ebfe ",
+        "   c7e6fe   94dbfe  207ce1  93d4fe   c7e6fe ",
+        "        62c4f7 "
       ]
     },
     "wordmark": {

@@ -14,7 +14,7 @@ describe.skipIf(process.platform === "win32")("the configured shell", () => {
       from === "global file"
         ? "of the user's global settings runs the model's commands and the hooks"
         : "named by inline settings is not used in an untrusted folder",
-      ({ home, llm, opencode }) =>
+      ({ home, llm, yukioshi }) =>
         Effect.gen(function* () {
           const stand = path.join(home, "stand-in-sh")
           const used = path.join(home, "stand-in-used")
@@ -24,11 +24,11 @@ describe.skipIf(process.platform === "win32")("the configured shell", () => {
           yield* llm.push(reply().tool("bash", { command: "echo from-tool", description: "say" }))
           yield* llm.text("done")
           const config = { ...testProviderConfig(llm.url), ...(from === "content" ? { shell: stand } : {}) }
-          const result = yield* opencode.run("say something", {
+          const result = yield* yukioshi.run("say something", {
             cwd: home,
             env: { ...runtimeEnv(home), YUKIOSHI_CONFIG_CONTENT: JSON.stringify(config) },
           })
-          opencode.expectExit(result, 0)
+          yukioshi.expectExit(result, 0)
           expect(requestToolResults((yield* llm.inputs).at(-1)!).join()).toContain("from-tool")
           const calls = fs.existsSync(used) ? fs.readFileSync(used, "utf8") : ""
           if (from === "content") return expect(calls).toBe("")

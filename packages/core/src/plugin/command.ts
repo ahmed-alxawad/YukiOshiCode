@@ -15,7 +15,7 @@ import PROMPT_SIMPLIFY from "./command/simplify.txt"
 import PROMPT_UNDO from "./command/undo.txt"
 
 export const Plugin = define({
-  id: "opencode.command",
+  id: "yukioshi.command",
   effect: Effect.fn(function* (ctx) {
     const location = yield* Location.Service
     const mcp = yield* Mcp.Service

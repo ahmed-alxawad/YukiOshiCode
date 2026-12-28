@@ -6,7 +6,7 @@ import {
   type JsonValue,
   type LocationRef,
   type ModelRef,
-  type OpenCodeClient,
+  type YukiOshiClient,
   type PermissionRequest,
   type SessionMessageAssistantTool,
   type SessionMessageIdle,
@@ -25,7 +25,7 @@ import { formatFileChanges } from "@yukioshi/core/files-changed-summary"
 type Stop = "turns" | "cost" | "timeout"
 
 type Input = {
-  client: OpenCodeClient
+  client: YukiOshiClient
   sessionID: string
   location: LocationRef
   /** The prompt text, or with `command`, the command's arguments. */
@@ -562,7 +562,7 @@ export async function runNonInteractivePrompt(input: Input) {
  * prompt to the last covers every turn of the run, because a range runs through the turns between its ends.
  */
 async function printFileChanges(
-  client: OpenCodeClient,
+  client: YukiOshiClient,
   sessionID: string,
   directory: string,
   messages: SessionMessageInfo[],
@@ -707,7 +707,7 @@ function terminalOutcome(event: Event): Outcome | undefined {
 }
 
 /** The IDs of the Session's queued and stored items, taken before a command runs so that its new prompt can be told apart. */
-async function promptIDs(client: OpenCodeClient, sessionID: string) {
+async function promptIDs(client: YukiOshiClient, sessionID: string) {
   const [queued, stored] = await Promise.all([
     client.session.inbox.list({ sessionID }).catch(() => []),
     client.message.list({ sessionID, limit: 200, order: "desc" }).catch(() => ({ data: [] })),
@@ -716,7 +716,7 @@ async function promptIDs(client: OpenCodeClient, sessionID: string) {
 }
 
 /** The first user item that a command added after `before` was taken: queued first, then already delivered. */
-async function newPromptID(client: OpenCodeClient, sessionID: string, before: Set<string>) {
+async function newPromptID(client: YukiOshiClient, sessionID: string, before: Set<string>) {
   const [queued, stored] = await Promise.all([
     client.session.inbox.list({ sessionID }).catch(() => []),
     client.message.list({ sessionID, limit: 200, order: "desc" }).catch(() => ({ data: [] })),
@@ -729,7 +729,7 @@ async function newPromptID(client: OpenCodeClient, sessionID: string, before: Se
 /** Turns a failed `--command` into the error the run reports; an unknown name lists the commands that exist. */
 const MCP_COMMAND_WAIT_MS = 10_000
 
-async function commandError(client: OpenCodeClient, error: unknown, name: string) {
+async function commandError(client: YukiOshiClient, error: unknown, name: string) {
   if (!(error instanceof Error) || error.name !== "CommandNotFoundError") return error
   const known = await client.command
     .list()
@@ -739,7 +739,7 @@ async function commandError(client: OpenCodeClient, error: unknown, name: string
   return new Error(`Command not found: "${name}".${hint} Some slash commands, such as /usage, only exist in the terminal UI.`)
 }
 
-async function projectedMessages(client: OpenCodeClient, sessionID: string, messageID: string | undefined) {
+async function projectedMessages(client: YukiOshiClient, sessionID: string, messageID: string | undefined) {
   if (messageID === undefined) return { found: false, messages: [] as SessionMessageInfo[] }
   const messages: SessionMessageInfo[] = []
   let cursor: string | undefined

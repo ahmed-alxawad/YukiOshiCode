@@ -69,7 +69,7 @@ export const stateOf = (info: Pick<ShellSchema.Info, "status" | "exit">) =>
 const clamp = (value: number | undefined) => Math.min(Math.max(value ?? 0, 0), MAX_WAIT_SECONDS)
 
 export const Plugin = {
-  id: "opencode.tool.background-shell",
+  id: "yukioshi.tool.background-shell",
   effect: Effect.fn("BackgroundShellTools.Plugin")(function* (ctx: Context) {
     const shell = yield* Shell.Service
     const flags = yield* Flag.Service

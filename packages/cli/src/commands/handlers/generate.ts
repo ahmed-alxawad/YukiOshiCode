@@ -28,9 +28,9 @@ export default Runtime.handler(
           {
             lang: "js",
             source: [
-              `import { OpenCode } from "@yukioshi/client"`,
+              `import { YukiOshi } from "@yukioshi/client"`,
               ``,
-              `const client = OpenCode.make({ baseUrl: "http://localhost:4096" })`,
+              `const client = YukiOshi.make({ baseUrl: "http://localhost:4096" })`,
               `await client.${operation.operationId}({`,
               `  ...`,
               `})`,

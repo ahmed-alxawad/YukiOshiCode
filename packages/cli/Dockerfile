@@ -12,5 +12,5 @@ COPY dist/cli-linux-arm64-musl/bin/yukioshi /usr/local/bin/yukioshi
 
 ARG TARGETARCH
 FROM build-${TARGETARCH}
-RUN ln -s yukioshi /usr/local/bin/opencode2 && yukioshi --version && opencode2 --version
+RUN ln -s yukioshi /usr/local/bin/yukioshi2 && yukioshi --version && yukioshi2 --version
 ENTRYPOINT ["yukioshi"]

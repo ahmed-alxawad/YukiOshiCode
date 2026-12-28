@@ -7,19 +7,19 @@ import { config, requestText, runtimeEnv } from "./helpers"
 describe("one process per session", () => {
   cliIt.live(
     "a second run is refused while the first lives and takes over once it is killed",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const options = {
           cwd: home,
           env: { ...runtimeEnv(home), YUKIOSHI_CONFIG_CONTENT: config(llm.url) },
         }
         yield* llm.push(reply().hang())
-        const first = yield* opencode.startRun("first question", { ...options, extraArgs: ["--standalone"] })
+        const first = yield* yukioshi.startRun("first question", { ...options, extraArgs: ["--standalone"] })
         // Its turn is at the model: the session is claimed.
         yield* llm.wait(1)
 
         const second = () =>
-          opencode.run("second question", { ...options, extraArgs: ["--standalone", "--continue"] })
+          yukioshi.run("second question", { ...options, extraArgs: ["--standalone", "--continue"] })
         const refused = yield* second()
         expect(refused.exitCode).not.toBe(0)
         expect(refused.stderr).toContain("in use by another yukioshi process")
@@ -38,7 +38,7 @@ describe("one process per session", () => {
           ),
         )
         const taken = yield* takeover.pipe(Effect.timeout("60 seconds"))
-        opencode.expectExit(taken, 0)
+        yukioshi.expectExit(taken, 0)
         expect(taken.stdout).toContain("answer after takeover")
         const sent = requestText((yield* llm.inputs).at(-1)!)
         expect(sent).toContain("first question")

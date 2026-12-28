@@ -12,7 +12,7 @@ import { trustProject } from "../../core/test/fixture/trust"
 
 it.live("returns ordered config entries for the requested directory", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-config-endpoint-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-config-endpoint-")))
     const global = path.join(tmp.path, "global")
     const project = path.join(tmp.path, "project")
     const config = path.join(project, "opencode.json")
@@ -64,7 +64,7 @@ it.live("returns ordered config entries for the requested directory", () =>
 
 it.live("updates the global shell without replacing unrelated JSONC", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-config-shells-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-config-shells-")))
     const global = path.join(tmp.path, "global")
     const config = path.join(global, "opencode.jsonc")
     yield* Effect.promise(() => fs.mkdir(global, { recursive: true }))
@@ -104,7 +104,7 @@ it.live("updates the global shell without replacing unrelated JSONC", () =>
 
 it.live("sets and clears the global mcp_apps flag without replacing unrelated JSONC", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-config-mcp-apps-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-config-mcp-apps-")))
     const global = path.join(tmp.path, "global")
     const config = path.join(global, "opencode.jsonc")
     yield* Effect.promise(() => fs.mkdir(global, { recursive: true }))
@@ -143,7 +143,7 @@ it.live("sets and clears the global mcp_apps flag without replacing unrelated JS
 
 it.live("updates and clears the global title agent model without replacing unrelated JSONC", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-config-title-model-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-config-title-model-")))
     const global = path.join(tmp.path, "global")
     const config = path.join(global, "opencode.jsonc")
     yield* Effect.promise(() => fs.mkdir(global, { recursive: true }))
@@ -200,7 +200,7 @@ it.live("updates and clears the global title agent model without replacing unrel
 
 it.live("preserves sibling title fields and other agents when clearing agents.title.model", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-config-title-siblings-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-config-title-siblings-")))
     const global = path.join(tmp.path, "global")
     const config = path.join(global, "opencode.jsonc")
     yield* Effect.promise(() => fs.mkdir(global, { recursive: true }))
@@ -239,7 +239,7 @@ it.live("preserves sibling title fields and other agents when clearing agents.ti
 
 it.live("overrides legacy small_model with an empty native title entry when cleared to automatic", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-config-title-legacy-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-config-title-legacy-")))
     const global = path.join(tmp.path, "global")
     const config = path.join(global, "opencode.jsonc")
     yield* Effect.promise(() => fs.mkdir(global, { recursive: true }))
@@ -276,7 +276,7 @@ it.live("overrides legacy small_model with an empty native title entry when clea
 
 it.live("updates and clears subagent models independently while preserving sibling fields and legacy overrides", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-config-subagent-model-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-config-subagent-model-")))
     const global = path.join(tmp.path, "global")
     const config = path.join(global, "opencode.jsonc")
     yield* Effect.promise(() => fs.mkdir(global, { recursive: true }))
@@ -360,7 +360,7 @@ it.live("updates and clears subagent models independently while preserving sibli
 
 it.live("preserves V1 agent and mode sibling fields when setting or clearing their model", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-config-v1-agent-siblings-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-config-v1-agent-siblings-")))
     const global = path.join(tmp.path, "global")
     const config = path.join(global, "opencode.jsonc")
     yield* Effect.promise(() => fs.mkdir(global, { recursive: true }))
@@ -450,7 +450,7 @@ it.live("preserves V1 agent and mode sibling fields when setting or clearing the
 
 it.live("prunes agents block back to pristine file when a newly set subagent model is cleared", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-config-subagent-prune-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-config-subagent-prune-")))
     const global = path.join(tmp.path, "global")
     const config = path.join(global, "opencode.jsonc")
     yield* Effect.promise(() => fs.mkdir(global, { recursive: true }))

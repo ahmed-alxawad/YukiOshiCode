@@ -43,7 +43,7 @@ export interface Interface {
   readonly flush: Effect.Effect<void>
   /**
    * Experimental: reads a resource for an MCP App's view in a Session. A view reads its server's `ui://` resources
-   * freely; any other resource asks as `opencode_read_mcp_resource` does.
+   * freely; any other resource asks as `yukioshi_read_mcp_resource` does.
    */
   readonly appResource: (input: {
     readonly sessionID: Session.ID
@@ -245,7 +245,7 @@ export const layer = Layer.effect(
         yield* enabled
         if (!input.uri.startsWith("ui://"))
           yield* ask({
-            action: "opencode_read_mcp_resource",
+            action: "yukioshi_read_mcp_resource",
             resources: [`${input.server}:${input.uri}`],
             save: [`${input.server}:*`],
             metadata: { server: input.server, uri: input.uri },

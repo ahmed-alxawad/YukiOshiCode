@@ -9,7 +9,7 @@ import { PermissionReview } from "../permission/review.js"
 import * as Redact from "../redact.js"
 
 export const Plugin = define({
-  id: "opencode.permission-review",
+  id: "yukioshi.permission-review",
   effect: Effect.fn(function* (ctx) {
     const generate = yield* Generate.Service
     const models = yield* Model.Service

@@ -20,7 +20,7 @@ import { createRoutes } from "../src/routes"
 
 it.live("sends Code Mode yukioshi:// requests to the server's own router with the server's credential", () =>
   Effect.gen(function* () {
-    const root = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-codemode-api-")))
+    const root = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-codemode-api-")))
     const directory = path.join(root.path, "project")
     yield* Effect.promise(() => fs.mkdir(directory))
     const app = yield* Layer.build(
@@ -77,7 +77,7 @@ it.live("sends Code Mode yukioshi:// requests to the server's own router with th
           sessionID: parent.id,
           agent: Agent.ID.make("build"),
           messageID: SessionMessage.ID.create(),
-          id: Tool.CallID.make("call_opencode_api"),
+          id: Tool.CallID.make("call_yukioshi_api"),
           progress: () => Effect.void,
           tool: noToolCalls,
         },

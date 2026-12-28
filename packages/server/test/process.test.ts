@@ -265,7 +265,7 @@ it.live("pairing links sign in browsers with a cookie and API clients with a tok
       ).status,
     ).toBe(200)
     // Legacy session cookies are never accepted.
-    const legacyCookie = `opencode_session_${new URL(base).port}=${browserSession.token}`
+    const legacyCookie = `yukioshi_session_${new URL(base).port}=${browserSession.token}`
     expect((yield* request("/api/info", { headers: { cookie: legacyCookie } })).status).toBe(401)
     expect((yield* request(`/auth/connect/${browser.code}`, { headers: { accept: "application/json" } })).status).toBe(
       401,

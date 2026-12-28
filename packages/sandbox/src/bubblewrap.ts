@@ -29,7 +29,7 @@ function command(launch: Launch) {
 
 function relay() {
   if (typeof YUKIOSHI_SANDBOX_NETWORK_RELAY_PATH === "undefined") {
-    return { path: fileURLToPath(new URL("./opencode-sandbox-network-relay.ts", import.meta.url)), environment: {} }
+    return { path: fileURLToPath(new URL("./yukioshi-sandbox-network-relay.ts", import.meta.url)), environment: {} }
   }
   const target = YUKIOSHI_SANDBOX_NETWORK_RELAY_PATH.startsWith(".")
     ? fileURLToPath(new URL(YUKIOSHI_SANDBOX_NETWORK_RELAY_PATH, import.meta.url))

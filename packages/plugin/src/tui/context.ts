@@ -11,8 +11,8 @@ import type {
   McpResource,
   McpServer,
   ModelInfo,
-  OpenCodeClient,
-  OpenCodeEvent,
+  YukiOshiClient,
+  YukiOshiEvent,
   PermissionSavedInfo,
   PermissionRequest,
   Project,
@@ -60,14 +60,14 @@ interface LocationCollection<Value> {
   invalidate(location?: LocationRef): void
 }
 
-type OpenCodeEventMap = { [Type in OpenCodeEvent["type"]]: Extract<OpenCodeEvent, { type: Type }> }
+type YukiOshiEventMap = { [Type in YukiOshiEvent["type"]]: Extract<YukiOshiEvent, { type: Type }> }
 
 export interface Data {
-  readonly on: <Type extends OpenCodeEvent["type"]>(
+  readonly on: <Type extends YukiOshiEvent["type"]>(
     type: Type,
-    handler: (event: OpenCodeEventMap[Type]) => void,
+    handler: (event: YukiOshiEventMap[Type]) => void,
   ) => () => void
-  readonly listen: (handler: (event: { details: OpenCodeEvent }) => void) => () => void
+  readonly listen: (handler: (event: { details: YukiOshiEvent }) => void) => () => void
   readonly session: {
     list(): SessionInfo[]
     get(sessionID: string): SessionInfo | undefined
@@ -558,7 +558,7 @@ export interface Context {
   readonly location: LocationRef | undefined
   readonly app: App
   readonly renderer: CliRenderer
-  readonly client: OpenCodeClient
+  readonly client: YukiOshiClient
   readonly data: Data
   readonly attention: Attention
   readonly theme: ResolvedTheme

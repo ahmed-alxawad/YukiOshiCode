@@ -1,4 +1,4 @@
-import { OpenCode, type SessionInfo } from "@yukioshi/client"
+import { YukiOshi, type SessionInfo } from "@yukioshi/client"
 import { Service } from "@yukioshi/client/effect/service"
 import { Effect, Option, Stream } from "effect"
 import { EOL } from "node:os"
@@ -12,7 +12,7 @@ const handler = Effect.fn("cli.session.list")(function* (
   input: Runtime.Input<typeof Commands.commands.session.commands.list>,
 ) {
   const server = yield* ServerConnection.resolve()
-  const client = OpenCode.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) })
+  const client = YukiOshi.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) })
   const location = yield* Effect.tryPromise({
     try: (signal) => client.location.get({ location: { directory: process.cwd() } }, { signal }),
     catch: (cause) => cause,

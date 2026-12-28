@@ -16,7 +16,7 @@ import { Session } from "@yukioshi/core/session"
 import { SessionEvent } from "@yukioshi/core/session/event"
 import { Tool } from "@yukioshi/core/tool"
 import { ImageGenerateTool } from "@yukioshi/core/tool/plugin/image-generate"
-import { OpenCodeTools } from "@yukioshi/core/tool/plugin/opencode"
+import { YukiOshiTools } from "@yukioshi/core/tool/plugin/yukioshi"
 import { Document, Event, Info } from "@yukioshi/schema/config"
 import { ConfigExperimental } from "@yukioshi/schema/config/experimental"
 import type { ImageRequest, ImageResult } from "@yukioshi/schema/generate"
@@ -119,7 +119,7 @@ const setup = (providerID = "test") =>
     const location = yield* Location.Service
     const host = yield* PluginHost.make(plugins, "test")
     yield* ImageGenerateTool.Plugin.effect(host)
-    yield* OpenCodeTools.Plugin.effect(host)
+    yield* YukiOshiTools.Plugin.effect(host)
     const session = yield* sessions.create({
       location: Location.Ref.make({ directory: location.directory }),
       model: Model.Ref.make({ providerID: Provider.ID.make(providerID), id: Model.ID.make("chat") }),
@@ -635,7 +635,7 @@ describe("generate_image", () => {
             type: "tool-call",
             id: `models-${JSON.stringify(input)}`,
             name: "execute",
-            input: { code: `return await tools.opencode.models(${JSON.stringify(input)})` },
+            input: { code: `return await tools.yukioshi.models(${JSON.stringify(input)})` },
           },
         }).pipe(
           Effect.map((result) =>

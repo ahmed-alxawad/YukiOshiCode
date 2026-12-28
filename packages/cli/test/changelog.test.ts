@@ -44,7 +44,7 @@ describe.concurrent("changelog command", () => {
 })
 
 async function cli(args: string[], installed = "0.0.0-beta-old") {
-  const root = await mkdtemp(path.join(os.tmpdir(), "opencode-changelog-"))
+  const root = await mkdtemp(path.join(os.tmpdir(), "yukioshi-changelog-"))
   try {
     const child = Bun.spawn(
       [

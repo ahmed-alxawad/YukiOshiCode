@@ -762,7 +762,7 @@ const directoryTemplates = ["cd >/dev/null TARGET", "cd 2>/dev/null TARGET", "cd
 
 beforeAll(async () => {
   if (process.platform === "win32") return
-  state.tmp = fs.mkdtempSync(path.join(os.tmpdir(), "opencode-shell-oracle-"))
+  state.tmp = fs.mkdtempSync(path.join(os.tmpdir(), "yukioshi-shell-oracle-"))
   state.root = path.join(state.tmp, "work")
   const bin = path.join(state.root, "bin")
   state.target = path.join(state.root, "target")

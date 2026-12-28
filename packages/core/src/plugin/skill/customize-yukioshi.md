@@ -12,9 +12,9 @@ is wrong. The shapes below cover the common surface area, but they are a
 ## Checking a config
 
 YukiOshi has no published JSON Schema. Its own config has fields that
-opencode's schema at opencode.ai does not (for example `hooks`, `sandbox`,
+yukioshi's schema at opencode.ai does not (for example `hooks`, `sandbox`,
 `memory`, `indexing`, `code_graph`), so never validate a YukiOshi config
-against opencode's schema and never add an opencode `$schema` line.
+against yukioshi's schema and never add an yukioshi `$schema` line.
 
 When you are unsure of a field's shape, rely on this skill, the project's
 `docs/configuration.md`, and YukiOshi itself: it validates the config strictly

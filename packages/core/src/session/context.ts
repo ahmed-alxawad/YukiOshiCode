@@ -272,14 +272,14 @@ const layer = Layer.effect(
       const agent = yield* selectAgent(session)
       // Session permissions narrow discovery the same way they narrow the tool snapshot.
       const policy = Permission.Policy.fromRules(agent.info.permissions, session.permissions ?? [])
-      const [selected, hasWebSearch, fullCodeMode, replFlag, opencodeApi, agentsFlag, agentsImplementation] =
+      const [selected, hasWebSearch, fullCodeMode, replFlag, yukioshiApi, agentsFlag, agentsImplementation] =
         yield* Effect.all(
           [
             models.select(session, model.available).pipe(Effect.orElseSucceed(() => undefined)),
             websearch.available(),
             flags.enabled("full_codemode"),
             flags.enabled("codemode_repl"),
-            flags.enabled("opencode_api"),
+            flags.enabled("yukioshi_api"),
             flags.enabled("codemode_agents"),
             agentRunner.current,
           ],
@@ -311,7 +311,7 @@ const layer = Layer.effect(
         // `yukioshi://` reaches this server's own API, which a confined workspace environment must not.
         api: Context.make(
           CodeModeApi.Service,
-          environment.id === Environment.localID ? (opencodeApi ? api : CodeModeApi.disabled) : CodeModeApi.unavailable,
+          environment.id === Environment.localID ? (yukioshiApi ? api : CodeModeApi.disabled) : CodeModeApi.unavailable,
         ).pipe(Context.add(Location.Service, location)),
         agents: agentRunner,
         // An agent that can't run `execute` keeps every tool direct, so give it the flag-off policy.

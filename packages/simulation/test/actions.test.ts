@@ -11,7 +11,7 @@ test("matches literal screen text", () => {
   expect(matches(harness, "YukiOshi")).toBe(true)
   expect(matches(harness, "[ready].*")).toBe(true)
   expect(matches(harness, "YukiOshi.*ready")).toBe(false)
-  expect(matches(harness, "opencode")).toBe(false)
+  expect(matches(harness, "yukioshi")).toBe(false)
 })
 
 test("omits an absent focused renderable from state", () => {
@@ -265,7 +265,7 @@ test("snapshots lazy semantic hierarchy and interaction state", async () => {
         actions.add(once)
 
         expect(snapshot(createHarness(renderer))).toEqual({
-          format: "opencode-ui-snapshot-v1",
+          format: "yukioshi-ui-snapshot-v1",
           nodes: [
             {
               id: "session.permission",

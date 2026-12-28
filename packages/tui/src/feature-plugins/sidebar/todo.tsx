@@ -54,7 +54,7 @@ export function SidebarTodo(props: { context: Plugin.Context; sessionID: string 
 }
 
 export default Plugin.define({
-  id: "opencode.sidebar.todo",
+  id: "yukioshi.sidebar.todo",
   setup(context) {
     context.ui.slot({
       append: "sidebar.content",
@@ -70,7 +70,7 @@ export default Plugin.define({
           commands: [
             {
               // Palette and slash commands need a stable ID (keymap.tsx groupCommands).
-              id: "opencode.sidebar.todo.toggle",
+              id: "yukioshi.sidebar.todo.toggle",
               title: "Show or hide the task checklist",
               description: "Collapse or expand the task checklist in the sidebar",
               group: "Session",

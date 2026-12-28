@@ -15,6 +15,7 @@ import {
   setSystemTheme,
   subscribeThemes,
   type ThemeDocumentSource,
+  currentThemeName,
 } from "../theme"
 import { generateSystem, terminalMode } from "../theme/system"
 import { discoverThemes } from "../theme/discovery"
@@ -307,8 +308,7 @@ const themeContext = createSimpleContext({
     })
 
     const available = themeSources
-    // "opencode2" was the new theme's name before it became "opencode".
-    const alias = (name: string) => (name === "opencode2" && !available().opencode2 ? "opencode" : name)
+    const alias = (name: string) => currentThemeName(name, available())
     const has = (name: string) => Boolean(name) && available()[alias(name)] !== undefined
 
     const initStarted = performance.now()

@@ -29,7 +29,7 @@ const format = (hit: { path: string; startLine: number; endLine: number; text: s
   [`${hit.path}:${hit.startLine}-${hit.endLine} (score ${hit.score.toFixed(3)})`, "```", hit.text.trim(), "```"].join("\n")
 
 export const Plugin = {
-  id: "opencode.tool.code-search",
+  id: "yukioshi.tool.code-search",
   effect: Effect.fn("CodeSearchTools.Plugin")(function* (ctx: Context) {
     const config = yield* Config.Service
     const indexing = yield* Indexing.Service

@@ -701,37 +701,37 @@ describe("SessionInstructions", () => {
       })
       yield* worker.restore
       const machine = yield* machines.get(id)
-      yield* machine.files.write("/home/worker/code/opencode/AGENTS.md", bytes("opencode-root"))
-      yield* machine.files.write("/home/worker/code/opencode/packages/app/CLAUDE.md", bytes("app-claude"))
-      yield* machine.files.write("/home/worker/code/opencode/packages/app/src/foo.tsx", bytes("export const x = 1\n"))
+      yield* machine.files.write("/home/worker/code/yukioshi/AGENTS.md", bytes("yukioshi-root"))
+      yield* machine.files.write("/home/worker/code/yukioshi/packages/app/CLAUDE.md", bytes("app-claude"))
+      yield* machine.files.write("/home/worker/code/yukioshi/packages/app/src/foo.tsx", bytes("export const x = 1\n"))
 
       const session = yield* Session.Service
       const registry = yield* Tool.Service
 
-      // Without a cwd on pro, walks all ancestors on pro and injects both app/CLAUDE.md and opencode/AGENTS.md.
+      // Without a cwd on pro, walks all ancestors on pro and injects both app/CLAUDE.md and yukioshi/AGENTS.md.
       const s1 = (yield* session.create({ location: Location.Ref.make({ directory: locationService.directory }) })).id
-      yield* executeTool(registry, readCall(s1, "call-pro", "pro:~/code/opencode/packages/app/src/foo.tsx"))
+      yield* executeTool(registry, readCall(s1, "call-pro", "pro:~/code/yukioshi/packages/app/src/foo.tsx"))
       const injected1 = yield* synthetics(s1)
       expect(injected1).toHaveLength(1)
       expect(injected1[0]!.text).toBe(
         [
-          "Instructions from: pro:/home/worker/code/opencode/packages/app/CLAUDE.md\napp-claude",
-          "Instructions from: pro:/home/worker/code/opencode/AGENTS.md\nopencode-root",
+          "Instructions from: pro:/home/worker/code/yukioshi/packages/app/CLAUDE.md\napp-claude",
+          "Instructions from: pro:/home/worker/code/yukioshi/AGENTS.md\nyukioshi-root",
         ].join("\n\n"),
       )
 
-      // With CurrentWorkingDirectory set to pro:/home/worker/code/opencode, stops exclusive of that cwd.
+      // With CurrentWorkingDirectory set to pro:/home/worker/code/yukioshi, stops exclusive of that cwd.
       const s2 = (yield* session.create({ location: Location.Ref.make({ directory: locationService.directory }) })).id
       yield* executeTool(registry, readCall(s2, "call-pro-cwd", "packages/app/src/foo.tsx")).pipe(
         Effect.provideService(Environment.CurrentWorkingDirectory, {
-          absolute: AbsolutePath.make("/home/worker/code/opencode"),
+          absolute: AbsolutePath.make("/home/worker/code/yukioshi"),
           environment: machine,
         }),
       )
       const injected2 = yield* synthetics(s2)
       expect(injected2).toHaveLength(1)
       expect(injected2[0]!.text).toBe(
-        "Instructions from: pro:/home/worker/code/opencode/packages/app/CLAUDE.md\napp-claude",
+        "Instructions from: pro:/home/worker/code/yukioshi/packages/app/CLAUDE.md\napp-claude",
       )
     }),
   )

@@ -3,7 +3,7 @@
 // a run that takes too long is stopped, and the job's last result is recorded in jobs.json.
 
 import { Service, type Endpoint } from "@yukioshi/client/effect/service"
-import { OpenCode } from "@yukioshi/client/promise"
+import { YukiOshi } from "@yukioshi/client/promise"
 import { noTimeoutFetch } from "@yukioshi/util/no-timeout-fetch"
 import { existsSync } from "node:fs"
 import { EOL } from "node:os"
@@ -154,7 +154,7 @@ export async function runJob(
       controller.abort()
     }, limit)
 
-    const client = OpenCode.make({
+    const client = YukiOshi.make({
       baseUrl: options.endpoint.url,
       headers: Service.headers(options.endpoint),
       // Bun's default five-minute deadline ends the event stream of a long run.

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test"
 import { createRoot, createSignal } from "solid-js"
 import { createData, type CreateDataInput } from "../src/solid"
-import { OpenCode, type OpenCodeEvent } from "../src/promise"
+import { YukiOshi, type YukiOshiEvent } from "../src/promise"
 import { turn, until } from "./fixture/turn"
 
 type Listener = Parameters<CreateDataInput["event"]["listen"]>[0]
@@ -13,7 +13,7 @@ function setup(
 ) {
   const listeners = new Set<Listener>()
   const requests: string[] = []
-  const api = OpenCode.make({
+  const api = YukiOshi.make({
     baseUrl: "http://yukioshi.local",
     fetch: async (input, init) => {
       const request = input instanceof Request ? input : new Request(input, init)
@@ -51,7 +51,7 @@ function setup(
       dispose,
     }
   })
-  const emit = (event: OpenCodeEvent) => listeners.forEach((listener) => listener({ name: event.type, details: event }))
+  const emit = (event: YukiOshiEvent) => listeners.forEach((listener) => listener({ name: event.type, details: event }))
   const count = (directory?: string) =>
     requests.filter((request) =>
       directory ? request === `/api/experimental/flag ${directory}` : request.startsWith("/api/experimental/flag "),
@@ -87,7 +87,7 @@ test("refreshes flags on config.updated and reconnect", async () => {
     await until(() => app.data.location.flag("full_codemode", location))
 
     state.enabled = false
-    app.emit({ id: "evt_connected", created: 2, type: "server.connected", data: {} } as OpenCodeEvent)
+    app.emit({ id: "evt_connected", created: 2, type: "server.connected", data: {} } as YukiOshiEvent)
     await until(() => !app.data.location.flag("full_codemode", location))
     expect(app.count()).toBe(3)
   } finally {
@@ -105,7 +105,7 @@ test("location.shutdown invalidates flags without fetching, so an evicted locati
 
     state.enabled = false
     app.emit({ id: "evt_shutdown", created: 1, type: "location.shutdown", location, data: {} })
-    app.emit({ id: "evt_connected", created: 2, type: "server.connected", data: {} } as OpenCodeEvent)
+    app.emit({ id: "evt_connected", created: 2, type: "server.connected", data: {} } as YukiOshiEvent)
     await turn()
     expect(app.count()).toBe(1)
     // The last value stays until the location syncs again.
@@ -127,7 +127,7 @@ test("config.updated from a location that shut down refreshes its flags again", 
     await app.data.location.flags.sync(location)
     state.enabled = false
     app.emit({ id: "evt_shutdown", created: 1, type: "location.shutdown", location, data: {} })
-    app.emit({ id: "evt_connected", created: 2, type: "server.connected", data: {} } as OpenCodeEvent)
+    app.emit({ id: "evt_connected", created: 2, type: "server.connected", data: {} } as YukiOshiEvent)
     await turn()
     expect(app.count()).toBe(1)
 
@@ -224,7 +224,7 @@ test("syncing via a non-canonical directory stores flags under the canonical key
     app.emit({ id: "evt_shutdown", created: 2, type: "location.shutdown", location: { directory: "/real" }, data: {} })
     app.setStatus("reconnecting")
     app.setStatus("connected")
-    app.emit({ id: "evt_connected", created: 3, type: "server.connected", data: {} } as OpenCodeEvent)
+    app.emit({ id: "evt_connected", created: 3, type: "server.connected", data: {} } as YukiOshiEvent)
     await turn()
     expect(app.count()).toBe(2)
   } finally {

@@ -502,7 +502,7 @@ it.effect("stays interrupted when its caller interrupts it, on either side", () 
   ),
 )
 
-it.effect("refuses an invalid welcome label in Link.dial, matching Rust opencode-worker", () =>
+it.effect("refuses an invalid welcome label in Link.dial, matching Rust yukioshi-worker", () =>
   Effect.gen(function* () {
     const homeKey = Identity.fromSeed(new Uint8Array(randomBytes(32)))
     const workerKey = newWorker()

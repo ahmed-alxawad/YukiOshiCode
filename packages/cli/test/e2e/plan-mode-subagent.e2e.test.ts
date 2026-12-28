@@ -9,13 +9,13 @@ import { config, requestText, runtimeEnv } from "./helpers"
 describe("plan mode in subagents", () => {
   cliIt.live(
     "--mode plan: a subagent cannot be started to write files that the rules allow",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         yield* llm.push(
           reply().tool("task", { description: "change files", prompt: "change files", subagent_type: "general" }),
           reply().text("done").stop(),
         )
-        const result = yield* opencode.run("delegate the change", {
+        const result = yield* yukioshi.run("delegate the change", {
           cwd: home,
           env: { ...runtimeEnv(home), YUKIOSHI_CONFIG_CONTENT: config(llm.url) },
           extraArgs: ["--mode", "plan"],
@@ -31,7 +31,7 @@ describe("plan mode in subagents", () => {
 
   cliIt.live(
     "without plan mode the same subagent can write",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         yield* llm.push(
           reply().tool("task", { description: "change files", prompt: "change files", subagent_type: "general" }),
@@ -39,7 +39,7 @@ describe("plan mode in subagents", () => {
           reply().text("subagent done").stop(),
           reply().text("done").stop(),
         )
-        const result = yield* opencode.run("delegate the change", {
+        const result = yield* yukioshi.run("delegate the change", {
           cwd: home,
           env: { ...runtimeEnv(home), YUKIOSHI_CONFIG_CONTENT: config(llm.url) },
         })

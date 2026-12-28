@@ -301,7 +301,7 @@ describe("AutomationTools", () => {
       yield* run(registry, "automation_resume", { id: "aut_1" })
       expect(asked).toHaveLength(1)
       expect(asked[0]).toMatchObject({
-        action: "opencode_automation_change",
+        action: "yukioshi_automation_change",
         resources: ["/project"],
         metadata: { automation: "build" },
       })

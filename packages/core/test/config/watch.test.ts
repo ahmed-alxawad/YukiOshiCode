@@ -20,7 +20,7 @@ describe("ConfigWatch.plan", () => {
     expect(Array.from(missing.values())).toEqual([
       { path: project, type: "entries", names: [".agents", ".claude", ".opencode", "opencode.json", "opencode.jsonc"] },
     ])
-    const system = AbsolutePath.make(path.join(project, "system-opencode"))
+    const system = AbsolutePath.make(path.join(project, "system-yukioshi"))
     const present = ConfigWatch.plan({
       ...sources,
       system: { path: system, present: true },
@@ -32,7 +32,7 @@ describe("ConfigWatch.plan", () => {
       {
         path: project,
         type: "entries",
-        names: [".agents", ".claude", ".opencode", "opencode.json", "opencode.jsonc", "system-opencode"],
+        names: [".agents", ".claude", ".opencode", "opencode.json", "opencode.jsonc", "system-yukioshi"],
       },
     ])
   })

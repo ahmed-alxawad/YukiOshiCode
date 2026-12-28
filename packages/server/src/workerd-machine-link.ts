@@ -42,7 +42,7 @@ const readAttachment = (socket: HibernatableSocket) => {
 const KEEPALIVE = 25_000
 
 /** The Durable Object WebSocket tag every hibernatable machine link is accepted with. */
-export const TAG = "opencode-machine-link"
+export const TAG = "yukioshi-machine-link"
 
 /** What every carrier uses of the server half of a workerd `WebSocketPair`. */
 export interface Sender {

@@ -42,7 +42,7 @@ it.live(
   "writes completed private snapshots of the server process, one at a time",
   () =>
     Effect.gen(function* () {
-      const root = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-heap-dump-")))
+      const root = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-heap-dump-")))
       const api = yield* server(root.path)
 
       expect((yield* api.dump({})).status).toBe(401)
@@ -94,7 +94,7 @@ it.live(
   "reports a failed write without blocking later snapshots",
   () =>
     Effect.gen(function* () {
-      const root = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-heap-dump-")))
+      const root = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-heap-dump-")))
       const api = yield* server(root.path)
       // A file where the log directory should be makes the write fail.
       yield* Effect.promise(() => fs.rm(api.log, { recursive: true }))

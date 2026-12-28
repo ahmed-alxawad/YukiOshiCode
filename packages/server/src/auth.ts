@@ -96,7 +96,7 @@ function verifySignature(token: string, mac: (timestamp: string) => string) {
 }
 
 const SESSION_KEY = "opencode-session-v1"
-const FILE_TICKET_KEY = "opencode-machine-file-v1"
+const FILE_TICKET_KEY = "yukioshi-machine-file-v1"
 
 function sign(password: string, payload: string, label = SESSION_KEY) {
   const key = createHmac("sha256", password).update(label).digest()

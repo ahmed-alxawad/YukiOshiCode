@@ -17,7 +17,7 @@ describe("completion command", () => {
 })
 
 async function cli(args: string[]) {
-  const root = await mkdtemp(path.join(os.tmpdir(), "opencode-completion-"))
+  const root = await mkdtemp(path.join(os.tmpdir(), "yukioshi-completion-"))
   try {
     const child = Bun.spawn([process.execPath, path.join(import.meta.dir, "../src/index.ts"), ...args], {
       cwd: path.join(import.meta.dir, ".."),

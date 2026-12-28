@@ -29,7 +29,7 @@
     }
   },
   "files": [
-    "./opencode.d.ts"
+    "./yukioshi.d.ts"
   ],
   "include": [
     "${configDir}/**/*.js",

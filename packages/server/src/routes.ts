@@ -229,7 +229,7 @@ function makeRoutes(
     Mcp.node.replace(
       Mcp.configured({
         clientInfo: {
-          name: "opencode",
+          name: "yukioshi",
           version: options.app?.version ?? "unknown",
         },
       }),

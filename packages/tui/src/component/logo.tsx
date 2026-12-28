@@ -35,6 +35,31 @@ function runs(line: string, fg: string, bg: string): Run[] {
   return result
 }
 
+// The emblem keeps its own colours per cell; a cell without a background is transparent.
+export function Emblem(props: { art: EmblemArt }) {
+  return (
+    <box flexDirection="column" alignItems="flex-start">
+      <For each={props.art.lines}>
+        {(line, index) => (
+          <box flexDirection="row" height={1}>
+            <For each={runs(line, props.art.fg[index()] ?? "", props.art.bg[index()] ?? "")}>
+              {(run) => (
+                <text
+                  fg={run.fg ? RGBA.fromHex(`#${run.fg}`) : undefined}
+                  bg={run.bg ? RGBA.fromHex(`#${run.bg}`) : undefined}
+                  selectable={false}
+                >
+                  {run.text}
+                </text>
+              )}
+            </For>
+          </box>
+        )}
+      </For>
+    </box>
+  )
+}
+
 export function Logo() {
   const mode = useThemes().mode
   const dimensions = useTerminalDimensions()
@@ -66,29 +91,6 @@ export function Logo() {
               {(segment) => (
                 <text fg={colour(segment.part)} selectable={false}>
                   {segment.text}
-                </text>
-              )}
-            </For>
-          </box>
-        )}
-      </For>
-    </box>
-  )
-
-  // The emblem keeps its own colours per cell; a cell without a background is transparent.
-  const Emblem = (props: { art: EmblemArt }) => (
-    <box flexDirection="column" alignItems="flex-start">
-      <For each={props.art.lines}>
-        {(line, index) => (
-          <box flexDirection="row" height={1}>
-            <For each={runs(line, props.art.fg[index()] ?? "", props.art.bg[index()] ?? "")}>
-              {(run) => (
-                <text
-                  fg={run.fg ? RGBA.fromHex(`#${run.fg}`) : undefined}
-                  bg={run.bg ? RGBA.fromHex(`#${run.bg}`) : undefined}
-                  selectable={false}
-                >
-                  {run.text}
                 </text>
               )}
             </For>

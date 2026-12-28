@@ -26,7 +26,7 @@ const ALLOWED: Record<string, string> = {
   "sandbox/src/backend.ts": SANDBOX,
   "sandbox/src/bubblewrap.ts": SANDBOX,
   "sandbox/src/mutation.ts": SANDBOX,
-  "sandbox/src/opencode-sandbox-network-relay.ts": SANDBOX,
+  "sandbox/src/yukioshi-sandbox-network-relay.ts": SANDBOX,
   "sandbox/src/windows.ts": SANDBOX,
   "cli/src/commands/handlers/pr.ts": "starts this CLI again for the agent run, which keeps its own environment on purpose",
   "cli/src/commands/handlers/watch.ts": "starts this CLI again for the agent run, which keeps its own environment on purpose",

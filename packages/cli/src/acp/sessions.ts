@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util"
 import type { McpServer, SessionConfigOption } from "@agentclientprotocol/sdk"
-import type { OpenCodeClient, OpenCodeEvent } from "@yukioshi/client/effect"
+import type { YukiOshiClient, YukiOshiEvent } from "@yukioshi/client/effect"
 import { Goal } from "@yukioshi/schema/goal"
 import { Mcp } from "@yukioshi/schema/mcp"
 import type { Model } from "@yukioshi/schema/model"
@@ -51,13 +51,13 @@ type McpState = {
   readonly registered: Map<string, Mcp.ServerConfig>
 }
 
-const GoalMeta = "opencode/goal"
+const GoalMeta = "yukioshi/goal"
 
-type SelectedEvent = Extract<OpenCodeEvent, { type: "session.model.selected" | "session.agent.selected" }>
-type ForwardedEvent = Extract<OpenCodeEvent, { type: "session.renamed" | "location.shutdown" }> | SelectedEvent
+type SelectedEvent = Extract<YukiOshiEvent, { type: "session.model.selected" | "session.agent.selected" }>
+type ForwardedEvent = Extract<YukiOshiEvent, { type: "session.renamed" | "location.shutdown" }> | SelectedEvent
 
 export const make = Effect.fnUntraced(function* (input: {
-  readonly client: OpenCodeClient
+  readonly client: YukiOshiClient
   readonly connection: ACPConnection.Interface
   readonly catalog: ACPCatalog.Interface
 }) {

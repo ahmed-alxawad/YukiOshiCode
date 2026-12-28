@@ -48,7 +48,7 @@ const fetch = (input: string | URL, given: Init = {}) =>
     // Rules match the URL, so `https://user@evil.com` would slip past a rule for `https://evil.com/*`.
     if (parsed?.username || parsed?.password)
       return yield* Effect.fail(new TypeError("fetch cannot be used with credentials in the URL."))
-    if (parsed?.protocol === "yukioshi:") return yield* fetchOpencode(url, init)
+    if (parsed?.protocol === "yukioshi:") return yield* fetchYukiOshi(url, init)
     const execution = yield* CodeModeExecution.Service
     const permission = yield* Permission.Service
     // The same rules as the webfetch tool, so a URL denied there is denied here, and a private or local address
@@ -143,7 +143,7 @@ const MAX_REDIRECTS = 20
 const redirectStatuses = new Set([301, 302, 303, 307, 308])
 
 // No timeout: the request runs in this process and ends with the execute call.
-const fetchOpencode = (url: string, init: Init) =>
+const fetchYukiOshi = (url: string, init: Init) =>
   Effect.gen(function* () {
     const execution = yield* CodeModeExecution.Service
     const permission = yield* Permission.Service

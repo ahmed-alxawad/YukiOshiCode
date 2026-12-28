@@ -13,7 +13,7 @@ import { ConfigEntryObserver } from "./entry-observer.js"
 // server that uses it. Command identities need no sign-in, so their providers offer no methods. The identity has no
 // entry of its own.
 export const Plugin = define({
-  id: "opencode.config.identity",
+  id: "yukioshi.config.identity",
   effect: Effect.fn(function* (ctx) {
     const config = yield* Config.Service
     const integrations = yield* Integration.Service

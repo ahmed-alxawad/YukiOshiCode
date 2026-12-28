@@ -31,10 +31,10 @@ function appAssetsPlugin(): Plugin {
   return {
     name: "yukioshi:app-assets",
     resolveId(id) {
-      if (id === "virtual:opencode-app-assets") return "\0virtual:opencode-app-assets"
+      if (id === "virtual:yukioshi-app-assets") return "\0virtual:yukioshi-app-assets"
     },
     load(id) {
-      if (id !== "\0virtual:opencode-app-assets") return
+      if (id !== "\0virtual:yukioshi-app-assets") return
       return `import { readFileSync } from "node:fs"
 import path from "node:path"
 import { getRawAsset, isSea } from "node:sea"
@@ -130,8 +130,8 @@ function nodePrelude(input: NodeBuildInput) {
     input.target.platform === "darwin"
       ? `${input.target.nodePtyPackage}/prebuilds/darwin-${input.target.arch}/spawn-helper`
       : undefined
-  const opencodePtyAsset = input.target.opencodePtyAsset
-  const promiseModule = `const sdk = globalThis[Symbol.for("opencode.plugin.v2.promise")]
+  const yukioshiPtyAsset = input.target.yukioshiPtyAsset
+  const promiseModule = `const sdk = globalThis[Symbol.for("yukioshi.plugin.v2.promise")]
 if (!sdk) throw new Error("YukiOshi Promise plugin SDK is unavailable")
 export const Agent = sdk.Agent
 export const Command = sdk.Command
@@ -144,16 +144,16 @@ export const Provider = sdk.Provider
 export const Reference = sdk.Reference
 export const Skill = sdk.Skill`
   const effectModule = promiseModule
-    .replace("opencode.plugin.v2.promise", "opencode.plugin.v2.effect")
+    .replace("yukioshi.plugin.v2.promise", "yukioshi.plugin.v2.effect")
     .replace("Promise plugin", "Effect plugin")
-  const promisePluginModule = `const sdk = globalThis[Symbol.for("opencode.plugin.v2.promise")]
+  const promisePluginModule = `const sdk = globalThis[Symbol.for("yukioshi.plugin.v2.promise")]
 if (!sdk) throw new Error("YukiOshi Promise plugin SDK is unavailable")
 export const define = sdk.Plugin.define`
   const effectPluginModule = promisePluginModule
-    .replace("opencode.plugin.v2.promise", "opencode.plugin.v2.effect")
+    .replace("yukioshi.plugin.v2.promise", "yukioshi.plugin.v2.effect")
     .replace("Promise plugin", "Effect plugin")
   const promiseToolModule = `export {}`
-  const effectToolModule = `const sdk = globalThis[Symbol.for("opencode.plugin.v2.effect")]
+  const effectToolModule = `const sdk = globalThis[Symbol.for("yukioshi.plugin.v2.effect")]
 if (!sdk) throw new Error("YukiOshi Effect plugin SDK is unavailable")
 export const Error = sdk.Tool.Error
 `
@@ -196,7 +196,7 @@ __cjs_mod__.registerHooks({
   },
 })
 const __ocUid = typeof process.getuid === "function" ? process.getuid() : undefined
-const __ocCacheRoot = __ocPath.join(__ocTmpdir(), \`opencode-node-\${__ocUid ?? "user"}\`)
+const __ocCacheRoot = __ocPath.join(__ocTmpdir(), \`yukioshi-node-\${__ocUid ?? "user"}\`)
 if (__ocIsSea()) {
   try {
     __ocMkdir(__ocCacheRoot, { mode: 0o700 })
@@ -211,7 +211,7 @@ if (__ocIsSea()) {
 const __ocAssetRoot = __ocIsSea()
   ? __ocPath.join(__ocCacheRoot, ${JSON.stringify(`${input.assetHash}-${input.target.platform}-${input.target.arch}`)})
   : __ocFileURLToPath(new URL("./assets/", import.meta.url))
-const __ocPersistentPty = ${JSON.stringify(opencodePtyAsset)}
+const __ocPersistentPty = ${JSON.stringify(yukioshiPtyAsset)}
 if (__ocIsSea()) {
   const __ocPtySpawnHelper = ${JSON.stringify(nodePtySpawnHelper)}
   for (const __ocKey of __ocAssetKeys()) {
@@ -279,7 +279,7 @@ export function mainConfig(input: NodeBuildInput): UserConfig {
     esbuild: { jsx: "automatic" },
     define: {
       YUKIOSHI_VERSION: JSON.stringify(input.version),
-      YUKIOSHI_CLI_NAME: JSON.stringify("opencode2-node"),
+      YUKIOSHI_CLI_NAME: JSON.stringify("yukioshi2-node"),
       YUKIOSHI_CHANNEL: JSON.stringify(input.channel),
       YUKIOSHI_ARTIFACT: JSON.stringify("cli-node"),
       ...(input.highlights ? { YUKIOSHI_RELEASE_HIGHLIGHTS: JSON.stringify(input.highlights) } : {}),
@@ -295,7 +295,7 @@ export function mainConfig(input: NodeBuildInput): UserConfig {
       emptyOutDir: false,
       minify: true,
       rollupOptions: {
-        output: output("opencode.mjs", nodePrelude(input)),
+        output: output("yukioshi.mjs", nodePrelude(input)),
       },
     },
   })

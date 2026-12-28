@@ -252,19 +252,19 @@ describe("Project archiving", () => {
         .values([
           {
             id: Project.ID.make("updated"),
-            worktree: abs("/opencode-missing-updated"),
+            worktree: abs("/yukioshi-missing-updated"),
             sandboxes: [],
             time_active: old,
           },
           {
             id: Project.ID.make("active"),
-            worktree: abs("/opencode-missing-active"),
+            worktree: abs("/yukioshi-missing-active"),
             sandboxes: [],
             time_updated: old,
           },
           {
             id: Project.ID.make("idle"),
-            worktree: abs("/opencode-missing-idle"),
+            worktree: abs("/yukioshi-missing-idle"),
             sandboxes: [],
             time_updated: old,
             time_active: old,
@@ -289,7 +289,7 @@ describe("Project archiving", () => {
         .insert(ProjectTable)
         .values({
           id: Project.ID.global,
-          worktree: abs("/opencode-missing-global"),
+          worktree: abs("/yukioshi-missing-global"),
           sandboxes: [],
           time_updated: 1,
           time_active: 1,
@@ -644,11 +644,11 @@ describe("Project.resolve", () => {
     }),
   )
 
-  it.live("falls back to the project id OpenCode saved, so that old projects keep their sessions", () =>
+  it.live("falls back to the project id YukiOshi saved, so that old projects keep their sessions", () =>
     Effect.gen(function* () {
       const tmp = yield* tmpdirScoped()
       yield* Effect.promise(() => initRepo(tmp.path, { commit: true }))
-      yield* Effect.promise(() => Bun.write(path.join(tmp.path, ".git", "opencode"), "legacy-id"))
+      yield* Effect.promise(() => Bun.write(path.join(tmp.path, ".git", "yukioshi"), "legacy-id"))
       const project = yield* Project.Service
       expect(String((yield* project.resolve(abs(tmp.path))).id)).toBe("legacy-id")
       yield* Effect.promise(() => Bun.write(path.join(tmp.path, ".git", "yukioshi"), "own-id"))
@@ -772,7 +772,7 @@ describe("Project.resolve", () => {
         const expected = yield* real(tmp.path)
         expect((yield* project.resolve(abs(tmp.path))).id).toBe(Project.ID.make(Hash.fast(`directory:${expected}`)))
         yield* Effect.promise(() =>
-          $`git -c user.name=Test -c user.email=test@opencode.test -c commit.gpgsign=false commit --allow-empty -qm root`
+          $`git -c user.name=Test -c user.email=test@yukioshi.test -c commit.gpgsign=false commit --allow-empty -qm root`
             .cwd(tmp.path)
             .quiet(),
         )

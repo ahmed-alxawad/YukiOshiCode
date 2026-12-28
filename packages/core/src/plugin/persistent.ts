@@ -39,7 +39,7 @@ const decodeReminder = Schema.decodeUnknownOption(PersistentReminder)
 const utc = (at: number) => `${new Date(at).toISOString().slice(0, 19).replace("T", " ")} UTC`
 
 export const PersistentPlugin = define({
-  id: "opencode.provider.openai.persistent-reminders",
+  id: "yukioshi.provider.openai.persistent-reminders",
   effect: Effect.fn(function* (ctx) {
     // Older catalogs predate API-specific effort support. Keep the original OpenAI picker until they refresh.
     yield* ctx.model.transform((models) => {

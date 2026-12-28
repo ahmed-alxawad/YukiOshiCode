@@ -6,7 +6,7 @@ import { YUKIOSHI_VERSION } from "../src/version"
 
 // `yukioshi import <file>` is the same command as `yukioshi session import <file>`.
 const status = () =>
-  Response.json({ version: YUKIOSHI_VERSION, pid: process.pid, urls: [], paths: { tmp: "/tmp/opencode" } })
+  Response.json({ version: YUKIOSHI_VERSION, pid: process.pid, urls: [], paths: { tmp: "/tmp/yukioshi" } })
 
 function run(args: string[]) {
   const child = Bun.spawn([process.execPath, "run", "src/index.ts", ...args], {
@@ -18,7 +18,7 @@ function run(args: string[]) {
 }
 
 test.concurrent("top-level import reaches the session import and reports an existing session", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-import-alias-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-import-alias-"))
   const file = path.join(root, "session.json")
   await fs.writeFile(file, JSON.stringify({ info: { id: "ses_alias" }, messages: [] }))
   const server = Bun.serve({

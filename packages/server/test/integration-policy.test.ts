@@ -9,7 +9,7 @@ import { userConfig } from "./fixture/server"
 
 it.live("integration policy filters /connect and blocks denied integrations and providers", () =>
   Effect.gen(function* () {
-    const tmp = yield* tmpdirScoped("opencode-integration-policy-")
+    const tmp = yield* tmpdirScoped("yukioshi-integration-policy-")
     const context = yield* Layer.build(
       createRoutes({
         password: "secret",
@@ -28,9 +28,9 @@ it.live("integration policy filters /connect and blocks denied integrations and 
             mcp: { servers: { wiki: { type: "remote", url: "http://127.0.0.1:9/mcp" } } },
             policies: [
               { action: "integration.connect", resource: "*", effect: "deny" },
-              { action: "integration.connect", resource: "opencode", effect: "allow" },
+              { action: "integration.connect", resource: "yukioshi", effect: "allow" },
               { action: "integration.use", resource: "*", effect: "deny" },
-              { action: "integration.use", resource: "opencode#org_01M3CAP8H43Z49CER6NT0Y3ZF1", effect: "allow" },
+              { action: "integration.use", resource: "yukioshi#org_01M3CAP8H43Z49CER6NT0Y3ZF1", effect: "allow" },
             ],
         }),
       }).pipe(Layer.provide(HttpServer.layerServices)),

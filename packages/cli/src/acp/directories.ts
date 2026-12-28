@@ -1,6 +1,6 @@
 import { isAbsolute, join, resolve } from "node:path"
 import { isDeepStrictEqual } from "node:util"
-import type { OpenCodeClient } from "@yukioshi/client/effect"
+import type { YukiOshiClient } from "@yukioshi/client/effect"
 import type { Permission } from "@yukioshi/schema/permission"
 import { AbsolutePath } from "@yukioshi/schema/schema"
 import type { Session } from "@yukioshi/schema/session"
@@ -9,7 +9,9 @@ import { Effect, Option, Schema } from "effect"
 import { ACPClient } from "./client"
 import { ACPError } from "./error"
 
-const key = "opencode.acp.additionalDirectories"
+const key = "yukioshi.acp.additionalDirectories"
+// Sessions from before 0.5.2 have it under this name.
+const oldKey = "opencode.acp.additionalDirectories"
 const decodeStored = Schema.decodeUnknownOption(Schema.Array(Schema.String))
 
 // Permission resources treat `*` and `?` as wildcards.
@@ -35,11 +37,11 @@ export function grant(directories: readonly string[]) {
 }
 
 export function list(session: Pick<Session.Info, "metadata">) {
-  return [...Option.getOrElse(decodeStored(session.metadata?.[key]), () => [])]
+  return [...Option.getOrElse(decodeStored(session.metadata?.[key] ?? session.metadata?.[oldKey]), () => [])]
 }
 
 export const activate = Effect.fnUntraced(function* (
-  client: OpenCodeClient,
+  client: YukiOshiClient,
   session: Session.Info,
   directories: readonly string[],
 ) {

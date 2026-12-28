@@ -1,5 +1,6 @@
 export * as ConfigMigration from "./migrate"
 
+import { OwnName } from "@yukioshi/util/own-name"
 import { TuiConfigV1 } from "@yukioshi/tui/config/v1"
 import { TuiKeybind } from "@yukioshi/tui/config/v1/keybind"
 import { Definitions } from "@yukioshi/tui/config/keybind"
@@ -74,7 +75,7 @@ export const run = Effect.fn("cli.config.migrate")(function* (input: {
             (text, name) => {
               const target =
                 TuiKeybind.CommandMap[name as keyof typeof TuiKeybind.CommandMap] ??
-                (name in Definitions || LegacyKeybindTargets.has(name) ? name : undefined)
+                [OwnName.current(name), name].find((id) => id in Definitions || LegacyKeybindTargets.has(id))
               if (target === undefined) return text
               const properties = findKeybindProperties(text, name)
               if (!properties.length) return text

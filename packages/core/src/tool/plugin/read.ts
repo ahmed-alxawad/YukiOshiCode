@@ -45,7 +45,7 @@ const description = (codemode: boolean) =>
       ].join(" ")
 
 export const Plugin = {
-  id: "opencode.tool.read",
+  id: "yukioshi.tool.read",
   effect: Effect.fn("ReadTool.Plugin")(function* (ctx: Context) {
     const access = yield* FileAccess.Service
     const permission = yield* Permission.Service

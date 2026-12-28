@@ -271,6 +271,7 @@ def main():
             "palette": [hex_colour(c) for c in palette],
             "emblemLarge": trace_smooth(image, variant["emblem"], 16, background, variant["theme_background"]),
             "emblemMedium": trace_smooth(image, variant["emblem"], 12, background, variant["theme_background"]),
+            "emblemSmall": trace_smooth(image, variant["emblem"], 6, background, variant["theme_background"]),
             "wordmark": trace(image, variant["wordmark"], 5, background, palette),
             # The "< / CODE >" line is drawn as text: letters and brackets keep the logo's colours.
             "code": {
@@ -295,6 +296,7 @@ def main():
         "  readonly palette: readonly string[]",
         "  readonly emblemLarge: EmblemArt",
         "  readonly emblemMedium: EmblemArt",
+        "  readonly emblemSmall: EmblemArt",
         "  readonly wordmark: LogoArt",
         "  readonly code: { readonly text: string; readonly bracket: string }",
         "}",

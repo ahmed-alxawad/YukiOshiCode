@@ -30,7 +30,7 @@ export function SidebarLiveUsage(props: { context: Plugin.Context; sessionID: st
 }
 
 export default Plugin.define({
-  id: "opencode.sidebar.live-usage",
+  id: "yukioshi.sidebar.live-usage",
   setup(context) {
     context.ui.slot({
       append: "sidebar.content",

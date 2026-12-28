@@ -1,6 +1,6 @@
 /** @jsxImportSource @opentui/solid */
 import { expect, spyOn, test } from "bun:test"
-import type { OpenCodeEvent } from "@yukioshi/client"
+import type { YukiOshiEvent } from "@yukioshi/client"
 import { testRender } from "@opentui/solid"
 import { mkdirSync, watch } from "fs"
 import path from "path"
@@ -206,7 +206,7 @@ async function renderSessionTabs(
     setSessionTime(sessionID: string, time: { idle?: number; viewed?: number }) {
       sessionTimes[sessionID] = time
     },
-    emit: (event: OpenCodeEvent) => events.emit({ ...event, location: { directory } }),
+    emit: (event: YukiOshiEvent) => events.emit({ ...event, location: { directory } }),
     focus: () => app.renderer.emit("focus"),
     blur: () => app.renderer.emit("blur"),
     flush: () => storage.flush(),
@@ -223,7 +223,7 @@ async function renderSessionTabs(
   }
 }
 
-function admitted(sessionID: string, inboxID: string): OpenCodeEvent {
+function admitted(sessionID: string, inboxID: string): YukiOshiEvent {
   return {
     id: `evt_${inboxID}`,
     created: Date.now(),

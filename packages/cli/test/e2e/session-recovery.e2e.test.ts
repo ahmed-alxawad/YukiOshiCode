@@ -11,14 +11,14 @@ const unix = process.platform === "win32" ? describe.skip : describe
 unix("a session whose process was killed with SIGKILL", () => {
   cliIt.live(
     "opens again, shows the interrupted turn as ended, and answers a new prompt",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const started = path.join(home, "started")
         yield* llm.push(
           reply().tool("bash", { command: `echo $$ > ${started}; exec sleep 60`, description: "wait", timeout: 600_000 }),
         )
         const options = { cwd: home, env: { ...runtimeEnv(home), YUKIOSHI_CONFIG_CONTENT: config(llm.url) } }
-        const proc = yield* opencode.startRun("start the long command", {
+        const proc = yield* yukioshi.startRun("start the long command", {
           ...options,
           extraArgs: ["--standalone", "--dangerously-skip-permissions"],
         })
@@ -28,18 +28,18 @@ unix("a session whose process was killed with SIGKILL", () => {
         yield* proc.result
         // The shell's sleep ends by itself. Its `$$` is a number of the sandbox, not one to signal from here.
 
-        const listed = yield* opencode.spawn(["session", "list", "--format", "json"], options)
+        const listed = yield* yukioshi.spawn(["session", "list", "--format", "json"], options)
         expect({ code: listed.exitCode, out: listed.stdout, err: listed.stderr }).toMatchObject({ code: 0 })
         const sessions = JSON.parse(listed.stdout) as { id: string }[]
         expect(sessions.length).toBe(1)
         const id = sessions[0]!.id
 
         yield* llm.pushMatch((hit) => requestText(hit.body).includes("are you back"), reply().text("recovered").stop())
-        const again = yield* opencode.run("are you back", { ...options, extraArgs: ["--standalone", "--session", id] })
+        const again = yield* yukioshi.run("are you back", { ...options, extraArgs: ["--standalone", "--session", id] })
         expect(again.exitCode).toBe(0)
         expect(again.stdout).toContain("recovered")
 
-        const exported = yield* opencode.spawn(["session", "export", id, "--standalone"], options)
+        const exported = yield* yukioshi.spawn(["session", "export", id, "--standalone"], options)
         const data = JSON.parse(exported.stdout) as {
           messages: {
             type: string

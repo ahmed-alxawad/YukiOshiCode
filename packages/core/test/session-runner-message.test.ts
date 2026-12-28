@@ -1066,14 +1066,14 @@ Earlier work
   })
 
   test("replays flat state under an YukiOshi hosted model's route key", () => {
-    const opencode = Model.Ref.make({ id: Model.ID.make("claude-fable-5"), providerID: Provider.ID.opencode })
+    const yukioshi = Model.Ref.make({ id: Model.ID.make("claude-fable-5"), providerID: Provider.ID.opencode })
     const messages = toLLMMessages(
       [
         SessionMessage.Assistant.make({
-          id: id("assistant-opencode-reasoning"),
+          id: id("assistant-yukioshi-reasoning"),
           type: "assistant",
           agent: build,
-          model: opencode,
+          model: yukioshi,
           content: [
             SessionMessage.AssistantReasoning.make({
               type: "reasoning",
@@ -1085,7 +1085,7 @@ Earlier work
           time: { created, completed: created },
         }),
       ],
-      opencode,
+      yukioshi,
       "anthropic",
     )
 

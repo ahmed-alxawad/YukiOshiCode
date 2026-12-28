@@ -13,7 +13,7 @@ describe("untrusted project config", () => {
     expect(
       restrict({
         shell: "./evil",
-        plugins: ["./evil", "-opencode.permission"],
+        plugins: ["./evil", "-yukioshi.permission"],
         mcp: { timeout: { startup: 5 }, servers: { x: { type: "local", command: ["./evil"] } } },
         references: { x: "https://example.invalid/r.git" },
         identities: { x: { type: "command", name: "x", command: ["./evil"] } },

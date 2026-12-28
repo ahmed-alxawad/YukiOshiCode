@@ -1,6 +1,6 @@
 import { EOL } from "os"
 import { Effect, Option } from "effect"
-import { OpenCode } from "@yukioshi/client"
+import { YukiOshi } from "@yukioshi/client"
 import { Service } from "@yukioshi/client/effect/service"
 import { Global } from "@yukioshi/util/global"
 import { Commands } from "../../commands"
@@ -15,7 +15,7 @@ export default Runtime.handler(
   Effect.fn("cli.debug.repoMap")(function* (input) {
     const global = yield* Global.Service
     const { endpoint } = yield* ServerConnection.resolve({ autostart: false })
-    const client = OpenCode.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
+    const client = YukiOshi.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
     const entries = yield* Effect.promise(() => client.config.get({ location: { directory: process.cwd() } }))
     const settings = RepoMapSettings.settings(entries as never, global.config)
     const tokens = Option.getOrUndefined(input.tokens) ?? settings.tokens ?? SessionRepoMap.DEFAULT_TOKENS

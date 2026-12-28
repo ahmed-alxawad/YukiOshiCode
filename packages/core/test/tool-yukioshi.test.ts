@@ -15,7 +15,7 @@ import { Provider } from "@yukioshi/core/provider"
 import { AbsolutePath } from "@yukioshi/core/schema"
 import { Session } from "@yukioshi/core/session"
 import { Tool } from "@yukioshi/core/tool"
-import { OpenCodeTools } from "@yukioshi/core/tool/plugin/opencode"
+import { YukiOshiTools } from "@yukioshi/core/tool/plugin/yukioshi"
 import { WorktreeTable } from "@yukioshi/core/worktree/sql"
 import { WorktreeStrategies } from "@yukioshi/core/worktree/strategies"
 import { Workspace } from "@yukioshi/core/workspace"
@@ -85,7 +85,7 @@ it.effect("groups available models by provider with paging", () =>
         model.enabled = false
       })
     })
-    yield* OpenCodeTools.Plugin.effect(pluginHost)
+    yield* YukiOshiTools.Plugin.effect(pluginHost)
     // The caller runs on `test`, which sorts first despite `other` coming earlier alphabetically.
     const session = yield* sessions.create({
       location: Location.Ref.make({ directory: location.directory }),
@@ -100,7 +100,7 @@ it.effect("groups available models by provider with paging", () =>
           type: "tool-call",
           id: `call-${JSON.stringify(input)}`,
           name: "execute",
-          input: { code: `return await tools.opencode.models(${JSON.stringify(input)})` },
+          input: { code: `return await tools.yukioshi.models(${JSON.stringify(input)})` },
         },
       }).pipe(Effect.map((result) => JSON.parse(result.content?.[0]?.type === "text" ? result.content[0].text : "")))
 
@@ -203,7 +203,7 @@ worktreeIt.live("creates, lists, and removes worktrees for the plugin's project"
       .run()
       .pipe(Effect.orDie)
     yield* strategies.transform((editor) => editor.configure({ directory: AbsolutePath.make(parent.path) }))
-    yield* OpenCodeTools.Plugin.effect(yield* PluginHost.make(plugins, "test"))
+    yield* YukiOshiTools.Plugin.effect(yield* PluginHost.make(plugins, "test"))
     const session = yield* sessions.create({ location: Location.Ref.make({ directory: location.directory }) })
     const registry = yield* Tool.Service
     const program = (code: string) =>
@@ -213,7 +213,7 @@ worktreeIt.live("creates, lists, and removes worktrees for the plugin's project"
         call: { type: "tool-call", id: `call-${code}`, name: "execute", input: { code } },
       })
     const call = (name: string, input: Record<string, unknown>) =>
-      program(`return await tools.opencode.${name}(${JSON.stringify(input)})`)
+      program(`return await tools.yukioshi.${name}(${JSON.stringify(input)})`)
     const run = (name: string, input: Record<string, unknown>) =>
       call(name, input).pipe(
         Effect.map((result) => JSON.parse(result.content?.[0]?.type === "text" ? result.content[0].text : "")),
@@ -259,7 +259,7 @@ worktreeIt.live("creates, lists, and removes worktrees for the plugin's project"
     })
     expect(
       yield* program(
-        `try { await tools.opencode.worktree_remove(${JSON.stringify({ directory })}) } catch (error) { return error.message }`,
+        `try { await tools.yukioshi.worktree_remove(${JSON.stringify({ directory })}) } catch (error) { return error.message }`,
       ),
     ).toMatchObject({ content: [{ type: "text", text: "Keep this worktree" }] })
     expect(yield* Effect.promise(() => Bun.file(path.join(directory, ".git")).exists())).toBe(true)
@@ -294,12 +294,12 @@ it.effect("adapts the worktree session_move hint to execute, direct tools, or ne
   Effect.gen(function* () {
     const plugins = yield* Plugin.Service
     const hooks = yield* PluginHooks.Service
-    yield* OpenCodeTools.Plugin.effect(yield* PluginHost.make(plugins, "test"))
+    yield* YukiOshiTools.Plugin.effect(yield* PluginHost.make(plugins, "test"))
     const model = Model.Ref.make({ providerID: Provider.ID.make("test"), id: Model.ID.make("alpha") })
     const trigger = (tools: Record<string, { description: string; input: Record<string, never> }>) =>
       hooks
         .trigger("session", "context", {
-          sessionID: Session.ID.make("ses_opencode_hint"),
+          sessionID: Session.ID.make("ses_yukioshi_hint"),
           agent: toolIdentity.agent,
           model,
           system: [],
@@ -310,16 +310,16 @@ it.effect("adapts the worktree session_move hint to execute, direct tools, or ne
         .pipe(Effect.map((event) => event.system.map((part) => part.text)))
 
     expect(yield* trigger({ execute: { description: "execute", input: {} } })).toEqual([
-      "When you create a worktree outside the current working directory and intend to use it as your primary working directory, consider using `execute` to call `tools.opencode.session.move` and make the worktree the session's working directory.",
+      "When you create a worktree outside the current working directory and intend to use it as your primary working directory, consider using `execute` to call `tools.yukioshi.session.move` and make the worktree the session's working directory.",
     ])
-    expect(yield* trigger({ opencode_session_move: { description: "move", input: {} } })).toEqual([
-      "When you create a worktree outside the current working directory and intend to use it as your primary working directory, consider calling `opencode_session_move` to make the worktree the session's working directory.",
+    expect(yield* trigger({ yukioshi_session_move: { description: "move", input: {} } })).toEqual([
+      "When you create a worktree outside the current working directory and intend to use it as your primary working directory, consider calling `yukioshi_session_move` to make the worktree the session's working directory.",
     ])
     expect(yield* trigger({ read: { description: "read", input: {} } })).toEqual([])
   }),
 )
 
-const confinedID = Workspace.ID.make("wrk_opencode_tools")
+const confinedID = Workspace.ID.make("wrk_yukioshi_tools")
 const confinedDirectory = AbsolutePath.make("/workspace")
 const confined = testEffect(
   makePluginTestLayer(undefined, undefined, [
@@ -348,20 +348,20 @@ confined.effect("withholds session moves and worktrees from a confined workspace
     const plugins = yield* Plugin.Service
     const hooks = yield* PluginHooks.Service
     const model = Model.Ref.make({ providerID: Provider.ID.make("test"), id: Model.ID.make("alpha") })
-    yield* OpenCodeTools.Plugin.effect(yield* PluginHost.make(plugins, "test"))
+    yield* YukiOshiTools.Plugin.effect(yield* PluginHost.make(plugins, "test"))
 
     const snapshot = yield* (yield* Tool.Service).snapshot()
     const paths = snapshot.codeModeCatalog ? codeModeListings(snapshot.codeModeCatalog).map((entry) => entry.path) : []
-    expect(paths).toContain("opencode.session.rename")
-    expect(paths).toContain("opencode.models")
-    expect(paths).not.toContain("opencode.session.move")
-    expect(paths).not.toContain("opencode.worktree_create")
-    expect(paths).not.toContain("opencode.worktree_list")
-    expect(paths).not.toContain("opencode.worktree_remove")
+    expect(paths).toContain("yukioshi.session.rename")
+    expect(paths).toContain("yukioshi.models")
+    expect(paths).not.toContain("yukioshi.session.move")
+    expect(paths).not.toContain("yukioshi.worktree_create")
+    expect(paths).not.toContain("yukioshi.worktree_list")
+    expect(paths).not.toContain("yukioshi.worktree_remove")
 
     // The worktree hint names tools this environment does not register.
     const event = yield* hooks.trigger("session", "context", {
-      sessionID: Session.ID.make("ses_opencode_confined"),
+      sessionID: Session.ID.make("ses_yukioshi_confined"),
       agent: toolIdentity.agent,
       model,
       system: [],
@@ -378,7 +378,7 @@ it.effect("refuses to move a session that belongs to a workspace environment", (
     const plugins = yield* Plugin.Service
     const sessions = yield* Session.Service
     const location = yield* Location.Service
-    yield* OpenCodeTools.Plugin.effect(yield* PluginHost.make(plugins, "test"))
+    yield* YukiOshiTools.Plugin.effect(yield* PluginHost.make(plugins, "test"))
     const caller = yield* sessions.create({ location: Location.Ref.make({ directory: location.directory }) })
     const sandboxed = yield* sessions.create({
       location: Location.Ref.make({ directory: confinedDirectory, workspaceID: confinedID }),
@@ -395,7 +395,7 @@ it.effect("refuses to move a session that belongs to a workspace environment", (
           id: "call-move-workspace-session",
           name: "execute",
           input: {
-            code: `return await tools.opencode.session.move({ sessionID: ${JSON.stringify(sandboxed.id)}, directory: ${JSON.stringify(location.directory)} })`,
+            code: `return await tools.yukioshi.session.move({ sessionID: ${JSON.stringify(sandboxed.id)}, directory: ${JSON.stringify(location.directory)} })`,
           },
         },
       }),

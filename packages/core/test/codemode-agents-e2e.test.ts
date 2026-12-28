@@ -714,7 +714,7 @@ describe("agent()", () => {
       const data = yield* implementation.agent.start(input, execution)
       yield* Deferred.await(started)
 
-      // Interrupting the child (as opencode.session.interrupt does) must reject this agent() call, not interrupt the
+      // Interrupting the child (as yukioshi.session.interrupt does) must reject this agent() call, not interrupt the
       // wait and with it the Code Mode run and every sibling lane.
       const waitFiber = yield* Effect.forkChild(implementation.agent.wait(data, input, execution))
       // Let the wait join the child's run first.
@@ -754,7 +754,7 @@ describe("llm()", () => {
       expect(calls).toHaveLength(2)
       expect(calls[0]?.system.map((part) => part.text)).toEqual(["Classify the issue."])
       expect(calls[1]?.system).toEqual([])
-      const ids = calls.map((call) => call.http?.headers?.["x-opencode-session"])
+      const ids = calls.map((call) => call.http?.headers?.["x-yukioshi-session"])
       expect(ids).not.toContain(h.parent.id)
       expect(ids[0]).not.toBe(ids[1])
       for (const call of calls) {
@@ -762,10 +762,10 @@ describe("llm()", () => {
         expect(call.tools).toEqual([])
         expect(call.affinity).toBeUndefined()
         expect(call.http?.headers?.["User-Agent"]).toBe(App.useragent(App.make()))
-        expect(call.http?.headers?.["x-opencode-project"]).toBe(h.parent.projectID)
-        expect(call.http?.headers?.["x-opencode-client"]).toBe("yukioshi")
-        expect(call.http?.headers?.["x-opencode-session-id"]).toBeUndefined()
-        expect(call.http?.headers?.["x-opencode-session"]).toStartWith("ses_")
+        expect(call.http?.headers?.["x-yukioshi-project"]).toBe(h.parent.projectID)
+        expect(call.http?.headers?.["x-yukioshi-client"]).toBe("yukioshi")
+        expect(call.http?.headers?.["x-yukioshi-session-id"]).toBeUndefined()
+        expect(call.http?.headers?.["x-yukioshi-session"]).toStartWith("ses_")
       }
       expect((yield* h.sessions.get(h.parent.id)).tokens.input).toBe(42)
     }),

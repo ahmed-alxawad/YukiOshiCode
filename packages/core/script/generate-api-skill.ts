@@ -2,7 +2,7 @@
 
 // Writes the `yukioshi` skill's API reference (`skill://opencode/api.md` and `api/<group>.md`) from the protocol's
 // OpenAPI document. Protocol's `bun run generate` runs it after writing openapi.json; `bun run generate:api-skill` from
-// packages/core runs it alone. test/opencode-api-skill.test.ts fails when the files are stale.
+// packages/core runs it alone. test/yukioshi-api-skill.test.ts fails when the files are stale.
 
 import fs from "node:fs/promises"
 import path from "node:path"
@@ -119,7 +119,7 @@ const COMPACT = 240
 // Groups larger than this split into a folder by their next literal path segment.
 const SPLIT_BYTES = 8192
 
-export const directory = path.join(import.meta.dir, "../src/plugin/skill/opencode")
+export const directory = path.join(import.meta.dir, "../src/plugin/skill/yukioshi")
 
 export async function render(): Promise<Record<string, string>> {
   const document: Document = await Bun.file(path.join(import.meta.dir, "../../protocol/openapi.json")).json()

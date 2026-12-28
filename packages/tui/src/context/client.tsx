@@ -1,4 +1,4 @@
-import type { OpenCodeClient, OpenCodeEvent } from "@yukioshi/client"
+import type { YukiOshiClient, YukiOshiEvent } from "@yukioshi/client"
 import { createClientConnection, createPersistentPtyClient } from "@yukioshi/client/solid"
 import { createGlobalEmitter } from "@solid-primitives/event-bus"
 import { onCleanup } from "solid-js"
@@ -7,11 +7,11 @@ import { createMediaCache } from "../util/media"
 import { useLog } from "./log"
 
 type ManagedService = {
-  reconnect: (signal: AbortSignal) => Promise<{ api: OpenCodeClient; url?: string; headers?: Record<string, string> }>
+  reconnect: (signal: AbortSignal) => Promise<{ api: YukiOshiClient; url?: string; headers?: Record<string, string> }>
   restart: () => Promise<void>
 }
 
-type ClientEventMap = { [Type in OpenCodeEvent["type"]]: Extract<OpenCodeEvent, { type: Type }> }
+type ClientEventMap = { [Type in YukiOshiEvent["type"]]: Extract<YukiOshiEvent, { type: Type }> }
 
 export const {
   use: useClient,
@@ -20,7 +20,7 @@ export const {
 } = createSimpleContext({
   name: "Client",
   init: (props: {
-    api: OpenCodeClient
+    api: YukiOshiClient
     url?: string
     headers?: Record<string, string>
     service?: ManagedService

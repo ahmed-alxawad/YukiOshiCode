@@ -12,7 +12,7 @@ const inFile = "ghp_123456789012345678901234567890123456"
 describe("secret masking", () => {
   cliIt.live(
     "masks secrets in what leaves the program and writes the real value back",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const file = path.join(home, "settings.txt")
         yield* Effect.promise(() => Bun.write(file, `token = ${inFile}\n`))
@@ -21,11 +21,11 @@ describe("secret masking", () => {
           reply().tool("write", { path: file, content: "token = [REDACTED:github-token]\nchecked = true\n" }),
         )
         yield* llm.text("finished")
-        const result = yield* opencode.run(`check ${file} with my token ${inPrompt}`, {
+        const result = yield* yukioshi.run(`check ${file} with my token ${inPrompt}`, {
           env: { ...runtimeEnv(home), YUKIOSHI_DB: `${home}-data/redaction.db`, YUKIOSHI_CONFIG_CONTENT: config(llm.url) },
           extraArgs: ["--dangerously-skip-permissions"],
         })
-        opencode.expectExit(result, 0)
+        yukioshi.expectExit(result, 0)
         expect(yield* llm.calls).toBe(3)
 
         const sent = JSON.stringify(yield* llm.hits)

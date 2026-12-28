@@ -13,7 +13,7 @@ import { tmpdir } from "./fixture/tmpdir"
 it.live("keeps the managed service's tab layout and separates remote base paths", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem
-    const state = yield* fs.makeTempDirectoryScoped({ prefix: "opencode-tab-state-" })
+    const state = yield* fs.makeTempDirectoryScoped({ prefix: "yukioshi-tab-state-" })
     const local = "http://127.0.0.1:49374"
     yield* fs.writeFileString(path.join(state, ServiceConfig.filename("dev")), JSON.stringify({ url: local, pid: 1 }))
     yield* Effect.gen(function* () {
@@ -30,7 +30,7 @@ it.live("keeps the managed service's tab layout and separates remote base paths"
 it.live("missing service.json returns an empty config and initializes cleanly on first write", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem
-    const root = yield* fs.makeTempDirectoryScoped({ prefix: "opencode-service-config-missing-" })
+    const root = yield* fs.makeTempDirectoryScoped({ prefix: "yukioshi-service-config-missing-" })
     const config = path.join(root, "config")
     const state = path.join(root, "state")
 
@@ -46,7 +46,7 @@ it.live("missing service.json returns an empty config and initializes cleanly on
 it.live("corrupt or unreadable service.json fails cleanly and is never overwritten", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem
-    const root = yield* fs.makeTempDirectoryScoped({ prefix: "opencode-service-config-corrupt-" })
+    const root = yield* fs.makeTempDirectoryScoped({ prefix: "yukioshi-service-config-corrupt-" })
     const config = path.join(root, "config")
     const state = path.join(root, "state")
     const file = path.join(config, ServiceConfig.filename())

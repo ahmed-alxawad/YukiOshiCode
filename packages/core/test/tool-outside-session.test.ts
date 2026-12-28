@@ -12,7 +12,7 @@ import { SessionInbox } from "@yukioshi/core/session/inbox"
 import { Tool } from "@yukioshi/core/tool"
 import { AutomationTools } from "@yukioshi/core/tool/plugin/automation"
 import { CrossSessionTools } from "@yukioshi/core/tool/plugin/cross-session"
-import { OpenCodeTools } from "@yukioshi/core/tool/plugin/opencode"
+import { YukiOshiTools } from "@yukioshi/core/tool/plugin/yukioshi"
 import { SessionInterruptTool } from "@yukioshi/core/tool/plugin/session-interrupt"
 import { Effect, Layer } from "effect"
 import fs from "fs"
@@ -45,7 +45,7 @@ const setup = Effect.gen(function* () {
   const host = yield* PluginHost.make(yield* Plugin.Service, "test")
   yield* CrossSessionTools.Plugin.effect(host)
   yield* SessionInterruptTool.Plugin.effect(host)
-  yield* OpenCodeTools.Plugin.effect(host)
+  yield* YukiOshiTools.Plugin.effect(host)
   yield* AutomationTools.Plugin.effect(host)
   yield* agents.transform((editor) => editor.update(Agent.defaultID, (agent) => void (agent.mode = "primary")))
   const caller = yield* sessions.create({ location: ref })
@@ -72,7 +72,7 @@ describe("ways out of a session under a read-only mode", () => {
     Effect.gen(function* () {
       const { sessions, run } = yield* setup
       const before = (yield* sessions.list({})).data.length
-      expect(yield* run(`tools.opencode.session.create({ prompt: "hi" })`)).toContain(REFUSED)
+      expect(yield* run(`tools.yukioshi.session.create({ prompt: "hi" })`)).toContain(REFUSED)
       expect((yield* sessions.list({})).data).toHaveLength(before)
     }),
   )
@@ -81,16 +81,16 @@ describe("ways out of a session under a read-only mode", () => {
     Effect.gen(function* () {
       const { other, run } = yield* setup
       const db = (yield* Database.Service).db
-      expect(yield* run(`tools.opencode.session.prompt({ sessionID: "${other.id}", text: "hi" })`)).toContain(REFUSED)
+      expect(yield* run(`tools.yukioshi.session.prompt({ sessionID: "${other.id}", text: "hi" })`)).toContain(REFUSED)
       expect(yield* SessionInbox.list(db, other.id)).toEqual([])
       expect(asked).toEqual([other.id])
     }),
   )
 
   for (const [name, code] of [
-    ["interrupt", (id: string) => `tools.opencode.session.interrupt({ sessionID: "${id}" })`],
-    ["rename", (id: string) => `tools.opencode.session.rename({ sessionID: "${id}", title: "changed" })`],
-    ["move", (id: string) => `tools.opencode.session.move({ sessionID: "${id}", directory: "." })`],
+    ["interrupt", (id: string) => `tools.yukioshi.session.interrupt({ sessionID: "${id}" })`],
+    ["rename", (id: string) => `tools.yukioshi.session.rename({ sessionID: "${id}", title: "changed" })`],
+    ["move", (id: string) => `tools.yukioshi.session.move({ sessionID: "${id}", directory: "." })`],
   ] as const) {
     it.effect(name, () =>
       Effect.gen(function* () {

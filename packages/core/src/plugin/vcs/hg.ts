@@ -25,7 +25,7 @@ import {
 import { childEnvironment } from "@yukioshi/util/child-env"
 
 export const Plugin = define({
-  id: "opencode.vcs.hg",
+  id: "yukioshi.vcs.hg",
   effect: Effect.fn("VcsHgPlugin")(function* (ctx) {
     const environment = yield* Environment.Service
     if (!environment.local) return

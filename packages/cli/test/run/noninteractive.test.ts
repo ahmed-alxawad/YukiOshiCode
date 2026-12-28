@@ -2,7 +2,7 @@ import { EOL } from "node:os"
 import { afterEach, describe, expect, mock, spyOn, test } from "bun:test"
 import {
   ClientError,
-  OpenCode,
+  YukiOshi,
   type EventSubscribeOutput,
   type ExperimentalJobListOutput,
   type SessionActiveOutput,
@@ -281,7 +281,7 @@ async function run(input: {
   command?: { name: string; args?: string; sendsPrompt?: boolean; error?: { name: string; message: string } }
   commands?: { name: string }[]
 }) {
-  const sdk = OpenCode.make({ baseUrl: "https://opencode.test" })
+  const sdk = YukiOshi.make({ baseUrl: "https://yukioshi.test" })
   const values: V2Event[] = [{ id: "evt_connected", type: "server.connected", data: {} }]
   let wake: (() => void) | undefined
   const wait = Promise.withResolvers<void>()
@@ -1336,7 +1336,7 @@ describe("runNonInteractivePrompt", () => {
 })
 
 describe("runNonInteractivePrompt with --command", () => {
-  const commandCalls = (sdk: ReturnType<typeof OpenCode.make>) =>
+  const commandCalls = (sdk: ReturnType<typeof YukiOshi.make>) =>
     (sdk.session.command as unknown as { mock: { calls: unknown[][] } }).mock.calls.map((call) => call[0])
 
   test("runs the command with its arguments and waits for the turn it starts", async () => {

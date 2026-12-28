@@ -114,7 +114,7 @@ async function cli(
   entry = "fixture/upgrade.ts",
   version = "0.0.0-beta-old",
 ) {
-  const root = await mkdtemp(path.join(os.tmpdir(), "opencode-upgrade-"))
+  const root = await mkdtemp(path.join(os.tmpdir(), "yukioshi-upgrade-"))
   try {
     const child = Bun.spawn(
       [process.execPath, "--define", `YUKIOSHI_VERSION="${version}"`, path.join(import.meta.dir, entry), ...args],

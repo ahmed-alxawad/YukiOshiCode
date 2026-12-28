@@ -34,7 +34,7 @@ const info = (...budgets: UsageLimitsBudget[]): UsageLimitsInfo => ({
 
 // One request that fills Sol's context costs $4, so $12 covers three.
 const sol = { id: "gpt-5.6-sol", providerID: "opencode", cost: [{ input: 4 }], limit: { context: 1_000_000 } }
-const served = { id: "opencode", integrationID: "opencode" }
+const served = { id: "yukioshi", integrationID: "opencode" }
 
 afterEach(() => setSystemTime())
 

@@ -9,7 +9,7 @@ const MAX_GUI_FILE_BYTES = 2 * 1024 * 1024
 const MAX_GUI_TOTAL_BYTES = 16 * 1024 * 1024
 const utf8Decoder = new TextDecoder("utf-8", { fatal: true })
 
-// Mirrors `opencode_plugin_runtime::sources::kept` so web/remote clients receive the exact file set
+// Mirrors `yukioshi_plugin_runtime::sources::kept` so web/remote clients receive the exact file set
 // native desktop reads from disk.
 function isKeptGuiFile(rel: string): boolean {
   const parts = rel.split("/")

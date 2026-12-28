@@ -12,10 +12,10 @@ const message = "Blocked by configuration policy: remote access is turned off"
 const password = `Basic ${btoa("yukioshi:secret")}`
 const token = ServerAuth.issueSession({ password: Option.some("secret"), username: "yukioshi" })
 const session = `Basic ${btoa(`yukioshi:${token}`)}`
-const legacyCookie = `opencode_session_4096=${token}`
+const legacyCookie = `yukioshi_session_4096=${token}`
 
 const routes = Effect.fnUntraced(function* (content: string) {
-  const tmp = yield* tmpdirScoped("opencode-remote-access-")
+  const tmp = yield* tmpdirScoped("yukioshi-remote-access-")
   const context = yield* Layer.build(
     createRoutes({
       password: "secret",
@@ -82,7 +82,7 @@ it.live("remote access works without the policy", () =>
 
 it.live("the server process reports the policy so the CLI skips the remote access tunnel", () =>
   Effect.gen(function* () {
-    const tmp = yield* tmpdirScoped("opencode-remote-access-")
+    const tmp = yield* tmpdirScoped("yukioshi-remote-access-")
     const server = yield* ServerProcess.start<never, never>({
       hostname: "127.0.0.1",
       port: 0,

@@ -43,7 +43,7 @@ const sanitizedTransfer = {
 }
 
 const status = () =>
-  Response.json({ version: YUKIOSHI_VERSION, pid: process.pid, urls: [], paths: { tmp: "/tmp/opencode" } })
+  Response.json({ version: YUKIOSHI_VERSION, pid: process.pid, urls: [], paths: { tmp: "/tmp/yukioshi" } })
 
 function run(args: string[], stdin?: string) {
   const child = Bun.spawn([process.execPath, "run", "src/index.ts", ...args], {
@@ -151,7 +151,7 @@ test.concurrent("export reports a missing session without a stack trace", async 
 })
 
 test.concurrent("import sends the file unchanged to the resolved location", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-import-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-import-"))
   const file = path.join(root, "session.json")
   // The server upgrades transcripts exported by earlier releases, so legacy fields must reach it intact.
   const legacy = {
@@ -200,7 +200,7 @@ test.concurrent("import sends the file unchanged to the resolved location", asyn
 })
 
 test.concurrent("import reports an existing session without a stack trace", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-import-conflict-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-import-conflict-"))
   const file = path.join(root, "session.json")
   await fs.writeFile(file, JSON.stringify(transfer))
   const server = Bun.serve({

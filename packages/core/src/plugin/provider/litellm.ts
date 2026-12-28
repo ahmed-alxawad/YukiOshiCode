@@ -106,7 +106,7 @@ interface Gateway {
 }
 
 export const LiteLLMPlugin = define({
-  id: "opencode.provider.litellm",
+  id: "yukioshi.provider.litellm",
   effect: Effect.fn(function* (ctx) {
     const config = yield* Effect.serviceOption(Config.Service)
     const flags = yield* Flag.Service

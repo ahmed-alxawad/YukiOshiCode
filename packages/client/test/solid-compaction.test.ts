@@ -2,7 +2,7 @@ import { expect, test } from "bun:test"
 import { createRoot } from "solid-js"
 import { unwrap } from "solid-js/store"
 import { createData, type CreateDataInput } from "../src/solid"
-import { OpenCode, type OpenCodeEvent, type SessionInboxCompaction, type SessionInboxInfo } from "../src/promise"
+import { YukiOshi, type YukiOshiEvent, type SessionInboxCompaction, type SessionInboxInfo } from "../src/promise"
 import { until } from "./fixture/turn"
 
 test("admits compaction before model setup and serializes the following prompt", async () => {
@@ -353,7 +353,7 @@ test.each(["ended", "failed"])("a replayed compaction.%s cannot append or settle
   const reading = fixture.data.session.message.sync(sessionID)
   await requested.promise
   const end = { ...event, id: "evt_end", durable: { ...event.durable, seq: 2 } }
-  const settlement: OpenCodeEvent =
+  const settlement: YukiOshiEvent =
     kind === "ended"
       ? { ...end, type: "session.compaction.ended", data: { sessionID, reason: "manual", text: "Summary" } }
       : {
@@ -422,7 +422,7 @@ function setup(override?: (request: Request) => Promise<Response | undefined>) {
   const proposals: string[] = []
   const pending: SessionInboxInfo[] = []
   const listeners = new Set<Parameters<CreateDataInput["event"]["listen"]>[0]>()
-  const api = OpenCode.make({
+  const api = YukiOshi.make({
     baseUrl: "http://yukioshi.local",
     fetch: async (input, init) => {
       const request = input instanceof Request ? input : new Request(input, init)
@@ -463,7 +463,7 @@ function setup(override?: (request: Request) => Promise<Response | undefined>) {
     }),
     dispose,
   }))
-  const emit = (details: OpenCodeEvent) => listeners.forEach((listener) => listener({ name: details.type, details }))
+  const emit = (details: YukiOshiEvent) => listeners.forEach((listener) => listener({ name: details.type, details }))
   return {
     data: root.data,
     api,

@@ -1,5 +1,6 @@
 export * as CodeModeTool from "./tool.js"
 
+import { OwnName } from "@yukioshi/util/own-name"
 import { isDeepStrictEqual } from "node:util"
 import { ToolFailure, type ToolDefinition } from "@yukioshi/ai/effect"
 import { CodeMode, Namespace, Tool } from "@yukioshi/codemode"
@@ -168,7 +169,7 @@ export function prepare(
 ):
   | { readonly ok: true; readonly script: CodeMode.Script; readonly inputs: Record<string, string> | undefined }
   | { readonly ok: false; readonly error: CodeMode.Diagnostic } {
-  const blocks = CodeModeInputBlocks.parse(code)
+  const blocks = CodeModeInputBlocks.parse(OwnName.currentProgram(code))
   if (!blocks.ok) return blocks
   const compiled = CodeMode.compile(blocks.code)
   if (!compiled.ok) return { ok: false, error: CodeModeInputBlocks.explain(blocks, compiled.error) }
@@ -1030,7 +1031,7 @@ export const create = (options: {
         // blocking job (a subagent, say) still gets a fresh run ID.
         const runID = (yield* CodeModeJobRun.RunID) ?? `cmr_${Identifier.ascending()}`
         if (options.mode.full && options.mode.repl === true && options.repl !== undefined) {
-          const blocks = CodeModeInputBlocks.parse(code)
+          const blocks = CodeModeInputBlocks.parse(OwnName.currentProgram(code))
           if (!blocks.ok) return { runID, failed: formatResult({ ok: false, error: blocks.error, toolCalls: [] }, []) }
           yield* launch(
             runID,
@@ -1460,7 +1461,7 @@ function flattenTools(node: ToolNode, path: ReadonlyArray<string>, tools: Tools)
   for (const [name, child] of node.children) flattenTools(child, [...path, name], tools)
 }
 
-/** An inventory tool and its registry ID, by registry ID or by the path a program calls it at (`opencode.session.search`). */
+/** An inventory tool and its registry ID, by registry ID or by the path a program calls it at (`yukioshi.session.search`). */
 export const find = (inventory: Inventory, name: string) => {
   const registration = inventory.tools.get(name)
   if (registration) return { id: name, registration }

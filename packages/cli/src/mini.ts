@@ -1,5 +1,5 @@
 import { Service, type Endpoint } from "@yukioshi/client/effect/service"
-import { ClientError, OpenCode, type OpenCodeClient } from "@yukioshi/client/promise"
+import { ClientError, YukiOshi, type YukiOshiClient } from "@yukioshi/client/promise"
 import type { MiniFrontendInput } from "@yukioshi/tui/mini"
 import { noTimeoutFetch } from "@yukioshi/util/no-timeout-fetch"
 import { setTimeout } from "node:timers/promises"
@@ -54,7 +54,7 @@ export async function runMini(input: MiniCommandInput) {
       const requested = parseModel(input.model)
       const model = requested ? { providerID: requested.providerID, modelID: requested.id } : undefined
       const prepare = prepareTarget(input.agent)
-      const resolveTarget = async (initial: OpenCodeClient, signal: AbortSignal) => {
+      const resolveTarget = async (initial: YukiOshiClient, signal: AbortSignal) => {
         const resolved = await resolveMiniTarget({
           sdk: initial,
           reconnect: connection.reconnect,
@@ -90,7 +90,7 @@ export async function runMini(input: MiniCommandInput) {
         }
       }
       const create = (
-        client: OpenCodeClient,
+        client: YukiOshiClient,
         next: {
           location: { directory: string }
           agent: string | undefined
@@ -150,7 +150,7 @@ export async function runMini(input: MiniCommandInput) {
 /** @internal Exported for CLI boundary tests. */
 export function createMiniConnection(input: MiniCommandInput["server"]) {
   const make = (endpoint: Endpoint) =>
-    OpenCode.make({
+    YukiOshi.make({
       baseUrl: endpoint.url,
       headers: Service.headers(endpoint),
       // Session waits can remain idle until background work finishes.
@@ -170,10 +170,10 @@ export function createMiniConnection(input: MiniCommandInput["server"]) {
 
 /** @internal Exported for reconnect lifecycle tests. */
 export async function resolveMiniTarget<A>(input: {
-  sdk: OpenCodeClient
-  reconnect?: (signal: AbortSignal) => Promise<OpenCodeClient>
+  sdk: YukiOshiClient
+  reconnect?: (signal: AbortSignal) => Promise<YukiOshiClient>
   signal: AbortSignal
-  resolve: (sdk: OpenCodeClient) => Promise<A>
+  resolve: (sdk: YukiOshiClient) => Promise<A>
 }) {
   let sdk = input.sdk
   while (true) {

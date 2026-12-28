@@ -7,7 +7,7 @@ import "./component/spinner-renderable"
 import { win32DisableProcessedInput, win32FlushInputBuffer, win32InstallCtrlCGuard } from "#terminal-win32"
 import { Effect, Latch } from "effect"
 import { Service, type Endpoint } from "@yukioshi/client/effect/service"
-import { OpenCode, type SessionInfo } from "@yukioshi/client"
+import { YukiOshi, type SessionInfo } from "@yukioshi/client"
 import { Global } from "@yukioshi/util/global"
 import { noTimeoutFetch } from "@yukioshi/util/no-timeout-fetch"
 import { ClipboardProvider, useClipboard } from "./context/clipboard"
@@ -180,13 +180,13 @@ const appBindingCommands = [
   "variant.cycle",
   "variant.list",
   "provider.connect",
-  "opencode.settings",
-  "opencode.status",
-  "opencode.update",
+  "yukioshi.settings",
+  "yukioshi.status",
+  "yukioshi.update",
   "server.pair",
   "service.restart",
   "location.reload",
-  "opencode.debug",
+  "yukioshi.debug",
   "theme.switch",
   "theme.switch_mode",
   "theme.mode.lock",
@@ -244,7 +244,7 @@ export const run = Effect.fn("Tui.run")(function* (input: TuiInput) {
     headers,
     fetch: noTimeoutFetch,
   }
-  const api = OpenCode.make(options)
+  const api = YukiOshi.make(options)
   const location = yield* Effect.tryPromise(() => api.file.list({ location: { directory: process.cwd() } })).pipe(
     Effect.map((response) => response.location),
     Effect.catch(() => Effect.tryPromise(() => api.location.get())),
@@ -259,7 +259,7 @@ export const run = Effect.fn("Tui.run")(function* (input: TuiInput) {
         reconnect: async (signal: AbortSignal) => {
           const endpoint = await managed.reconnect(signal)
           const next = { baseUrl: endpoint.url, headers: Service.headers(endpoint), fetch: noTimeoutFetch }
-          return { api: OpenCode.make(next), url: endpoint.url, headers: next.headers }
+          return { api: YukiOshi.make(next), url: endpoint.url, headers: next.headers }
         },
         restart: managed.restart,
       }
@@ -400,7 +400,7 @@ export const run = Effect.fn("Tui.run")(function* (input: TuiInput) {
                                   initialRoute: process.env.YUKIOSHI_STORY
                                     ? {
                                         type: "plugin",
-                                        id: "opencode.storybook",
+                                        id: "yukioshi.storybook",
                                         name: "storybook",
                                         // YUKIOSHI_STORY=1 opens the index; any other value opens that story.
                                         data:
@@ -1188,7 +1188,7 @@ function App() {
       ...(app.highlights?.length
         ? [
             {
-              name: "opencode.highlights",
+              name: "yukioshi.highlights",
               title: "Show release highlights",
               slash: { name: "highlights" },
               run: () => dialog.replace(() => <DialogHighlights version={app.version} items={app.highlights ?? []} />),
@@ -1197,7 +1197,7 @@ function App() {
           ]
         : []),
       {
-        name: "opencode.settings",
+        name: "yukioshi.settings",
         title: "Open settings",
         suggested: true,
         slash: { name: "settings", aliases: ["config"] },
@@ -1207,7 +1207,7 @@ function App() {
         category: "System",
       },
       {
-        name: "opencode.status",
+        name: "yukioshi.status",
         title: "View status",
         slash: { name: "status" },
         run: () => {
@@ -1218,7 +1218,7 @@ function App() {
       ...(updater.open
         ? [
             {
-              name: "opencode.update",
+              name: "yukioshi.update",
               title: "Update YukiOshi",
               slash: { name: "update" },
               run: () => updater.open?.("manual"),
@@ -1273,7 +1273,7 @@ function App() {
         category: "System",
       },
       {
-        name: "opencode.debug",
+        name: "yukioshi.debug",
         title: "View debug info",
         slash: { name: "debug" },
         run: () => {
@@ -1664,7 +1664,7 @@ function App() {
           <PaneResizeHandle resize={tabsResize} left={tabsResize.size() - 1} />
         </Show>
       </box>
-      <Show when={devtools() && !(route.data.type === "plugin" && route.data.id === "opencode.stats")}>
+      <Show when={devtools() && !(route.data.type === "plugin" && route.data.id === "yukioshi.stats")}>
         <DevToolsBar />
       </Show>
       <Show when={!startup.skipInitialLoading}>

@@ -44,11 +44,11 @@ const world = [
   tool("generate_image", "Generate an image."),
   tool("approve_alert", "Approve an alert."),
   namespace(
-    "opencode",
+    "yukioshi",
     [
-      pinned("opencode.session_create", "Create a session.\nReturns its ID."),
+      pinned("yukioshi.session_create", "Create a session.\nReturns its ID."),
       tool("models", "List models."),
-      namespace("session", [pinned("opencode.session.move", "Move a session.")]),
+      namespace("session", [pinned("yukioshi.session.move", "Move a session.")]),
       namespace("worktree", [tool("list", "List worktrees.")], "Worktree tools."),
     ],
     "Manage YukiOshi.",
@@ -74,15 +74,15 @@ describe("CodeModeCatalog.build", () => {
         "",
         "A namespace is not a tool. Call `search({ namespace })` to find its tools.",
         "- github",
-        "- opencode // Manage YukiOshi. (more: search)",
-        "  - tools.opencode.session.move({",
+        "- yukioshi // Manage YukiOshi. (more: search)",
+        "  - tools.yukioshi.session.move({",
         "    id: string,",
         "  }): Promise<string> // Move a session.",
-        "  - tools.opencode.session_create({",
+        "  - tools.yukioshi.session_create({",
         "    id: string,",
         "  }): Promise<string> // Create a session.",
         "    // Returns its ID.",
-        "  - opencode.worktree // Worktree tools.",
+        "  - yukioshi.worktree // Worktree tools.",
       ].join("\n"),
     )
     expect(listing(render(world))).not.toContain("get_issue")
@@ -164,13 +164,13 @@ describe("CodeModeCatalog.build", () => {
         { name: "classify", tools: ["classify"], entries: [] },
         { name: "github", tools: ["github.a", "github.b"], entries: [] },
         {
-          name: "opencode",
+          name: "yukioshi",
           description: "Manage YukiOshi.",
-          tools: ["opencode.models", "opencode.session_create"],
+          tools: ["yukioshi.models", "yukioshi.session_create"],
           entries: [
             {
-              path: "opencode.session_create",
-              line: "  - tools.opencode.session_create({\n  id: string,\n}) // Create.\n    // More.",
+              path: "yukioshi.session_create",
+              line: "  - tools.yukioshi.session_create({\n  id: string,\n}) // Create.\n    // More.",
             },
           ],
         },
@@ -196,8 +196,8 @@ describe("CodeModeCatalog.build", () => {
         "",
         "A namespace is not a tool. Call `search({ namespace })` to find its tools.",
         "- github",
-        "- opencode // Manage YukiOshi. (more: search)",
-        "  - tools.opencode.session_create({",
+        "- yukioshi // Manage YukiOshi. (more: search)",
+        "  - tools.yukioshi.session_create({",
         "    id: string,",
         "  }) // Create.",
         "    // More.",
@@ -215,13 +215,13 @@ describe("CodeModeInstructions.update", () => {
 
   test("sends new and changed blocks grouped by kind, outside the namespace they sit under", () => {
     const current = [
-      ...world.filter((entry) => entry.name !== "opencode"),
+      ...world.filter((entry) => entry.name !== "yukioshi"),
       namespace(
-        "opencode",
+        "yukioshi",
         [
-          pinned("opencode.session_create", "Create a session.\nReturns its ID."),
-          pinned("opencode.models", "List models."),
-          namespace("session", [pinned("opencode.session.move", "Move a session.")]),
+          pinned("yukioshi.session_create", "Create a session.\nReturns its ID."),
+          pinned("yukioshi.models", "List models."),
+          namespace("session", [pinned("yukioshi.session.move", "Move a session.")]),
           namespace("worktree", [tool("list", "List worktrees.")], "Worktree tools."),
         ],
         "Manage YukiOshi.",
@@ -235,11 +235,11 @@ describe("CodeModeInstructions.update", () => {
         "Code Mode catalog updated.",
         [
           "Added or updated tools (replaces any earlier signature):",
-          "- tools.opencode.models({",
+          "- tools.yukioshi.models({",
           "  id: string,",
           "}): Promise<string> // List models.",
         ].join("\n"),
-        "Added or updated namespaces (replaces any earlier entry):\n- linear\n- opencode // Manage YukiOshi.",
+        "Added or updated namespaces (replaces any earlier entry):\n- linear\n- yukioshi // Manage YukiOshi.",
         "Other tools (look up the signature with `search(...)` before calling):\n- tools.cd // Change directory.\n- tools.generate_image // Generate or edit an image.",
       ].join("\n\n"),
     )
@@ -271,7 +271,7 @@ describe("CodeModeInstructions.update", () => {
       namespace("github", [tool("get_issue", "Get an issue.")]),
     ]
     expect(update(world, [pinned("read", "Read a file."), ...current])).toBe(
-      "Code Mode catalog updated.\n\nNamespaces no longer available (do not call): `opencode`.",
+      "Code Mode catalog updated.\n\nNamespaces no longer available (do not call): `yukioshi`.",
     )
     // Unpinning a top-level tool replaces its line; removing an unlisted one names it.
     expect(update(world, [tool("read", "Read a file."), ...current.slice(1)])).toBe(
@@ -279,16 +279,16 @@ describe("CodeModeInstructions.update", () => {
         "Code Mode catalog updated.",
         "Other tools (look up the signature with `search(...)` before calling):\n- tools.read // Read a file.",
         "No longer listed (search before calling; the tool may be gone): tools.approve_alert.",
-        "Namespaces no longer available (do not call): `opencode`.",
+        "Namespaces no longer available (do not call): `yukioshi`.",
       ].join("\n\n"),
     )
     const withoutWorktree = world.map((entry) =>
-      entry.name === "opencode" && entry.type === "namespace"
+      entry.name === "yukioshi" && entry.type === "namespace"
         ? { ...entry, tools: entry.tools.filter((item) => item.name !== "worktree") }
         : entry,
     )
     expect(update(world, withoutWorktree)).toBe(
-      "Code Mode catalog updated.\n\nNamespace entries removed (search before calling): `opencode.worktree`.",
+      "Code Mode catalog updated.\n\nNamespace entries removed (search before calling): `yukioshi.worktree`.",
     )
     const dashed = (pinnedTool: boolean) =>
       namespace("context-7", [
@@ -311,19 +311,19 @@ describe("CodeModeInstructions.update", () => {
   test("keeps a nested namespace's tools when only its own line goes", () => {
     const session = (description?: string) => [
       namespace(
-        "opencode",
+        "yukioshi",
         [
-          pinned("opencode.models", "List models."),
-          namespace("session", [pinned("opencode.session.move", "Move a session.")], description),
+          pinned("yukioshi.models", "List models."),
+          namespace("session", [pinned("yukioshi.session.move", "Move a session.")], description),
         ],
         "Manage YukiOshi.",
       ),
     ]
     expect(update(session("Sessions."), session())).toBe(
-      "Code Mode catalog updated.\n\nNamespace entries removed (search before calling): `opencode.session`.",
+      "Code Mode catalog updated.\n\nNamespace entries removed (search before calling): `yukioshi.session`.",
     )
     expect(update(session(), session("Sessions."))).toBe(
-      "Code Mode catalog updated.\n\nAdded or updated namespaces (replaces any earlier entry):\n- opencode.session // Sessions.",
+      "Code Mode catalog updated.\n\nAdded or updated namespaces (replaces any earlier entry):\n- yukioshi.session // Sessions.",
     )
   })
 
@@ -502,7 +502,7 @@ test("catalog updates match a fresh catalog", () => {
       ]),
       nested: new Map([
         [
-          "opencode",
+          "yukioshi",
           {
             description: "Manage YukiOshi.",
             tools: new Map([["session_create", { version: 0, pinned: true, description: "Create a session." }]]),
@@ -517,7 +517,7 @@ test("catalog updates match a fresh catalog", () => {
     const belief: Belief = new Map()
     read(belief, CodeModeInstructions.render(previous))
     for (const step of Array.from({ length: 25 }, (_, index) => index)) {
-      const top = pick(["opencode", "github", "cua-driver", "machine"])
+      const top = pick(["yukioshi", "github", "cua-driver", "machine"])
       const space = pick([root, root, root.nested.get(top), root.nested.get(top)?.nested.get("session")])
       const name = pick(["read", "cd", "classify", "generate_image", "approve_alert", "plugin_tool", "t1", "t2"])
       const state = space?.tools.get(name)

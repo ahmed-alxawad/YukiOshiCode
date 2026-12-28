@@ -70,7 +70,7 @@ describe("SessionModelTransport", () => {
         expect(JSON.stringify(requests[0])).toContain("secret-one:sent")
         expect(received).toHaveLength(6)
         const snapshots = yield* Metric.snapshot
-        const lifecycle = snapshots.filter((item) => item.id === "opencode_session_websocket_events_total")
+        const lifecycle = snapshots.filter((item) => item.id === "yukioshi_session_websocket_events_total")
         expect(Array.from(new Set(lifecycle.map((item) => item.attributes?.event)))).toEqual(
           expect.arrayContaining([
             "connect",

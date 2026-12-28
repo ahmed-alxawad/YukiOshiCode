@@ -14,7 +14,7 @@ it.live(
   "initializes Git in a markerless project and refreshes its location",
   () =>
     Effect.gen(function* () {
-      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-vcs-init-")))
+      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-vcs-init-")))
       yield* Effect.promise(() => Bun.write(path.join(tmp.path, "hello.txt"), "hello\n"))
       const server = yield* serveRoutes({
         database: { path: ":memory:" },
@@ -68,7 +68,7 @@ it.live(
   "does not create a project directory while initializing Git",
   () =>
     Effect.gen(function* () {
-      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-vcs-missing-")))
+      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-vcs-missing-")))
       const server = yield* startServer(path.join(tmp.path, "config"))
       const directory = path.join(tmp.path, "absent")
       const url = new URL("/api/vcs/init", server.base)
@@ -84,7 +84,7 @@ it.live(
   "accepts an explicit Git provider and rejects unknown providers without initializing",
   () =>
     Effect.gen(function* () {
-      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-vcs-provider-")))
+      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-vcs-provider-")))
       const server = yield* serveRoutes({
         database: { path: ":memory:" },
         config: { directory: path.join(tmp.path, "config") },
@@ -113,7 +113,7 @@ it.live(
 
 it.live("returns 501 when a registered VCS provider has no initializer", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-vcs-no-init-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-vcs-no-init-")))
     const server = yield* serveRoutes(
       {
         database: { path: ":memory:" },
@@ -171,7 +171,7 @@ const describeHg = Bun.which("hg") ? describe : describe.skip
 describeHg("Mercurial initialization", () => {
   it.live("initializes and serves an untracked-file diff through the Hg provider", () =>
     Effect.gen(function* () {
-      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-vcs-hg-init-")))
+      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-vcs-hg-init-")))
       yield* Effect.promise(() => Bun.write(path.join(tmp.path, "hello.txt"), "hello\n"))
       const server = yield* serveRoutes({
         database: { path: ":memory:" },
@@ -211,7 +211,7 @@ it.live(
   "serves lazy review bases, committed diffs, and unavailable-base errors",
   () =>
     Effect.gen(function* () {
-      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-vcs-endpoint-")))
+      const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-vcs-endpoint-")))
       yield* Effect.promise(async () => {
         await initGit(tmp.path, "-b", "main")
         await Bun.write(path.join(tmp.path, "file.txt"), "base\n")
@@ -275,7 +275,7 @@ it.live(
 
 it.live("maps a failing base provider to HTTP 503 instead of null metadata", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-vcs-failure-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-vcs-failure-")))
     const handler = yield* ServerFetch.make(
       {
         database: { path: ":memory:" },

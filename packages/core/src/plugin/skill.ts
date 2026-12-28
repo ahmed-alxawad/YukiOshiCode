@@ -13,53 +13,53 @@ import { Environment } from "../environment/index.js"
 import { Flag } from "../flag.js"
 import { Global } from "@yukioshi/util/global"
 import os from "os"
-import opencodeContent from "./skill/opencode.md" with { type: "text" }
+import yukioshiContent from "./skill/yukioshi.md" with { type: "text" }
 import reportContent from "./skill/report.md" with { type: "text" }
-import customizeContent from "./skill/customize-opencode.md" with { type: "text" }
-import apiContent from "./skill/opencode-api.md" with { type: "text" }
-import { files } from "./skill/opencode/api.js"
+import customizeContent from "./skill/customize-yukioshi.md" with { type: "text" }
+import apiContent from "./skill/yukioshi-api.md" with { type: "text" }
+import { files } from "./skill/yukioshi/api.js"
 
-export const OpencodeContent = opencodeContent
+export const YukiOshiContent = yukioshiContent
 export const ReportContent = reportContent
 export const CustomizeContent = customizeContent
 
 export const CustomizeDescription =
   "Use ONLY when the user is editing or creating YukiOshi's own configuration: yukioshi.json, yukioshi.jsonc, files under .yukioshi/, or files under ~/.config/yukioshi/. Legacy opencode.json, opencode.jsonc, and .opencode/ locations are also supported. Also use when creating or fixing YukiOshi agents, subagents, commands, skills, plugins, MCP servers, or permission rules. Do not use for the user's own application code, or for any project that is not configuring YukiOshi itself."
 
-export const OpencodeDescription =
+export const YukiOshiDescription =
   "Use this skill for any question about YukiOshi itself, including how YukiOshi works, using or configuring it, migrating from V1 to V2, troubleshooting it, developing plugins or integrations, using the YukiOshi SDK, clients, server, or API, and contributing to the YukiOshi codebase. Also use it for YukiOshi agents, commands, skills, tools, permissions, MCP servers, providers, models, themes, keybinds, formatters, the CLI, TUI, desktop app, and web app."
 const REPORT_DESCRIPTION =
   "Use when the user wants to report an yukioshi issue or bug. Collect standard diagnostics, add user-specific reproduction context, and publish the issue with GitHub CLI."
 
 export const Plugin = define({
-  id: "opencode.skill",
+  id: "yukioshi.skill",
   effect: Effect.fn(function* (ctx) {
     const reportContent = yield* reportContentWithDiagnostics(ctx.app)
     const environment = yield* Environment.Service
     // The API section and its files describe `yukioshi://` fetch, which only a local environment has.
-    const api = environment.id === Environment.localID && (yield* Flag.enabled("opencode_api"))
+    const api = environment.id === Environment.localID && (yield* Flag.enabled("yukioshi_api"))
     const skills = yield* Skill.Service
     // Skill.Service rather than ctx.skill, whose editor can't add a skill's files.
     yield* skills.transform((editor) => {
       editor.add(
         Skill.Info.make({
-          id: Skill.ID.make("opencode"),
+          id: Skill.ID.make("yukioshi"),
           name: Skill.Name.make("YukiOshi"),
-          description: OpencodeDescription,
-          path: AbsolutePath.make("skill://opencode/SKILL.md"),
+          description: YukiOshiDescription,
+          path: AbsolutePath.make("skill://yukioshi/SKILL.md"),
           // With yukioshi:// fetch, its API section points there instead of the `yukioshi api` command.
           content: api
-            ? OpencodeContent.replace(/## \[API\][^]*?(?=## \[Client\])/, `${apiContent}\n`)
-            : OpencodeContent,
+            ? YukiOshiContent.replace(/## \[API\][^]*?(?=## \[Client\])/, `${apiContent}\n`)
+            : YukiOshiContent,
         }),
         api ? files : undefined,
       )
       editor.add(
         Skill.Info.make({
-          id: Skill.ID.make("customize-opencode"),
-          name: Skill.Name.make("customize-opencode"),
+          id: Skill.ID.make("customize-yukioshi"),
+          name: Skill.Name.make("customize-yukioshi"),
           description: CustomizeDescription,
-          path: AbsolutePath.make("skill://customize-opencode/SKILL.md"),
+          path: AbsolutePath.make("skill://customize-yukioshi/SKILL.md"),
           content: CustomizeContent,
         }),
       )

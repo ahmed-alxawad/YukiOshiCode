@@ -4,7 +4,7 @@ import { $ } from "bun"
 import { copyFile, mkdir, rm } from "node:fs/promises"
 import path from "node:path"
 import pkg from "../package.json"
-import { resolveOpencodePty } from "./opencode-pty"
+import { resolveYukiOshiPty } from "./opencode-pty"
 import { resolveRipgrep } from "./ripgrep"
 
 if (process.env.YUKIOSHI_SIGNED_HELPERS_DIR) {
@@ -32,7 +32,7 @@ for (const arch of ["x64", "arm64"] as const) {
   await mkdir(path.dirname(rgDest), { recursive: true })
   await copyFile(ripgrep.path, rgDest)
 
-  const pty = await resolveOpencodePty({ platform: "win32", arch })
+  const pty = await resolveYukiOshiPty({ platform: "win32", arch })
   if (!pty) throw new Error(`Missing opencode-pty target for win32-${arch}`)
   const ptyDest = path.join(outdir, "opencode-pty", `win32-${arch}`, "opencode-pty.exe")
   await mkdir(path.dirname(ptyDest), { recursive: true })

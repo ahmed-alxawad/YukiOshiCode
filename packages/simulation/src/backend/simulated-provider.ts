@@ -312,7 +312,7 @@ function handle(
       return SimulationProtocol.Handshake.dispatch(
         {
           role: "backend",
-          server: { name: "opencode", version },
+          server: { name: "yukioshi", version },
           capabilities: SimulationProtocol.Backend.Capabilities,
         },
         request.params,
@@ -537,7 +537,7 @@ const makeToolDriver = Effect.fn("SimulatedProvider.makeToolDriver")(function* (
 
   yield* plugins.register(
     Plugin.define({
-      id: "opencode.simulation.tools",
+      id: "yukioshi.simulation.tools",
       effect: (ctx) =>
         Effect.gen(function* () {
           const scope = yield* Scope.Scope

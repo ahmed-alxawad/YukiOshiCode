@@ -71,7 +71,7 @@ export function SidebarLsp(props: { context: Plugin.Context; sessionID: string }
 }
 
 export default Plugin.define({
-  id: "opencode.sidebar.lsp",
+  id: "yukioshi.sidebar.lsp",
   setup(context) {
     context.ui.slot({
       append: "sidebar.content",

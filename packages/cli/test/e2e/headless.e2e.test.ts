@@ -29,7 +29,7 @@ const touch = (file: string) =>
 describe("headless run", () => {
   cliIt.live(
     "--output-schema prints only the answer, as JSON, on stdout",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         // This program asks for the JSON in the prompt instead of offering a StructuredOutput tool.
         yield* llm.push(reply().text('{"answer":"42","files":3}').stop())
@@ -38,11 +38,11 @@ describe("headless run", () => {
           properties: { answer: { type: "string" }, files: { type: "number" } },
           required: ["answer", "files"],
         }
-        const result = yield* opencode.run("how many files are there", {
+        const result = yield* yukioshi.run("how many files are there", {
           env: { ...runtimeEnv(home), YUKIOSHI_CONFIG_CONTENT: config(llm.url) },
           extraArgs: ["--output-schema", JSON.stringify(schema)],
         })
-        opencode.expectExit(result, 0)
+        yukioshi.expectExit(result, 0)
         expect(result.stdout.trim()).toBe('{"answer":"42","files":3}')
         expect(requestText((yield* llm.inputs)[0]!)).toContain(JSON.stringify(JSON.stringify(schema)).slice(1, -1))
       }),
@@ -51,11 +51,11 @@ describe("headless run", () => {
 
   cliIt.live(
     "--max-turns stops before the next turn and exits with 5",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         yield* llm.push(touch("t1"), touch("t2"), touch("t3"), touch("t4"))
         yield* llm.text("made all four")
-        const result = yield* opencode.run("make four files", {
+        const result = yield* yukioshi.run("make four files", {
           cwd: home,
           env: { ...runtimeEnv(home), YUKIOSHI_CONFIG_CONTENT: config(llm.url) },
           extraArgs: ["--max-turns", "2", "--dangerously-skip-permissions"],
@@ -70,11 +70,11 @@ describe("headless run", () => {
 
   cliIt.live(
     "--max-cost and the budget setting stop the run with exit code 6",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         yield* llm.push(touch("c1"), touch("c2"), touch("c3"))
         yield* llm.text("made them")
-        const capped = yield* opencode.run("make three files", {
+        const capped = yield* yukioshi.run("make three files", {
           cwd: home,
           env: { ...runtimeEnv(home), YUKIOSHI_CONFIG_CONTENT: pricedConfig(llm.url) },
           extraArgs: ["--max-cost", "2.5", "--dangerously-skip-permissions"],
@@ -87,7 +87,7 @@ describe("headless run", () => {
         yield* llm.reset
         yield* llm.push(touch("b1"), touch("b2"), touch("b3"))
         yield* llm.text("made them")
-        const budget = yield* opencode.run("make three more files", {
+        const budget = yield* yukioshi.run("make three more files", {
           cwd: home,
           env: { ...runtimeEnv(home), YUKIOSHI_CONFIG_CONTENT: pricedConfig(llm.url, { budget: { session: 2.5 } }) },
           extraArgs: ["--dangerously-skip-permissions"],
@@ -101,7 +101,7 @@ describe("headless run", () => {
 
   cliIt.live(
     "a goal that needs you exits with 3, and --format json ends with a result event",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         const env = (extra: Record<string, unknown> = {}) => ({
           ...runtimeEnv(home),
@@ -112,13 +112,13 @@ describe("headless run", () => {
           reply().text("Which database should the data go to?").stop(),
           verdict("blocked", "it needs your decision on the database"),
         )
-        const blocked = yield* opencode.run("migrate the data", { command: "goal", env: env() })
+        const blocked = yield* yukioshi.run("migrate the data", { command: "goal", env: env() })
         expect(blocked.exitCode).toBe(3)
         expect(blocked.stderr).toContain("Goal paused: it needs your decision on the database")
 
         yield* llm.push(reply().text("Said hello").stop(), verdict("done", "it said hello"))
-        const done = yield* opencode.run("say hello", { command: "goal", format: "json", env: env() })
-        opencode.expectExit(done, 0)
+        const done = yield* yukioshi.run("say hello", { command: "goal", format: "json", env: env() })
+        yukioshi.expectExit(done, 0)
         const last = JSON.parse(done.stdout.trim().split("\n").at(-1)!)
         expect(last).toMatchObject({ type: "result", exit_code: 0 })
       }),
@@ -127,10 +127,10 @@ describe("headless run", () => {
 
   cliIt.live(
     "--format json's result event says why the run ended and how many turns it took",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         yield* llm.push(reply().text("Said hello").stop(), verdict("done", "it said hello"))
-        const done = yield* opencode.run("say hello", {
+        const done = yield* yukioshi.run("say hello", {
           command: "goal",
           format: "json",
           env: { ...runtimeEnv(home), YUKIOSHI_CONFIG_CONTENT: config(llm.url) },
@@ -143,9 +143,9 @@ describe("headless run", () => {
 
   cliIt.live(
     "--format json ends with the result event when the request itself fails",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
-        const failed = yield* opencode.run("say hello", {
+        const failed = yield* yukioshi.run("say hello", {
           command: "no-such-command",
           format: "json",
           env: { ...runtimeEnv(home), YUKIOSHI_CONFIG_CONTENT: config(llm.url) },
@@ -163,7 +163,7 @@ describe("headless run", () => {
 
   cliIt.live(
     "a goal that uses all its rounds exits with 4 and says so",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         // The inline config is restricted like the untrusted project it runs in, so the limit is the user's own.
         globalConfig(home, { goal: { max_rounds: 1 } })
@@ -173,7 +173,7 @@ describe("headless run", () => {
           verdict("continue", "two tests still fail"),
           reply().text("Fixed the second test").stop(),
         )
-        const rounds = yield* opencode.run("make the tests pass", { command: "goal", env })
+        const rounds = yield* yukioshi.run("make the tests pass", { command: "goal", env })
         expect(rounds.exitCode).toBe(4)
         expect(rounds.stderr).toContain("Goal paused: Reached the limit of 1 rounds")
       }),

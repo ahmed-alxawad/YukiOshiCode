@@ -30,7 +30,7 @@ const ownsName = new Set(["goal", "reasoning", "research", "auto"])
 type PathAction = FileAccess.ExternalDirectoryAuthorization["action"] | typeof ReadTool.name | typeof EditTool.name
 
 export const Plugin = define({
-  id: "opencode.config.agent",
+  id: "yukioshi.config.agent",
   effect: Effect.fn(function* (ctx) {
     const config = yield* Config.Service
     const fs = yield* FSUtil.Service

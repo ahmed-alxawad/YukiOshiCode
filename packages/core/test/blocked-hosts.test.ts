@@ -1,19 +1,19 @@
 import { expect, test } from "bun:test"
 import {
-  OpencodeHostBlockedError,
-  assertNotOpencodeRequest,
+  BlockedHostError,
+  assertNotBlockedRequest,
   guardFetch,
-  isOpencodeHost,
+  isBlockedHost,
   isRemovedProviderID,
-  stripOpencodeProviders,
-} from "../src/opencode-guard"
+  stripBlockedProviders,
+} from "../src/blocked-hosts"
 
 test("removed provider IDs cover opencode services and the Google AI plan", () => {
   for (const id of ["opencode", "opencode-zen", "opencode-go", "google-ai-plan"]) expect(isRemovedProviderID(id)).toBe(true)
   expect(isRemovedProviderID("openai")).toBe(false)
 })
 
-test("isOpencodeHost matches opencode.ai and subdomains only", () => {
+test("isBlockedHost matches opencode.ai and subdomains only", () => {
   for (const url of [
     "https://opencode.ai/zen/v1",
     "https://opencode.ai/zen/go/v1/chat/completions",
@@ -24,7 +24,7 @@ test("isOpencodeHost matches opencode.ai and subdomains only", () => {
     "https://opncd.ai/s/1",
     new URL("https://x.opencode.ai"),
   ])
-    expect(isOpencodeHost(url)).toBe(true)
+    expect(isBlockedHost(url)).toBe(true)
   for (const url of [
     "https://api.openai.com/v1",
     "https://notopencode.ai/x",
@@ -34,10 +34,10 @@ test("isOpencodeHost matches opencode.ai and subdomains only", () => {
     undefined,
     42,
   ])
-    expect(isOpencodeHost(url)).toBe(false)
+    expect(isBlockedHost(url)).toBe(false)
 })
 
-test("stripOpencodeProviders removes by id, provider api host and model api host", () => {
+test("stripBlockedProviders removes by id, provider api host and model api host", () => {
   const catalog = {
     opencode: { id: "opencode", api: "https://opencode.ai/zen/v1" },
     "opencode-go": { id: "opencode-go", api: "https://opencode.ai/zen/go/v1" },
@@ -50,9 +50,9 @@ test("stripOpencodeProviders removes by id, provider api host and model api host
     renamed: { id: "opencode", api: "https://example.com" },
     openai: { id: "openai", api: "https://api.openai.com/v1" },
   }
-  expect(Object.keys(stripOpencodeProviders(catalog))).toEqual(["openai"])
+  expect(Object.keys(stripBlockedProviders(catalog))).toEqual(["openai"])
   const clean = { openai: catalog.openai }
-  expect(stripOpencodeProviders(clean)).toBe(clean)
+  expect(stripBlockedProviders(clean)).toBe(clean)
 })
 
 test("guard refuses requests to opencode hosts before the network is touched", async () => {
@@ -66,9 +66,9 @@ test("guard refuses requests to opencode hosts before the network is touched", a
     new URL("https://opencode.ai/zen/go/v1/messages"),
     new Request("https://sub.opencode.ai/x", { method: "POST", body: "secret prompt" }),
   ]) {
-    await expect(guarded(target)).rejects.toBeInstanceOf(OpencodeHostBlockedError)
+    await expect(guarded(target)).rejects.toBeInstanceOf(BlockedHostError)
   }
-  expect(() => assertNotOpencodeRequest("https://opencode.ai/")).toThrow(/operated by opencode and is disabled/)
+  expect(() => assertNotBlockedRequest("https://opencode.ai/")).toThrow(/operated by opencode and is disabled/)
   expect(calls).toBe(0)
   expect(await (await guarded("https://api.openai.com/v1")).text()).toBe("ok")
   expect(calls).toBe(1)

@@ -255,7 +255,7 @@ describe("GatewayDiscoveryPlugin", () => {
       const acmeGateway = yield* gateway
       const credentials = yield* Credential.Service
       const integrations = yield* Integration.Service
-      const identity = { issuer: "https://sso.acme.test", client_id: "opencode" }
+      const identity = { issuer: "https://sso.acme.test", client_id: "yukioshi" }
       yield* configure({
         identities: { acme: { type: "oidc", name: "Acme SSO", ...identity } },
         providers: {

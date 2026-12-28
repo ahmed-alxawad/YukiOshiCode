@@ -24,7 +24,7 @@ export const MAX_FRAME = 65_535
 const PIECE = MAX_FRAME - MIN_FRAME - 1
 /**
  * The largest message either side sends or accepts, in bytes of JSON (160 MiB cap kept as headroom for single-message
- * reads and wire-v3 framing parity with `opencode-worker`). A worker refuses a larger read with an `fs` error instead
+ * reads and wire-v3 framing parity with `yukioshi-worker`). A worker refuses a larger read with an `fs` error instead
  * of sending it.
  */
 export const MAX_MESSAGE = 160 * 1024 * 1024

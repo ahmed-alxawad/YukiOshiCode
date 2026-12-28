@@ -1,6 +1,6 @@
 import { expect } from "bun:test"
 import { NodeHttpServer } from "@effect/platform-node"
-import { isInvalidRequestError, OpenCode } from "@yukioshi/client"
+import { isInvalidRequestError, YukiOshi } from "@yukioshi/client"
 import { Database } from "@yukioshi/core/database/database"
 import { Environment } from "@yukioshi/core/environment/index"
 import { KV } from "@yukioshi/core/kv"
@@ -103,7 +103,7 @@ const home = Effect.fnUntraced(function* (
     }
   },
 ) {
-  const directory = (yield* tmpdirScoped("opencode-machine-iroh-")).path
+  const directory = (yield* tmpdirScoped("yukioshi-machine-iroh-")).path
   const server = createServer()
   const http = yield* NodeHttpServer.make(() => server, { port: 0, host: "127.0.0.1" })
   yield* Effect.addFinalizer(() => Effect.sync(() => server.closeAllConnections()))
@@ -159,7 +159,7 @@ const home = Effect.fnUntraced(function* (
     state,
     context,
     machines: Context.get(context, Machines.Service),
-    api: OpenCode.make({
+    api: YukiOshi.make({
       baseUrl: HttpServer.formatAddress(http.address),
       headers: { authorization: `Basic ${btoa("yukioshi:secret")}` },
     }),

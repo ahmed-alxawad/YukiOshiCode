@@ -45,10 +45,10 @@ export const describeRefusal = (refusal: Refusal) => {
   switch (refusal.type) {
     case "protocol-mismatch":
       return `worker speaks protocol ${refusal.worker}, this server needs ${refusal.server}; ${
-        refusal.worker < refusal.server ? "update opencode-worker on that machine" : "update YukiOshi on this server"
+        refusal.worker < refusal.server ? "update yukioshi-worker on that machine" : "update YukiOshi on this server"
       }`
     case "protocol-error":
-      return "worker sent a first message this server can't read; update opencode-worker on that machine"
+      return "worker sent a first message this server can't read; update yukioshi-worker on that machine"
   }
 }
 
@@ -701,7 +701,7 @@ export const make = (id: Environment.ID): Interface => {
         if (input.outputFile !== undefined && !current.hello.capabilities?.includes("output-file"))
           return Effect.fail(
             platform("spawn")(
-              new Error(`${id}'s worker does not support output-file; update opencode-worker on that machine`),
+              new Error(`${id}'s worker does not support output-file; update yukioshi-worker on that machine`),
             ),
           )
         processes.set(processID, process)
@@ -998,7 +998,7 @@ export const make = (id: Environment.ID): Interface => {
             new UpdateFailed({
               machine: id,
               reason: "unsupported",
-              detail: "worker predates remote updates; update opencode-worker on that machine manually once",
+              detail: "worker predates remote updates; update yukioshi-worker on that machine manually once",
             }),
           )
         if (options.version === undefined && atLeast(current.hello.version, WORKER_VERSION))

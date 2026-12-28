@@ -38,7 +38,7 @@ const fallbackInterval = Duration.minutes(4)
 const fallbackTTL = Duration.minutes(5)
 
 export const Plugin = define({
-  id: "opencode.warming",
+  id: "yukioshi.warming",
   effect: Effect.fn(function* (ctx) {
     const config = yield* Config.Service
     // A model's or provider's `cache.warming` overrides the top-level `warming`.

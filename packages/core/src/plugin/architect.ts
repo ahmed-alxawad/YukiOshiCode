@@ -34,7 +34,7 @@ export interface Settings {
  */
 export function make(settings: Settings) {
   return define({
-    id: "opencode.architect",
+    id: "yukioshi.architect",
     effect: Effect.fn(function* (ctx) {
       yield* ctx.agent.transform((editor) => {
         if (settings.defaultPlanner) editor.default(PLANNER)
@@ -76,7 +76,7 @@ export function make(settings: Settings) {
  * (global, managed, or the command line) can turn it on.
  */
 export const Plugin = define({
-  id: "opencode.architect.config",
+  id: "yukioshi.architect.config",
   effect: Effect.fn(function* (ctx) {
     const config = yield* Config.Service
     const entries = yield* config.entries()

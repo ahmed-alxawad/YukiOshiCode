@@ -1,5 +1,5 @@
 import { MessageTooLargeError, ndJsonStream } from "@agentclientprotocol/sdk"
-import { OpenCode } from "@yukioshi/client/effect"
+import { YukiOshi } from "@yukioshi/client/effect"
 import { Service } from "@yukioshi/client/effect/service"
 import { CrossSpawnSpawner } from "@yukioshi/util/cross-spawn-spawner"
 import { Effect, Option } from "effect"
@@ -26,7 +26,7 @@ export default Runtime.handler(
     // The private server is a child, so it starts in this folder too.
     if (cwd !== undefined) process.chdir(cwd)
     const endpoint = yield* Standalone.start()
-    const client = yield* OpenCode.make({ baseUrl: endpoint.url }).pipe(
+    const client = yield* YukiOshi.make({ baseUrl: endpoint.url }).pipe(
       Effect.provideServiceEffect(
         HttpClient.HttpClient,
         HttpClient.HttpClient.pipe(

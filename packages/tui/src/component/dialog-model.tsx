@@ -59,7 +59,7 @@ export function DialogModel(props: { integrationID?: string }) {
 }
 
 function DialogConnectedModels(props: {
-  // Lists only the models of this integration's providers, such as OpenCode's workspace and OpenCode Go.
+  // Lists only the models of this integration's providers, such as YukiOshi's workspace and OpenCode Go.
   integrationID?: string
   onSelect: (providerID: string, modelID: string) => void
   onConnect: () => void

@@ -337,6 +337,22 @@ test("migrates legacy keybind names in an existing cli.json", async () => {
   })
 })
 
+test("renames keybinds from before 0.5.2", async () => {
+  await using directory = await tmpdir()
+  const file = path.join(directory.path, "cli.json")
+  await Bun.write(file, `{ "keybinds": { "opencode.status": "ctrl+s", "opencode.settings": "ctrl+o" } }`)
+
+  const config = await run(
+    directory.path,
+    Effect.gen(function* () {
+      const service = yield* Config.Service
+      return yield* service.get()
+    }),
+  )
+
+  expect(config.keybinds).toEqual({ "yukioshi.status": "ctrl+s", "yukioshi.settings": "ctrl+o" })
+})
+
 test("migrates copy_on_select in an existing cli.json", async () => {
   for (const item of [
     { legacy: true, expected: "select" },
@@ -509,24 +525,24 @@ test("updates effective duplicate canonical keybinds", async () => {
   const file = path.join(directory.path, "cli.json")
   await Bun.write(
     file,
-    `{"keybinds":{"session.delete":"first","session.delete":"last","opencode.settings":"off","opencode.settings":"on"}}`,
+    `{"keybinds":{"session.delete":"first","session.delete":"last","yukioshi.settings":"off","yukioshi.settings":"on"}}`,
   )
 
   const config = await run(
     directory.path,
     Effect.gen(function* () {
       const service = yield* Config.Service
-      expect((yield* service.get()).keybinds).toEqual({ "session.delete": "last", "opencode.settings": "on" })
+      expect((yield* service.get()).keybinds).toEqual({ "session.delete": "last", "yukioshi.settings": "on" })
       return yield* service.update((draft) => {
-        draft.keybinds = { ...draft.keybinds, "session.delete": "changed", "opencode.settings": "changed" }
+        draft.keybinds = { ...draft.keybinds, "session.delete": "changed", "yukioshi.settings": "changed" }
       })
     }),
   )
 
-  expect(config.keybinds).toEqual({ "session.delete": "changed", "opencode.settings": "changed" })
+  expect(config.keybinds).toEqual({ "session.delete": "changed", "yukioshi.settings": "changed" })
   expect(parse(await Bun.file(file).text()).keybinds).toEqual({
     "session.delete": "changed",
-    "opencode.settings": "changed",
+    "yukioshi.settings": "changed",
   })
 })
 

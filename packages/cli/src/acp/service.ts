@@ -1,4 +1,4 @@
-import type { OpenCodeClient } from "@yukioshi/client/effect"
+import type { YukiOshiClient } from "@yukioshi/client/effect"
 import { Project } from "@yukioshi/schema/project"
 import { AbsolutePath } from "@yukioshi/schema/schema"
 import { Session } from "@yukioshi/schema/session"
@@ -47,7 +47,7 @@ import { ACPReplay } from "./replay"
 import type { ACPSessions, Attached, SupportedMcpServer } from "./sessions"
 import type { ACPTurn } from "./turn"
 
-const AuthMethodID = "opencode-login"
+const AuthMethodID = "yukioshi-login"
 
 export interface Interface {
   readonly initialize: (input: InitializeRequest) => Effect.Effect<InitializeResponse>
@@ -69,7 +69,7 @@ export interface Interface {
 }
 
 export function make(input: {
-  readonly client: OpenCodeClient
+  readonly client: YukiOshiClient
   readonly connection: ACPConnection.Interface
   readonly catalog: ACPCatalog.Interface
   readonly sessions: ACPSessions.Interface

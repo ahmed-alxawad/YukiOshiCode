@@ -83,7 +83,7 @@ describe.concurrent("auth command", () => {
         return Response.json(
           located(
             [
-              { id: "opencode", name: "OpenCode Zen" },
+              { id: "yukioshi", name: "OpenCode Zen" },
               { id: "anthropic", name: "Anthropic" },
               { id: "opencode-go", name: "OpenCode Go" },
             ].map((integration) => ({
@@ -146,7 +146,7 @@ describe.concurrent("auth command", () => {
   test.each([
     { id: "openai", method: "browser", form: undefined, args: [], answer: undefined },
     {
-      id: "opencode",
+      id: "yukioshi",
       method: "device",
       form: consoleForm,
       args: ["--answer", "server=https://staging.example.com/console"],
@@ -301,7 +301,7 @@ describe.concurrent("auth command", () => {
         const loaded = steps.includes("plugins: none")
         steps.push(loaded ? "plugins: loaded" : "plugins: none")
         const plugin = {
-          id: "opencode.models.dev",
+          id: "yukioshi.models.dev",
           source: { type: "builtin" },
           features: {},
           state: { status: "active" },
@@ -369,7 +369,7 @@ function authServer(fetch: (request: Request, url: URL) => Response | Promise<Re
 }
 
 function status() {
-  return Response.json({ version: YUKIOSHI_VERSION, pid: process.pid, urls: [], paths: { tmp: "/tmp/opencode" } })
+  return Response.json({ version: YUKIOSHI_VERSION, pid: process.pid, urls: [], paths: { tmp: "/tmp/yukioshi" } })
 }
 
 function located<T>(data: T) {

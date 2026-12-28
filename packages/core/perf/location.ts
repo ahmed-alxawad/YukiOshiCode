@@ -29,7 +29,7 @@ import { Watcher } from "../src/filesystem/watcher"
 import { location } from "../test/fixture/location"
 import { providerHost, host, integrationHost } from "../test/plugin/host"
 
-const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "opencode-location-bench-")))
+const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-location-bench-")))
 process.on("exit", () => rmSync(root, { recursive: true, force: true }))
 
 const offline = Object.assign(() => Promise.reject(new Error("no network in the location benchmark")), {

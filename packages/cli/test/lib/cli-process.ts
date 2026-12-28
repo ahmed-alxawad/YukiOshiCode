@@ -106,7 +106,7 @@ export type ServeHandle = {
   readonly exited: Promise<number>
 }
 
-export type OpencodeCli = {
+export type YukiOshiCli = {
   readonly run: (message: string, opts?: RunOpts) => Effect.Effect<RunResult>
   readonly startRun: (message: string, opts?: RunOpts) => Effect.Effect<RunHandle, never, Scope.Scope>
   readonly serve: (opts?: ServeOpts) => Effect.Effect<ServeHandle, Error, Scope.Scope>
@@ -118,7 +118,7 @@ export type OpencodeCli = {
 export type CliFixture = {
   readonly llm: TestLLMServer["Service"]
   readonly home: string
-  readonly opencode: OpencodeCli
+  readonly yukioshi: YukiOshiCli
 }
 
 export function withCliFixture<A, E>(
@@ -247,7 +247,7 @@ export function withCliFixture<A, E>(
       } satisfies ServeHandle
     })
 
-    const opencode: OpencodeCli = {
+    const yukioshi: YukiOshiCli = {
       run: (message, opts) => spawn(runArgs(message, opts), runOpts(opts)),
       startRun: (message, opts) => launch(runArgs(message, opts), runOpts(opts)),
       serve,
@@ -258,10 +258,10 @@ export function withCliFixture<A, E>(
 
     // A command without --standalone starts the background service of its home, which keeps running after it. The
     // service holds files in the folder (Windows then cannot delete it) and its port.
-    return yield* fn({ llm, home, opencode }).pipe(
+    return yield* fn({ llm, home, yukioshi }).pipe(
       // A failed expectation about a file says nothing of why: what the tools answered does.
       Effect.tapCause(() => printToolResults(llm)),
-      Effect.ensuring(stopBackgroundServices(opencode, home, services)),
+      Effect.ensuring(stopBackgroundServices(yukioshi, home, services)),
     )
   }).pipe(Effect.provide(TestLLMServer.layer))
 }
@@ -277,11 +277,11 @@ function printToolResults(llm: TestLLMServer["Service"]) {
 
 // Stops the service of every home the test used, also after a failure or a timeout, then makes sure none is left. A
 // home where no service ever started is not an error: the stop answers 0.
-function stopBackgroundServices(opencode: OpencodeCli, home: string, services: ReturnType<typeof serviceHomes>) {
+function stopBackgroundServices(yukioshi: YukiOshiCli, home: string, services: ReturnType<typeof serviceHomes>) {
   return Effect.gen(function* () {
     const failed: string[] = []
     for (const service of services.list()) {
-      const result = yield* opencode.spawn(["service", "stop"], { cwd: home, env: service.env, timeoutMs: 30_000 })
+      const result = yield* yukioshi.spawn(["service", "stop"], { cwd: home, env: service.env, timeoutMs: 30_000 })
       if (result.exitCode !== 0) failed.push(`service stop exited ${result.exitCode}: ${result.stderr.slice(-1000)}`)
     }
     failed.push(...(yield* Effect.promise(() => services.leftovers())))

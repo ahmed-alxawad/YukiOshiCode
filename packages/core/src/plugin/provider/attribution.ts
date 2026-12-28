@@ -24,29 +24,29 @@ interface Attribution {
  */
 const attribution = {
   kilo: {
-    id: "opencode.provider.kilo",
+    id: "yukioshi.provider.kilo",
     match: { package: "@yukioshi/ai/providers/openai-compatible", baseURL: "https://api.kilo.ai/api/gateway" },
     headers: referer,
   },
   zenmux: {
-    id: "opencode.provider.zenmux",
+    id: "yukioshi.provider.zenmux",
     match: { package: "@yukioshi/ai/providers/openai-compatible", baseURL: "https://zenmux.ai/api/v1" },
     headers: referer,
     userWins: true,
   },
   nvidia: {
-    id: "opencode.provider.nvidia",
+    id: "yukioshi.provider.nvidia",
     match: { package: "@yukioshi/ai/providers/openai-compatible", baseURL: "https://integrate.api.nvidia.com/v1" },
     headers: { ...referer, "X-BILLING-INVOKE-ORIGIN": "YukiOshi Code" },
     userWins: ["X-BILLING-INVOKE-ORIGIN"],
   },
   cerebras: {
-    id: "opencode.provider.cerebras",
+    id: "yukioshi.provider.cerebras",
     match: { package: "@yukioshi/ai/providers/cerebras" },
-    headers: { "X-Cerebras-3rd-Party-Integration": "opencode" },
+    headers: { "X-Cerebras-3rd-Party-Integration": "yukioshi" },
   },
   llmgateway: {
-    id: "opencode.provider.llmgateway",
+    id: "yukioshi.provider.llmgateway",
     match: { package: "@yukioshi/ai/providers/openai-compatible", baseURL: "https://api.llmgateway.io/v1" },
     headers: { ...referer, "X-Source": "YukiOshi Code" },
     configuredOnly: true,

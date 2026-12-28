@@ -39,7 +39,7 @@ async function run(directory: string) {
   await Bun.write(
     path.join(directory, "wrangler.jsonc"),
     JSON.stringify({
-      name: "opencode-workerd-machine-link",
+      name: "yukioshi-workerd-machine-link",
       main: path.join(import.meta.dir, "workerd-machine-link.worker.ts"),
       compatibility_date: "2026-07-15",
       compatibility_flags: ["nodejs_compat"],
@@ -174,7 +174,7 @@ async function checks(fetch: Fetch) {
 }
 
 /**
- * A worker joins over a real WebSocket, as `opencode-worker` does: the invitation from the machine routes, `Link.connect`
+ * A worker joins over a real WebSocket, as `yukioshi-worker` does: the invitation from the machine routes, `Link.connect`
  * with the join secret, and a hello listing a process the home never started, which the home answers by killing and
  * releasing it. That answer is the home's frames reaching the worker; the machine list showing it online over a
  * WebSocket is the worker's hello reaching the home. Closing the socket takes it offline.
@@ -354,7 +354,7 @@ function expect(name: string, actual: unknown, expected: unknown, log = true) {
   if (log) console.log(`  ok: ${name}`)
 }
 
-const directory = mkdtempSync(path.join(os.tmpdir(), "opencode-workerd-machine-link-"))
+const directory = mkdtempSync(path.join(os.tmpdir(), "yukioshi-workerd-machine-link-"))
 try {
   await run(directory)
 } finally {

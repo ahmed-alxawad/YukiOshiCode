@@ -545,12 +545,12 @@ export const layer = Layer.effect(
         model: model.model,
         http: {
           headers: {
-            "x-opencode-session-id": session.id,
-            ...(session.parentID ? { "x-opencode-parent-session-id": session.parentID } : {}),
+            "x-yukioshi-session-id": session.id,
+            ...(session.parentID ? { "x-yukioshi-parent-session-id": session.parentID } : {}),
             "x-session-affinity": affinity,
             "X-Session-Id": affinity,
             ...(session.parentID ? { "x-parent-session-id": session.parentID } : {}),
-            "x-opencode-session": affinity,
+            "x-yukioshi-session": affinity,
           },
           fetch: model.fetch,
         },
@@ -652,8 +652,8 @@ export const layer = Layer.effect(
         headers: {
           ...base.http?.headers,
           "User-Agent": App.useragent(app),
-          "x-opencode-project": projectID,
-          "x-opencode-client": app.name,
+          "x-yukioshi-project": projectID,
+          "x-yukioshi-client": app.name,
         },
       })
       const request = {

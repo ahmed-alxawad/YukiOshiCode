@@ -1,4 +1,4 @@
-import { ClientError, OpenCode, type SessionStatsInfo } from "@yukioshi/client"
+import { ClientError, YukiOshi, type SessionStatsInfo } from "@yukioshi/client"
 import { Service } from "@yukioshi/client/effect/service"
 import { TokenUsage } from "@yukioshi/schema/token-usage"
 import { activityCalendar } from "@yukioshi/util/activity-calendar"
@@ -17,7 +17,7 @@ const handler = Effect.fn("cli.stats")(function* (input: Runtime.Input<typeof Co
     yield* Effect.fail(new Error("--days, --year, and --all cannot be combined"))
 
   const server = yield* ServerConnection.resolve()
-  const client = OpenCode.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) })
+  const client = YukiOshi.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) })
   const range = statsRange({ days, year, all: input.all })
   const projectID =
     project === "."

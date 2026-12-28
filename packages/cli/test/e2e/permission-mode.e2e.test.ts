@@ -22,7 +22,7 @@ for (const shell of securityShells) {
   describe(`permission modes in yukioshi run (${shell})`, () => {
     cliIt.live(
       "--mode plan refuses commands and edits that the rules allow, and still reads files",
-      ({ home, llm, opencode }) =>
+      ({ home, llm, yukioshi }) =>
         Effect.gen(function* () {
           fs.writeFileSync(path.join(home, "notes.txt"), "plan notes\n")
           yield* llm.push(
@@ -31,7 +31,7 @@ for (const shell of securityShells) {
             reply().tool("read", { filePath: path.join(home, "notes.txt") }),
           )
           yield* llm.text("done")
-          const result = yield* opencode.run("look around", {
+          const result = yield* yukioshi.run("look around", {
             cwd: home,
             env: { ...runtimeEnv(home), YUKIOSHI_CONFIG_CONTENT: config(llm.url, shellOption(shell)) },
             extraArgs: ["--mode", "plan"],
@@ -47,11 +47,11 @@ for (const shell of securityShells) {
 
     cliIt.live(
       "without a mode, the default rules still allow the same command",
-      ({ home, llm, opencode }) =>
+      ({ home, llm, yukioshi }) =>
         Effect.gen(function* () {
           yield* llm.push(reply().tool("bash", { command: touchCommand(shell, "from-bash"), description: "create a file" }))
           yield* llm.text("done")
-          const result = yield* opencode.run("make a file", {
+          const result = yield* yukioshi.run("make a file", {
             cwd: home,
             env: { ...runtimeEnv(home), YUKIOSHI_CONFIG_CONTENT: config(llm.url, shellOption(shell)) },
           })
@@ -62,7 +62,7 @@ for (const shell of securityShells) {
     )
     cliIt.live(
       "--mode review lets the reviewer allow or refuse actions the rules allow, and skips low-risk ones",
-      ({ home, llm, opencode }) =>
+      ({ home, llm, yukioshi }) =>
         Effect.gen(function* () {
           fs.writeFileSync(path.join(home, "notes.txt"), "review notes\n")
           yield* llm.pushMatch(
@@ -77,7 +77,7 @@ for (const shell of securityShells) {
             reply().text("ALLOW: creates the file the request asked for").stop(),
             reply().text("DENY: the request did not ask for a second file").stop(),
           )
-          const result = yield* opencode.run("create wanted-file", {
+          const result = yield* yukioshi.run("create wanted-file", {
             cwd: home,
             env: { ...runtimeEnv(home), YUKIOSHI_CONFIG_CONTENT: config(llm.url, shellOption(shell)) },
             extraArgs: ["--mode", "review"],
@@ -102,7 +102,7 @@ for (const shell of securityShells) {
 
     cliIt.live(
       "--mode review refuses an action when the reviewer gives no clear answer",
-      ({ home, llm, opencode }) =>
+      ({ home, llm, yukioshi }) =>
         Effect.gen(function* () {
           yield* llm.pushMatch(
             fromAgent,
@@ -110,7 +110,7 @@ for (const shell of securityShells) {
             reply().text("done").stop(),
           )
           yield* llm.pushMatch(fromReviewer, reply().text("Hmm, it depends.").stop())
-          const result = yield* opencode.run("make a file", {
+          const result = yield* yukioshi.run("make a file", {
             cwd: home,
             env: { ...runtimeEnv(home), YUKIOSHI_CONFIG_CONTENT: config(llm.url, shellOption(shell)) },
             extraArgs: ["--mode", "review"],

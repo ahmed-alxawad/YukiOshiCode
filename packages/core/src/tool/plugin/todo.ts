@@ -40,7 +40,7 @@ export const summarize = (todos: ReadonlyArray<Info>) => {
 }
 
 export const Plugin = {
-  id: "opencode.tool.todo",
+  id: "yukioshi.tool.todo",
   effect: Effect.fn("TodoTool.Plugin")(function* (ctx: Context) {
     const permission = yield* Permission.Service
     const flags = yield* Flag.Service

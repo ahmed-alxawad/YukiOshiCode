@@ -680,7 +680,7 @@ export const makeMachine = Effect.gen(function* () {
       }
       yield* ensureJoinFits(payload.reach)
       // Explicit URLs come first (direct LAN/tunnel/wss) with Iroh appended; roaming laptops don't hang on stale LAN
-      // URLs because opencode-worker's dial() opens all candidates concurrently in FuturesUnordered.
+      // URLs because yukioshi-worker's dial() opens all candidates concurrently in FuturesUnordered.
       const bound = yield* iroh
       const reach = Option.isSome(bound)
         ? [...payload.reach, { type: "iroh" as const, ...(bound.value.relays ? { relays: bound.value.relays } : {}) }]

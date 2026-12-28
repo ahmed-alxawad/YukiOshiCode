@@ -18,7 +18,7 @@ const addPlugin = Effect.fn(function* () {
 
 describe("KiloPlugin", () => {
   test("is registered so legacy referer headers can be applied", () => {
-    expect(ProviderPlugins.map((item) => item.id)).toContain("opencode.provider.kilo")
+    expect(ProviderPlugins.map((item) => item.id)).toContain("yukioshi.provider.kilo")
   })
 
   it.effect("applies legacy referer headers only to Kilo endpoints", () =>

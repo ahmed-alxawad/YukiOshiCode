@@ -12,5 +12,5 @@ holds the calling session's ID:
 const session = await (await fetch(`yukioshi:///api/session/${sessionID}`)).json()
 ```
 
-Read `skill://opencode/api.md` for the available endpoints, then the file it
+Read `skill://yukioshi/api.md` for the available endpoints, then the file it
 points to for the group you need.

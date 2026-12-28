@@ -13,7 +13,7 @@ import { exampleFiles, examplesDir, renderReadme, unusedExports } from "../scrip
 // Replay needs no keys, so stand-ins fill the ones that are unset or empty (CI sets some to ""); the recorder redacts
 // credentials either way. They go to a process of its own, since Effect reads `process.env` once per process.
 const KEYS = ["OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "XAI_API_KEY", "ASSEMBLYAI_API_KEY"]
-const output = path.join(tmpdir(), `opencode-ai-examples-${crypto.randomUUID()}.json`)
+const output = path.join(tmpdir(), `yukioshi-ai-examples-${crypto.randomUUID()}.json`)
 let results: Record<string, string | null> = {}
 
 // The runner gives each replayed example 10 seconds, so a hang fails that example; recording live takes as long as the

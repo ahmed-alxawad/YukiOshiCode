@@ -579,7 +579,7 @@ describe("LiteLLMPlugin", () => {
         const credentials = yield* Credential.Service
         const integrations = yield* Integration.Service
         const plugin = yield* Plugin.Service
-        const identity = { issuer: "https://sso.corp.test", client_id: "opencode" }
+        const identity = { issuer: "https://sso.corp.test", client_id: "yukioshi" }
         yield* config.setEntries([
           new Document({
             type: "document",

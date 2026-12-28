@@ -2,7 +2,7 @@ import { ScrollBoxRenderable, TextareaRenderable } from "@opentui/core"
 import { useTerminalDimensions } from "../util/terminal-dimensions"
 import { isSelected, selectedName } from "@yukioshi/core/provider-selection"
 import { ClaudeSDK } from "@yukioshi/core/plugin/provider/claude-agent/claude/sdk"
-import { isRemovedProviderID } from "@yukioshi/core/opencode-guard"
+import { isRemovedProviderID } from "@yukioshi/core/blocked-hosts"
 import {
   isIntegrationNotFoundError,
   type ConnectionInfo,
@@ -1500,7 +1500,7 @@ async function connected(
   const who = added && !added.label.startsWith(integration.name) ? ` as ${added.label}` : ""
   toast.show({ variant: "success", message: `Connected ${integration.name}${who}` })
   if (onConnected) {
-    // One integration can serve several providers, such as OpenCode's workspace models and OpenCode Go, so the
+    // One integration can serve several providers, such as YukiOshi's workspace models and OpenCode Go, so the
     // model picker that follows lists all of them rather than the first. A gateway such as LiteLLM has no provider
     // until it discovers its models, so the picker decides once they have had time to arrive.
     onConnected(integration.id)

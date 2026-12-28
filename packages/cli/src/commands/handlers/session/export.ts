@@ -1,5 +1,5 @@
 import { autocomplete, cancel, intro, isCancel, log, outro } from "@clack/prompts"
-import { OpenCode } from "@yukioshi/client"
+import { YukiOshi } from "@yukioshi/client"
 import { Service } from "@yukioshi/client/effect/service"
 import { Effect, Option } from "effect"
 import { EOL } from "node:os"
@@ -15,7 +15,7 @@ export const exportSession = Effect.fn("cli.session.export")((input: { session: 
         yield* Effect.fail(new Error("Pass a session ID when running without an interactive terminal"))
       }
       const server = yield* ServerConnection.resolve()
-      const client = OpenCode.make({
+      const client = YukiOshi.make({
         baseUrl: server.endpoint.url,
         headers: Service.headers(server.endpoint),
       })

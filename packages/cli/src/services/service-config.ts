@@ -2,7 +2,7 @@ import { Global } from "@yukioshi/util/global"
 import { YUKIOSHI_CHANNEL, YUKIOSHI_VERSION } from "../version"
 import { Hash } from "@yukioshi/util/hash"
 import { Service } from "@yukioshi/client/effect/service"
-import { OpenCode } from "@yukioshi/client/promise"
+import { YukiOshi } from "@yukioshi/client/promise"
 import { Effect, FileSystem, Option, Result, Schedule, Schema } from "effect"
 import { randomBytes } from "crypto"
 import path from "path"
@@ -76,7 +76,7 @@ export function defaultPort(channel = YUKIOSHI_CHANNEL, platform = process.platf
   return port
 }
 
-// Not OpenCode's ports (0xC0DE, on Windows 0x70DE): both programs may run a service on the same computer. Below 32768,
+// Not YukiOshi's ports (0xC0DE, on Windows 0x70DE): both programs may run a service on the same computer. Below 32768,
 // so no system hands it out for outgoing connections.
 function channelPort(channel: string) {
   if (channel === "latest" || channel === "dev" || channel === "beta" || channel === "next") return 0x7c0d
@@ -185,13 +185,13 @@ const matchesStar = /^\**[*?]\**$/
 // Read-only policy check against an already-running service (never starts one or mints a pairing code) so a deny
 // policy fails before the consent prompt, tunnel provisioning, restart, or saving remote=true.
 export const assertRemoteAllowed = Effect.fn("cli.service-config.assert-remote-allowed")(function* (
-  client?: ReturnType<typeof OpenCode.make>,
+  client?: ReturnType<typeof YukiOshi.make>,
 ) {
   const target =
     client ??
     (yield* Service.discover({ file: yield* registrationFile() }).pipe(
       Effect.map((endpoint) =>
-        endpoint ? OpenCode.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) }) : undefined,
+        endpoint ? YukiOshi.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) }) : undefined,
       ),
     ))
   if (target === undefined) return

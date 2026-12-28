@@ -2,7 +2,7 @@
 // It never starts the background service: when none is running, the model and sign-ins are left out.
 import { oneLine } from "../../../support/terminal"
 import { EOL } from "node:os"
-import { OpenCode } from "@yukioshi/client"
+import { YukiOshi } from "@yukioshi/client"
 import { Service } from "@yukioshi/client/effect/service"
 import { Effect, Option } from "effect"
 import { Commands } from "../../commands"
@@ -14,7 +14,7 @@ import { loadIntegrations } from "../auth/shared"
 // Only names are printed: the model id and the integration and connection labels. Keys and tokens are never read out.
 const runningDetails = Effect.fn("cli.status.details")(function* () {
   const { endpoint } = yield* ServerConnection.resolve({ autostart: false })
-  const client = OpenCode.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
+  const client = YukiOshi.make({ baseUrl: endpoint.url, headers: Service.headers(endpoint) })
   const config = yield* Effect.promise(() => client.config.get({ location: { directory: process.cwd() } }))
   // The model comes from the config sources; a later source overrides an earlier one, so the last one wins.
   let model = "not set"

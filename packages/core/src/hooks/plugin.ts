@@ -22,7 +22,7 @@ const AGENT_CHILD_KEYS = { PreToolUse: "preToolUse", PostToolUse: "postToolUse",
 
 /** The hooks of the fork's lifecycle, wired to the plugin hook points of this build. */
 export const Plugin = define({
-  id: "opencode.hooks",
+  id: "yukioshi.hooks",
   effect: (ctx: Context) =>
     Effect.gen(function* () {
       const config = yield* Config.Service

@@ -70,7 +70,7 @@ export async function askSideQuestion(
 }
 
 export default Plugin.define({
-  id: "opencode.btw",
+  id: "yukioshi.btw",
   setup(context) {
     const [pending, setPending] = createSignal(0)
 

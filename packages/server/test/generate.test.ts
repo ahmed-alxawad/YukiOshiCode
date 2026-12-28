@@ -50,7 +50,7 @@ const generate = makeLocationNode({
 
 it.live("uses base configuration without depending on process.cwd()", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-generate-endpoint-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-generate-endpoint-")))
     const global = path.join(tmp.path, "global")
     const project = path.join(tmp.path, "project")
     yield* Effect.promise(() => Promise.all([fs.mkdir(global), fs.mkdir(project)]))
@@ -90,7 +90,7 @@ it.live("uses base configuration without depending on process.cwd()", () =>
 
 it.live("transcribes through the Generate service and wraps the result in data", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-generate-transcription-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-generate-transcription-")))
     const handler = yield* ServerFetch.make(
       {
         database: { path: ":memory:" },
@@ -143,7 +143,7 @@ it.live("transcribes through the Generate service and wraps the result in data",
 
 it.live("streams speech audio with its format's media type", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-generate-speech-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-generate-speech-")))
     const requests: unknown[] = []
     const speaker = makeLocationNode({
       service: Generate.Service,
@@ -205,7 +205,7 @@ it.live("streams speech audio with its format's media type", () =>
 
 it.live("rejects unknown image, decision and transcription models and duplicate question names", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-generate-media-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-generate-media-")))
     const handler = yield* ServerFetch.make({
       database: { path: ":memory:" },
       config: { directory: tmp.path },

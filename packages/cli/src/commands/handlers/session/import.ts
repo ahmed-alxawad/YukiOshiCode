@@ -1,4 +1,4 @@
-import { OpenCode } from "@yukioshi/client"
+import { YukiOshi } from "@yukioshi/client"
 import { Service } from "@yukioshi/client/effect/service"
 import { Session } from "@yukioshi/schema/session"
 import { fetchWithTimeout } from "@yukioshi/util/fetch-timeout"
@@ -14,7 +14,7 @@ import { importTranscript, toJson } from "./import-transcripts"
 const shareURL = /^https?:\/\/[^/]+\/share\/[a-zA-Z0-9_-]+(?:[?#].*)?$/
 
 // The configured model ("provider/model" or { providerID, model }) that imported messages carry.
-async function configuredModel(client: ReturnType<typeof OpenCode.make>, directory: string) {
+async function configuredModel(client: ReturnType<typeof YukiOshi.make>, directory: string) {
   const entries = await client.config.get({ location: { directory } })
   const model = entries.flatMap((entry) => (entry.type === "document" && entry.info.model ? [entry.info.model] : [])).at(-1)
   if (typeof model === "string") return model
@@ -25,7 +25,7 @@ async function readSessionData(input: {
   readonly file: Option.Option<string>
   readonly from: Option.Option<"claude" | "codex">
   readonly directory: Option.Option<string>
-}, client: ReturnType<typeof OpenCode.make>, directory: string) {
+}, client: ReturnType<typeof YukiOshi.make>, directory: string) {
   const file = Option.getOrUndefined(input.file)
   const source = Option.getOrUndefined(input.from)
   if (source && file !== undefined)
@@ -67,7 +67,7 @@ export type ImportInput = {
 export const importSession = Effect.fn("cli.session.import")(function* (input: ImportInput) {
     const directory = path.resolve(Option.getOrElse(input.directory, () => process.cwd()))
     const server = yield* ServerConnection.resolve()
-    const client = OpenCode.make({
+    const client = YukiOshi.make({
       baseUrl: server.endpoint.url,
       headers: Service.headers(server.endpoint),
     })

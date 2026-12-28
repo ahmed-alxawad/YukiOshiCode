@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import type { SessionNotification } from "@agentclientprotocol/sdk"
-import type { OpenCodeEventEncoded } from "@yukioshi/protocol/groups/event"
+import type { YukiOshiEventEncoded } from "@yukioshi/protocol/groups/event"
 import { Effect, Schema } from "effect"
 import { mkdir } from "node:fs/promises"
 import path from "node:path"
@@ -444,7 +444,7 @@ describe("acp prompt turns over the wire", () => {
     expect(acp.server.submissions).toHaveLength(2)
   })
 
-  test.each<[string, (sessionID: string) => OpenCodeEventEncoded, object]>([
+  test.each<[string, (sessionID: string) => YukiOshiEventEncoded, object]>([
     [
       "an execution quota failure",
       (sessionID) =>

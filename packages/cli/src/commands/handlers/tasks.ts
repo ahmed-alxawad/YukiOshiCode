@@ -1,5 +1,5 @@
-import { OpenCode } from "@yukioshi/client"
-import type { OpenCodeClient } from "@yukioshi/client/promise"
+import { YukiOshi } from "@yukioshi/client"
+import type { YukiOshiClient } from "@yukioshi/client/promise"
 import { Service } from "@yukioshi/client/effect/service"
 import { Effect, Option } from "effect"
 import { EOL } from "node:os"
@@ -31,7 +31,7 @@ function printSessions(format: string, sessions: ReadonlyArray<SessionLine>) {
   }
 }
 
-async function runAll(format: string, client: OpenCodeClient) {
+async function runAll(format: string, client: YukiOshiClient) {
   const active = await client.session.active()
   const found: SessionLine[] = []
   let cursor: string | undefined
@@ -76,7 +76,7 @@ const stored = Effect.fnUntraced(function* (input: Runtime.Input<typeof Commands
   }
 })
 
-async function run(input: Runtime.Input<typeof Commands.commands.tasks>, client: OpenCodeClient) {
+async function run(input: Runtime.Input<typeof Commands.commands.tasks>, client: YukiOshiClient) {
   const cwd = process.cwd()
   let sessionID = Option.getOrUndefined(input.session)
   if (sessionID === undefined) {
@@ -120,7 +120,7 @@ const handler = Effect.fn("cli.tasks")(function* (input: Runtime.Input<typeof Co
     Effect.catch(() => Effect.succeed(undefined)),
   )
   if (!server) return yield* stored(input)
-  const client = OpenCode.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) })
+  const client = YukiOshi.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) })
   yield* Effect.tryPromise({ try: () => (input.all ? runAll(input.format, client) : run(input, client)), catch: (cause) => cause })
 })
 

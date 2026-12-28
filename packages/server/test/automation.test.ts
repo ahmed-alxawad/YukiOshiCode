@@ -1,7 +1,7 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 import { expect } from "bun:test"
-import { OpenCode } from "@yukioshi/client"
+import { YukiOshi } from "@yukioshi/client"
 import { Effect } from "effect"
 import { tmpdirScoped } from "../../core/test/fixture/tmpdir"
 import { it } from "../../core/test/lib/effect"
@@ -13,7 +13,7 @@ import { ProjectTrust } from "@yukioshi/core/project/trust"
 import { trustProject } from "../../core/test/fixture/trust"
 
 const client = (handler: (request: Request) => Promise<Response>) =>
-  OpenCode.make({
+  YukiOshi.make({
     baseUrl: "http://yukioshi.local",
     fetch: Object.assign((input: string | URL | Request, init?: RequestInit) => handler(new Request(input, init)), {
       preconnect: fetch.preconnect,
@@ -26,7 +26,7 @@ it.live(
   "manages automations through the experimental API when enabled and honors a project automations override",
   () =>
     Effect.gen(function* () {
-      const dir = (yield* tmpdirScoped("opencode-automation-api-")).path
+      const dir = (yield* tmpdirScoped("yukioshi-automation-api-")).path
       const global = path.join(dir, "global")
       const enabled = path.join(dir, "enabled")
       const ask = path.join(dir, "ask")
@@ -234,9 +234,9 @@ it.live(
 
 it.live("runs due automations in standalone ServerProcess.start without lifecycle", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-automation-serve-")).path
+    const dir = (yield* tmpdirScoped("yukioshi-automation-serve-")).path
     const server = yield* startServer(dir)
-    const api = OpenCode.make({ baseUrl: server.base, headers: server.headers })
+    const api = YukiOshi.make({ baseUrl: server.base, headers: server.headers })
 
     yield* Effect.promise(async () => {
       const session = await api.session.create({ location: { directory: dir } })
@@ -246,7 +246,7 @@ it.live("runs due automations in standalone ServerProcess.start without lifecycl
         trigger: { type: "at", at: "in 30 millis" },
         action: {
           type: "code",
-          code: 'const models = await tools.opencode.models({}); console.log("models=" + models.total); return { state: { total: models.total } }',
+          code: 'const models = await tools.yukioshi.models({}); console.log("models=" + models.total); return { state: { total: models.total } }',
         },
       })
       expect(created.status).toBe("active")
@@ -270,7 +270,7 @@ it.live("runs due automations in standalone ServerProcess.start without lifecycl
 
 it.live("starts one child for a due automation when two servers share a database", () =>
   Effect.gen(function* () {
-    const dir = (yield* tmpdirScoped("opencode-automation-leader-")).path
+    const dir = (yield* tmpdirScoped("yukioshi-automation-leader-")).path
     const dbPath = path.join(dir, "shared.db")
     yield* Effect.promise(() =>
       fs.writeFile(
@@ -322,7 +322,7 @@ it.live("starts one child for a due automation when two servers share a database
       })
     const [first] = yield* Effect.all([boot(), boot()], { concurrency: 2 })
     const base = `http://127.0.0.1:${"port" in first.address ? first.address.port : 0}`
-    const api = OpenCode.make({
+    const api = YukiOshi.make({
       baseUrl: base,
       headers: { authorization: `Basic ${btoa("yukioshi:secret")}` },
     })

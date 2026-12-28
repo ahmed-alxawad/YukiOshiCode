@@ -11,7 +11,7 @@ import { it } from "../../core/test/lib/effect"
 it.live("service CORS config persists multiple origins and preserves other settings on set and unset", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem
-    const root = yield* fs.makeTempDirectoryScoped({ prefix: "opencode-cors-" })
+    const root = yield* fs.makeTempDirectoryScoped({ prefix: "yukioshi-cors-" })
     const config = path.join(root, "config")
     const state = path.join(root, "state")
     const file = path.join(config, ServiceConfig.filename())
@@ -44,7 +44,7 @@ it.live("service CORS config persists multiple origins and preserves other setti
 it.live("service CORS config rejects empty lists, invalid origins, and extra arguments without changing config", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem
-    const root = yield* fs.makeTempDirectoryScoped({ prefix: "opencode-cors-invalid-" })
+    const root = yield* fs.makeTempDirectoryScoped({ prefix: "yukioshi-cors-invalid-" })
     const config = path.join(root, "config")
     const state = path.join(root, "state")
     const file = path.join(config, ServiceConfig.filename())

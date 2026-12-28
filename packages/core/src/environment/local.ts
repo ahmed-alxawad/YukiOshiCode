@@ -104,7 +104,7 @@ export const localFiles: Files = {
         ),
   writeStream: (value, chunks) =>
     Effect.gen(function* () {
-      const temporary = path.join(path.dirname(value), `.opencode-copy-${randomUUID()}.tmp`)
+      const temporary = path.join(path.dirname(value), `.yukioshi-copy-${randomUUID()}.tmp`)
       let moved = false
       yield* Effect.scoped(
         Effect.gen(function* () {

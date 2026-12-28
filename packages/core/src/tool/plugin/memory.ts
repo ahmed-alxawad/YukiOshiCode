@@ -83,7 +83,7 @@ const sourceHeading = (file: string) => {
 }
 
 export const Plugin = {
-  id: "opencode.tool.memory",
+  id: "yukioshi.tool.memory",
   effect: Effect.fn("MemoryTools.Plugin")(function* (ctx: Context) {
     const config = yield* Config.Service
     const memory = yield* Memory.Service

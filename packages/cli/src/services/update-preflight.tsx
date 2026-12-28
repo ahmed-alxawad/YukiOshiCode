@@ -6,14 +6,14 @@ import { render, useTerminalDimensions } from "@opentui/solid"
 import { YUKIOSHI_VERSION } from "../version"
 import "@yukioshi/tui/component/spinner-renderable"
 import { SPINNER_FRAMES } from "@yukioshi/tui/component/spinner"
-import { go } from "@yukioshi/tui/logo"
+import { Emblem } from "@yukioshi/tui/component/logo"
+import { logoArt } from "@yukioshi/tui/logo"
 import { setTimeout } from "node:timers/promises"
 import {
   batch,
   createEffect,
   createMemo,
   createSignal,
-  For,
   Index,
   on,
   onCleanup,
@@ -84,7 +84,7 @@ async function open(from?: string): Promise<Session> {
     openConsoleOnError: false,
     exitOnCtrlC: false,
     screenMode: "split-footer",
-    footerHeight: 4,
+    footerHeight,
     targetFps: 60,
     useKittyKeyboard: {},
     consoleOptions: {
@@ -178,16 +178,21 @@ async function open(from?: string): Promise<Session> {
 }
 
 const colors = {
-  accent: RGBA.fromHex("#a6b8ff"),
-  accentBright: RGBA.fromHex("#eef1ff"),
-  accentDim: RGBA.fromHex("#596998"),
+  accent: RGBA.fromHex("#51d3fd"),
+  accentBright: RGBA.fromHex("#f7f9fb"),
+  accentDim: RGBA.fromHex("#2591cc"),
   error: RGBA.fromHex("#ff8192"),
   muted: RGBA.fromHex("#808080"),
   success: RGBA.fromHex("#8bd5a5"),
   text: RGBA.fromHex("#eeeeee"),
 }
 
-const monogram = go.right.slice(1)
+const emblem = logoArt.dark.emblemSmall
+const footerHeight = emblem.lines.length
+// Beside the rail: the emblem, the gaps around it and the step count.
+const besideRail = Math.max(...emblem.lines.map((line) => Array.from(line).length)) + 8
+// Below this width the text needs the room of the emblem.
+const emblemMinWidth = 60
 const sweepBlend = 8
 const textDim = RGBA.fromHex("#4c4c4c")
 const rampSteps = 32
@@ -201,7 +206,6 @@ const blend = (from: RGBA, to: RGBA, amount: number) =>
 const ramp = (from: RGBA, to: RGBA) =>
   Array.from({ length: rampSteps + 1 }, (_, step) => blend(from, to, step / rampSteps))
 const railRamp = ramp(colors.accentDim, colors.accentBright)
-const monogramRamp = ramp(colors.muted, colors.accent)
 const rampCache = new Map<RGBA, ReadonlyArray<RGBA>>()
 const rampFor = (color: RGBA) => {
   const cached = rampCache.get(color)
@@ -221,36 +225,6 @@ const phrase = (...segments: ReadonlyArray<readonly [string, RGBA, boolean?]>): 
     ...(index > 0 ? styled(" ", colors.muted) : []),
     ...styled(segment[0], segment[1], segment[2]),
   ])
-
-function Monogram(props: { ink: () => RGBA }) {
-  const shadow = createMemo(() => {
-    const ink = props.ink()
-    return RGBA.fromValues(ink.r * 0.25, ink.g * 0.25, ink.b * 0.25)
-  })
-  return (
-    <box flexDirection="column">
-      <For each={monogram}>
-        {(line) => (
-          <box flexDirection="row">
-            <For each={Array.from(line)}>
-              {(char) =>
-                char === "_" ? (
-                  <text bg={shadow()} selectable={false}>
-                    {" "}
-                  </text>
-                ) : (
-                  <text fg={props.ink()} selectable={false}>
-                    {char}
-                  </text>
-                )
-              }
-            </For>
-          </box>
-        )}
-      </For>
-    </box>
-  )
-}
 
 type CellTransition = { from: Cell[]; to: Cell[]; done?: () => void }
 
@@ -379,11 +353,9 @@ function UpdateFooter(props: {
           ? pausedHeader
           : runningHeader()),
   )
-  const monogramInk = createMemo(() =>
-    props.outcome() === "success" ? shade(monogramRamp, smoothstep(headerFade.progress())) : colors.muted,
-  )
+  const showEmblem = createMemo(() => term().width >= emblemMinWidth)
   const rail = createMemo(() => {
-    const width = Math.max(0, Math.min(30, term().width - 39))
+    const width = Math.max(0, Math.min(30, term().width - (showEmblem() ? besideRail : 8)))
     if (width === 0) return []
     const filled = Math.round(position() * width)
     const glowRadius = 6
@@ -427,8 +399,10 @@ function UpdateFooter(props: {
   })
 
   return (
-    <box width="100%" height={4} flexDirection="row" gap={1} paddingLeft={1} live={props.animating()}>
-      <Monogram ink={monogramInk} />
+    <box width="100%" height={footerHeight} flexDirection="row" alignItems="center" gap={2} paddingLeft={1} live={props.animating()}>
+      <Show when={showEmblem()}>
+        <Emblem art={emblem} />
+      </Show>
       <box flexDirection="column" flexGrow={1} overflow="hidden">
         <CellLine cells={header()} />
         <Show

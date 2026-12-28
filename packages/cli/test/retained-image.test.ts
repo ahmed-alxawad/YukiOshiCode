@@ -13,7 +13,7 @@ const windows = process.platform === "win32" ? it.live : it.live.skip
 windows("retain hard-links the running image for the scope and sweeps only links of exited processes", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem
-    const directory = yield* fs.makeTempDirectoryScoped({ prefix: "opencode-retained-" })
+    const directory = yield* fs.makeTempDirectoryScoped({ prefix: "yukioshi-retained-" })
     // pid 999999999 does not exist; pid 4 is System, alive but not openable (EPERM).
     const kept = ["yukioshi-service-4-aa.exe", `yukioshi-service-${process.pid}-bb.exe`, "unrelated.exe"]
     yield* Effect.forEach([...kept, "yukioshi-upgrade-999999999-cc.exe"], (name) =>
@@ -38,7 +38,7 @@ windows("retain hard-links the running image for the scope and sweeps only links
 windows("retain tolerates a directory it cannot link into", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem
-    const root = yield* fs.makeTempDirectoryScoped({ prefix: "opencode-retained-" })
+    const root = yield* fs.makeTempDirectoryScoped({ prefix: "yukioshi-retained-" })
     const file = path.join(root, "not-a-directory")
     yield* fs.writeFileString(file, "")
     expect(yield* Effect.scoped(RetainedImage.retain(file, "service"))).toBeUndefined()
@@ -48,7 +48,7 @@ windows("retain tolerates a directory it cannot link into", () =>
 windows("relocate moves only retained links out of a directory", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem
-    const root = yield* fs.makeTempDirectoryScoped({ prefix: "opencode-retained-" })
+    const root = yield* fs.makeTempDirectoryScoped({ prefix: "yukioshi-retained-" })
     const cache = path.join(root, "cache")
     const tmp = path.join(root, "tmp")
     yield* fs.makeDirectory(cache)
@@ -76,7 +76,7 @@ windows("installed accepts package-manager and curl binaries only", () =>
           "Microsoft",
           "WinGet",
           "Packages",
-          "Anomaly.OpenCode_Microsoft.Winget.Source_8wekyb3d8bbwe",
+          "Anomaly.YukiOshi_Microsoft.Winget.Source_8wekyb3d8bbwe",
           "yukioshi.exe",
         ),
         true,

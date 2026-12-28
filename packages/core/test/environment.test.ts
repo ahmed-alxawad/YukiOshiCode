@@ -458,7 +458,7 @@ describe("localFiles", () => {
   it.live("removes a staged copy whose handle cannot be closed", () =>
     Effect.gen(function* () {
       const tmp = yield* tmpdirScoped()
-      const staged = path.join(tmp.path, ".opencode-copy-test.tmp")
+      const staged = path.join(tmp.path, ".yukioshi-copy-test.tmp")
       yield* Effect.promise(() => fs.writeFile(staged, "staged"))
       const closing = { close: () => Promise.reject(new Error("I/O error")) }
       yield* closeStagedFile(closing, staged, false)
@@ -467,7 +467,7 @@ describe("localFiles", () => {
       // A staged copy already moved into place is never removed.
       yield* Effect.promise(() => fs.writeFile(staged, "moved"))
       yield* closeStagedFile(closing, staged, true)
-      expect(yield* Effect.promise(() => fs.readdir(tmp.path))).toEqual([".opencode-copy-test.tmp"])
+      expect(yield* Effect.promise(() => fs.readdir(tmp.path))).toEqual([".yukioshi-copy-test.tmp"])
     }),
   )
 
@@ -635,7 +635,7 @@ environmentConformance("memory environment", () =>
 environmentConformance("local environment", () =>
   Effect.gen(function* () {
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner
-    const tmp = yield* Effect.promise(() => tmpdir("opencode-local-environment-"))
+    const tmp = yield* Effect.promise(() => tmpdir("yukioshi-local-environment-"))
     return {
       files: makeFiles(makeLocalDriver(spawner)),
       root: tmp.path,
@@ -658,7 +658,7 @@ environmentConformance(
   () =>
     Effect.gen(function* () {
       const spawner = yield* ChildProcessSpawner.ChildProcessSpawner
-      const tmp = yield* Effect.promise(() => tmpdir("opencode-environment-"))
+      const tmp = yield* Effect.promise(() => tmpdir("yukioshi-environment-"))
       return {
         files: execDefaults(spawner),
         root: tmp.path,

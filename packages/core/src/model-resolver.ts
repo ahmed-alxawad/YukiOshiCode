@@ -29,7 +29,7 @@ import { ProviderPackages } from "./provider-packages.js"
 import { Config } from "./config.js"
 import { Redact } from "./redact.js"
 import { KeyRotation } from "./provider/key-rotation.js"
-import { guardFetch, isOpencodeHost as isBlockedHost, OPENCODE_DISABLED_MESSAGE } from "./opencode-guard.js"
+import { guardFetch, isBlockedHost, BLOCKED_HOST_MESSAGE } from "./blocked-hosts.js"
 import { SessionFallback } from "./session/fallback.js"
 
 export class VariantUnavailableError extends Schema.TaggedError<VariantUnavailableError>()(
@@ -351,7 +351,7 @@ const QWEN_TARGETS = ["system", "messages"] as const
 
 const gzipProviders = new Set<string>([Provider.ID.opencode, "opencode-go"])
 
-const isOpencodeHost = (value: string | undefined) => {
+const isGzipHost = (value: string | undefined) => {
   if (!value || !URL.canParse(value)) return false
   const url = new URL(value)
   if (url.protocol !== "https:") return false
@@ -367,7 +367,7 @@ const defaultEncoding = (
   const explicit = Provider.encoding(configured)
   if (explicit !== undefined) return explicit
   if (["1", "true"].includes(globalThis.process?.env?.YUKIOSHI_DISABLE_GZIP?.toLowerCase() ?? "")) return undefined
-  return gzipProviders.has(resolved.canonical ?? resolved.providerID) && isOpencodeHost(baseURL)
+  return gzipProviders.has(resolved.canonical ?? resolved.providerID) && isGzipHost(baseURL)
     ? ("gzip" as const)
     : undefined
 }
@@ -692,7 +692,7 @@ export const layer = Layer.effect(
           providerID: selected.providerID,
           modelID: selected.id,
           package: runtimeInfo.package ?? "unknown",
-          detail: OPENCODE_DISABLED_MESSAGE,
+          detail: BLOCKED_HOST_MESSAGE,
         })
       return {
         provider,

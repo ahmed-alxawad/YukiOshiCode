@@ -7,7 +7,7 @@ import { createRoutes } from "../src/routes"
 
 it.live("stores the permission mode of a session and reads what a child inherits", () =>
   Effect.gen(function* () {
-    const tmp = yield* tmpdirScoped("opencode-permission-mode-")
+    const tmp = yield* tmpdirScoped("yukioshi-permission-mode-")
     const context = yield* Layer.build(
       createRoutes({
         database: { path: ":memory:" },

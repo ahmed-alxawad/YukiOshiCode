@@ -48,7 +48,7 @@ export function permissionAnswer(options: readonly PermissionOption[], allowed: 
 }
 
 export const Plugin = {
-  id: "opencode.tool.delegate",
+  id: "yukioshi.tool.delegate",
   effect: Effect.fn("DelegateTool.Plugin")(function* (ctx: Context) {
     const config = yield* Config.Service
     const location = yield* Location.Service

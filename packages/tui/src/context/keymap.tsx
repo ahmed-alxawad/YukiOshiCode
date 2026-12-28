@@ -31,7 +31,7 @@ import { resolveInteractivity, useInteractivity } from "./interactivity"
 
 declare module "@opentui/keymap" {
   interface Command {
-    opencode?: KeymapCommand
+    yukioshi?: KeymapCommand
     slash?: {
       name: string
       aliases?: string[]
@@ -248,7 +248,7 @@ function createLayer(input: () => KeymapLayer) {
         return {
           ...definition,
           name: id,
-          opencode: kept,
+          yukioshi: kept,
           run: (context: CommandContext<Renderable, KeyEvent>) => run(value.input(id), context.event),
           ...(description === undefined ? {} : { desc: description }),
           ...(group === undefined ? {} : { category: group }),
@@ -384,7 +384,7 @@ function useCommands(): Accessor<readonly KeymapCommand[]> {
         visibility: "reachable",
       })
       .map((entry) => {
-        const command = entry.command.opencode ?? {
+        const command = entry.command.yukioshi ?? {
           id: entry.command.name,
           title: typeof entry.command.title === "string" ? entry.command.title : undefined,
           description: typeof entry.command.desc === "string" ? entry.command.desc : undefined,

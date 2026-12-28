@@ -38,7 +38,7 @@ const every = (
   ...Record.map(ConfigFlag.registry, () => state),
   todo: { enabled: false, source: "default" },
   model_speeds: { enabled: false, source: "default" },
-  opencode_api: local,
+  yukioshi_api: local,
   // Flags on in every build by default (see onInEveryBuild) are on wherever the default is off.
   sqlite_fts: state.source === "default" && !state.enabled ? { enabled: true, source: "default" } : state,
 })
@@ -73,19 +73,19 @@ describe("Flag.resolve", () => {
     },
   )
 
-  test("opencode_api defaults to on in local and dev builds and stays unavailable in releases", () => {
-    const resolve = (channel: string, overrides?: string, experimental?: { opencode_api?: boolean }) =>
-      Flag.resolve({ entries: experimental ? [document(experimental)] : [], channel, overrides }).opencode_api
+  test("yukioshi_api defaults to on in local and dev builds and stays unavailable in releases", () => {
+    const resolve = (channel: string, overrides?: string, experimental?: { yukioshi_api?: boolean }) =>
+      Flag.resolve({ entries: experimental ? [document(experimental)] : [], channel, overrides }).yukioshi_api
     expect(resolve("local")).toEqual({ enabled: true, source: "default" })
     expect(resolve("dev")).toEqual({ enabled: true, source: "default" })
     expect(resolve("dev", "all")).toEqual({ enabled: true, source: "env" })
-    expect(resolve("dev", "-opencode_api")).toEqual({ enabled: false, source: "env" })
-    expect(resolve("dev", undefined, { opencode_api: false })).toEqual({ enabled: false, source: "config" })
+    expect(resolve("dev", "-yukioshi_api")).toEqual({ enabled: false, source: "env" })
+    expect(resolve("dev", undefined, { yukioshi_api: false })).toEqual({ enabled: false, source: "config" })
     for (const channel of ["beta", "latest", "my-branch", "unknown"])
       expect([
         resolve(channel),
-        resolve(channel, "opencode_api"),
-        resolve(channel, undefined, { opencode_api: true }),
+        resolve(channel, "yukioshi_api"),
+        resolve(channel, undefined, { yukioshi_api: true }),
       ]).toEqual([
         { enabled: false, source: "default" },
         { enabled: false, source: "default" },

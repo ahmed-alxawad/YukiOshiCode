@@ -13,7 +13,7 @@ afterEach(async () => {
 
 describe("pack", () => {
   test("lists each TypeScript export's types before its import", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "opencode-pack-"))
+    const directory = await mkdtemp(path.join(tmpdir(), "yukioshi-pack-"))
     cleanup.push(directory)
     await Bun.write(path.join(directory, "src/button.tsx"), "export const Button = 1\n")
     await Bun.write(path.join(directory, "src/button.css"), "button {}\n")

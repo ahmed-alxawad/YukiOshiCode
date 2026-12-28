@@ -10,7 +10,7 @@ import { Skill } from "../../skill.js"
 import { ReadToolFileSystem } from "../read-filesystem.js"
 
 export const Plugin = {
-  id: "opencode.tools.mcp-resources",
+  id: "yukioshi.tools.mcp-resources",
   effect: Effect.fn("McpResourceTools.Plugin")(function* (ctx: Context) {
     const mcp = yield* Mcp.Service
     const permission = yield* Permission.Service
@@ -20,7 +20,7 @@ export const Plugin = {
       .transform((editor) => {
         editor.add({
           name: "list_mcp_resources",
-          options: { namespace: "opencode", codemode: { idempotent: true } },
+          options: { namespace: "yukioshi", codemode: { idempotent: true } },
           description:
             "List documents, records, and other data exposed by MCP servers. Use this when the user refers to something that is not a local file, such as a URI with a custom scheme, then load a match with read_mcp_resource. Each entry names the server to read it from. Templates are resources addressed by a parameter such as a record ID; fill in the uriTemplate placeholders before reading.",
           input: Schema.Struct({
@@ -38,7 +38,7 @@ export const Plugin = {
               const servers =
                 input.server === undefined ? (yield* mcp.servers()).map((server) => server.name) : [input.server]
               yield* permission.assert({
-                action: "opencode_list_mcp_resources",
+                action: "yukioshi_list_mcp_resources",
                 resources: servers,
                 save: servers,
                 metadata: {},
@@ -57,7 +57,7 @@ export const Plugin = {
         })
         editor.add({
           name: "read_mcp_resource",
-          options: { namespace: "opencode", codemode: { idempotent: true } },
+          options: { namespace: "yukioshi", codemode: { idempotent: true } },
           description:
             "Read one MCP resource by server and URI. Not for local files. Always return the full contents rather than slicing or filtering them; oversized output is truncated automatically and the full content is saved to a file you can read. Images and PDFs are shown to you directly.",
           input: Schema.Struct({
@@ -79,7 +79,7 @@ export const Plugin = {
                   message: `${input.uri} is a file of skill ${skill.id}, not an MCP resource. Read it with the read tool at that exact path.`,
                 })
               yield* permission.assert({
-                action: "opencode_read_mcp_resource",
+                action: "yukioshi_read_mcp_resource",
                 resources: [`${input.server}:${input.uri}`],
                 save: [`${input.server}:*`],
                 metadata: { server: input.server, uri: input.uri },

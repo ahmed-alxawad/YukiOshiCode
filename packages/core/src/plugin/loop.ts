@@ -42,7 +42,7 @@ interface Run extends SessionRepeat.Active {
 }
 
 export const Plugin = define({
-  id: "opencode.loop",
+  id: "yukioshi.loop",
   effect: Effect.fn(function* (ctx) {
     const config = yield* Config.Service
     // loop.enabled is read from the observed config; a change swaps the command and the tool in or out.

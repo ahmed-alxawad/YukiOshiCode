@@ -1,5 +1,5 @@
-import { OpenCode } from "@yukioshi/client"
-import type { OpenCodeClient } from "@yukioshi/client/promise"
+import { YukiOshi } from "@yukioshi/client"
+import type { YukiOshiClient } from "@yukioshi/client/promise"
 import { Service } from "@yukioshi/client/effect/service"
 import { Effect, Option } from "effect"
 import { internalGitArgs } from "@yukioshi/core/git-internal"
@@ -26,7 +26,7 @@ async function gitLines(args: string[], cwd: string): Promise<string[]> {
   return result.stdout.split("\n").filter((line) => line.trim() !== "")
 }
 
-async function run(input: Runtime.Input<typeof Commands.commands.worktree>, client: OpenCodeClient) {
+async function run(input: Runtime.Input<typeof Commands.commands.worktree>, client: YukiOshiClient) {
   const cwd = process.cwd()
   const name = Option.getOrUndefined(input.name)
   const location = await client.location.get({ location: { directory: cwd } })
@@ -88,7 +88,7 @@ async function run(input: Runtime.Input<typeof Commands.commands.worktree>, clie
 }
 
 /** The folders of the sessions that are running now; "unknown" when the server does not answer. */
-async function runningFolders(client: OpenCodeClient): Promise<string[] | "unknown"> {
+async function runningFolders(client: YukiOshiClient): Promise<string[] | "unknown"> {
   try {
     const active = await client.session.active()
     return await Promise.all(
@@ -104,7 +104,7 @@ async function runningFolders(client: OpenCodeClient): Promise<string[] | "unkno
  * branch. Lists them, then asks; with no terminal it removes nothing. Kept worktrees are listed with the reason.
  */
 async function prune(input: {
-  client: OpenCodeClient
+  client: YukiOshiClient
   projectID: string
   cwd: string
   items: { directory: string }[]
@@ -155,7 +155,7 @@ async function prune(input: {
 
 const handler = Effect.fn("cli.worktree")(function* (input: Runtime.Input<typeof Commands.commands.worktree>) {
   const server = yield* ServerConnection.resolve()
-  const client = OpenCode.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) })
+  const client = YukiOshi.make({ baseUrl: server.endpoint.url, headers: Service.headers(server.endpoint) })
   yield* Effect.tryPromise({ try: () => run(input, client), catch: (cause) => cause })
 })
 

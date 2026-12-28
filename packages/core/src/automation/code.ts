@@ -38,7 +38,7 @@ const FORBIDDEN_TOOLS = new Set([
   "automation.pause",
   "automation.resume",
   "automation.delete",
-  "opencode.session.move",
+  "yukioshi.session.move",
 ])
 
 export interface RunInput {

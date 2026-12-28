@@ -62,7 +62,7 @@ export function UnavailableBlock(props: { hint: string; base: Colour; muted: Col
 }
 
 export default Plugin.define({
-  id: "opencode.sidebar.usage",
+  id: "yukioshi.sidebar.usage",
   setup(context) {
     context.ui.slot({
       append: "sidebar.content",

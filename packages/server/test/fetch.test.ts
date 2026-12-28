@@ -23,7 +23,7 @@ const options = {
 
 it.live("returns LocationNotFoundError for a missing folder and recovers once it exists", () =>
   Effect.gen(function* () {
-    const config = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-directory-errors-")))
+    const config = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-directory-errors-")))
     const directory = path.join(config.path, "project")
     const handler = yield* ServerFetch.make({ ...options, config: { directory: config.path } })
     // Session creation only resolves its placement; it does not boot the Location graph.
@@ -67,7 +67,7 @@ it.live("returns LocationNotFoundError for a missing folder and recovers once it
 
 it.live("manages a session whose directory was deleted", () =>
   Effect.gen(function* () {
-    const config = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-deleted-directory-")))
+    const config = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-deleted-directory-")))
     const directory = path.join(config.path, "project")
     yield* Effect.promise(() => fs.mkdir(directory))
     const handler = yield* ServerFetch.make({ ...options, config: { directory: config.path } })
@@ -163,7 +163,7 @@ function occupy(port: number, cancel = false) {
 // A server without its own config directory reads the developer's global config, whose remote MCP servers would
 // reach the network.
 const isolated = Effect.gen(function* () {
-  const config = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-openai-oauth-")))
+  const config = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-openai-oauth-")))
   return yield* ServerFetch.make({ ...options, config: { ...options.config, directory: config.path } }).pipe(
     Effect.provideService(CallbackBindRetryDelay, 0),
   )
@@ -410,7 +410,7 @@ it.live("applies custom CORS origins to HTTP responses and PTY ticket checks", (
 
 it.live("returns 404 when a previously readable file is deleted", () =>
   Effect.acquireUseRelease(
-    Effect.promise(() => tmpdir("opencode-fs-read-endpoint-")),
+    Effect.promise(() => tmpdir("yukioshi-fs-read-endpoint-")),
     (tmp) =>
       Effect.gen(function* () {
         const handler = yield* ServerFetch.make(options)
@@ -528,7 +528,7 @@ it.live("serves the session view operation and missing-session error", () =>
 
 it.live("routes pending requests through the Session's instance", () =>
   Effect.gen(function* () {
-    const config = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-pending-read-")))
+    const config = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-pending-read-")))
     const handler = yield* ServerFetch.make({
       ...options,
       config: userConfig(config.path, { permissions: [{ action: "shell", resource: "*", effect: "ask" }] }),

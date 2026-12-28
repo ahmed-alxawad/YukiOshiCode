@@ -92,7 +92,7 @@ export const Output = Schema.Struct({
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
 export const Plugin = {
-  id: "opencode.tool.code-graph",
+  id: "yukioshi.tool.code-graph",
   effect: Effect.fn("CodeGraphTools.Plugin")(function* (ctx: Context) {
     const graph = yield* CodeGraphService
     const permission = yield* Permission.Service

@@ -12,7 +12,7 @@ export type BrotliMap = Readonly<Record<string, Uint8Array>>
 const DEFAULT_WEB_DIR = path.resolve(import.meta.dirname, "../../desktop/target/web")
 
 export const load = Effect.fn("cli.app-assets.load")(function* () {
-  const embedded = yield* Effect.tryPromise(() => import("virtual:opencode-app-assets")).pipe(
+  const embedded = yield* Effect.tryPromise(() => import("virtual:yukioshi-app-assets")).pipe(
     Effect.map((module) => AppArchive.decode(module.default())),
     Effect.option,
   )

@@ -3,7 +3,7 @@ import path from "node:path"
 
 // Each isolated home gets its own XDG_CACHE_HOME, where Bun would otherwise keep its transpiler cache,
 // so every spawned CLI process would transpile the source from scratch. Share one cache instead.
-export const transpilerCache = path.join(os.tmpdir(), "opencode-test-transpiler-cache")
+export const transpilerCache = path.join(os.tmpdir(), "yukioshi-test-transpiler-cache")
 
 export function isolatedEnv(root: string, overrides: Record<string, string | undefined> = {}) {
   return {

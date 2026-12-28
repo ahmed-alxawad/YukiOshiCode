@@ -220,7 +220,7 @@ export const layer = Layer.effect(
       engineModule.useWatcherBinding(loadWatcherBinding)
       const engine = yield* Effect.tryPromise({
         try: () =>
-          engineModule.openCodeSearch({ ...options, root: workspace, storageDir: storageFor(location, workspace) }),
+          engineModule.yukiOshiSearch({ ...options, root: workspace, storageDir: storageFor(location, workspace) }),
         catch: (cause) => new EngineError(errorMessage(cause)),
       })
       const item: Open = { engine, fingerprint }

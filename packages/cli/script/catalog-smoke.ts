@@ -10,7 +10,7 @@ const binary = process.argv[2] && path.resolve(process.argv[2])
 if (!catalog || !binary) throw new Error("Usage: YUKIOSHI_MODELS_SNAPSHOT=<catalog> catalog-smoke.ts <binary>")
 
 const providers: Record<string, { env?: string[] }> = await Bun.file(catalog).json()
-const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "opencode-catalog-smoke-")))
+const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-catalog-smoke-")))
 // Credentials for every provider make the model list cover the whole catalog.
 const env = {
   ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("YUKIOSHI_MODELS"))),

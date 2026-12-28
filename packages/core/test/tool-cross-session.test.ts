@@ -70,7 +70,7 @@ describe("cross-session tools", () => {
       const { root, run } = yield* setup
       const db = (yield* Database.Service).db
       const caller = yield* root()
-      const created = JSON.parse(yield* run(caller.id, `tools.opencode.session.create({ prompt: "hi" })`))
+      const created = JSON.parse(yield* run(caller.id, `tools.yukioshi.session.create({ prompt: "hi" })`))
       expect(created.directory).toBe(ref.directory)
       expect(yield* SessionInbox.list(db, created.sessionID)).toMatchObject([
         { payload: { metadata: { [CrossSessionTools.originKey]: { sessionID: caller.id } } } },
@@ -82,7 +82,7 @@ describe("cross-session tools", () => {
     Effect.gen(function* () {
       const { root, run } = yield* setup
       const caller = yield* root()
-      expect(yield* run(caller.id, `tools.opencode.session.create({ agent: "compaction" })`)).toContain(
+      expect(yield* run(caller.id, `tools.yukioshi.session.create({ agent: "compaction" })`)).toContain(
         "Agent compaction can't run a session.",
       )
     }),
@@ -95,7 +95,7 @@ describe("cross-session tools", () => {
       const caller = yield* root()
       const subagent = yield* child(caller.id)
       const prompt = (to: Session.ID) =>
-        run(caller.id, `tools.opencode.session.prompt({ sessionID: "${to}", text: "hi" })`)
+        run(caller.id, `tools.yukioshi.session.prompt({ sessionID: "${to}", text: "hi" })`)
       expect(JSON.parse(yield* prompt(caller.id))).toEqual({ delivered: true })
       expect(yield* SessionInbox.list(db, caller.id)).toMatchObject([
         { payload: { metadata: { [CrossSessionTools.originKey]: { sessionID: caller.id } } } },
@@ -119,7 +119,7 @@ describe("cross-session tools", () => {
       const other = yield* root()
       const subagent = yield* child(parent.id)
       const prompt = (to: Session.ID) =>
-        run(subagent.id, `tools.opencode.session.prompt({ sessionID: "${to}", text: "hi" })`)
+        run(subagent.id, `tools.yukioshi.session.prompt({ sessionID: "${to}", text: "hi" })`)
       // An automation's subagent run reports to no one, so prompting its parent is how it sends results back.
       expect(JSON.parse(yield* prompt(parent.id))).toEqual({ delivered: true })
       expect(JSON.parse(yield* prompt(other.id))).toEqual({ delivered: true })
@@ -140,7 +140,7 @@ describe("cross-session tools", () => {
       const config = yield* Config.Test
       const subagent = yield* child((yield* root()).id)
       const nested = yield* child(subagent.id)
-      const create = (id: Session.ID) => run(id, `tools.opencode.session.create({})`)
+      const create = (id: Session.ID) => run(id, `tools.yukioshi.session.create({})`)
       expect(JSON.parse(yield* create(subagent.id))).toMatchObject({ directory: ref.directory })
       expect(yield* create(nested.id)).toContain(
         "Subagent depth limit reached (2), so this session can't reach other sessions.",

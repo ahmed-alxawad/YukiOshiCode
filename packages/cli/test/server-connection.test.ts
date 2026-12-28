@@ -14,7 +14,7 @@ import { ServiceConfig } from "../src/services/service-config"
 import { isolatedEnv } from "./fixture/environment"
 
 test("resolution groups Effect-native lifecycle operations only for the managed service", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-server-resolution-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-server-resolution-"))
   const id = "server-resolution-test"
   const server = Bun.serve({
     port: 0,
@@ -87,7 +87,7 @@ test("a server that wants a password is answered with the documented variable", 
 })
 
 test("service options only require a matching version when requested", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-options-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-service-options-"))
   const layer = Global.layerWith({ config: path.join(root, "config"), state: path.join(root, "state") })
   const runPromise = <A, E>(effect: Effect.Effect<A, E, Global.Service | FileSystem.FileSystem | Scope.Scope>) =>
     Effect.runPromise(effect.pipe(Effect.provide(layer), Effect.provide(NodeFileSystem.layer), Effect.scoped))
@@ -221,7 +221,7 @@ test("global --server and --standalone flags parse in any position for server-co
 })
 
 test("local config commands do not start or require a server", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-local-config-cmd-"))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "yukioshi-local-config-cmd-"))
   try {
     const env = isolatedEnv(root)
     const child = Bun.spawn(

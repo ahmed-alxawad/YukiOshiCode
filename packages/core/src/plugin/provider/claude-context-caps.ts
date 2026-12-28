@@ -11,7 +11,7 @@ import type { PluginInternal } from "../internal.js"
 const context = 432_000
 
 export const ClaudeContextCapsPlugin = define({
-  id: "opencode.provider.claude-context-caps",
+  id: "yukioshi.provider.claude-context-caps",
   effect: Effect.fn(function* (ctx) {
     yield* ctx.model.transform((models) => {
       for (const item of models.provider.list())

@@ -404,16 +404,16 @@ it.live("discovers exported specifiers from the resolved tree even when dist/ ex
     expect(res1).toBe(res2)
 
     const winFilter = createForeignPackageFilter([
-      "C:\\runner\\_work\\opencode\\node_modules\\.bun\\effect@4.0.0-rc.112\\node_modules\\effect",
+      "C:\\runner\\_work\\yukioshi\\node_modules\\.bun\\effect@4.0.0-rc.112\\node_modules\\effect",
     ])
     expect(
       winFilter.test(
-        "C:\\runner\\_work\\opencode\\node_modules\\.bun\\effect@4.0.0-rc.112\\node_modules\\effect\\dist\\index.js",
+        "C:\\runner\\_work\\yukioshi\\node_modules\\.bun\\effect@4.0.0-rc.112\\node_modules\\effect\\dist\\index.js",
       ),
     ).toBe(false)
     expect(
       winFilter.test(
-        "C:/runner/_work/opencode/node_modules/.bun/effect@4.0.0-rc.112/node_modules/effect/dist/index.js",
+        "C:/runner/_work/yukioshi/node_modules/.bun/effect@4.0.0-rc.112/node_modules/effect/dist/index.js",
       ),
     ).toBe(false)
     expect(winFilter.test("C:\\Users\\plugin\\node_modules\\effect\\dist\\index.js")).toBe(true)
@@ -462,7 +462,7 @@ it.live(
       yield* Effect.promise(() =>
         writeFiles(directory.path, {
           "gui/package.json": JSON.stringify({
-            name: "opencode-acme-gui",
+            name: "yukioshi-acme-gui",
             exports: { "./gui-experimental": "./gui/plugin.toml" },
           }),
           "gui/gui/plugin.toml": 'id = "acme-gui"\nname = "Acme GUI"\nversion = "0.1.0"\ncontract = "1.19"\n',
@@ -476,7 +476,7 @@ it.live(
 
       const loaded = yield* modules.load({ type: "add", target: gui, options: { region: "eu" } })
       expect(loaded).toMatchObject({
-        id: "opencode-acme-gui",
+        id: "yukioshi-acme-gui",
         features: { gui: true },
         gui: {
           directory: realGuiDir,
@@ -494,7 +494,7 @@ it.live(
       yield* plugins.awaitActivation
       expect((yield* plugins.list()).filter((plugin) => plugin.source.type === "local")).toEqual([
         {
-          id: Plugin.ID.make("opencode-acme-gui"),
+          id: Plugin.ID.make("yukioshi-acme-gui"),
           source: { type: "local", path: gui },
           state: { status: "active" },
           features: { gui: true },
@@ -511,7 +511,7 @@ it.live("warns and drops GUI when ./gui-experimental escapes the package root wh
     yield* Effect.promise(async () => {
       await writeFiles(directory.path, {
         "pkg/package.json": JSON.stringify({
-          name: "opencode-escape-gui",
+          name: "yukioshi-escape-gui",
           exports: { "./server": "./server.js", "./gui-experimental": "./gui/plugin.toml" },
         }),
         "pkg/server.js": 'export default { id: "fixture.escape", setup() {} }\n',
@@ -546,7 +546,7 @@ it.live("warns and drops GUI on an invalid ./gui-experimental export target whil
     yield* Effect.promise(() =>
       writeFiles(directory.path, {
         "pkg/package.json": JSON.stringify({
-          name: "opencode-invalid-gui",
+          name: "yukioshi-invalid-gui",
           exports: {
             "./server": "./server.js",
             "./tui": "./tui.js",
@@ -646,8 +646,8 @@ it.live("blocks a Git plugin by a deny on its URL as written", () =>
 it.live("blocks a denied package installed under an alias", () =>
   Effect.gen(function* () {
     const modules = yield* PluginModule.make()
-    yield* setOrganizationPolicy([{ action: "plugin.use", resource: "opencode-acme-cli", effect: "deny" }])
-    const operation = { type: "add" as const, target: "my-alias@npm:opencode-acme-cli", options: {} }
+    yield* setOrganizationPolicy([{ action: "plugin.use", resource: "yukioshi-acme-cli", effect: "deny" }])
+    const operation = { type: "add" as const, target: "my-alias@npm:yukioshi-acme-cli", options: {} }
     expect(yield* modules.load(operation, { install: false })).toEqual({ blocked: true })
   }),
 )

@@ -106,7 +106,7 @@ export function Tips(props: { context: Plugin.Context; connected?: boolean }) {
     sessionQuickSwitch9: shortcut("session.quick_switch.9"),
     sessionSidebarToggle: shortcut("session.sidebar.toggle"),
     sessionTimeline: shortcut("session.timeline"),
-    statusView: shortcut("opencode.status"),
+    statusView: shortcut("yukioshi.status"),
     terminalSuspend: shortcut("terminal.suspend"),
     themeList: shortcut("theme.switch"),
   }

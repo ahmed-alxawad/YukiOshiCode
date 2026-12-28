@@ -8,7 +8,7 @@ import { serveRoutes } from "./fixture/routes"
 
 it.live("lists configured models filtered by type", () =>
   Effect.gen(function* () {
-    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("opencode-model-endpoint-")))
+    const tmp = yield* Effect.acquireDisposable(Effect.promise(() => tmpdir("yukioshi-model-endpoint-")))
     yield* Effect.promise(() =>
       fs.writeFile(
         path.join(tmp.path, "opencode.json"),

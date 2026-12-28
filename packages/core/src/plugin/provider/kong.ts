@@ -87,7 +87,7 @@ const baseURLField = Form.StringField.make({
 })
 
 export const KongPlugin = define({
-  id: "opencode.provider.kong",
+  id: "yukioshi.provider.kong",
   effect: Effect.fn(function* (ctx) {
     const config = yield* Effect.serviceOption(Config.Service)
     const bus = yield* Bus.Service

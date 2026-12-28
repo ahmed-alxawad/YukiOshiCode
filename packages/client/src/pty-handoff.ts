@@ -21,8 +21,8 @@ const HANDOFF_TIMEOUT = 3_000
 export async function prepare(file: string, info: Info, timeout: number) {
   const existing = await read(file)
   if (existing !== undefined && existing.expiresAt > Date.now() && same(existing.source, info)) return
-  const { OpenCode } = await import("./promise/index.js")
-  const client = OpenCode.make({
+  const { YukiOshi } = await import("./promise/index.js")
+  const client = YukiOshi.make({
     baseUrl: info.url,
     headers: headers({
       url: info.url,

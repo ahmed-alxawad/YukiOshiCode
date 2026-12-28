@@ -25,7 +25,7 @@ import { TestTuiContexts } from "../../fixture/tui-environment"
 import { createTuiResolvedConfig } from "../../fixture/tui-runtime"
 
 test("scopes sessions to the active session location", async () => {
-  const active = "/tmp/opencode/project-b"
+  const active = "/tmp/yukioshi/project-b"
   const events = createEventStream()
   const requestedProjects: string[] = []
   const calls = createFetch((url) => {
@@ -132,7 +132,7 @@ test("scopes sessions to the active session location", async () => {
 
 test("finds and opens a session by exact ID", async () => {
   const sessionID = "ses_dc99b02a4ffewLjRLvd2CpSsmr"
-  const remote = { directory: "/tmp/opencode/remote", workspaceID: "ws_remote" }
+  const remote = { directory: "/tmp/yukioshi/remote", workspaceID: "ws_remote" }
   const events = createEventStream()
   const calls = createFetch((url) => {
     if (url.pathname === "/api/location") {

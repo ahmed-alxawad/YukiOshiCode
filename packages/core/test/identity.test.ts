@@ -72,7 +72,7 @@ const signIn = Effect.fn(function* (integrationID: Integration.ID = acmeAI) {
 
 const oidc = (issuer: string, fields: Record<string, unknown> = {}) => ({
   identities: {
-    acme: { type: "oidc", name: "Acme SSO", issuer, client_id: "opencode", scope: "openid offline_access", ...fields },
+    acme: { type: "oidc", name: "Acme SSO", issuer, client_id: "yukioshi", scope: "openid offline_access", ...fields },
   },
   providers: {
     "acme-ai": { name: "Acme AI", package: "@yukioshi/ai/providers/openai-compatible", identity: "acme" },
@@ -184,7 +184,7 @@ describe("Identity", () => {
         { id: viaAcme, type: "oauth", label: "Sign in with Acme SSO" },
       ])
       expect((yield* signIn(portkey)).status.status).toBe("complete")
-      expect((yield* saved()).value.metadata).toMatchObject({ issuer: idp.issuer, client_id: "opencode" })
+      expect((yield* saved()).value.metadata).toMatchObject({ issuer: idp.issuer, client_id: "yukioshi" })
 
       const selected = yield* (yield* Model.Service).get(Provider.ID.make("portkey"), Model.ID.make("chat"))
       if (!selected) throw new Error("Expected the configured model")
@@ -377,7 +377,7 @@ describe("Identity", () => {
       // Stored once, for the identity, bound to its issuer and client; both providers list it.
       expect(yield* credentials.list(gateway)).toHaveLength(0)
       expect(yield* credentials.list(acmeAI)).toHaveLength(0)
-      expect((yield* saved()).value.metadata).toMatchObject({ issuer: idp.issuer, client_id: "opencode" })
+      expect((yield* saved()).value.metadata).toMatchObject({ issuer: idp.issuer, client_id: "yukioshi" })
       const shared = {
         type: "credential",
         label: "alice@acme.test · Acme SSO",
@@ -532,12 +532,12 @@ describe("Identity", () => {
         })
 
       // A provider integration that happens to share the identity's name is never read.
-      yield* foreign(Integration.ID.make("acme"), { issuer: idp.issuer, client_id: "opencode" })
+      yield* foreign(Integration.ID.make("acme"), { issuer: idp.issuer, client_id: "yukioshi" })
       expect(yield* failure(identities.token("acme"))).toContain("Sign in to Acme SSO in /connect.")
 
       // Credentials another definition of "acme" left behind: another issuer, or another client.
       for (const metadata of [
-        { issuer: "https://elsewhere.test", client_id: "opencode" },
+        { issuer: "https://elsewhere.test", client_id: "yukioshi" },
         { issuer: idp.issuer, client_id: "someone-else" },
       ]) {
         const credential = yield* foreign(acme, metadata)

@@ -23609,7 +23609,7 @@
               "project_overlay": {
                 "type": "boolean"
               },
-              "opencode_api": {
+              "yukioshi_api": {
                 "type": "boolean"
               },
               "compaction_jobs": {

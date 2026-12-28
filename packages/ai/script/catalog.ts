@@ -20,7 +20,7 @@ const PROVIDERS: Record<string, Record<string, readonly [string, string]>> = {
     "@yukioshi/ai/providers/openai/responses": ["responses", "https://api.openai.com/v1"],
     "@yukioshi/ai/providers/openai/chat": ["chat-completions", "https://api.openai.com/v1"],
   },
-  opencode: {
+  yukioshi: {
     "@yukioshi/ai/providers/openai-compatible": ["chat-completions", "https://opencode.ai/inference/openai/v1"],
     "@yukioshi/ai/providers/anthropic": ["messages", "https://opencode.ai/inference/anthropic/v1"],
     "@yukioshi/ai/providers/openai/responses": ["responses", "https://opencode.ai/inference/openai/v1"],

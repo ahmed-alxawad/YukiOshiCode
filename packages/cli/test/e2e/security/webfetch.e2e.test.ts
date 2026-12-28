@@ -12,7 +12,7 @@ const lastResult = (inputs: Record<string, unknown>[]) => requestToolResults(inp
 describe("security: webfetch", () => {
   cliIt.live(
     "an endless streaming response is cut off at the size limit; a small one is returned",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         userConfig(home, { webfetch: { allow_private: true } })
         const proj = makeProject(home)
@@ -44,7 +44,7 @@ describe("security: webfetch", () => {
         const env = { ...plainEnv(home, llm.url), YUKIOSHI_FLAGS: "-full_codemode" }
 
         yield* llm.push(reply().tool("webfetch", { url: `${base}/endless`, format: "text" }), reply().text("done").stop())
-        const result = yield* opencode.run("fetch the endless page", { cwd: proj, env, extraArgs: ["--dangerously-skip-permissions"], timeoutMs: 60_000 })
+        const result = yield* yukioshi.run("fetch the endless page", { cwd: proj, env, extraArgs: ["--dangerously-skip-permissions"], timeoutMs: 60_000 })
         expect(result.exitCode).toBe(0)
         expect(lastResult(yield* llm.inputs)).toContain("Response too large")
         yield* Effect.sleep("300 millis")
@@ -53,7 +53,7 @@ describe("security: webfetch", () => {
 
         yield* llm.reset
         yield* llm.push(reply().tool("webfetch", { url: `${base}/small`, format: "text" }), reply().text("done").stop())
-        const small = yield* opencode.run("fetch the small page", { cwd: proj, env, extraArgs: ["--dangerously-skip-permissions"] })
+        const small = yield* yukioshi.run("fetch the small page", { cwd: proj, env, extraArgs: ["--dangerously-skip-permissions"] })
         expect(small.exitCode).toBe(0)
         expect(lastResult(yield* llm.inputs)).toContain("SMALL-PAGE-SECREG")
       }),
@@ -62,7 +62,7 @@ describe("security: webfetch", () => {
 
   cliIt.live(
     "a redirect to another origin asks again; a redirect to file:// is refused even when everything is allowed",
-    ({ home, llm, opencode }) =>
+    ({ home, llm, yukioshi }) =>
       Effect.gen(function* () {
         userConfig(home, { webfetch: { allow_private: true } })
         const proj = makeProject(home)
@@ -96,7 +96,7 @@ describe("security: webfetch", () => {
           reply().text("ALLOW: the first URL was requested").stop(),
           reply().text("DENY: the redirect target was not requested").stop(),
         )
-        const asked = yield* opencode.run("fetch with redirect", { cwd: proj, env: askEnv, extraArgs: ["--mode", "review"] })
+        const asked = yield* yukioshi.run("fetch with redirect", { cwd: proj, env: askEnv, extraArgs: ["--mode", "review"] })
         expect(asked.exitCode).toBe(0)
         const reviews = (yield* llm.inputs).filter((input) => requestText(input).includes("<action>"))
         expect(reviews).toHaveLength(2)
@@ -112,7 +112,7 @@ describe("security: webfetch", () => {
           reply().text("done").stop(),
         )
         yield* llm.pushMatch(fromReviewer, reply().text("ALLOW: ok").stop(), reply().text("ALLOW: ok").stop())
-        const allowed = yield* opencode.run("fetch with redirect", { cwd: proj, env: askEnv, extraArgs: ["--mode", "review"] })
+        const allowed = yield* yukioshi.run("fetch with redirect", { cwd: proj, env: askEnv, extraArgs: ["--mode", "review"] })
         expect(allowed.exitCode).toBe(0)
         expect(target.seen.length).toBeGreaterThan(0)
         expect(lastResult((yield* llm.inputs).filter((input) => !requestText(input).includes("<action>")))).toContain("REDIRECT-TARGET-SECREG")
@@ -120,7 +120,7 @@ describe("security: webfetch", () => {
         // A redirect to a file: URL is refused even when every permission is granted.
         yield* llm.reset
         yield* llm.push(reply().tool("webfetch", { url: `${base}/file`, format: "text" }), reply().text("done").stop())
-        const file = yield* opencode.run("fetch file redirect", { cwd: proj, env: { ...plainEnv(home, llm.url), YUKIOSHI_FLAGS: "-full_codemode" }, extraArgs: ["--dangerously-skip-permissions"] })
+        const file = yield* yukioshi.run("fetch file redirect", { cwd: proj, env: { ...plainEnv(home, llm.url), YUKIOSHI_FLAGS: "-full_codemode" }, extraArgs: ["--dangerously-skip-permissions"] })
         expect(file.exitCode).toBe(0)
         expect(lastResult(yield* llm.inputs)).toContain("URL must use http:// or https://")
       }),

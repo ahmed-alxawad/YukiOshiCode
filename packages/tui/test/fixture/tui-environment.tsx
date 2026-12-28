@@ -13,7 +13,7 @@ import type { ParentProps } from "solid-js"
 import { LogProvider, type LogSink } from "../../src/context/log"
 import { ClipboardProvider, type ClipboardService } from "../../src/context/clipboard"
 
-const workerRoot = mkdtempSync(path.join(os.tmpdir(), "opencode-tui-worker-"))
+const workerRoot = mkdtempSync(path.join(os.tmpdir(), "yukioshi-tui-worker-"))
 const defaultHome = path.join(workerRoot, "home")
 const defaultState = path.join(workerRoot, "state")
 
@@ -37,10 +37,10 @@ export function TestTuiContexts(
     <LogProvider log={props.log ?? (() => {})}>
       <TuiPathsProvider
         value={{
-          cwd: props.cwd ?? props.directory ?? "/tmp/opencode/packages/tui",
+          cwd: props.cwd ?? props.directory ?? "/tmp/yukioshi/packages/tui",
           home: defaultHome,
           state: defaultState,
-          worktree: "/tmp/opencode",
+          worktree: "/tmp/yukioshi",
           ...props.paths,
         }}
       >

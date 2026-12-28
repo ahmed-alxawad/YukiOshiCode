@@ -34,7 +34,7 @@ import { FromWorker, Hello, PROTOCOL_MAX, PROTOCOL_MIN, ToWorker, WORKER_VERSION
 
 const text = (value: string) => new TextEncoder().encode(value)
 const PROTOCOL = PROTOCOL_MAX
-// Matches Rust opencode-worker's `is_valid_machine_name`: `Machines.Name` (^[a-z][a-z0-9-]{1,62}$ and != "local").
+// Matches Rust yukioshi-worker's `is_valid_machine_name`: `Machines.Name` (^[a-z][a-z0-9-]{1,62}$ and != "local").
 const isWelcomeName = Schema.is(Machines.Name)
 const isValidWelcomeName = (name: string): boolean => isWelcomeName(name)
 const toWelcomeName = (machine: string) => {

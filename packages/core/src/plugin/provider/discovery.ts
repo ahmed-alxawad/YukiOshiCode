@@ -165,7 +165,7 @@ const decodeLiteLLMListed = Schema.decodeUnknownOption(
 )
 
 export const GatewayDiscoveryPlugin = define({
-  id: "opencode.provider.discovery",
+  id: "yukioshi.provider.discovery",
   effect: Effect.fn(function* (ctx) {
     const config = yield* Config.Service
     const bus = yield* Bus.Service

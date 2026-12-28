@@ -37,8 +37,8 @@ import type {
   ToolContent,
   UsageLimitsInfo,
   VcsInfo,
-  OpenCodeEvent,
-  OpenCodeClient,
+  YukiOshiEvent,
+  YukiOshiClient,
   WebSearchProvider,
 } from "../promise"
 import { Worktree } from "@yukioshi/schema/worktree"
@@ -64,19 +64,19 @@ export type DataSessionStatus = "idle" | "running"
  * execution that ended without delivering it, and `queued` waits for every steer to drain.
  */
 export type DataPendingStatus = "starting" | "steering" | "stranded" | "queued"
-type OpenCodeEventMap = { [Type in OpenCodeEvent["type"]]: Extract<OpenCodeEvent, { type: Type }> }
+type YukiOshiEventMap = { [Type in YukiOshiEvent["type"]]: Extract<YukiOshiEvent, { type: Type }> }
 
 export type CreateDataInput = {
-  readonly api: () => OpenCodeClient
+  readonly api: () => YukiOshiClient
   readonly directory: string
   /** Raw-message window used for an initial transcript read. Older pages retain their normal size. */
   readonly initialMessageLimit?: () => number
   readonly event: {
-    readonly on: <Type extends OpenCodeEvent["type"]>(
+    readonly on: <Type extends YukiOshiEvent["type"]>(
       type: Type,
-      handler: (event: OpenCodeEventMap[Type]) => void,
+      handler: (event: YukiOshiEventMap[Type]) => void,
     ) => () => void
-    readonly listen: (handler: (event: { name: OpenCodeEvent["type"]; details: OpenCodeEvent }) => void) => () => void
+    readonly listen: (handler: (event: { name: YukiOshiEvent["type"]; details: YukiOshiEvent }) => void) => () => void
   }
   readonly connection?: {
     readonly status: () => "connected" | "connecting" | "reconnecting"
@@ -747,7 +747,7 @@ export function createData(config: CreateDataInput) {
       })
     },
     editTool(
-      event: Extract<OpenCodeEvent, { type: `session.tool.${string}` }>,
+      event: Extract<YukiOshiEvent, { type: `session.tool.${string}` }>,
       fn: (tool: SessionMessageAssistantTool) => PartChange | void,
     ) {
       message.editAssistant(event.data.sessionID, event.data.assistantMessageID, (assistant) => {
@@ -964,7 +964,7 @@ export function createData(config: CreateDataInput) {
     )
   }
 
-  function handleEvent(event: OpenCodeEvent) {
+  function handleEvent(event: YukiOshiEvent) {
     if (
       "durable" in event &&
       event.durable &&

@@ -24,7 +24,7 @@ const decodeCommand = SchemaParser.decodeUnknownResult(ConfigCommand.Info)
 const formatIssue = SchemaIssue.makeFormatterDefault()
 
 export const Plugin = define({
-  id: "opencode.config.command",
+  id: "yukioshi.config.command",
   effect: Effect.fn(function* (ctx) {
     const config = yield* Config.Service
     const fs = yield* FSUtil.Service

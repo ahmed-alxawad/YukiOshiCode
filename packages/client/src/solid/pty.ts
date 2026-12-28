@@ -1,6 +1,6 @@
 import { PersistentPty } from "@yukioshi/schema/persistent-pty"
 import { Schema } from "effect"
-import type { ExperimentalPersistentPtyConnectTokenInput, OpenCodeClient } from "../promise"
+import type { ExperimentalPersistentPtyConnectTokenInput, YukiOshiClient } from "../promise"
 
 // Declares only the fields clients read, so servers can add or drop the rest without a client silently ignoring a
 // message it depends on.
@@ -59,7 +59,7 @@ export type PersistentPtyConnectInput = {
   readonly takeover?: boolean
 }
 
-export function createPersistentPtyClient(api: OpenCodeClient, options: PtyClientOptions) {
+export function createPersistentPtyClient(api: YukiOshiClient, options: PtyClientOptions) {
   return {
     async connect(input: PersistentPtyConnectInput) {
       const token = await api.experimental.persistentPty.connectToken({
