@@ -8,11 +8,6 @@
 <h3 align="center">The coding agent for your terminal that works with any model.</h3>
 
 <p align="center">
-  Give it a task in plain language, decide what it may do,<br>
-  and see the evidence before you accept the work.
-</p>
-
-<p align="center">
   <a href="https://github.com/ahmed-alxawad/YukiOshiCode/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ahmed-alxawad/YukiOshiCode?label=release&color=155eef"></a>
   <a href="https://github.com/ahmed-alxawad/YukiOshiCode/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ahmed-alxawad/YukiOshiCode/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Linux, macOS and Windows" src="https://img.shields.io/badge/Linux%20%C2%B7%20macOS%20%C2%B7%20Windows-0a6d92">
@@ -21,11 +16,23 @@
 
 <p align="center">
   <a href="#install">Install</a> ·
-  <a href="#quick-start">Quick start</a> ·
+  <a href="#your-first-task">First task</a> ·
+  <a href="#choose-how-it-works">Modes</a> ·
   <a href="#stay-in-control">Safety</a> ·
-  <a href="#what-it-can-do">Features</a> ·
+  <a href="#settings">Settings</a> ·
+  <a href="#help">Help</a> ·
   <a href="#documentation">Documentation</a>
 </p>
+
+YukiOshi Code is a program for your terminal. You tell it in plain language what you
+want, and it reads your project, changes files, runs commands and tests, and shows you
+the result.
+
+- **Use the model you like.** Connect Claude, ChatGPT, Gemini, Grok, OpenRouter and
+  others, or your own server.
+- **You set the limits.** Decide what it may do alone, what it must ask about, and what
+  it may never do.
+- **See proof, not promises.** It can run your tests after each turn and show what passed.
 
 ## Install
 
@@ -35,82 +42,188 @@
 curl -fsSL https://raw.githubusercontent.com/ahmed-alxawad/YukiOshiCode/main/install | bash
 ```
 
-**Windows** (PowerShell)
+**Windows** (PowerShell, no administrator rights needed)
 
 ```powershell
 irm https://raw.githubusercontent.com/ahmed-alxawad/YukiOshiCode/main/install.ps1 | iex
 ```
 
-You get one program for x64 or arm64, checked against the release's `SHA256SUMS`.
-Installs made this way [update themselves](docs/installation.md#automatic-updates)
-to new minor and patch releases, and you can turn that off.
+Open a new terminal and check that it works:
 
-## Quick start
+```bash
+yukioshi doctor
+```
+
+The installer picks the right build for x64 or arm64 and checks the download before it
+installs anything. To download it yourself or pick a version, see
+[Installation](docs/installation.md).
+
+## Your first task
+
+**1. Connect a model.** Sign in, or paste an API key. You only do this once.
+
+```bash
+yukioshi providers login
+```
+
+**2. Open YukiOshi in your project.**
 
 ```bash
 cd your-project
-yukioshi providers login   # connect a model: sign in or paste an API key
-yukioshi                   # open YukiOshi in this folder
+yukioshi
 ```
 
-Then say what you want in plain language, for example *"find out why the login test
-fails and fix it"*.
+**3. Pick a model** with `/models`. YukiOshi never picks one for you.
 
-| Type or press | What happens                                                   |
-| ------------- | -------------------------------------------------------------- |
-| `tab`         | change the mode: Build, Plan, Goal, Reasoning, Research, Auto   |
-| `@`           | attach a file                                                  |
-| `/`           | show all slash commands and skills                             |
-| `/usage`      | see the tokens and cost of this session and recent days        |
-| `ctrl+p`      | open the command palette                                       |
+**4. Say what you want**, for example:
 
-For scripts and CI, `yukioshi run` answers one message and exits:
-
-```bash
-yukioshi run "explain what src/server does"
-yukioshi run --mode auto "fix the failing test in test/api.test.ts"
+```text
+Explain how the login works in this project.
 ```
+
+```text
+The test in test/api.test.ts fails. Find out why and fix it.
+```
+
+These are the keys and commands you'll use most:
+
+| Type or press | What happens                                          |
+| ------------- | ----------------------------------------------------- |
+| `@`           | attach a file                                         |
+| `/`           | show all commands and skills                          |
+| `tab`         | change how it works (see [Modes](#choose-how-it-works)) |
+| `ctrl+p`      | open the command palette                              |
+| `/usage`      | see the tokens and cost so far                        |
+| `/exit`       | close YukiOshi; `yukioshi -c` continues where you left off |
+
+## Choose how it works
+
+Press `tab` to change the mode:
+
+| Mode          | Use it to                                                    |
+| ------------- | ------------------------------------------------------------ |
+| **Build**     | write and change code, fix bugs, run commands                 |
+| **Plan**      | work out an approach before anything is changed               |
+| **Goal**      | hand over a bigger job and let it work until it's done        |
+| **Reasoning** | think through a hard question                                 |
+| **Research**  | gather information from your code and the web, with sources   |
+| **Auto**      | let YukiOshi pick one of these for each message               |
+
+[More about the modes →](docs/features.md#modes)
 
 ## Stay in control
 
-- **Five permission modes.** From `manual`, which asks you, to `auto-all`. Destructive
-  commands and secret files stay blocked in every mode.
-- **An optional sandbox** on Linux and macOS keeps shell commands inside the project.
-  It is off until you turn it on. Windows has no sandbox yet, so rely on the permission
-  modes there.
-- **Trust comes first.** A project's hooks, plugins and local tools don't run until you
-  trust that project.
-- **Keys stay in your system's keychain**, not in plain files.
+**Out of the box, YukiOshi can change files and run commands in your project without
+asking each time.** It does ask before it works outside the project.
+If you want to approve every change and command yourself, add this to
+`~/.config/yukioshi/yukioshi.json`:
 
-[Permissions and safety →](docs/permissions-and-safety.md)
+```json
+{ "permission": { "edit": "ask", "bash": "ask" } }
+```
 
-## What it can do
+The permission mode decides how those questions are answered. Change it in the command
+palette (`ctrl+p`):
+
+| Permission mode | What it does                                                    |
+| --------------- | --------------------------------------------------------------- |
+| `manual`        | asks you about everything your rules don't allow (the default)   |
+| `auto`          | allows reading and searching, asks about the rest                |
+| `auto-all`      | allows everything that isn't forbidden                           |
+| `plan`          | only reads, never changes anything                               |
+| `review`        | for runs nobody watches: a small model checks each risky action  |
+
+Some protections always apply:
+
+- **Blocked in every mode:** commands that would wipe your disk or home folder. The file
+  tools also refuse secrets such as `.env` files and SSH keys, but a shell command can
+  still read them, so set `bash` to `ask` if that matters to you.
+- **Unknown projects:** their hooks, plugins and local tools only run after you've trusted
+  the project with `yukioshi trust`.
+- **Your keys** are kept in your system's keychain. Where there is none, for example on a
+  server, they go in a file only you can read.
+
+**The sandbox** also stops shell commands from writing outside the project. It works on
+Linux and macOS and is off until you turn it on with `"sandbox": { "enabled": true }`.
+Windows has no sandbox yet.
+
+[More about permissions and safety →](docs/permissions-and-safety.md) ·
+[What leaves your computer →](docs/privacy.md)
+
+## What else it can do
 
 | Feature | What you get |
 | --- | --- |
-| **Any model** | Claude, Codex, Gemini, Grok, Kimi, Z.AI, OpenRouter, NVIDIA NIM and any OpenAI-compatible server. If one fails, a [fallback model](docs/providers.md#fallback-models-and-key-rotation) takes over. |
-| **Works until it's done** | [`/goal`](docs/features.md#goals) keeps going until a check says the work is finished. [`yukioshi schedule`](docs/features.md#scheduled-tasks) runs tasks at set times. |
-| **Checks its own work** | After a turn, YukiOshi can run your type check, linter and tests and [show what passed](docs/features.md#post-turn-verification). |
-| **Subagents** | Split work into [parallel tasks](docs/features.md#subagents), each in its own Git worktree if you like. |
-| **Browser** | Let the agent open, read and use web pages with [Playwright](docs/features.md#browser-automation). Off by default. |
-| **Other agents** | Hand a task to Claude Code, Codex or Gemini CLI that you [already have installed](docs/features.md#delegating-to-other-agents). Off by default. |
-| **Remembers and finds** | Project [memory](docs/features.md#project-memory), [code search by meaning](docs/features.md#semantic-code-search) and a code graph. Off by default. |
-| **Fits your setup** | MCP servers, [skills](docs/skills.md), Claude Code-compatible [hooks](docs/hooks.md), and import of your Claude Code and Codex conversations. |
-| **Good for scripts** | JSON output, limits for turns and cost, and [clear exit codes](docs/commands.md#exit-codes). |
+| [Goals](docs/features.md#goals) | `/goal make all tests pass` keeps working until a check says it's done |
+| [Checks](docs/features.md#post-turn-verification) | runs your type check, linter and tests after a turn and shows the result |
+| [Subagents](docs/features.md#subagents) | splits work into parallel tasks |
+| [Schedules](docs/features.md#scheduled-tasks) | runs a task at set times, for example every morning |
+| [Fallback models](docs/providers.md#fallback-models-and-key-rotation) | switches to another model when one is down or at its limit |
+| [Skills](docs/skills.md), [hooks](docs/hooks.md) and [MCP](docs/permissions-and-safety.md#mcp-servers) | adds your own instructions, commands and tools |
+| [Browser](docs/features.md#browser-automation) | opens, reads and uses web pages (off by default) |
+| [Memory](docs/features.md#project-memory) and [code search](docs/features.md#semantic-code-search) | remembers facts about a project and finds code by meaning (off by default) |
+| [Other agents](docs/features.md#delegating-to-other-agents) | hands a task to Claude Code, Codex or Gemini CLI if you have them (off by default) |
+| [Spending limits](docs/features.md#spending-limits) | stops when a cost or token limit is reached |
+
+**In scripts and CI**, `yukioshi run` does one task and exits with a
+[clear code](docs/commands.md#exit-codes):
+
+```bash
+yukioshi run "explain what src/server does"
+yukioshi run --mode auto-all --max-cost 1 "fix the failing test in test/api.test.ts"
+yukioshi run --format json "list the TODO comments" > events.jsonl
+```
+
+`auto-all` works without asking, so use it only where that's safe.
+
+## Settings
+
+Your settings are in `~/.config/yukioshi/yukioshi.json`. A project can have its own
+`yukioshi.json`. Everything is optional, for example:
+
+```jsonc
+{
+  "model": "anthropic/claude-sonnet-4-5",   // the model to start with
+  "permission": { "edit": "ask" },          // ask before changing files
+  "budget": { "daily": 10 },                // stop at 10 dollars a day
+  "autoupdate": "notify"                    // tell me about updates, don't install them
+}
+```
+
+`yukioshi debug config` shows the settings in use. [All settings →](docs/configuration.md)
+
+**Updates:** if you used the installer above, YukiOshi checks once a day and installs new
+minor versions by itself. To update now, run `yukioshi upgrade`.
+
+**Remove it:** `yukioshi uninstall --dry-run` shows what would be deleted, and
+`yukioshi uninstall` deletes it, including your settings and saved sessions.
+
+## Help
+
+Start with `yukioshi doctor`. It checks your installation and says how to fix what it
+finds.
+
+| Problem | What to do |
+| --- | --- |
+| `yukioshi` isn't found | open a new terminal, so that it picks up the changed `PATH` |
+| No model selected | run `yukioshi providers login`, then choose one with `/models` |
+| `Model not found` | run `yukioshi models` to see the right names |
+| A project's hooks or plugins don't run | run `yukioshi trust` in that project if you trust it |
+| A new version causes trouble | [go back to the previous one](docs/installation.md#rolling-back) |
+
+Still stuck? [Open an issue](https://github.com/ahmed-alxawad/YukiOshiCode/issues) and
+add the output of `yukioshi debug info`. Check it for private details first. Please report
+security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Documentation
 
-| Start here | Go deeper | Reference |
+| Start here | Go deeper | Look it up |
 | --- | --- | --- |
 | [Installation](docs/installation.md) | [Features](docs/features.md) | [Commands](docs/commands.md) |
-| [Providers](docs/providers.md) | [Usage and limits](docs/features.md#usage) | [Configuration](docs/configuration.md) |
-| [Permissions and safety](docs/permissions-and-safety.md) | [Skills](docs/skills.md) | [Security model](docs/security-model.md) |
-| [Coming from opencode](docs/migration-from-opencode.md) | [Hooks](docs/hooks.md) | [Privacy](docs/privacy.md) |
-| [GitHub Actions](docs/github-action.md) | [Appearance](docs/appearance.md) | [Development](docs/development.md) |
-
-Something isn't working? Run `yukioshi doctor`. It checks your installation and says
-how to fix what it finds. Please report security problems privately, as described in
-[SECURITY.md](SECURITY.md).
+| [Providers and models](docs/providers.md) | [Skills](docs/skills.md) | [Settings](docs/configuration.md) |
+| [Permissions and safety](docs/permissions-and-safety.md) | [Hooks](docs/hooks.md) | [Security model](docs/security-model.md) |
+| [Coming from opencode](docs/migration-from-opencode.md) | [GitHub Actions](docs/github-action.md) | [Privacy](docs/privacy.md) |
+| [Themes and appearance](docs/appearance.md) | [Development](docs/development.md) | |
 
 ## License
 
@@ -124,5 +237,5 @@ It is built on [opencode](https://github.com/anomalyco/opencode), with parts fro
 parts keep their own licenses, listed in [NOTICE.md](NOTICE.md) and
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-<sub>Claude Code, Codex, Gemini and other names belong to their owners. YukiOshi is not
-affiliated with them.</sub>
+<sub>The names of other products belong to their owners. YukiOshi is not affiliated with
+them.</sub>
