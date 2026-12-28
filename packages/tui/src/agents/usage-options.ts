@@ -9,6 +9,9 @@ import { agentName, formatUsageSource, formatWindow } from "./format"
 export function usageOptions(reports: UsageReport[], now: number, costs: JobCost[] = []): DialogSelectOption<string>[] {
   const rows = reports.flatMap((report) => {
     const category = agentName(report.agent)
+    // Nothing was ever read: one row with the reason says it all.
+    const reason = report.error ?? /^not read: (.+)$/s.exec(report.note ?? "")?.[1]
+    if (report.windows.length === 0 && reason) return [{ title: sentence(plain(reason)), value: report.agent, category }]
     const description = formatUsageSource(report)
     const windows: DialogSelectOption<string>[] =
       report.windows.length === 0
@@ -33,6 +36,8 @@ export function usageOptions(reports: UsageReport[], now: number, costs: JobCost
   })
   return [...rows, ...costOptions(costs)]
 }
+
+const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 /** One row per agent and model: the average tokens of a job, and its share of a window when it was measured. */
 export function costOptions(costs: JobCost[]): DialogSelectOption<string>[] {

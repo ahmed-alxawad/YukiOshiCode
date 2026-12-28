@@ -38,6 +38,18 @@ export type AgentPromptOutcome = "used" | "kept" | "none"
 /** Why agents may not start here, as the server's setup says. */
 export type AgentBlock = "off" | "no-backend" | "untrusted"
 
+/** What the user answered when asked to trust the folder. "home": not asked, the folder is the home folder. */
+export type TrustAnswer = "trusted" | "refused" | "home"
+
+// These show something and start nothing in the folder, so they need no trust.
+const READ_ONLY: ReadonlySet<AgentPrompt["kind"]> = new Set(["usage", "jobs", "plan"])
+
+const HOME_NOTICE = {
+  title: "Open a project first",
+  message:
+    "An agent may change every file in the folder it works in, so none starts in your home folder. Go to a project folder, run `yukioshi` there and send the prompt again.",
+}
+
 /** The message that tells the user why a `%` prompt did not run, and what to do. */
 export function blockedNotice(block: AgentBlock | undefined): { readonly title: string; readonly message: string } {
   if (block === "untrusted")
@@ -79,6 +91,8 @@ export type AgentCommandContext = {
   attachments: boolean
   /** Reads the setup from the server. Throws when it cannot be read, so no job starts blind. */
   setup(): Promise<JobSetup>
+  /** Asks the user to trust the folder. Only the user can answer. */
+  trust(): Promise<TrustAnswer>
   newId(): string
 }
 
@@ -98,9 +112,14 @@ async function routeAgentPrompt(prompt: AgentPrompt, context: AgentCommandContex
   // Read before the setup: a message can only go to a job that exists, and a `@file` mention must reach the model
   // even when agents are off.
   if (prompt.kind === "message") return messageJob(prompt, context)
-  const setup = await context.setup()
+  let setup = await context.setup()
+  if (setup.blocked === "untrusted" && !READ_ONLY.has(prompt.kind)) {
+    const answer = await context.trust()
+    if (answer === "home") return notAccepted(context, HOME_NOTICE.title, HOME_NOTICE.message)
+    if (answer === "trusted") setup = await context.setup()
+  }
   // The prompt never goes to the model: when agents cannot start, the user is told why and the text stays.
-  if (!setup.enabled) {
+  if (!setup.enabled && !(setup.blocked === "untrusted" && READ_ONLY.has(prompt.kind))) {
     const notice = blockedNotice(setup.blocked)
     return notAccepted(context, notice.title, notice.message)
   }

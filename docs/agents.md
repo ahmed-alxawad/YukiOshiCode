@@ -43,6 +43,10 @@ running helper, so it does not start one with them.
 Programs are looked up in your PATH (the folders your system searches for
 commands) unless you give a full path.
 
+The first task you send from a project asks whether you trust that project. No
+agent starts in your home folder: open a project folder first. `%usage`, `%jobs`
+and `%plan` work everywhere.
+
 After `yukioshi trust` on a project, the project's settings apply at once: no
 restart is needed.
 

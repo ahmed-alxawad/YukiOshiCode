@@ -15,6 +15,10 @@ export const SetupQuery = Schema.Struct({
 
 export const JobSetup = Schema.Struct({
   enabled: Schema.Boolean,
+  // Without this field the reason is dropped from the answer, and the user is told that agents are off.
+  blocked: Schema.optional(Schema.Literals(["off", "no-backend", "untrusted"])).annotate({
+    description: "Why agents may not start, when enabled is false.",
+  }),
   reservePercent: Schema.Number,
   limits: Schema.Struct({ minutes: Schema.Number, turns: Schema.Number, costUsd: Schema.NullOr(Schema.Number) }),
   policy: Schema.Unknown,

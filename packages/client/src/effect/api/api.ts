@@ -3389,6 +3389,7 @@ export type ExperimentalBackgroundAgentsSetupOutput = {
   readonly location: Location.PublicRef
   readonly data: {
     readonly enabled: boolean
+    readonly blocked?: "off" | "no-backend" | "untrusted" | undefined
     readonly reservePercent: number
     readonly limits: { readonly minutes: number; readonly turns: number; readonly costUsd: number | null }
     readonly policy: unknown

@@ -1,5 +1,7 @@
 import { plainNotice } from "./format"
 import { plain } from "@yukioshi/core/background-agents/format"
+import { ProjectTrust } from "@yukioshi/core/project/trust"
+import { Global } from "@yukioshi/util/global"
 import { activeJobs, listJobs } from "@yukioshi/core/background-agents/list"
 import type { AgentInfo, Plan, UsageReport } from "@yukioshi/agents/types"
 import type { AgentsClient, Connect } from "@yukioshi/agents/api"
@@ -23,7 +25,7 @@ import { useClient } from "../context/client"
 import { checkInMinutes, createCheckIns } from "./checkins"
 import { useConfig } from "../config"
 import { createAgentSession } from "./session"
-import { backendModeOf, runAgentPrompt, type AgentCommandUi, type AgentPromptOutcome, type JobSetup } from "./dispatch"
+import { backendModeOf, runAgentPrompt, type AgentCommandUi, type AgentPromptOutcome, type JobSetup, type TrustAnswer } from "./dispatch"
 import type { AgentHost } from "./host"
 import { followJobs, noticeOfEvent } from "./host"
 import type { AgentPrompt } from "./prefix"
@@ -144,6 +146,33 @@ export function useAgentPrompt(input: AgentPromptInput) {
     const agent = input.agent()
     if (!agent) throw new Error("No agent is selected, so the policy of a job is not known.")
     return host.setup(agent, input.sessionID())
+  }
+
+  /** Asks once whether the folder is trusted and saves a yes, as `yukioshi trust` does. */
+  async function askTrust(): Promise<TrustAnswer> {
+    const root = await ProjectTrust.resolveRoot(input.directory())
+    if (root === (await ProjectTrust.canonical(Global.Path.home))) return "home"
+    // Enter takes "Not now" first: trust is never given by a stray key.
+    const yes = await new Promise<boolean>((resolve) => {
+      dialog.replace(
+        () => (
+          <DialogConfirm
+            title="Trust this project?"
+            message={plain(
+              `${root}\n\nAgents can then work here in the background. The project's own hooks, plugins, MCP servers, formatters and language servers may run too. Say yes only if you know where the project comes from. Undo it with \`yukioshi trust --revoke\`.`,
+            )}
+            label={{ confirm: "Trust", cancel: "Not now" }}
+            onConfirm={() => resolve(true)}
+            onCancel={() => resolve(false)}
+            initial="cancel"
+          />
+        ),
+        () => resolve(false),
+      )
+    })
+    if (!yes) return "refused"
+    await ProjectTrust.grant(root, Global.Path.state)
+    return "trusted"
   }
 
   async function openTarget(target: string) {
@@ -298,6 +327,7 @@ export function useAgentPrompt(input: AgentPromptInput) {
         mode: backendModeOf(input.mode()),
         attachments: input.attachments(),
         setup: readSetup,
+        trust: askTrust,
         newId: () => crypto.randomUUID(),
       })
     } catch (error) {

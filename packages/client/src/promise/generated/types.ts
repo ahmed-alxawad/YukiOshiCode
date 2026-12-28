@@ -544,6 +544,7 @@ export type ApiUsageCostSource = "provider" | "estimate" | "unknown"
 
 export type BackgroundAgentsJobSetup = {
   enabled: boolean
+  blocked?: "off" | "no-backend" | "untrusted" | undefined
   reservePercent: number
   limits: { minutes: number; turns: number; costUsd: number | null }
   policy: any

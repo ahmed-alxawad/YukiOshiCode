@@ -20581,49 +20581,7 @@
             "$ref": "#/components/schemas/Permission.Ruleset"
           },
           "hooks": {
-            "type": "object",
-            "properties": {
-              "preToolUse": {
-                "type": "array",
-                "items": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/ConfigHookHttp"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ConfigHookCommand"
-                    }
-                  ]
-                }
-              },
-              "postToolUse": {
-                "type": "array",
-                "items": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/ConfigHookHttp"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ConfigHookCommand"
-                    }
-                  ]
-                }
-              },
-              "stop": {
-                "type": "array",
-                "items": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/ConfigHookHttp"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ConfigHookCommand"
-                    }
-                  ]
-                }
-              }
-            },
-            "additionalProperties": false
+            "$ref": "#/components/schemas/ConfigHooks.AgentInfo"
           }
         },
         "required": ["id", "name", "request", "mode", "hidden", "permissions"],
@@ -21427,6 +21385,18 @@
           "enabled": {
             "type": "boolean"
           },
+          "blocked": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["off", "no-backend", "untrusted"]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why agents may not start, when enabled is false."
+          },
           "reservePercent": {
             "anyOf": [
               {
@@ -22179,49 +22149,7 @@
             "$ref": "#/components/schemas/Permission.Ruleset"
           },
           "hooks": {
-            "type": "object",
-            "properties": {
-              "preToolUse": {
-                "type": "array",
-                "items": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/ConfigHookHttp"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ConfigHookCommand"
-                    }
-                  ]
-                }
-              },
-              "postToolUse": {
-                "type": "array",
-                "items": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/ConfigHookHttp"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ConfigHookCommand"
-                    }
-                  ]
-                }
-              },
-              "stop": {
-                "type": "array",
-                "items": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/ConfigHookHttp"
-                    },
-                    {
-                      "$ref": "#/components/schemas/ConfigHookCommand"
-                    }
-                  ]
-                }
-              }
-            },
-            "additionalProperties": false
+            "$ref": "#/components/schemas/ConfigHooks.AgentInfo"
           }
         },
         "additionalProperties": false
@@ -24538,6 +24466,51 @@
         "required": ["type", "url"],
         "additionalProperties": false
       },
+      "ConfigHooks.AgentInfo": {
+        "type": "object",
+        "properties": {
+          "preToolUse": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ConfigHookHttp"
+                },
+                {
+                  "$ref": "#/components/schemas/ConfigHookCommand"
+                }
+              ]
+            }
+          },
+          "postToolUse": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ConfigHookHttp"
+                },
+                {
+                  "$ref": "#/components/schemas/ConfigHookCommand"
+                }
+              ]
+            }
+          },
+          "stop": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ConfigHookHttp"
+                },
+                {
+                  "$ref": "#/components/schemas/ConfigHookCommand"
+                }
+              ]
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "ConfigSandbox.Info": {
         "type": "object",
         "properties": {
@@ -24563,6 +24536,18 @@
               }
             ],
             "description": "Network policy for sandboxed commands. Default: allow."
+          },
+          "windows": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["low-integrity", "appcontainer"]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Windows only, new. \"low-integrity\" (default) limits writing only. \"appcontainer\" also hides sign-in data and private keys and can block the network; a command it cannot run is refused."
           },
           "writablePaths": {
             "anyOf": [
@@ -24590,7 +24575,7 @@
                 "type": "null"
               }
             ],
-            "description": "Sign-in files that sandboxed commands may read, such as ~/.netrc. Counts in the global config only."
+            "description": "Sign-in files that sandboxed commands may read, such as ~/.netrc. With \"windows\": \"appcontainer\" also folders of tools to read. Counts in the global config only."
           }
         },
         "additionalProperties": false

@@ -35,7 +35,9 @@ it.live("answers the background agents settings and setup for a signed-in caller
 
     const setup = yield* get("/api/experimental/background-agents/setup?agent=claude", auth)
     expect(setup.status).toBe(200)
-    const setupBody = (yield* Effect.promise(() => setup.json())) as { data: { enabled: boolean } }
+    const setupBody = (yield* Effect.promise(() => setup.json())) as { data: { enabled: boolean; blocked?: string } }
     expect(setupBody.data.enabled).toBe(false)
+    // The reason must survive the answer: the TUI shows it to the user.
+    expect(setupBody.data.blocked).toBe("no-backend")
   }),
 )

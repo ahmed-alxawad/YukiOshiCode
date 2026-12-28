@@ -1,6 +1,7 @@
 import { ScrollBoxRenderable, TextareaRenderable } from "@opentui/core"
 import { useTerminalDimensions } from "../util/terminal-dimensions"
 import { isSelected, selectedName } from "@yukioshi/core/provider-selection"
+import { ClaudeSDK } from "@yukioshi/core/plugin/provider/claude-agent/claude/sdk"
 import { isRemovedProviderID } from "@yukioshi/core/opencode-guard"
 import {
   isIntegrationNotFoundError,
@@ -35,6 +36,7 @@ import {
   DialogLayout,
   useDialog,
 } from "../ui/dialog"
+import { DialogConfirm } from "../ui/dialog-confirm"
 import { DialogPrompt } from "../ui/dialog-prompt"
 import { DialogSelect } from "../ui/dialog-select"
 import { Link } from "../ui/link"
@@ -292,6 +294,9 @@ function manageConnections(
                 fg: confirming ? theme.text.action.destructive.focused : undefined,
                 onSelect: () => {
                   if (connection.status?.url) return void openUrl(connection.status.url).catch(toast.error)
+                  // Signing in again checks once more; until it helps, the reason says what to do.
+                  if (connection.status?.message)
+                    toast.show({ variant: "warning", message: connection.status.message, duration: 10_000 })
                   if (connection.status)
                     return selectMethod(
                       integration,
@@ -403,11 +408,50 @@ function openMethod(
     ))
     return
   }
+  if (method.type === "external" && integration.id === "claude-agent" && ClaudeSDK.needsAdding()) {
+    const back = () => openMethod(integration, method, location, dialog, onConnected)
+    addClaudeSdk(dialog, back)
+    return
+  }
   if (method.type === "external") {
     void beginExternal(integration, method, location, dialog, onConnected)
     return
   }
   void beginOAuth(integration, method, location, dialog, onConnected)
+}
+
+/** Asks before it downloads Anthropic's package, which YukiOshi may not include, then goes on with the sign-in. */
+function addClaudeSdk(dialog: ReturnType<typeof useDialog>, onAdded: () => void) {
+  dialog.replace(() => (
+    <DialogConfirm
+      title="Add Claude support?"
+      message="Claude needs Anthropic's Claude Agent SDK. It is Anthropic's own package under its own terms, so YukiOshi Code does not include it. Download it now (about 70 MB)? Claude Code must be installed and signed in on this computer."
+      label={{ confirm: "Download", cancel: "Not now" }}
+      initial="cancel"
+      // The confirm dialog closes itself after this call, so the next one opens a moment later.
+      onConfirm={() => queueMicrotask(() => dialog.replace(() => <ClaudeSdkAdding onAdded={onAdded} />))}
+    />
+  ))
+}
+
+function ClaudeSdkAdding(props: { onAdded: () => void }) {
+  const dialog = useDialog()
+  const toast = useToast()
+  let closed = false
+  onMount(() => {
+    void ClaudeSDK.add()
+      .then(() => {
+        if (!closed) props.onAdded()
+      })
+      .catch((cause) => {
+        toast.show({ variant: "error", message: errorMessage(cause) })
+        if (!closed) dialog.clear()
+      })
+  })
+  onCleanup(() => {
+    closed = true
+  })
+  return <OAuthView title="Add Claude support" message="Downloading Anthropic's Claude Agent SDK…" />
 }
 
 async function beginExternal(
@@ -957,7 +1001,7 @@ function OAuthCode(props: {
   return (
     <DialogPrompt
       title={props.title}
-      placeholder="Authorization code"
+      placeholder={props.integration.id === "google" ? "API key" : "Authorization code"}
       onConfirm={(code) => {
         if (!code) return
         void client.api.integration.oauth

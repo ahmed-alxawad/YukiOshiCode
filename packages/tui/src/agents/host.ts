@@ -45,6 +45,8 @@ export const noAgentHost: AgentHost = {
 export function noticeOfEvent(event: HostJobEvent): AgentNotice | undefined {
   // The text is the backend's, which quotes the agent: it is made plain before it reaches the terminal.
   if (event.type === "job.notice") {
+    // The state notice below says the same and names the reason.
+    if (event.job.state === "failed" && event.job.error) return noticeForState(event.job, "failed")
     return { variant: event.level === "info" ? "info" : "warning", title: "Agent job notice", message: `Job ${event.job.id}: ${plain(event.text)}` }
   }
   return noticeForState(event.job, event.job.state)

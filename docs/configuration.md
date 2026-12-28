@@ -179,8 +179,9 @@ until you run `yukioshi trust .`. See
 ## Claude Agent provider
 
 The Claude Agent provider works through Anthropic's Claude Agent SDK. That package is Anthropic's own and not open
-source, so it is not included in YukiOshi Code. To use the provider, add it yourself into the data folder
-(`~/.local/share/yukioshi` on Linux; the provider's message names the exact command and folder):
+source, so it is not included in YukiOshi Code. YukiOshi offers to download it when you connect
+Claude in `/connect`. You can also add it yourself into the data folder (`~/.local/share/yukioshi` on Linux; the
+provider's message names the exact command and folder):
 
 ```sh
 npm install --prefix ~/.local/share/yukioshi/claude-agent-sdk @anthropic-ai/claude-agent-sdk@0.3.301

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { backendModeOf, runAgentPrompt, type AgentCommandContext, type JobSetup } from "../../src/agents/dispatch"
+import { backendModeOf, runAgentPrompt, type AgentCommandContext, type JobSetup, type TrustAnswer } from "../../src/agents/dispatch"
 import type { AgentNotice } from "../../src/agents/notices"
 import type { SessionPermissionMode } from "../../src/context/session-permission-mode"
 
@@ -22,12 +22,13 @@ const allowed: JobSetup = {
 
 function setup(
   handlers: Record<string, (params: any) => unknown> = {},
-  options: { setup?: JobSetup | Error; sessionID?: string; attachments?: boolean; mode?: PermissionMode } = {},
+  options: { setup?: JobSetup | Error; sessionID?: string; attachments?: boolean; mode?: PermissionMode; trust?: TrustAnswer } = {},
 ) {
   const client = fakeClient(handlers)
   const notices: AgentNotice[] = []
   const shown = { usage: [] as unknown[], plan: [] as unknown[], jobs: [] as boolean[], open: [] as string[] }
   const clients = { connected: 0 }
+  const asked = { trust: 0 }
   const context: AgentCommandContext = {
     session: {
       client: async () => {
@@ -42,8 +43,14 @@ function setup(
     sessionID: "sessionID" in options ? options.sessionID : "s1",
     attachments: options.attachments ?? false,
     mode: options.mode ?? "manual",
+    // A yes counts from the next time the setup is read, as in the server.
+    trust: async () => {
+      asked.trust += 1
+      return options.trust ?? "refused"
+    },
     setup: async () => {
       if (options.setup instanceof Error) throw options.setup
+      if (asked.trust > 0 && options.trust === "trusted") return allowed
       return options.setup ?? allowed
     },
     newId: () => "client-1",
@@ -55,7 +62,7 @@ function setup(
       open: (target) => shown.open.push(target),
     },
   }
-  return { client, notices, shown, context, clients }
+  return { client, notices, shown, context, clients, asked }
 }
 
 describe("an agent close to its limit", () => {
@@ -167,9 +174,34 @@ describe("agent prompt dispatch", () => {
     }
   })
 
+  const untrustedSetup: JobSetup = { ...allowed, enabled: false, blocked: "untrusted" }
+
+  test("usage, jobs and plan start nothing, so an untrusted folder shows them without a question", async () => {
+    const run = setup({ "usage.get": () => [], "plan.preview": () => ({}) }, { setup: untrustedSetup })
+    expect(await runAgentPrompt({ kind: "usage" }, run.context)).toBe("used")
+    expect(await runAgentPrompt({ kind: "jobs" }, run.context)).toBe("used")
+    expect(await runAgentPrompt({ kind: "plan", task: "add a page" }, run.context)).toBe("used")
+    expect([run.shown.usage.length, run.shown.jobs.length, run.shown.plan.length]).toEqual([1, 1, 1])
+    expect(run.asked.trust).toBe(0)
+    expect(run.notices).toEqual([])
+  })
+
+  test("a task in an untrusted folder asks once and starts after a yes", async () => {
+    const run = setup({ "job.start": () => started }, { setup: untrustedSetup, trust: "trusted" })
+    expect(await runAgentPrompt({ kind: "task", agent: "claude", task: "fix it" }, run.context)).toBe("used")
+    expect(run.asked.trust).toBe(1)
+  })
+
+  test("no agent starts in the home folder, and the message says what to do", async () => {
+    const run = setup({ "job.start": () => started }, { setup: untrustedSetup, trust: "home" })
+    expect(await runAgentPrompt({ kind: "task", agent: "claude", task: "fix it" }, run.context)).toBe("kept")
+    expect(run.notices[0]!.title).toBe("Open a project first")
+  })
+
   test("an untrusted project and a missing backend each say why and what to do, and keep the text", async () => {
     const untrusted = setup({ "job.start": () => started }, { setup: { ...allowed, enabled: false, blocked: "untrusted" } })
-    expect(await runAgentPrompt({ kind: "jobs" }, untrusted.context)).toBe("kept")
+    expect(await runAgentPrompt({ kind: "task", agent: "claude", task: "fix it" }, untrusted.context)).toBe("kept")
+    expect(untrusted.client.calls ?? []).toEqual([])
     expect(untrusted.notices[0]!.title).toBe("Project not trusted")
     expect(untrusted.notices[0]!.message).toContain("yukioshi trust")
     expect(untrusted.notices[0]!.message).not.toContain("restart it")

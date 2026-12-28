@@ -55,11 +55,14 @@ export function serverAgentHost(
       ]),
     backend: async () => {
       // The same fields the server's route builds with backendWireOf; the program and the embedded copy come with them.
-      const settings = await get<BackendWire & { readonly program: string | null; readonly embedded: EmbeddedProgram | null }>(SETTINGS, [])
+      // `null` means "none": it must not reach the connection, which would take it for a path.
+      const { program, embedded, ...settings } = await get<
+        BackendWire & { readonly program: string | null; readonly embedded: EmbeddedProgram | null }
+      >(SETTINGS, [])
       const options: BackendOptions = {
         ...backendOptionsOfWire(settings),
-        ...(settings.program === null ? {} : { program: settings.program }),
-        ...(settings.embedded === null ? {} : { embedded: settings.embedded }),
+        ...(program === null ? {} : { program }),
+        ...(embedded === null ? {} : { embedded }),
       }
       return options
     },

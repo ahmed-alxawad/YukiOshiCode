@@ -57,6 +57,13 @@ describe("usageOptions with errors and job costs", () => {
     expect(options[2]?.value).toBe("error:claude")
   })
 
+  test("an agent whose usage was never read shows only the reason", () => {
+    const missing: UsageReport[] = [
+      { agent: "codex", fetched: now, source: "none", note: "not read: codex is not installed", windows: [] },
+    ]
+    expect(usageOptions(missing, now)).toEqual([{ title: "Codex is not installed", value: "codex", category: "Codex" }])
+  })
+
   test("job costs are rows of their own: per agent and model, with the share of a window when measured", () => {
     const options = usageOptions([], now, [
       { agent: "claude", model: "fake-large", jobs: 3, tokens_avg: 1234.4, percent_avg: 2.345, window: "5 hours" },

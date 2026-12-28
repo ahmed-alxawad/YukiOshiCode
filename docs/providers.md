@@ -21,7 +21,7 @@ These providers appear when you connect:
 
 | Name                | Provider ID             | Sign in with                                                        |
 | ------------------- | ----------------------- | ------------------------------------------------------------------- |
-| Claude (Anthropic)  | `anthropic`             | `ANTHROPIC_API_KEY` or an API key                                    |
+| Claude (Anthropic)  | `anthropic`             | your Claude Code sign-in (see [Claude](#claude)), `ANTHROPIC_API_KEY` or an API key |
 | Codex (OpenAI)      | `openai`                | ChatGPT Plus/Pro sign-in, or `OPENAI_API_KEY`                        |
 | Google Gemini       | `google`                | Google AI Studio sign-in (free and paid), or `GOOGLE_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY`, `GEMINI_API_KEY` |
 | Grok (xAI)          | `xai`                   | SuperGrok sign-in, or `XAI_API_KEY`                                  |
@@ -53,6 +53,15 @@ in `yukioshi.json`, or pass `--model provider/model` to `yukioshi` or
 embedding models cannot do an agent's work, so they are left out. If a
 configured model no longer exists (for example after a provider was
 removed), YukiOshi says "Model not found" and suggests close matches.
+
+## Claude
+
+Choose **Claude (Anthropic)**, then **Claude Agent**, to use the account that
+Claude Code is signed in with. You need Claude Code on this computer, signed in
+with `claude auth login`. The first time, YukiOshi asks to download Anthropic's
+Claude Agent SDK (about 70 MB): it is Anthropic's own package under its own terms,
+so YukiOshi Code does not include it. Anthropic decides which plans and limits
+apply to this use. With an API key none of this is needed: choose **API key**.
 
 ## Google
 

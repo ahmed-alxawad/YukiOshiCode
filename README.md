@@ -147,8 +147,8 @@ Press `shift+tab` to change the mode.
 ## Run other coding agents
 
 Have you installed Claude Code, Codex, Antigravity or OpenCode, and signed in to them?
-Then YukiOshi can run them in the background while you keep working. Run
-`yukioshi trust` in the project once, then start your message with `%` and the agent's name:
+Then YukiOshi can run them in the background while you keep working. In your
+project folder, start your message with `%` and the agent's name:
 
 | Type this | What happens |
 | --- | --- |
@@ -345,7 +345,7 @@ yukioshi run --format json "list the TODO comments" > events.jsonl
 
 ## How it compares
 
-| | YukiOshi Code<br>0.5.0 | Claude Code<br>2.1.358 | Codex CLI<br>0.180.0 | Antigravity CLI<br>1.5.30 | OpenCode<br>2.6.7 |
+| | YukiOshi Code<br>0.5.1 | Claude Code<br>2.1.358 | Codex CLI<br>0.180.0 | Antigravity CLI<br>1.5.30 | OpenCode<br>2.6.7 |
 | --- | :---: | :---: | :---: | :---: | :---: |
 | Use models from many makers | ✅ | ❌ | 🟡 | 🟡 | ✅ |
 | Sign in with a subscription you already have | ✅ | ✅ | ✅ | ✅ | ✅ |

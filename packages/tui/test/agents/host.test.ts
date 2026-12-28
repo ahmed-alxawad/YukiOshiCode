@@ -25,6 +25,17 @@ describe("notices of job events", () => {
     })
   })
 
+  test("a failed job names the reason once, for the notice and the state alike", () => {
+    const job = { ...fakeJob("failed"), error: "claude is not installed" }
+    const told = {
+      variant: "error" as const,
+      title: "Claude Code job failed",
+      message: "claude is not installed. Open %jobs for the details.",
+    }
+    expect(noticeOfEvent({ type: "job.state", job })).toEqual(told)
+    expect(noticeOfEvent({ type: "job.notice", job, level: "error", text: "job j1 has failed" })).toEqual(told)
+  })
+
   test("a finished job is announced with its final state", () => {
     const job = fakeJob("done")
     expect(noticeOfEvent({ type: "job.finished", job, result: result(job) })?.variant).toBe("success")
@@ -57,6 +68,7 @@ describe("the backend off or missing", () => {
       mode: "manual",
       attachments: false,
       setup,
+      trust: async () => "refused",
       newId: () => "fake-id",
     }
     return { ctx, notices }
