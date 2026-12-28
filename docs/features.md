@@ -2,7 +2,7 @@
 
 ## Modes
 
-Press `tab` in the terminal UI to switch modes (or pick one with `/modes`), or
+Press `shift+tab` in the terminal UI to switch modes (or pick one with `/modes`), or
 start in one with `--agent <mode>` (for example
 `yukioshi run --agent research "…"`).
 
@@ -923,7 +923,7 @@ has the details.
   for the other checks.
 - **Custom agents**: agents with their own prompt, model, and permissions
   (`agent` in config, or Markdown files in `.yukioshi/agent/`;
-  `yukioshi agent create` writes one for you). Switch agents with `tab`.
+  `yukioshi agent create` writes one for you). Switch agents with `shift+tab`.
 - **Custom slash commands**: Markdown files in `.yukioshi/command/`.
 - **LSP diagnostics and formatters**: with `"lsp": true`, errors from language
   servers are fed back to the agent; edited files are formatted automatically.
