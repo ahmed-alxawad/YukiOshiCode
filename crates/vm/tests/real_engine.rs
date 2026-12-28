@@ -162,7 +162,7 @@ async fn service_level_reaches_the_relay_socket_and_nothing_else() {
     let kind = engine.kind;
     // The test helper stands in for the backend binary; the flag is the one the backend passes.
     let forwarder = Forwarder {
-        program: PathBuf::from(env!("CARGO_BIN_EXE_yukioshi-relay-forward")),
+        program: PathBuf::from(env!("CARGO_BIN_EXE_yukioshi-vm-relay-forward")),
         leading_args: vec!["--relay-forward".into()],
     };
     let config = VmConfig {
