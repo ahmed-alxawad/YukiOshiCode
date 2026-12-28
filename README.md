@@ -418,7 +418,7 @@ security problems privately, as described in [SECURITY.md](SECURITY.md).
 | [Permissions and safety](docs/permissions-and-safety.md) | [Hooks](docs/hooks.md) | [Security model](docs/security-model.md) |
 | [Coming from opencode](docs/migration-from-opencode.md) | [GitHub Actions](docs/github-action.md) | [Privacy](docs/privacy.md) |
 | [Upgrading from 0.4.2](docs/upgrade-from-0.4.md) | [Background agents](docs/agents.md) | [Themes and appearance](docs/appearance.md) |
-| | [Development](docs/development.md) | |
+| | [Development](docs/development.md) · [Moving to Rust](docs/migrate-rust.md) | |
 
 ## License
 
