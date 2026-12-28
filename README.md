@@ -19,6 +19,7 @@
   <a href="#your-first-task">First task</a> ·
   <a href="#choose-how-it-works">Modes</a> ·
   <a href="#stay-in-control">Safety</a> ·
+  <a href="#how-it-compares">Comparison</a> ·
   <a href="#settings">Settings</a> ·
   <a href="#help">Help</a> ·
   <a href="#documentation">Documentation</a>
@@ -176,6 +177,39 @@ yukioshi run --format json "list the TODO comments" > events.jsonl
 
 `auto-all` works without asking, so use it only where that's safe.
 
+## How it compares
+
+| | YukiOshi Code<br>0.4.2 | Claude Code<br>2.1.358 | Codex CLI<br>0.180.0 | Antigravity CLI<br>1.5.30 | OpenCode<br>2.6.7 |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| Use models from many makers | ✅ | ❌ | 🟡 | 🟡 | ✅ |
+| Sign in with a subscription you already have | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Plan first, change later | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Subagents | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Skills and MCP servers | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Hooks | ✅ | ✅ | ✅ | ✅ | 🟡 |
+| JSON output for scripts | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Keeps working until a goal is met | ✅ | ✅ | ✅ | ✅ | 🟡 |
+| Runs tasks at set times | ✅ | ✅ | ❌ | 🟡 | ❌ |
+| Runs your tests and type check after a turn | ✅ | 🟡 | ❌ | ❌ | ❌ |
+| Switches to another model when one fails | ✅ | ✅ | ❌ | 🟡 | ❌ |
+| Spending limit you can set | ✅ | 🟡 | 🟡 | ❌ | 🟡 |
+| Controls a browser | ✅ | ✅ | 🟡 | ✅ | ❌ |
+| Remembers across sessions | ✅ | ✅ | ✅ | 🟡 | ❌ |
+| Hands tasks to other makers' agents | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Undo for file changes | ✅ | ✅ | ❌ | 🟡 | ✅ |
+| Sandbox on Linux and macOS | ✅ | ✅ | ✅ | ✅ | ❌ |
+| Sandbox on Windows itself | ❌ | ❌ | ✅ | ✅ | ❌ |
+| Updates itself | ✅ | ✅ | 🟡 | ✅ | 🟡 |
+| Open source | ❌ | ❌ | ✅ | ❌ | ✅ |
+
+✅ yes · 🟡 partly, or only in some setups · ❌ no, or we found nothing about it in the
+official documentation
+
+Some of these are off until you turn them on, in YukiOshi Code too: checks after a turn,
+browser, memory and handing tasks to other agents, for example. As of 28 December 2026,
+from each maker's own documentation and source code. These tools change quickly. If
+something is out of date, please [tell us](https://github.com/ahmed-alxawad/YukiOshiCode/issues).
+
 ## Settings
 
 Your settings are in `~/.config/yukioshi/yukioshi.json`. A project can have its own
@@ -232,9 +266,8 @@ YukiOshi Code is proprietary, closed-source software: © 2026
 official releases. The source code is public for a limited testing period only and may
 not be copied, changed or redistributed. See [LICENSE](LICENSE).
 
-It is built on [opencode](https://github.com/anomalyco/opencode), with parts from
-[Kilo Code](https://github.com/Kilo-Org/kilocode) and other open-source projects. Those
-parts keep their own licenses, listed in [NOTICE.md](NOTICE.md) and
+It is built on [opencode](https://github.com/anomalyco/opencode) and other open-source
+projects. Those parts keep their own licenses, listed in [NOTICE.md](NOTICE.md) and
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 <sub>The names of other products belong to their owners. YukiOshi is not affiliated with
