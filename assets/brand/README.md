@@ -11,4 +11,4 @@ Keep the original files intact. Any cropped, transparent, monochrome, favicon-si
 
 The terminal UI shows traced versions of both emblem files (the emblem and the "YukiOshi" wordmark drawn with quadrant block characters): the dark one in dark mode, the light one in light mode. After changing either file, regenerate them with `python3 packages/tui/script/generate-logo.py` (requires Pillow).
 
-The headers in `assets/readme/` show the unchanged wordmark (light mode) and the unchanged dark emblem on a wider background of its own colour (dark mode), made smaller for the repository's README.
+The headers in `assets/readme/` show the two emblem files, the light one in light mode and the dark one in dark mode, on a wider background and made smaller for the repository's README.
