@@ -54,6 +54,8 @@ pub struct FileStore {
     _lock: File,
     shared: Arc<Shared>,
     syncer: Option<JoinHandle<()>>,
+    /// The size at which a log is shortened while its job writes it.
+    live_log_limit: u64,
 }
 
 /// State that the sync thread shares with the store.
@@ -126,7 +128,13 @@ impl FileStore {
             let shared = shared.clone();
             thread::Builder::new().name("store-sync".into()).spawn(move || sync_loop(&shared))?
         };
-        let store = Self { root: root.to_path_buf(), _lock: lock, shared, syncer: Some(syncer) };
+        let store = Self {
+            root: root.to_path_buf(),
+            _lock: lock,
+            shared,
+            syncer: Some(syncer),
+            live_log_limit: Retention::default().log_bytes_per_job,
+        };
         store.remove_leftovers()?;
         if trashed > saved {
             let mut inner = store.lock_inner();
@@ -304,6 +312,11 @@ impl Store for FileStore {
         line.push(b'\n');
         log::append_line(&path, &line)?;
         inner.last_seq.insert(event.job.clone(), event.seq);
+        // The sweep shortens only finished jobs, so a job that loops would fill the disk. The line
+        // is written already, so a failure here must not fail the append.
+        if let Err(err) = trim_log(&path, self.live_log_limit) {
+            warn!(job = %event.job, error = %err, "could not shorten the event log");
+        }
         let was_waiting = !inner.unsynced.is_empty();
         // The line is written and counted, so the append itself has happened. A failed group sync
         // must not fail it: the logs stay waiting and the sync loop tries again.
@@ -800,6 +813,25 @@ mod tests {
         let mut inner = store.lock_inner();
         store.flush(&mut inner).expect("sync once it works again");
         assert!(inner.unsynced.is_empty());
+    }
+
+    #[test]
+    fn the_log_of_a_running_job_stays_within_the_limit() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let root = dir.path().join("store");
+        let mut store = FileStore::open(&root).expect("open");
+        store.live_log_limit = 2000;
+        fs::create_dir_all(root.join("jobs/job-a")).expect("job folder");
+        let log = root.join("jobs/job-a").join(LOG_FILE);
+        for seq in 1..=500 {
+            store.append(&event(seq)).expect("append");
+            let len = fs::metadata(&log).expect("log").len();
+            assert!(len <= 2000, "the log is {len} bytes after event {seq}");
+        }
+        let kept = store.events("job-a", 0, 1000).expect("read");
+        assert!(kept.len() > 1, "recent events are kept");
+        assert!(kept.windows(2).all(|pair| pair[1].seq == pair[0].seq + 1), "with no gap");
+        assert_eq!(kept.last().map(|event| event.seq), Some(500));
     }
 
     #[test]

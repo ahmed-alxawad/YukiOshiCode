@@ -10,6 +10,7 @@ import { Runtime } from "../../framework/runtime"
 import { ServerConnection } from "../../services/server-connection"
 import { RetainedImage } from "../../services/retained-image"
 import { Updater } from "../../services/updater"
+import { licensePaths } from "../../services/release"
 import { handlePromptErrors, prompt, requireInteractive } from "../../ui/prompt"
 import { errorMessage } from "../../util/error"
 
@@ -108,10 +109,13 @@ export default Runtime.handler(
       ),
     )
     if (method === "curl") {
-      const binary = process.execPath
+      // The licence files of the install script leave with the binary they belong to.
+      const files = [process.execPath]
+      for (const file of licensePaths(path.dirname(process.execPath))) if (yield* fs.exists(file)) files.push(file)
       log.message("To finish removing the binary, run:")
-      if (process.platform === "win32") log.info(`  Remove-Item -LiteralPath '${binary.replaceAll("'", "''")}'`)
-      else log.info(`  rm '${binary.replaceAll("'", "'\\''")}'`)
+      if (process.platform === "win32")
+        log.info(`  Remove-Item -LiteralPath ${files.map((file) => `'${file.replaceAll("'", "''")}'`).join(",")}`)
+      else log.info(`  rm ${files.map((file) => `'${file.replaceAll("'", "'\\''")}'`).join(" ")}`)
     }
     if (errors.length) yield* Effect.fail(new Error(errors.join("\n")))
     outro("Done")

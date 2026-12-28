@@ -30,9 +30,12 @@ pub fn image_present_args(image: &str) -> Vec<String> {
     words(&["image", "inspect", "--format", "{{.Id}}", image])
 }
 
-/// The names of the containers this crate made, one per line, still present or stopped.
-pub fn list_ours_args() -> Vec<String> {
-    words(&["ps", "--all", "--filter", &format!("label={LABEL}"), "--format", "{{.Names}}"])
+/// The names of the containers this crate made where `host` says (see `host_label`), one per line,
+/// still present or stopped. Containers of another computer or process id space are not listed: one
+/// without the label, from a build before it, is left too, as nothing says whose it is. One filter
+/// only, since engines differ in how they combine several.
+pub fn list_ours_args(host: &str) -> Vec<String> {
+    words(&["ps", "--all", "--filter", &format!("label={host}"), "--format", "{{.Names}}"])
 }
 
 /// Stops a container of ours and gives it `grace` to end first.
@@ -66,9 +69,9 @@ mod tests {
     }
 
     #[test]
-    fn listing_filters_on_our_label() {
-        let args = list_ours_args();
-        assert!(args.contains(&format!("label={LABEL}")));
+    fn listing_filters_on_the_label_of_this_computer() {
+        let args = list_ours_args("yukioshi.host=ab");
+        assert!(args.contains(&"label=yukioshi.host=ab".to_owned()));
         assert!(args.iter().all(|arg| !arg.contains("all=") && arg != "--all-namespaces"));
     }
 

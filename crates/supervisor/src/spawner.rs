@@ -30,6 +30,10 @@ pub struct Supervisor {
     /// Names of the environment that the user keeps for each agent, from the user's own settings.
     /// Read at each spawn, so a change applies to the children started after it.
     kept_env: KeptEnv,
+    /// The program that watches each child for the backend's death (see `watch`), where the
+    /// system ends nothing by itself.
+    #[cfg(unix)]
+    watcher: Option<PathBuf>,
 }
 
 impl Supervisor {
@@ -52,6 +56,8 @@ impl Supervisor {
             registry: Arc::new(Registry::default()),
             sandbox,
             kept_env: KeptEnv::default(),
+            #[cfg(unix)]
+            watcher: None,
         })
     }
 
@@ -59,6 +65,14 @@ impl Supervisor {
     /// own settings may give them.
     pub fn with_kept_env(self, kept_env: BTreeMap<AgentKind, Vec<String>>) -> Supervisor {
         *self.kept_env.write().unwrap_or_else(PoisonError::into_inner) = kept_env;
+        self
+    }
+
+    /// Gives every child started from now on a watcher that ends its tree if this process dies.
+    /// `program` must call `run_watcher` with its arguments. Only needed on macOS.
+    #[cfg(unix)]
+    pub fn with_exit_watcher(mut self, program: PathBuf) -> Supervisor {
+        self.watcher = Some(program);
         self
     }
 
@@ -166,20 +180,20 @@ impl Supervisor {
         wrapped: Wrapped,
         extra_pipe: bool,
     ) -> Result<(ChildIo, Option<ChildPipe>), AgentError> {
-        let Wrapped { spec, lease } = wrapped;
-        if let Err(error) = sweep::note_placeholders(&record, lease.paths()) {
+        if let Err(error) = sweep::note_placeholders(&record, wrapped.lease.paths()) {
             sweep::forget(&record);
             return Err(error.into());
         }
         let monitored = self.sandbox.as_ref().is_some_and(Sandbox::keeps_monitor);
         let started = child::start(
-            &spec,
+            wrapped,
             token,
             record.clone(),
             &self.registry,
             monitored,
-            lease,
             extra_pipe,
+            #[cfg(unix)]
+            self.watcher.as_deref(),
         );
         match started.await {
             Ok(started) => Ok(started),

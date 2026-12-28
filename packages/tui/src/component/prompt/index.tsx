@@ -1531,8 +1531,14 @@ export function Prompt(props: PromptProps) {
     }
 
     const target = sessionID
-    // The mode has to hold on the server before anything runs for this session.
-    if (!(await local.permission.sync(target, !props.sessionID))) {
+    // The mode has to hold on the server before anything runs for this session. A new session takes it only once it
+    // has been created, so there the sends wait for it with the rest of the setup.
+    if (newSession) {
+      const mode = local.permission.adopt(target)
+      newSession.gate = newSession.gate.then(async () => {
+        if (!(await mode.store())) throw new Error("Could not set the permission mode, so nothing was sent.")
+      })
+    } else if (!(await local.permission.sync(target))) {
       if (finishMoveProgress) move.finishSubmit()
       toast.show({ message: "Could not set the permission mode, so nothing was sent.", variant: "error" })
       return true

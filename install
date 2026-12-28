@@ -463,6 +463,15 @@ install_sandbox_helper() {
     done
 }
 
+# The licence files go beside the bin folder, so that it holds only programs. Older archives have none.
+install_licenses() {
+    local name
+    for name in LICENSE THIRD-PARTY-NOTICES.md; do
+        [ -f "$1/$name" ] || continue
+        cp "$1/$name" "${INSTALL_DIR%/*}/$name" || print_message warning "Warning: could not install $name."
+    done
+}
+
 download_and_install() {
     print_message info "\n${MUTED}Installing ${NC}yukioshi ${MUTED}version: ${NC}$specific_version"
     # mktemp creates a new private directory, so a name that another user predicted cannot be reused.
@@ -512,6 +521,7 @@ download_and_install() {
 
     install_candidate "$extracted_binary"
     install_sandbox_helper "$tmp_dir"
+    install_licenses "$tmp_dir"
     cleanup_install_tmp
     install_tmp_dir=""
     trap - EXIT

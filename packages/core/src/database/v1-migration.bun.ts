@@ -97,9 +97,12 @@ type Options = {
   readonly nextDatabasePath?: string
 }
 
-/** `upTo` is the time of the newest V1 change that was imported. A V1 program left open can write later ones. */
+/**
+ * `upTo` is the time of the newest V1 change when the import first started. A V1 program left open can write later
+ * ones, also while an import is interrupted, so a resumed import keeps the first time.
+ */
 type MigrationState =
-  | { readonly phase: "sessions"; readonly cursor?: string }
+  | { readonly phase: "sessions"; readonly cursor?: string; readonly upTo?: number }
   | { readonly phase: "completed"; readonly upTo?: number }
 
 type RuntimeState =
@@ -516,6 +519,8 @@ export const layer = Layer.effectDiscard(
   Effect.gen(function* () {
     runtimeState = { status: "running", progress: { label: "Clearing old events" } }
     yield* run().pipe(
+      // What a V1 program wrote during the import is taken now, not only at the next start days later.
+      Effect.andThen(run()),
       Effect.matchCauseEffect({
         onFailure: (cause) =>
           Effect.sync(() => {
@@ -554,7 +559,7 @@ export function run(
       const changed = state?.phase === "completed" ? yield* changedSessions(db, state.upTo) : undefined
       if (changed?.length === 0) return { status: "completed" as const }
       // Read before the import, so that a change made while it runs is found by the next start.
-      const upTo = yield* newestLegacyChange(db)
+      const upTo = (state?.phase === "sessions" ? state.upTo : undefined) ?? (yield* newestLegacyChange(db))
       const now = Date.now()
       yield* db.run(sql`
           INSERT OR IGNORE INTO project (id, worktree, time_created, time_updated, time_active, sandboxes)
@@ -575,7 +580,7 @@ export function run(
               }
               yield* tx
                 .insert(KVTable)
-                .values({ key: MIGRATION_STATE_KEY, value: { phase: "sessions" } })
+                .values({ key: MIGRATION_STATE_KEY, value: { phase: "sessions", upTo } })
                 .run()
             }),
           )
@@ -586,9 +591,7 @@ export function run(
       const sourcePath = changed ? undefined : nextPath(options, global.data)
       const sourceTotal = yield* countNextSessions(sourcePath)
       const legacyTotal =
-        changed?.length ??
-        (yield* db.get<{ value: number }>(sql`SELECT COUNT(*) AS value FROM session`))?.value ??
-        0
+        changed?.length ?? (yield* db.get<{ value: number }>(sql`SELECT COUNT(*) AS value FROM session`))?.value ?? 0
       const cursor = state?.phase === "sessions" ? state.cursor : undefined
       const migrated =
         cursor !== undefined
@@ -667,10 +670,10 @@ export function run(
               if (!changed)
                 yield* tx
                   .insert(KVTable)
-                  .values({ key: MIGRATION_STATE_KEY, value: { phase: "sessions", cursor: nextID.id } })
+                  .values({ key: MIGRATION_STATE_KEY, value: { phase: "sessions", cursor: nextID.id, upTo } })
                   .onConflictDoUpdate({
                     target: KVTable.key,
-                    set: { value: { phase: "sessions", cursor: nextID.id }, time_updated: Date.now() },
+                    set: { value: { phase: "sessions", cursor: nextID.id, upTo }, time_updated: Date.now() },
                   })
                   .run()
               if (projectID !== nextID.project_id)
@@ -1290,13 +1293,11 @@ function readState(db: Database.Interface["db"]): Effect.Effect<MigrationState |
 
 function parseState(input: unknown): MigrationState | undefined {
   if (!input || typeof input !== "object" || !("phase" in input)) return
-  if (input.phase === "completed")
-    return "upTo" in input && typeof input.upTo === "number"
-      ? { phase: "completed", upTo: input.upTo }
-      : { phase: "completed" }
+  const upTo = "upTo" in input && typeof input.upTo === "number" ? { upTo: input.upTo } : {}
+  if (input.phase === "completed") return { phase: "completed", ...upTo }
   if (input.phase !== "sessions") return
-  if (!("cursor" in input) || input.cursor === undefined) return { phase: "sessions" }
-  if (typeof input.cursor === "string") return { phase: "sessions", cursor: input.cursor }
+  if (!("cursor" in input) || input.cursor === undefined) return { phase: "sessions", ...upTo }
+  if (typeof input.cursor === "string") return { phase: "sessions", cursor: input.cursor, ...upTo }
 }
 
 /** The V1 sessions with a change after `upTo`, newest first. */

@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process"
 import { childEnvironment } from "@yukioshi/util/child-env"
 import { findProgram } from "@yukioshi/util/path-program"
-import { access, constants, readFile, unlink, writeFile } from "node:fs/promises"
+import { access, constants, open, readFile, unlink, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { Effect } from "effect"
 import { parse, type ParseError } from "jsonc-parser"
@@ -23,7 +23,7 @@ export type DoctorInput = {
   cwd?: string
   env?: NodeJS.ProcessEnv
   platform?: NodeJS.Platform
-  paths: { config: string; state: string }
+  paths: { config: string; state: string; database?: string }
   command?: (name: string) => string | null
   network?: boolean
   fetch?: (url: string) => Promise<Response>
@@ -175,6 +175,30 @@ async function reachable(host: string, fetcher: (url: string) => Promise<Respons
   )
 }
 
+/**
+ * What is wrong with the session database, or undefined. Reads only the file's header: a check of all pages takes
+ * minutes with a long history. It finds a file that was cut off (full disk, power loss, partial copy) or replaced.
+ */
+async function databaseDamage(file: string) {
+  if (file === ":memory:") return
+  const handle = await open(file, "r").catch((error: NodeJS.ErrnoException) => error)
+  if (handle instanceof Error) return handle.code === "ENOENT" ? undefined : `cannot be read (${handle.code})`
+  try {
+    const { size } = await handle.stat()
+    // A new database is empty until the first write reaches it.
+    if (size === 0) return
+    const header = Buffer.alloc(100)
+    const { bytesRead } = await handle.read(header, 0, header.length, 0)
+    if (bytesRead < header.length || header.toString("latin1", 0, 16) !== "SQLite format 3\0") return "not a database"
+    // See https://www.sqlite.org/fileformat.html: page size at 16 (1 means 65536), number of pages at 28.
+    const pageSize = header.readUInt16BE(16) === 1 ? 65536 : header.readUInt16BE(16)
+    const expected = pageSize * header.readUInt32BE(28)
+    if (size < expected) return `damaged: ${size} of ${expected} bytes are there`
+  } finally {
+    await handle.close()
+  }
+}
+
 // Each check is independent and reports a status; only "problem" makes the report fail.
 export async function runDoctor(input: DoctorInput): Promise<DoctorReport> {
   const cwd = input.cwd ?? process.cwd()
@@ -278,6 +302,18 @@ export async function runDoctor(input: DoctorInput): Promise<DoctorReport> {
     stateWritable ? "writable" : "not writable",
     input.paths.state,
   )
+
+  if (input.paths.database) {
+    const damage = await databaseDamage(input.paths.database)
+    add(
+      "database",
+      damage ? "problem" : "ok",
+      damage
+        ? `${damage}; put back a copy of the file if you have one, or move it away to start with an empty history`
+        : "readable",
+      input.paths.database,
+    )
+  }
 
   if (input.network) {
     const fetcher = input.fetch ?? ((url: string) => fetch(url, { method: "HEAD" }))

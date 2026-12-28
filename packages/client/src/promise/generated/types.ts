@@ -623,6 +623,12 @@ export type ConfigModelVariantSettings = { compaction?: ProviderCompaction; enco
 
 export type PermissionRule = { action: string; resource: string; effect: PermissionEffect }
 
+export type ConfigHooksAgentInfo = {
+  preToolUse?: Array<ConfigHookHttp | ConfigHookCommand>
+  postToolUse?: Array<ConfigHookHttp | ConfigHookCommand>
+  stop?: Array<ConfigHookHttp | ConfigHookCommand>
+}
+
 export type PluginInfo = { id?: PluginID; source: PluginSource; features: PluginFeatures; state: PluginState }
 
 export type PluginGuiBundle = {
@@ -3110,11 +3116,7 @@ export type ConfigEntry =
             skills?: Array<string>
             disabled?: boolean
             permissions?: PermissionRuleset
-            hooks?: {
-              preToolUse?: Array<ConfigHookHttp | ConfigHookCommand>
-              postToolUse?: Array<ConfigHookHttp | ConfigHookCommand>
-              stop?: Array<ConfigHookHttp | ConfigHookCommand>
-            }
+            hooks?: ConfigHooksAgentInfo
           }
         }
         snapshots?: boolean
@@ -3580,11 +3582,7 @@ export type AgentInfo = {
   memory?: "user" | "project"
   skills?: Array<string>
   permissions: PermissionRuleset
-  hooks?: {
-    preToolUse?: Array<ConfigHookHttp | ConfigHookCommand>
-    postToolUse?: Array<ConfigHookHttp | ConfigHookCommand>
-    stop?: Array<ConfigHookHttp | ConfigHookCommand>
-  }
+  hooks?: ConfigHooksAgentInfo
 }
 
 export type SessionsResponse = {

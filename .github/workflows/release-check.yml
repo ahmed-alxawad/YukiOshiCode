@@ -142,6 +142,7 @@ jobs:
           - os: macos-15-intel
             archive: yukioshi-darwin-x64.zip
             binary: yukioshi
+            baseline: yukioshi-darwin-x64-baseline.zip
           - os: windows-latest
             archive: yukioshi-windows-x64.zip
             binary: yukioshi.exe
@@ -154,6 +155,24 @@ jobs:
           - os: ubuntu-latest
             archive: yukioshi-linux-x64.tar.gz
             binary: yukioshi
+          - os: ubuntu-latest
+            archive: yukioshi-linux-x64-musl.tar.gz
+            binary: yukioshi
+            use_alpine: true
+          - os: ubuntu-24.04-arm
+            archive: yukioshi-linux-arm64-musl.tar.gz
+            binary: yukioshi
+            use_alpine: true
+          - os: ubuntu-latest
+            archive: yukioshi-linux-x64-baseline.tar.gz
+            binary: yukioshi
+          - os: ubuntu-latest
+            archive: yukioshi-linux-x64-baseline-musl.tar.gz
+            binary: yukioshi
+            use_alpine: true
+          - os: windows-latest
+            archive: yukioshi-windows-x64-baseline.zip
+            binary: yukioshi.exe
     env:
       ARCHIVE: ${{ matrix.archive }}
       BINARY: ${{ matrix.binary }}
@@ -184,5 +203,29 @@ jobs:
           chmod +x "$RUNNER_TEMP/unpack/$BINARY" || true
 
       - name: Backend smoke from the archive
+        if: "!matrix.use_alpine"
         shell: bash
         run: bun packages/cli/script/backend-smoke.ts "$RUNNER_TEMP/unpack/$BINARY" "$CHECK_VERSION"
+
+      # A musl build does not run on the runner itself.
+      - name: Start it in an Alpine container
+        if: matrix.use_alpine
+        run: |
+          docker run --rm -v "$RUNNER_TEMP/unpack":/w -e CHECK_VERSION -e BINARY alpine:latest sh -eu -c '
+            apk add --no-cache libstdc++
+            test "$("/w/$BINARY" --version)" = "$CHECK_VERSION"
+            "/w/$BINARY" debug config
+          '
+
+      # Intel Macs without AVX2 get another archive. It starts on the same runner: no second Mac job.
+      - name: Start the baseline archive
+        if: matrix.baseline
+        shell: bash
+        working-directory: dist
+        env:
+          BASELINE: ${{ matrix.baseline }}
+        run: |
+          grep " ${BASELINE}\$" SHA256SUMS | shasum -a 256 -c -
+          unzip -qo "$BASELINE" -d "$RUNNER_TEMP/baseline"
+          test "$("$RUNNER_TEMP/baseline/yukioshi" --version)" = "$CHECK_VERSION"
+          "$RUNNER_TEMP/baseline/yukioshi" debug config

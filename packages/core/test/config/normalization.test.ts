@@ -912,4 +912,13 @@ describe("ConfigNormalize", () => {
     })
     expect(result.encoded.share).toBeUndefined()
   })
+
+  test("names a hook event that does not exist instead of dropping it silently", () => {
+    const hook = [{ command: "./check.sh" }]
+    const result = normalized({ hooks: { PreToolUse: hook, stop: hook }, agent: { a: { hooks: { sessionStart: hook } } } })
+    expect(result.diagnostics.map((item) => item.path.join("."))).toEqual(
+      expect.arrayContaining(["hooks.PreToolUse", "agent.a.hooks.sessionStart"]),
+    )
+    expect(result.diagnostics.map((item) => item.path.join("."))).not.toContain("hooks.stop")
+  })
 })

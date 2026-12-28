@@ -278,6 +278,24 @@ export async function installSandboxHelper(from: string, to: string, ops: Partia
 }
 
 /**
+ * Where the licence files belong for a program in `binDir`: beside the bin folder of the install scripts. Any
+ * other place (such as ~/.local/bin) is shared with other programs and gets none.
+ */
+export function licensePaths(binDir: string) {
+  const home = path.dirname(binDir)
+  if (path.basename(binDir) !== "bin" || path.basename(home) !== ".yukioshi") return []
+  return ["LICENSE", "THIRD-PARTY-NOTICES.md"].map((name) => path.join(home, name))
+}
+
+/** Takes the licence files from an unpacked release; older releases have none. */
+async function installLicenses(from: string, binDir: string) {
+  for (const target of licensePaths(binDir)) {
+    const source = path.join(from, path.basename(target))
+    if (fs.existsSync(source)) await fsp.copyFile(source, target)
+  }
+}
+
+/**
  * Downloads release `version`, verifies it against SHA256SUMS, checks that the new binary starts and
  * reports `version`, then replaces `execPath` with it and keeps the previous binary as `<execPath>.old`.
  * Throws UpdateError and leaves `execPath` untouched on any failure before the swap.
@@ -394,6 +412,9 @@ export async function installRelease(input: {
       await installSandboxHelper(extractDir, binDir, input.ops).catch((error: unknown) =>
         input.warn?.(`could not update the Windows sandbox helper: ${message(error)}; reinstall YukiOshi Code`),
       )
+    await installLicenses(extractDir, binDir).catch((error: unknown) =>
+      input.warn?.(`could not update the licence files: ${message(error)}`),
+    )
     await fsp
       .writeFile(unverifiedFile(input.workDir), JSON.stringify({ execPath: input.execPath, version: input.version }))
       .catch(() => {})

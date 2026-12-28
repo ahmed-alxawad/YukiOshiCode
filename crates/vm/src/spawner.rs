@@ -33,6 +33,7 @@ use crate::detect::{output, output_within, owner_ids};
 use crate::engine::EngineKind;
 use crate::error::VmError;
 use crate::home::{self, Home};
+use crate::host::host_label;
 use crate::mounts::{
     Mount, RELAY_SOCKET_NAME, StateRule, check_tree, refuse_server_folders, state_mounts,
     validate_mounts,
@@ -89,6 +90,8 @@ pub struct VmSpawner {
     hidden: OnceLock<HiddenFolders>,
     /// The agents that have a job running now: one job per agent at a time.
     busy: Arc<Busy>,
+    /// The label of this computer and process id space, on what jobs make and what the sweep lists.
+    host: Option<String>,
     /// Test-only, see `for_signin_test`. None for every real spawner.
     signin_test_tag: Option<String>,
 }
@@ -101,6 +104,7 @@ impl VmSpawner {
             placeholders: Arc::default(),
             hidden: OnceLock::new(),
             busy: Arc::default(),
+            host: host_label(),
             signin_test_tag: None,
         }
     }
@@ -160,7 +164,9 @@ impl VmSpawner {
     /// Call it once at start, before the first job.
     pub async fn sweep(&self) -> Result<usize, VmError> {
         let cfg = &self.config;
-        let text = output(&cfg.engine_program, &list_ours_args())
+        // Without an identity, nothing can be told apart from another computer's.
+        let Some(host) = &self.host else { return Ok(0) };
+        let text = output(&cfg.engine_program, &list_ours_args(host))
             .await
             .ok_or_else(|| VmError::Engine("cannot list the containers of YukiOshi".into()))?;
         let gone = leftovers(&parse_names(&text), cfg.backend, pid_alive);
@@ -169,7 +175,7 @@ impl VmSpawner {
         }
         // Job HOME volumes of a dead backend. Removed by exact name and never forced: an engine
         // refuses a volume that a container still uses. The sign-in volumes are never listed here.
-        let text = output(&cfg.engine_program, &home::list_args()).await.unwrap_or_default();
+        let text = output(&cfg.engine_program, &home::list_args(host)).await.unwrap_or_default();
         let names: Vec<String> = text
             .lines()
             .map(str::trim)
@@ -209,6 +215,7 @@ impl VmSpawner {
                     backend: cfg.backend,
                     image: cfg.image.clone(),
                     user: cfg.user,
+                    host: self.host.clone(),
                 };
                 home.recover(engine).await
             }
@@ -287,6 +294,7 @@ impl VmSpawner {
             backend: cfg.backend,
             image: cfg.image.clone(),
             user: cfg.user,
+            host: self.host.clone(),
         });
         // The network level decides the route. `service` has no route at all; its one way out is
         // the job's relay socket, which the connector starts in the endpoint folder.
@@ -327,6 +335,7 @@ impl VmSpawner {
             user: cfg.user,
             isolation: cfg.isolation,
             signin: home.as_ref().map(|home| home.volume.clone()),
+            host: self.host.clone(),
         };
         let argv = create_args(&run)?;
         self.check().await?;

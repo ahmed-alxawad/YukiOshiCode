@@ -12,8 +12,8 @@ use async_trait::async_trait;
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
-use yukioshi_agent_protocol::{AgentError, ChildControl, ChildIo, ExitInfo, ProcessSpec};
-use yukioshi_agent_sandbox::Lease;
+use yukioshi_agent_protocol::{AgentError, ChildControl, ChildIo, ExitInfo};
+use yukioshi_agent_sandbox::{Lease, Wrapped};
 
 use crate::platform::{self, Group};
 use crate::registry::Registry;
@@ -95,23 +95,40 @@ impl AsyncWrite for Input {
 }
 
 /// Starts the program of `spec` with `token` as its mark. `record` is removed when the child has ended,
-/// and `lease` is released then too, so that the placeholders of the job go with it.
+/// and the lease is released then too, so that the placeholders of the job go with it.
 /// With `extra_pipe`, the child also gets a `ChildPipe`; without it, no pipe is made.
 pub(crate) async fn start(
-    spec: &ProcessSpec,
+    wrapped: Wrapped,
     token: &str,
     record: PathBuf,
     registry: &Registry,
     monitored: bool,
-    lease: Lease,
     extra_pipe: bool,
+    #[cfg(unix)] watcher: Option<&std::path::Path>,
 ) -> Result<(ChildIo, Option<ChildPipe>), AgentError> {
+    let Wrapped { spec, lease } = wrapped;
     let platform::Spawned { child, group, pid, stdin, stdout, stderr, extra } =
-        platform::spawn(spec, token, registry, monitored, extra_pipe)?;
+        platform::spawn(&spec, token, registry, monitored, extra_pipe)?;
+    // Without a watcher the child still runs: the next start ends what a crash leaves.
+    #[cfg(unix)]
+    let watcher = watcher.zip(pid).and_then(|(program, pid)| {
+        crate::watch::Watcher::start(program, token, pid)
+            .map_err(|error| tracing::warn!(%error, "cannot start the watcher of a child"))
+            .ok()
+    });
     let tail = Arc::new(Mutex::new(StderrTail::default()));
     let reader = stderr::read_into(stderr, tail.clone());
     let (done_tx, done_rx) = watch::channel(None);
-    tokio::spawn(supervise(child, group.clone(), done_tx, reader, record, lease));
+    tokio::spawn(supervise(
+        child,
+        group.clone(),
+        done_tx,
+        reader,
+        record,
+        lease,
+        #[cfg(unix)]
+        watcher,
+    ));
 
     let input = Input { pipe: Arc::new(Mutex::new(Some(stdin))) };
     let control = Child { pid, group, input: input.clone(), tail, done: done_rx };
@@ -128,12 +145,17 @@ async fn supervise(
     reader: JoinHandle<()>,
     record: PathBuf,
     lease: Lease,
+    #[cfg(unix)] watcher: Option<crate::watch::Watcher>,
 ) {
     platform::exited(&mut child).await;
     group.signal_polite();
     tokio::time::sleep(platform::TREE_GRACE).await;
     group.force();
     group.close();
+    #[cfg(unix)]
+    if let Some(watcher) = watcher {
+        let _ = tokio::task::spawn_blocking(|| watcher.child_ended()).await;
+    }
     let info = match platform::reap(&mut child).await {
         Ok(status) => platform::exit_info(&status),
         // The status is gone with the error; the caller sees an exit with no code or signal.

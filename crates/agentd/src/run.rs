@@ -315,6 +315,9 @@ pub async fn run(options: Options, ready: Ready) -> Result<(), String> {
     let supervisor = Supervisor::start(folder.join("processes"), sandbox.clone())
         .map_err(|e| at("cannot start the process supervisor", &e))?
         .with_kept_env(options.env_keep.clone());
+    // Only macOS: Linux's sandbox and Windows's job object end the children with this process.
+    #[cfg(target_os = "macos")]
+    let supervisor = supervisor.with_exit_watcher(backend.clone());
     let kept_env: KeptEnv = supervisor.kept_env_handle();
     let members = supervisor.membership();
     let sandboxed: Arc<dyn Spawner> =

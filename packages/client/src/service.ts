@@ -58,6 +58,8 @@ export type Info = {
   readonly url: string
   /** Operating system process identifier. */
   readonly pid: number
+  /** Tells the service process from a later one with the same pid; missing on Windows. */
+  readonly started?: string
   /** Private service password, when authentication is enabled. */
   readonly password?: string
 }

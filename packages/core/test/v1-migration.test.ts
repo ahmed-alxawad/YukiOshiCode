@@ -1494,6 +1494,27 @@ describe("V1Migration database workflow", () => {
       )
     })
 
+    test("has sessions imported that it wrote while an import was interrupted", async () => {
+      await database(
+        Effect.gen(function* () {
+          const db = yield* imported
+          // The import stopped below "ses_a"; the V1 program then wrote sessions above that place.
+          yield* db.run(sql`
+            UPDATE kv SET value = '{"phase":"sessions","cursor":"ses_a","upTo":10}' WHERE key = 'migration.v1-v2'
+          `)
+          yield* insertText(db, "ses_a", "msg_a2", "second", 20)
+          yield* insertSession(db, "ses_b", 21)
+          yield* insertText(db, "ses_b", "msg_b1", "new session", 21)
+
+          yield* V1Migration.run()
+          yield* V1Migration.run()
+
+          expect(yield* messageIDs(db, "ses_a")).toEqual(["msg_a1", "msg_a2"])
+          expect(yield* messageIDs(db, "ses_b")).toEqual(["msg_b1"])
+        }),
+      )
+    })
+
     test("does not replace a session that was continued in V2", async () => {
       await database(
         Effect.gen(function* () {
@@ -1552,7 +1573,7 @@ describe("V1Migration database workflow", () => {
         expect(failed.status).toBe("error")
         if (failed.status === "error") expect(failed.error).toContain("stop")
         expect(yield* db.get(sql`SELECT value FROM kv WHERE key = 'migration.v1-v2'`)).toEqual({
-          value: '{"phase":"sessions","cursor":"ses_c"}',
+          value: '{"phase":"sessions","cursor":"ses_c","upTo":2}',
         })
         expect(yield* db.get(sql`SELECT cost FROM session_v2 WHERE id = 'ses_c'`)).toEqual({ cost: 0 })
         expect(yield* db.get(sql`SELECT cost FROM session_v2 WHERE id = 'ses_b'`)).toBeUndefined()
@@ -1576,7 +1597,7 @@ describe("V1Migration database workflow", () => {
         })
         expect(yield* db.all(sql`SELECT id FROM event WHERE aggregate_id = 'ses_b'`)).toEqual([])
         expect(yield* db.get(sql`SELECT value FROM kv WHERE key = 'migration.v1-v2'`)).toEqual({
-          value: '{"phase":"sessions","cursor":"ses_c"}',
+          value: '{"phase":"sessions","cursor":"ses_c","upTo":2}',
         })
         yield* db.run(
           sql`INSERT INTO event (id, aggregate_id, seq, created, type, data) VALUES ('event_after_clear', 'ses_c', 0, 2, 'session.renamed.1', '{}')`,

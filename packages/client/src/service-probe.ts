@@ -1,6 +1,7 @@
 import { homedir } from "node:os"
 import { join } from "node:path"
 import type { DiscoverOptions, Endpoint, Info } from "./service.js"
+import { startMark } from "./process-start.js"
 import { defaultEnsureTiming } from "./service-timing.js"
 import { matchesVersion } from "./service-version.js"
 
@@ -71,6 +72,9 @@ export function same(left: Info, right: Info) {
 export async function probeResult(info: Info, timeout = defaultEnsureTiming.requestTimeout) {
   // After a crash the port may belong to another user's program, which must not receive the password.
   if (!runsAsThisUser(info.pid)) return { service: undefined, timedOut: false }
+  // The pid may have gone to another program too. An unknown mark on either side says nothing.
+  const mark = info.started === undefined ? undefined : await startMark(info.pid)
+  if (mark !== undefined && mark !== info.started) return { service: undefined, timedOut: false }
   const endpoint = {
     url: info.url,
     auth: info.password === undefined ? undefined : { type: "basic", username: "yukioshi", password: info.password },

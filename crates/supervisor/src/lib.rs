@@ -14,6 +14,8 @@ mod shim;
 mod spawner;
 mod stderr;
 mod sweep;
+#[cfg(unix)]
+mod watch;
 
 pub use child::ChildPipe;
 pub use env::clean_env;
@@ -21,3 +23,5 @@ pub use path::{find_program, find_resolved};
 pub use platform::{PIPE_READ_PLACEHOLDER, PIPE_WRITE_PLACEHOLDER};
 pub use shim::Resolved;
 pub use spawner::{KeptEnv, Supervisor};
+#[cfg(unix)]
+pub use watch::{WATCH_ARG, run_watcher};

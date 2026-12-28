@@ -49,7 +49,7 @@ fn all_pids() -> Vec<i32> {
 }
 
 /// The start time in microseconds since the epoch; a reused process id gets a new one.
-pub(super) fn started_at(pid: i32) -> Option<u64> {
+pub(crate) fn started_at(pid: i32) -> Option<u64> {
     let mut info: libc::proc_bsdinfo = unsafe { std::mem::zeroed() };
     let size = std::mem::size_of::<libc::proc_bsdinfo>() as libc::c_int;
     // SAFETY: the buffer is a proc_bsdinfo, and its size is passed with it.

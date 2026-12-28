@@ -1,5 +1,6 @@
+import { Database } from "bun:sqlite"
 import { describe, expect, test } from "bun:test"
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
+import { mkdir, mkdtemp, rm, writeFile, truncate } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
 import { runDoctor } from "../src/doctor"
@@ -174,6 +175,32 @@ describe("doctor", () => {
       expect(report.checks.find((check) => check.name === "provider keys")?.status).toBe("hint")
       expect(report.checks.find((check) => check.name === "git")?.status).toBe("problem")
       expect(report.checks.find((check) => check.name === "writable state")?.status).toBe("problem")
+    })
+  })
+
+  test("names a session database that was cut off, and accepts a whole or missing one", async () => {
+    await withFolders(async (folders) => {
+      const database = path.join(folders.paths.state, "sessions.db")
+      const check = async () =>
+        (await runDoctor({ ...folders, paths: { ...folders.paths, database } })).checks.find(
+          (item) => item.name === "database",
+        )
+      expect((await check())?.status).toBe("ok")
+
+      const db = new Database(database)
+      db.run("CREATE TABLE history (text TEXT)")
+      db.run("INSERT INTO history VALUES (?)", ["x".repeat(50_000)])
+      db.close()
+      expect((await check())?.status).toBe("ok")
+
+      await truncate(database, 6000)
+      expect(await check()).toMatchObject({
+        status: "problem",
+        path: database,
+        detail: expect.stringContaining("6000 of"),
+      })
+      await Bun.write(database, "something else ".repeat(20))
+      expect(await check()).toMatchObject({ status: "problem", detail: expect.stringContaining("not a database") })
     })
   })
 

@@ -8,7 +8,7 @@ import path from "node:path"
 import { Commands } from "../../commands"
 import { Runtime } from "../../../framework/runtime"
 import { ServerConnection } from "../../../services/server-connection"
-import { importTranscript } from "./import-transcripts"
+import { importTranscript, toJson } from "./import-transcripts"
 
 // Sharing was retired in 2.x, so a share link cannot be read; it is refused with a clear message.
 const shareURL = /^https?:\/\/[^/]+\/share\/[a-zA-Z0-9_-]+(?:[?#].*)?$/
@@ -34,7 +34,7 @@ async function readSessionData(input: {
     )
   if (source || file?.endsWith(".jsonl")) {
     const imported = await importTranscript(source ?? "claude", source ? undefined : file, directory, await configuredModel(client, directory))
-    return { text: JSON.stringify(imported.data), transcript: { source: imported.source, messages: imported.data.messages.length } }
+    return { text: toJson(imported.data), transcript: { source: imported.source, messages: imported.data.messages.length } }
   }
   if (file === undefined) throw new Error("Name something to import: a session .json file (made by `yukioshi export`), a .jsonl conversation, or --from claude or --from codex.")
   if (shareURL.test(file))
@@ -99,7 +99,11 @@ export const importSession = Effect.fn("cli.session.import")(function* (input: I
       process.stderr.write(`Session already exists${EOL}`)
       return
     }
-    if (!response.ok) yield* Effect.fail(new Error(`Failed to import session: ${response.statusText}`))
+    if (!response.ok) {
+      // The body says which field is wrong; the status text alone ("Bad Request") says nothing to act on.
+      const detail = yield* Effect.promise(() => response.json().then((body) => body?.message, () => undefined))
+      yield* Effect.fail(new Error(`Failed to import session: ${detail || response.statusText}`))
+    }
     const imported = yield* Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Struct({ data: Session.Info })))(
       yield* Effect.promise(() => response.text()),
     )

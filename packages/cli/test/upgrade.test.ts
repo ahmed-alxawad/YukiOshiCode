@@ -42,6 +42,16 @@ describe.concurrent("upgrade command", () => {
     expect(result.stdout).not.toContain("Update available")
   })
 
+  test("installs an older version only when it is named", async () => {
+    const kept = await cli([], { UPGRADE_TEST_LATEST: "v0.4.2" }, "fixture/upgrade.ts", "0.5.0")
+    expect(kept.exitCode).toBe(0)
+    expect(kept.events).toEqual(["method", "latest"])
+    expect(kept.stdout).toContain("newer than the newest release")
+    const named = await cli(["0.4.2"], {}, "fixture/upgrade.ts", "0.5.0")
+    expect(named.exitCode).toBe(0)
+    expect(named.stdout).toContain("Upgrade complete")
+  })
+
   test("--check reports a failed lookup without installing", async () => {
     const result = await cli(["--check"], { UPGRADE_TEST_LATEST_ERROR: "1" })
     expect(result.exitCode).toBe(1)

@@ -4,7 +4,7 @@
 import { appendFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
-const allowed = ["core", "cli", "tui", "server", "sandbox", "client", "util"]
+const allowed = ["core", "cli", "tui", "server", "sandbox", "client", "util", "agents"]
 const words = (value: string | undefined) => (value ?? "").split(/\s+/).filter(Boolean)
 const packages = words(process.env.PACKAGES)
 const unknown = packages.filter((name) => !allowed.includes(name))

@@ -146,6 +146,58 @@ describe("install script", () => {
     }
   }, INSTALL_TIMEOUT_MS)
 
+  // A fake curl that serves the archive given in FAKE_ARCHIVE; SHA256SUMS fails, which the variable set below allows.
+  const FAKE_DOWNLOAD = `#!/bin/sh
+out=""
+prev=""
+for arg in "$@"; do
+  if [ "$prev" = "-o" ]; then out="$arg"; fi
+  prev="$arg"
+done
+case "$out" in
+  /dev/null) printf '200' ;;
+  */SHA256SUMS) exit 22 ;;
+  *) cp "$FAKE_ARCHIVE" "$out" ;;
+esac
+`
+
+  for (const licences of [["LICENSE", "THIRD-PARTY-NOTICES.md"], []]) {
+    test.skipIf(process.platform === "win32")(
+      `installs an archive with ${licences.length} licence files, keeping them out of the bin folder`,
+      async () => {
+        const root = await fs.mkdtemp(path.join(os.tmpdir(), "install-script-"))
+        try {
+          const bin = path.join(root, "bin")
+          const stage = path.join(root, "stage")
+          await fs.mkdir(bin)
+          await fs.mkdir(stage)
+          await Bun.write(path.join(bin, "uname"), '#!/bin/sh\nif [ "$1" = "-m" ]; then echo x86_64; else echo Linux; fi\n')
+          await Bun.write(path.join(bin, "curl"), FAKE_DOWNLOAD)
+          await Bun.write(path.join(stage, "yukioshi"), "#!/bin/sh\necho 9.9.9\n")
+          await Promise.all(licences.map((name) => Bun.write(path.join(stage, name), name)))
+          for (const file of [path.join(bin, "uname"), path.join(bin, "curl"), path.join(stage, "yukioshi")])
+            await fs.chmod(file, 0o755)
+          const archive = path.join(root, "release.tar.gz")
+          expect(Bun.spawnSync(["tar", "-czf", archive, "-C", stage, "."]).exitCode).toBe(0)
+
+          const result = await runInstaller(root, bin, ["--version", "9.9.9", "--no-modify-path"], {
+            FAKE_ARCHIVE: archive,
+            YUKIOSHI_INSTALL_ALLOW_UNVERIFIED: "1",
+          })
+          if (result.exit !== 0)
+            throw new Error(`installer failed (exit ${result.exit})\n${result.stdout}\n${result.stderr}`)
+
+          const home = path.join(root, "home", ".yukioshi")
+          expect(await fs.readdir(path.join(home, "bin"))).toEqual(["yukioshi"])
+          expect((await fs.readdir(home)).sort()).toEqual([...licences, "bin"].sort())
+        } finally {
+          await fs.rm(root, { recursive: true, force: true })
+        }
+      },
+      INSTALL_TIMEOUT_MS,
+    )
+  }
+
   test("installs a Windows binary as yukioshi.exe and keeps the old one as yukioshi.exe.old", async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "install-script-"))
     try {

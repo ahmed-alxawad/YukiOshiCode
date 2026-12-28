@@ -141,6 +141,8 @@ pub struct RunSpec {
     /// The job's HOME volume, when the agent has a sign-in (see `home`). It is mounted at
     /// `SIGNIN_TARGET` and is the job's HOME; the name must be a job HOME or a sign-in volume name.
     pub signin: Option<String>,
+    /// Where the container is made (see `host_label`), so that only a sweep from there removes it.
+    pub host: Option<String>,
 }
 
 const TMP_OPTIONS: &str = "rw,nosuid,nodev";
@@ -159,6 +161,9 @@ pub fn run_args(spec: &RunSpec) -> Result<Vec<String>, VmError> {
 
     push(format!("--name={}", spec.name));
     push(format!("--label={LABEL}"));
+    if let Some(host) = &spec.host {
+        push(format!("--label={host}"));
+    }
     match &spec.network {
         // The forwarder is the entry point; it starts the program after it is listening.
         Network::Relay { forwarder, .. } => {
@@ -372,6 +377,7 @@ mod tests {
             user: UserMap::KeepId { uid: 1000, gid: 1000 },
             isolation: Isolation::Container,
             signin: None,
+            host: Some("yukioshi.host=ab".into()),
         }
     }
 
@@ -462,6 +468,7 @@ mod tests {
             "--workdir=/home/ana/app",
             "--env=ANTHROPIC_API_KEY",
             "--label=yukioshi.managed=agent",
+            "--label=yukioshi.host=ab",
         ] {
             assert!(has(&args, flag), "missing {flag}");
         }

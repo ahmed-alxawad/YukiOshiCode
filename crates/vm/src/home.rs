@@ -96,26 +96,29 @@ pub fn leftovers(names: &[String], own_backend: u32, alive: impl Fn(u32) -> bool
         .collect()
 }
 
-pub fn list_args() -> Vec<String> {
+/// The job HOME volumes made where `host` says (see `host_label`). Only these carry that label.
+pub fn list_args(host: &str) -> Vec<String> {
     vec![
         "volume".into(),
         "ls".into(),
-        "--filter=label=yukioshi.managed=job-home".into(),
+        format!("--filter=label={host}"),
         "--format={{.Name}}".into(),
     ]
 }
 
 /// The job HOME volume, labelled so that a sweep can find it. Local driver, no options.
-pub fn create_args(backend: u32, agent: &str, name: &str) -> Vec<String> {
-    vec![
+pub fn create_args(backend: u32, agent: &str, name: &str, host: Option<&str>) -> Vec<String> {
+    let mut args: Vec<String> = vec![
         "volume".into(),
         "create".into(),
         "--driver=local".into(),
         "--label=yukioshi.managed=job-home".into(),
         format!("--label=yukioshi.agent={agent}"),
         format!("--label=yukioshi.backend={backend}"),
-        name.into(),
-    ]
+    ];
+    args.extend(host.map(|host| format!("--label={host}")));
+    args.push(name.into());
+    args
 }
 
 pub fn remove_args(name: &str) -> Vec<String> {
@@ -166,6 +169,8 @@ pub struct Home {
     pub backend: u32,
     pub image: String,
     pub user: UserMap,
+    /// Where the volume is made (see `host_label`).
+    pub host: Option<String>,
 }
 
 impl Home {
@@ -175,9 +180,10 @@ impl Home {
         if !is_job_volume_name(&self.volume) || !is_sign_in_name(&self.sign_in) {
             return Err(VmError::Refused("a home volume has a name that is not ours".into()));
         }
-        output(engine, &create_args(self.backend, self.agent, &self.volume)).await.ok_or_else(
-            || VmError::Engine(format!("cannot create the home volume {}", self.volume)),
-        )?;
+        let create = create_args(self.backend, self.agent, &self.volume, self.host.as_deref());
+        output(engine, &create).await.ok_or_else(|| {
+            VmError::Engine(format!("cannot create the home volume {}", self.volume))
+        })?;
         let paths = allowlist(self.agent);
         let chowned = output(engine, &chown_args(&self.image, &self.volume, self.user)).await;
         let copied = if chowned.is_none() {
@@ -302,7 +308,9 @@ mod tests {
 
     #[test]
     fn the_job_volume_is_labelled_with_the_local_driver_and_no_options() {
-        let args = create_args(42, "claude", "yukioshi-home-42-7-99");
+        let args = create_args(42, "claude", "yukioshi-home-42-7-99", Some("yukioshi.host=ab"));
+        assert!(args.contains(&"--label=yukioshi.host=ab".to_owned()));
+        assert_eq!(args.last().map(String::as_str), Some("yukioshi-home-42-7-99"));
         assert!(args.contains(&"--driver=local".to_owned()));
         assert!(args.contains(&"--label=yukioshi.managed=job-home".to_owned()));
         assert!(args.iter().all(|arg| !arg.contains("--opt")));

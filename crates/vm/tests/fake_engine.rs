@@ -343,7 +343,13 @@ async fn sweep_removes_the_leftovers_of_a_dead_backend() {
     let fake = fake_engine(0, "exit 0");
     let spawner = VmSpawner::new(config(&fake, Duration::from_secs(60)));
     assert_eq!(spawner.sweep().await.unwrap(), 1);
-    assert!(log_text(&fake).contains("rm --force yukioshi-agent-999999-1-1"));
+    let log = log_text(&fake);
+    assert!(log.contains("rm --force yukioshi-agent-999999-1-1"));
+    // Another computer's or WSL's backends share the engine and their process ids mean nothing
+    // here, so only what carries this place's label is listed.
+    let host = yukioshi_agent_vm::host_label().unwrap();
+    assert!(log.contains(&format!("ps --all --filter label={host} ")), "{log}");
+    assert!(log.contains(&format!("volume ls --filter=label={host} ")), "{log}");
 }
 
 #[tokio::test]

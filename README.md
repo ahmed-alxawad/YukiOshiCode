@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<h3 align="center">The coding agent for your terminal that works with any model.</h3>
+<h3 align="center">The coding agent for your terminal that also runs your other coding agents.</h3>
 
 <p align="center">
   <a href="https://github.com/ahmed-alxawad/YukiOshiCode/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ahmed-alxawad/YukiOshiCode?label=release&color=155eef"></a>
@@ -17,6 +17,7 @@
 <p align="center">
   <a href="#install">Install</a> ·
   <a href="#your-first-task">First task</a> ·
+  <a href="#run-other-coding-agents">Other agents</a> ·
   <a href="#choose-how-it-works">Modes</a> ·
   <a href="#stay-in-control">Safety</a> ·
   <a href="#how-it-compares">Comparison</a> ·
@@ -33,7 +34,8 @@ the result.
   others, or your own server.
 - **You set the limits.** Decide what it may do alone, what it must ask about, and what
   it may never do.
-- **See proof, not promises.** It can run your tests after each turn and show what passed.
+- **Put your other agents to work.** Claude Code, Codex, Antigravity and OpenCode can work
+  for you in the background.
 
 ## Install
 
@@ -92,10 +94,40 @@ These are the keys and commands you'll use most:
 | ------------- | ----------------------------------------------------- |
 | `@`           | attach a file                                         |
 | `/`           | show all commands and skills                          |
+| `%`           | send a task to another coding agent                   |
 | `tab`         | change how it works (see [Modes](#choose-how-it-works)) |
 | `ctrl+p`      | open the command palette                              |
-| `/usage`      | see the tokens and cost so far                        |
+| `/usage`      | see tokens, cost and the limits of your agents        |
 | `/exit`       | close YukiOshi; `yukioshi -c` continues where you left off |
+
+## Run other coding agents
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/agents-dark.svg">
+    <img src="assets/readme/agents-light.svg" alt="You talk to YukiOshi Code. Its Rust backend starts Claude Code, Codex, Antigravity and OpenCode, each in a sandbox, and brings back their questions, results and usage." width="900">
+  </picture>
+</p>
+
+Have you installed Claude Code, Codex, Antigravity or OpenCode, and signed in to them?
+Then YukiOshi can run them in the background while you keep working. Start your message
+with `%` and the agent's name:
+
+| Type this | What happens |
+| --- | --- |
+| `%claude fix the failing test` | Claude Code starts on it (`%codex`, `%agy` and `%opencode` work the same way) |
+| `%auto add a dark mode` | YukiOshi picks the agent |
+| `%plan add a dark mode` | shows which agent it would pick and why, without starting it |
+| `%jobs` | lists the jobs; open one to answer it, stop it or resume it |
+| `%usage` | shows how much each agent has left |
+
+- **Only you answer their questions.** A model can't allow anything for you.
+- **It watches the limits.** The sidebar shows the 5-hour and weekly limits, and 10 % of
+  each agent's quota is kept in reserve for you.
+- **Your sign-ins stay with the agents.** YukiOshi starts the programs you installed and
+  never stores their passwords or tokens.
+
+From the command line, use `yukioshi jobs`. [More about background agents →](docs/agents.md)
 
 ## Choose how it works
 
@@ -144,12 +176,21 @@ Some protections always apply:
 - **Your keys** are kept in your system's keychain. Where there is none, for example on a
   server, they go in a file only you can read.
 
-**The sandbox** also stops shell commands from writing outside the project. It works on
-Linux and macOS and is off until you turn it on with `"sandbox": { "enabled": true }`.
+**The sandbox** makes the operating system itself enforce the limits:
 
-**Coming in 0.5.0: a sandbox for Windows.** It's written in Rust, builds on the open-source
-Windows sandbox of [OpenAI Codex](https://github.com/openai/codex) and needs no
-administrator rights. Version 0.4.2 has no sandbox on Windows yet.
+| Sandbox for           | Linux         | macOS         | Windows                  |
+| --------------------- | ------------- | ------------- | ------------------------ |
+| commands              | on by default | on by default | off until you turn it on |
+| background agent jobs | on by default | on by default | on by default            |
+
+The Windows sandbox is written in Rust and builds on the open-source one of
+[OpenAI Codex](https://github.com/openai/codex). It needs no administrator rights. For
+commands it limits [writing, not reading or the network](docs/permissions-and-safety.md#windows) by default.
+A new [AppContainer option](docs/permissions-and-safety.md#the-appcontainer-option-new), not yet proven
+on a real PC, also closes sign-in data and can block the network.
+
+Agent jobs can also run in Docker or Podman. On Windows they can't yet limit the network
+to just the agent's own service, so choose `off` or `full` there.
 
 [More about permissions and safety →](docs/permissions-and-safety.md) ·
 [What leaves your computer →](docs/privacy.md)
@@ -166,7 +207,6 @@ administrator rights. Version 0.4.2 has no sandbox on Windows yet.
 | [Skills](docs/skills.md), [hooks](docs/hooks.md) and [MCP](docs/permissions-and-safety.md#mcp-servers) | adds your own instructions, commands and tools |
 | [Browser](docs/features.md#browser-automation) | opens, reads and uses web pages (off by default) |
 | [Memory](docs/features.md#project-memory) and [code search](docs/features.md#semantic-code-search) | remembers facts about a project and finds code by meaning (off by default) |
-| [Other agents](docs/features.md#delegating-to-other-agents) | hands a task to Claude Code, Codex or Gemini CLI if you have them (off by default) |
 | [Spending limits](docs/features.md#spending-limits) | stops when a cost or token limit is reached |
 
 **In scripts and CI**, `yukioshi run` does one task and exits with a
@@ -182,7 +222,7 @@ yukioshi run --format json "list the TODO comments" > events.jsonl
 
 ## How it compares
 
-| | YukiOshi Code<br>0.4.2 | Claude Code<br>2.1.358 | Codex CLI<br>0.180.0 | Antigravity CLI<br>1.5.30 | OpenCode<br>2.6.7 |
+| | YukiOshi Code<br>0.5.0 | Claude Code<br>2.1.358 | Codex CLI<br>0.180.0 | Antigravity CLI<br>1.5.30 | OpenCode<br>2.6.7 |
 | --- | :---: | :---: | :---: | :---: | :---: |
 | Use models from many makers | ✅ | ❌ | 🟡 | 🟡 | ✅ |
 | Sign in with a subscription you already have | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -201,7 +241,7 @@ yukioshi run --format json "list the TODO comments" > events.jsonl
 | Hands tasks to other makers' agents | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Undo for file changes | ✅ | ✅ | ❌ | 🟡 | ✅ |
 | Sandbox on Linux and macOS | ✅ | ✅ | ✅ | ✅ | ❌ |
-| Sandbox on Windows itself | ❌<br>(in 0.5.0) | ❌ | ✅ | ✅ | ❌ |
+| Sandbox on Windows itself | 🟡 | ❌ | ✅ | ✅ | ❌ |
 | Updates itself | ✅ | ✅ | 🟡 | ✅ | 🟡 |
 | Open source | ❌ | ❌ | ✅ | ❌ | ✅ |
 
@@ -233,7 +273,8 @@ Your settings are in `~/.config/yukioshi/yukioshi.json`. A project can have its 
 minor versions by itself. To update now, run `yukioshi upgrade`.
 
 **Remove it:** `yukioshi uninstall --dry-run` shows what would be deleted, and
-`yukioshi uninstall` deletes it, including your settings and saved sessions.
+`yukioshi uninstall` deletes it. Your settings, sign-ins and sessions
+[stay until you delete them](docs/installation.md#uninstalling).
 
 ## Help
 
@@ -260,7 +301,8 @@ security problems privately, as described in [SECURITY.md](SECURITY.md).
 | [Providers and models](docs/providers.md) | [Skills](docs/skills.md) | [Settings](docs/configuration.md) |
 | [Permissions and safety](docs/permissions-and-safety.md) | [Hooks](docs/hooks.md) | [Security model](docs/security-model.md) |
 | [Coming from opencode](docs/migration-from-opencode.md) | [GitHub Actions](docs/github-action.md) | [Privacy](docs/privacy.md) |
-| [Themes and appearance](docs/appearance.md) | [Development](docs/development.md) | |
+| [Upgrading from 0.4.2](docs/upgrade-from-0.4.md) | [Background agents](docs/agents.md) | [Themes and appearance](docs/appearance.md) |
+| | [Development](docs/development.md) | |
 
 ## License
 

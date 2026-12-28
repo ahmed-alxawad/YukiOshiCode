@@ -148,7 +148,7 @@ fn launch(args: &[OsString]) -> Result<u32, String> {
     if let [flag, state] = args
         && flag == OsStr::new("--sweep")
     {
-        let _lock = lock::acquire()?;
+        let _lock = lock::acquire(lock::SWEEP_WAIT)?;
         sweep(Path::new(state))?;
         return Ok(0);
     }
@@ -185,7 +185,7 @@ fn launch(args: &[OsString]) -> Result<u32, String> {
     // The sweep and the record are one step under the grant lock: another job must not see this record
     // half written, and must not sweep it before it is granted.
     let (record, container) = {
-        let _lock = lock::acquire()?;
+        let _lock = lock::acquire(lock::JOB_WAIT)?;
         sweep(&plan.state)?;
         start_container(&plan, &names)?
     };
@@ -273,7 +273,7 @@ struct Session {
 
 impl Session {
     fn grant(&mut self, plan: &Plan) -> Result<(), String> {
-        let _lock = lock::acquire()?;
+        let _lock = lock::acquire(lock::JOB_WAIT)?;
         let sid = match &self.container {
             Some(container) => container.sid(),
             None => return Err("the profile is gone".into()),
@@ -379,7 +379,7 @@ impl Session {
         let Some(container) = self.container.as_ref() else {
             return Ok(());
         };
-        let _lock = lock::acquire()?;
+        let _lock = lock::acquire(lock::JOB_WAIT)?;
         let mut failures = Vec::new();
         // A path the command deleted took its entry with it. That is not a failure.
         for path in self.applied.iter().filter(|path| !gone(path)) {

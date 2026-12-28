@@ -119,7 +119,7 @@ function connectError(endpoint: Endpoint, cause: unknown) {
   if (isUnauthorizedError(cause)) {
     return new Error(
       endpoint.auth === undefined
-        ? `Server at ${endpoint.url} requires a password; set YUKIOSHI_PASSWORD`
+        ? `Server at ${endpoint.url} requires a password; set YUKIOSHI_SERVER_PASSWORD`
         : `Server at ${endpoint.url} rejected the password`,
       { cause },
     )

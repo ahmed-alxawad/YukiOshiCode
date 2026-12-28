@@ -340,6 +340,11 @@ Known limits:
   servers, formatters and webhooks run outside it.
 - On Linux, with the network allowed a command shares the host's network,
   including abstract sockets.
+- In a folder without a Git repository, a command or a background agent can
+  create one, with its own hooks and settings. Git runs those outside the
+  sandbox the next time you use it there. Look at `.git/config` and
+  `.git/hooks` first, or run `git init` yourself before you start an agent:
+  in an existing repository they are read-only (not on Windows).
 
 ## MCP servers
 

@@ -14,6 +14,7 @@ mod detect;
 mod engine;
 mod error;
 mod home;
+mod host;
 mod mounts;
 mod placeholders;
 mod plan;
@@ -27,6 +28,7 @@ pub use commands::{LABEL, NAME_PREFIX, sbx};
 pub use detect::{detect, find_in, owner_ids, search_dirs};
 pub use engine::{Detection, EngineKind, EngineStatus, Kvm};
 pub use error::VmError;
+pub use host::host_label;
 pub use mounts::{
     Mount, RELAY_SOCKET_NAME, StateRule, refuse_server_folders, state_mounts, validate_mounts,
 };

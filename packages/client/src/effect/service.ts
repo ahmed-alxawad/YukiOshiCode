@@ -4,9 +4,11 @@ import { contenderPool, spawnServiceContender } from "../service-contender.js"
 import { defaultEnsureTiming, ensureTiming, type EnsureTiming } from "../service-timing.js"
 import { matchesVersion } from "../service-version.js"
 import { PtyHandoff } from "../pty-handoff.js"
+import { isRegisteredService } from "../service-process.js"
 import { decide, fallback, headers, probeResult, same, startTimedOut } from "../service-probe.js"
 
 export * from "../service.js"
+export { startMark } from "../process-start.js"
 export { headers }
 /** Contents of the local service registration file. */
 export type Info = typeof Info.Type
@@ -158,6 +160,7 @@ export const Info = Schema.Struct({
   version: Schema.optional(Schema.String),
   url: Schema.String,
   pid: Schema.Int.check(Schema.isGreaterThan(0)),
+  started: Schema.optional(Schema.String),
   password: Schema.optional(Schema.String),
 })
 
@@ -195,13 +198,15 @@ const stopped = Effect.fnUntraced(function* (pid: number) {
 const terminate = Effect.fnUntraced(function* (info: Info, options: { readonly file?: string }, timing: EnsureTiming) {
   const current = yield* read(options.file)
   if (current === undefined || !same(current, info)) return
-  yield* signal(info.pid, "SIGTERM")
-  const done = yield* stopped(info.pid).pipe(Effect.retry(poll(timing)), Effect.option)
-  // The registration can disappear or change hands before this process exits. Only the PID we
-  // signalled can tell us whether it has stopped, so escalate based on that process.
-  if (Option.isNone(done)) {
-    yield* signal(info.pid, "SIGKILL")
-    yield* stopped(info.pid).pipe(Effect.retry(poll(timing)))
+  if (yield* Effect.promise(() => isRegisteredService(info, options.file ?? fallback()))) {
+    yield* signal(info.pid, "SIGTERM")
+    const done = yield* stopped(info.pid).pipe(Effect.retry(poll(timing)), Effect.option)
+    // The registration can disappear or change hands before this process exits. Only the PID we
+    // signalled can tell us whether it has stopped, so escalate based on that process.
+    if (Option.isNone(done)) {
+      yield* signal(info.pid, "SIGKILL")
+      yield* stopped(info.pid).pipe(Effect.retry(poll(timing)))
+    }
   }
   const latest = yield* read(options.file)
   if (latest === undefined || !same(latest, info)) return

@@ -9,9 +9,9 @@ on:
         options: [both, windows-latest, macos-15-intel, macos-15]
         default: both
       packages:
-        description: Space-separated packages out of core cli tui server sandbox
+        description: Space-separated packages out of core cli tui server sandbox agents
         type: string
-        default: core cli tui server sandbox
+        default: core cli tui server sandbox agents
       files:
         description: Test files or name filters passed to bun test (use with one package)
         type: string

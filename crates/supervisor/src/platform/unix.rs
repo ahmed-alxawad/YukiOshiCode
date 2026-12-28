@@ -137,7 +137,7 @@ pub(crate) fn any_member(groups: &[Arc<Handle>], process: ProcessId) -> io::Resu
 /// The child leads a new process group, so everything it starts stays in it.
 fn configure(cmd: &mut Command, first_closed: RawFd) {
     cmd.process_group(0);
-    close_inherited(cmd, first_closed);
+    close_inherited(cmd.as_std_mut(), first_closed);
     #[cfg(target_os = "linux")]
     super::linux::die_with_parent(cmd);
 }
@@ -147,10 +147,10 @@ fn configure(cmd: &mut Command, first_closed: RawFd) {
 /// child must not have (a file, a socket, a log) without close-on-exec, and the program would inherit
 /// it. They are not closed here: the pipe on which the start reports a failed exec is one of them.
 /// Descriptors 0, 1 and 2 are the child's stdio, set up before this runs.
-fn close_inherited(cmd: &mut Command, first: RawFd) {
+pub(crate) fn close_inherited(cmd: &mut std::process::Command, first: RawFd) {
     // SAFETY: the closure runs between fork and exec and makes only system calls.
     unsafe {
-        cmd.pre_exec(move || {
+        std::os::unix::process::CommandExt::pre_exec(cmd, move || {
             #[cfg(target_os = "linux")]
             {
                 // One system call. Older kernels refuse the flag, and the loop below does the same.
@@ -311,6 +311,28 @@ fn signal_all(marked: &[Marked], tokens: &[&str], signal: i32) {
     for process in marked {
         signal_marked(process, tokens, signal);
     }
+}
+
+/// Ends the tree of one child whose backend died: its marked processes, and its group when that is
+/// provably still the child's: the leader is the one seen at `started`, or a marked process is in
+/// it. The group also holds processes that show no mark (macOS hides the environment of some system
+/// programs). Without that proof the group id may be another program's, and it is left alone.
+pub(crate) fn end_tree(token: &str, leader: i32, started: Option<u64>) {
+    let tokens = [token];
+    // SAFETY: getpgid only reads the kernel's table.
+    let in_group = |process: &Marked| unsafe { libc::getpgid(process.pid) } == leader;
+    // Proved once: a group that keeps a member keeps its id, so it holds through the grace time.
+    let group_is_ours = (started.is_some() && started_at(leader) == started)
+        || marked_pids(&tokens).iter().any(in_group);
+    let end = |signal| {
+        if group_is_ours {
+            signal_pid(-leader, signal);
+        }
+        signal_all(&marked_pids(&tokens), &tokens, signal);
+    };
+    end(libc::SIGTERM);
+    std::thread::sleep(TREE_GRACE);
+    end(libc::SIGKILL);
 }
 
 /// Signals a marked process only if it is still the one that was scanned and still carries one of

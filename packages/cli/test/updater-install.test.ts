@@ -17,6 +17,7 @@ type Release = {
   script?: string
   sums?: "wrong" | "missing" | "huge" | "unlisted"
   sig?: "valid" | "raw" | "tampered" | "other-key"
+  files?: string[]
 }
 
 async function tmpdir() {
@@ -28,11 +29,12 @@ const testKey = generateKeyPairSync("ed25519")
 const otherKey = generateKeyPairSync("ed25519")
 const spki = (k: typeof testKey) => k.publicKey.export({ type: "spki", format: "der" }).toString("base64")
 
-function archive(dir: string, script: string) {
+function archive(dir: string, script: string, files: string[] = []) {
   const stage = fs.mkdtempSync(path.join(dir, "stage-"))
   fs.writeFileSync(path.join(stage, "yukioshi"), script, { mode: 0o755 })
+  for (const name of files) fs.writeFileSync(path.join(stage, name), name)
   const out = path.join(stage, "release.tar.gz")
-  const tar = spawnSync("tar", ["-czf", out, "-C", stage, "yukioshi"])
+  const tar = spawnSync("tar", ["-czf", out, "-C", stage, "yukioshi", ...files])
   if (tar.status !== 0) throw new Error(String(tar.stderr))
   return fs.readFileSync(out)
 }
@@ -41,7 +43,7 @@ function fakeRelease(dir: string, asset: string, release: Release) {
   const requests: string[] = []
   // The headers each request arrived with, so a test can see what the updater sent.
   const seen: Headers[] = []
-  const body = archive(dir, release.script ?? `#!/bin/sh\necho ${release.version}\n`)
+  const body = archive(dir, release.script ?? `#!/bin/sh\necho ${release.version}\n`, release.files)
   const hash = createHash("sha256").update(body).digest("hex")
   const server = Bun.serve({
     port: 0,
@@ -83,10 +85,11 @@ describe.skipIf(!unix)("installRelease", () => {
     release: Release,
     signing?: { key?: string; requiredFrom?: string },
     warn?: (m: string) => void,
+    folder = "",
   ) {
     const tmp = await tmpdir()
-    const binDir = path.join(tmp.path, "bin")
-    fs.mkdirSync(binDir)
+    const binDir = path.join(tmp.path, folder, "bin")
+    fs.mkdirSync(binDir, { recursive: true })
     const execPath = path.join(binDir, "yukioshi")
     fs.writeFileSync(execPath, "#!/bin/sh\necho 0.4.1\n", { mode: 0o755 })
     const fake = fakeRelease(tmp.path, asset, release)
@@ -119,6 +122,17 @@ describe.skipIf(!unix)("installRelease", () => {
     expect(env.version()).toBe("0.5.0")
     expect(fs.readFileSync(env.execPath + ".old", "utf8")).toContain("echo 0.4.1")
     expect(fs.readdirSync(env.binDir).sort()).toEqual(["yukioshi", "yukioshi.old"])
+  })
+
+  test("keeps the licence files beside the bin folder of the install script, and nowhere else", async () => {
+    const release = { version: "0.5.0", files: ["LICENSE", "THIRD-PARTY-NOTICES.md"] }
+    await using own = await setup(release, undefined, undefined, ".yukioshi")
+    await own.install()
+    expect(fs.readdirSync(path.dirname(own.binDir)).sort()).toEqual(["LICENSE", "THIRD-PARTY-NOTICES.md", "bin"])
+
+    await using shared = await setup(release, undefined, undefined, ".local")
+    await shared.install()
+    expect(fs.readdirSync(path.dirname(shared.binDir))).toEqual(["bin"])
   })
 
   test("refuses an archive that does not match SHA256SUMS", async () => {

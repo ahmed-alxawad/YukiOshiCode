@@ -246,6 +246,7 @@ async fn real_jobs_get_a_fresh_home_with_only_the_allowlisted_sign_in() {
             "--label=yukioshi.managed=job-home",
             "--label=yukioshi.agent=claude",
             &format!("--label=yukioshi.backend={dead}"),
+            &format!("--label={}", yukioshi_agent_vm::host_label().unwrap()),
             &format!("yukioshi-home-{dead}-1-1"),
         ])
         .status()

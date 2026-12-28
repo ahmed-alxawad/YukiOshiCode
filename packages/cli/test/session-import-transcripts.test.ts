@@ -2,7 +2,8 @@ import { describe, expect, test } from "bun:test"
 import fs from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
-import { DateTime } from "effect"
+import { DateTime, Schema } from "effect"
+import { SessionTransfer } from "@yukioshi/schema/session-transfer"
 import {
   detect,
   fromClaude,
@@ -12,6 +13,7 @@ import {
   readTranscript,
   sanitizeTitle,
   toExport,
+  toJson,
 } from "../src/commands/handlers/session/import-transcripts"
 
 const fixtures = path.join(import.meta.dir, "fixtures", "session-import")
@@ -159,6 +161,13 @@ describe("importTranscript", () => {
       id: "claude-sample-5",
     })
     expect(data.messages.length).toBeGreaterThan(0)
+  })
+
+  test("sends data the server's import endpoint accepts", async () => {
+    const { data } = await importTranscript("claude", path.join(fixtures, "claude.jsonl"), "/demo/greeting")
+    const body = JSON.parse(toJson(data))
+    expect(typeof body.info.time.created).toBe("number")
+    expect(Schema.decodeUnknownSync(SessionTransfer.Data)(body).messages).toHaveLength(data.messages.length)
   })
 
   test("refuses a transcript of the other source", async () => {

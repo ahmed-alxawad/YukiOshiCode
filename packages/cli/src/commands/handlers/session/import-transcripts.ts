@@ -1,7 +1,7 @@
 import fs from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
-import { DateTime } from "effect"
+import { DateTime, Schema } from "effect"
 import { Agent } from "@yukioshi/schema/agent"
 import { Model } from "@yukioshi/schema/model"
 import { Money } from "@yukioshi/schema/money"
@@ -291,6 +291,11 @@ export function toExport(
     },
     messages,
   }
+}
+
+/** The request body: times go as the server's numbers, which plain JSON.stringify would turn into text. */
+export function toJson(data: SessionTransfer.Data) {
+  return JSON.stringify(Schema.encodeSync(SessionTransfer.Data)(data))
 }
 
 /**

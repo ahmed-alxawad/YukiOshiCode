@@ -64,6 +64,28 @@ test("resolution groups Effect-native lifecycle operations only for the managed 
   }
 })
 
+test("a server that wants a password is answered with the documented variable", async () => {
+  const server = Bun.serve({ port: 0, fetch: () => Response.json({ _tag: "UnauthorizedError", message: "Unauthorized" }, { status: 401 }) })
+  const saved = [process.env.YUKIOSHI_PASSWORD, process.env.YUKIOSHI_SERVER_PASSWORD]
+  delete process.env.YUKIOSHI_PASSWORD
+  delete process.env.YUKIOSHI_SERVER_PASSWORD
+  try {
+    await expect(
+      Effect.runPromise(
+        ServerConnection.resolve({ server: server.url.toString() }).pipe(
+          Effect.provide(Global.layerWith({})),
+          Effect.provide(NodeFileSystem.layer),
+          Effect.scoped,
+        ),
+      ),
+    ).rejects.toThrow("set YUKIOSHI_SERVER_PASSWORD")
+  } finally {
+    if (saved[0] !== undefined) process.env.YUKIOSHI_PASSWORD = saved[0]
+    if (saved[1] !== undefined) process.env.YUKIOSHI_SERVER_PASSWORD = saved[1]
+    await server.stop(true)
+  }
+})
+
 test("service options only require a matching version when requested", async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-options-"))
   const layer = Global.layerWith({ config: path.join(root, "config"), state: path.join(root, "state") })

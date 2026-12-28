@@ -173,6 +173,7 @@ pub(crate) fn resolve(
         )));
     }
     let backend = private_folder(&layout.backend)?;
+    refuse_backend_project(&project, &backend)?;
     let job_tools = private_folder(&layout.job_tools)?;
     let home = if layout.home.exists() {
         Some(existing_folder(&layout.home, "the home folder")?)
@@ -1024,6 +1025,26 @@ fn missing_chain(path: &Path) -> Vec<PathBuf> {
     chain
 }
 
+/// Refuses a project that is YukiOshi's data folder, or its `agents` folder or a place in it. The
+/// project is shown to the job after the data folder is hidden, so the job would get the backend's
+/// socket, its records and the sign-ins. `scratch` is where usage queries run, and it holds nothing.
+/// Worktrees of jobs sit elsewhere in the data folder, so they stay allowed.
+fn refuse_backend_project(project: &Path, backend: &Path) -> Result<(), SandboxError> {
+    let agents = backend.join("agents");
+    let agents = fs::canonicalize(&agents).unwrap_or(agents);
+    let holds_agents =
+        same_place(project, backend, IGNORE_CASE) || same_place(project, &agents, IGNORE_CASE);
+    let in_agents = inside(project, &agents, IGNORE_CASE)
+        && !inside(project, &agents.join("scratch"), IGNORE_CASE);
+    if holds_agents || in_agents {
+        return Err(SandboxError::Refused(format!(
+            "the project {} is in YukiOshi's own data folder; use another folder",
+            project.display()
+        )));
+    }
+    Ok(())
+}
+
 /// The hidden target for a path, or None when there is nothing to hide. A missing path is created
 /// only where a root or YukiOshi's own folders are, because a path outside them cannot be written
 /// by the program (the home folder is read-only) and needs no folder now.
@@ -1379,6 +1400,36 @@ mod tests {
 
     /// The refusal names the link and says how to get the job started again.
     #[cfg(unix)]
+    #[test]
+    fn a_project_that_is_the_data_folder_or_in_its_agents_folder_is_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = fs::canonicalize(dir.path()).unwrap();
+        let data = root.join("data");
+        for folder in ["home", "data/agents/jobs", "data/agents/scratch", "data/agent-worktrees/w"]
+        {
+            fs::create_dir_all(root.join(folder)).unwrap();
+        }
+        let layout =
+            Layout { home: root.join("home"), backend: data.clone(), job_tools: root.join("jobs") };
+        let allowed = |project: &str| {
+            let jail = Jail {
+                agent: Agent::Claude,
+                project: data.join(project),
+                access: Access::ReadOnly,
+                network: Network::Full,
+                endpoint: None,
+                relay: None,
+            };
+            resolve(&layout, &jail, &Homes::default(), &mut Placed::default()).is_ok()
+        };
+        for project in ["", "agents", "agents/jobs"] {
+            assert!(!allowed(project), "{project:?}");
+        }
+        for project in ["agents/scratch", "agent-worktrees/w"] {
+            assert!(allowed(project), "{project:?}");
+        }
+    }
+
     #[test]
     fn a_linked_git_folder_is_refused_with_the_path_and_the_way_out() {
         let dir = tempfile::tempdir().unwrap();

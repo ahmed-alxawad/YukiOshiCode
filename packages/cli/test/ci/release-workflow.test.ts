@@ -1,11 +1,19 @@
 import { describe, expect, test } from "bun:test"
 import path from "path"
+import { assetName } from "../../src/services/release"
 
 // The release workflow runs dependency install scripts, so only the job that publishes may hold a write token.
 const repository = path.resolve(import.meta.dir, "../../../..")
 
 type Step = { uses?: string; run?: string; with?: Record<string, unknown> }
-type Job = { needs?: string | string[]; uses?: string; permissions?: Record<string, string>; steps?: Step[] }
+type Start = { archive: string; baseline?: string; use_alpine?: boolean }
+type Job = {
+  needs?: string | string[]
+  uses?: string
+  permissions?: Record<string, string>
+  steps?: Step[]
+  strategy?: { matrix: { include: Start[] } }
+}
 type Workflow = { permissions?: Record<string, string>; jobs: Record<string, Job> }
 
 const read = async (file: string) => Bun.YAML.parse(await Bun.file(path.join(repository, file)).text()) as Workflow
@@ -18,7 +26,26 @@ const allJobs = [...Object.values(jobs), ...called.flatMap((workflow) => Object.
 
 const installsDependencies = (job: Job) => (job.steps ?? []).some((step) => /\bbun install\b/.test(step.run ?? ""))
 
+// Every archive a release publishes, named as the updater asks for them.
+const archives = (["linux", "darwin", "win32"] as const).flatMap((platform) =>
+  ["x64", "arm64"].flatMap((arch) =>
+    [false, true].flatMap((musl) =>
+      [false, true].map((baseline) => assetName({ platform, arch, musl, baseline })!),
+    ),
+  ),
+)
+
 describe("release workflow", () => {
+  test("every published archive is started once, the musl ones in Alpine", async () => {
+    const check = (await read(".github/workflows/release-check.yml")).jobs
+    for (const job of [jobs.verify, check["backend-start"]]) {
+      const starts = job.strategy!.matrix.include
+      const started = starts.flatMap((start) => [start.archive, ...(start.baseline ? [start.baseline] : [])])
+      expect(started.sort()).toEqual([...new Set(archives)].sort())
+      for (const start of starts) expect(start.use_alpine ?? false).toBe(start.archive.includes("-musl"))
+    }
+  })
+
   test("the job that installs dependencies has read-only permissions and no token", () => {
     const installers = allJobs.filter(installsDependencies)
     expect(installers.length).toBeGreaterThan(0)

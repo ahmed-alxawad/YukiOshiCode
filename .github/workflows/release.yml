@@ -229,6 +229,7 @@ jobs:
           - os: macos-15-intel
             archive: yukioshi-darwin-x64.zip
             binary: yukioshi
+            baseline: yukioshi-darwin-x64-baseline.zip
           - os: windows-latest
             archive: yukioshi-windows-x64.zip
             binary: yukioshi.exe
@@ -245,6 +246,20 @@ jobs:
             archive: yukioshi-linux-x64-musl.tar.gz
             binary: yukioshi
             use_alpine: true
+          - os: ubuntu-24.04-arm
+            archive: yukioshi-linux-arm64-musl.tar.gz
+            binary: yukioshi
+            use_alpine: true
+          - os: ubuntu-latest
+            archive: yukioshi-linux-x64-baseline.tar.gz
+            binary: yukioshi
+          - os: ubuntu-latest
+            archive: yukioshi-linux-x64-baseline-musl.tar.gz
+            binary: yukioshi
+            use_alpine: true
+          - os: windows-latest
+            archive: yukioshi-windows-x64-baseline.zip
+            binary: yukioshi.exe
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
       GH_TOKEN: ${{ github.token }}
@@ -313,6 +328,19 @@ jobs:
         if: matrix.os == 'macos-15' || matrix.os == 'windows-latest' || (matrix.os == 'ubuntu-latest' && !matrix.use_alpine)
         shell: bash
         run: bun packages/cli/script/smoke.ts "./$BINARY"
+
+      # Intel Macs without AVX2 get another archive. It starts on the same runner: no second Mac job.
+      - name: Start the baseline archive
+        if: matrix.baseline
+        shell: bash
+        env:
+          BASELINE: ${{ matrix.baseline }}
+        run: |
+          gh release download "$TAG" -p "$BASELINE"
+          grep " ${BASELINE}\$" SHA256SUMS | shasum -a 256 -c -
+          unzip -qo "$BASELINE" -d baseline
+          test "$(./baseline/yukioshi --version)" = "${TAG#v}"
+          ./baseline/yukioshi debug config
 
       - name: Verify in Alpine container
         if: matrix.use_alpine

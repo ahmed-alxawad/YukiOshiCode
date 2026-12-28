@@ -235,3 +235,25 @@ async fn a_restart_ends_the_marked_leftovers_and_leaves_other_processes_alone() 
     bystander.kill().unwrap();
     bystander.wait().unwrap();
 }
+
+/// The watcher is started with the child's mark and pid, and is told when the child has ended.
+#[tokio::test]
+async fn each_child_gets_a_watcher_that_is_told_of_its_end() {
+    let state = tempfile::tempdir().unwrap();
+    let seen = state.path().join("seen");
+    let watcher = state.path().join("watcher");
+    let script =
+        format!("#!/bin/sh\necho \"$1 $3\" > {seen}\ncat >> {seen}\n", seen = seen.display());
+    std::fs::write(&watcher, script).unwrap();
+    std::fs::set_permissions(&watcher, std::os::unix::fs::PermissionsExt::from_mode(0o700))
+        .unwrap();
+    let supervisor = Supervisor::start(state.path().join("state"), sandbox_for(state.path()))
+        .unwrap()
+        .with_exit_watcher(watcher);
+    let project = tempfile::tempdir().unwrap();
+    let io = supervisor.spawn(sh("exit 0", project.path())).await.unwrap();
+    let pid = io.control.pid().unwrap();
+    io.control.wait().await;
+    // The byte after the first line is what keeps the watcher from ending anything.
+    assert_eq!(std::fs::read_to_string(&seen).unwrap(), format!("--end-with-backend {pid}\n\n"));
+}

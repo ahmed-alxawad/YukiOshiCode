@@ -24,8 +24,14 @@ mod windows;
 
 #[cfg(unix)]
 pub(crate) use unix::{
-    Group, Handle, Process, any_member, end_marked, exit_info, exited, reap, spawn,
+    Group, Handle, Process, any_member, close_inherited, end_marked, end_tree, exit_info, exited,
+    reap, spawn,
 };
+
+#[cfg(target_os = "linux")]
+pub(crate) use linux::started_at;
+#[cfg(target_os = "macos")]
+pub(crate) use macos::started_at;
 
 #[cfg(windows)]
 pub(crate) use windows::{

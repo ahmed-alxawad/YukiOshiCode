@@ -45,6 +45,13 @@ export default Runtime.handler(
         return
       }
 
+      // Only a version the user names may be older; the newest release never replaces a newer program.
+      if (Option.isNone(input.target) && isNewer(YUKIOSHI_VERSION, version)) {
+        log.warn(`YukiOshi upgrade skipped: ${YUKIOSHI_VERSION} is newer than the newest release (${version})`)
+        outro("Done")
+        return
+      }
+
       log.info(`From ${YUKIOSHI_VERSION} → ${version}`)
       const progress = spinner()
       progress.start("Upgrading...")

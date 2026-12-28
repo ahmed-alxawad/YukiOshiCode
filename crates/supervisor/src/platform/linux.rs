@@ -74,7 +74,7 @@ fn process_group(pid: i32) -> Option<i32> {
 }
 
 /// The start time of the process, in clock ticks since boot. Reused process ids get a new one.
-pub(super) fn started_at(pid: i32) -> Option<u64> {
+pub(crate) fn started_at(pid: i32) -> Option<u64> {
     let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
     // The command name is in parentheses and may hold spaces; field 3 (the state) comes right after.
     let after_name = stat.rsplit_once(')')?.1;

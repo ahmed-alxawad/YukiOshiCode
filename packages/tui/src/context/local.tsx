@@ -657,14 +657,23 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
           toast.show({ message: "Could not set the permission mode of the session.", variant: "error" })
         },
         /** Stores a choice the server does not have yet; false when it could not, so that nothing must be sent. */
-        async sync(sessionID: string, created: boolean) {
-          const draft = created ? chosen[""] : undefined
-          if (draft) {
-            setChosen(sessionID, draft)
-            setChosen("", undefined)
-          }
+        async sync(sessionID: string) {
           const mode = chosen[sessionID]
           return mode ? store(sessionID, mode) : true
+        },
+        /** Hands the choice made before the session existed to the new one, which the server may not have yet. */
+        adopt(sessionID: string) {
+          const draft = chosen[""]
+          if (draft) setChosen(sessionID, draft)
+          return {
+            async store() {
+              const mode = chosen[sessionID]
+              if (mode && !(await store(sessionID, mode))) return false
+              // Kept until now: a session that could not be created leaves the choice for the next one.
+              setChosen("", undefined)
+              return true
+            },
+          }
         },
       }
     }

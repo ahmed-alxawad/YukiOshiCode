@@ -30,6 +30,16 @@ const handler = Effect.fn("cli.session.list")(function* (
       ),
     catch: (cause) => cause,
   })
+  // After an update a long history takes a while; without a word the missing sessions look lost.
+  const history = yield* Effect.promise(() => client.experimental.migration.v1.status().catch(() => undefined))
+  if (history?.status === "running")
+    process.stderr.write(
+      "Sessions of the earlier version are still being imported; the list is not complete yet." + EOL,
+    )
+  if (history?.status === "error")
+    process.stderr.write(
+      `Not all sessions of the earlier version were imported: ${history.error}${EOL}The next start of YukiOshi continues.${EOL}`,
+    )
   if (input.format === "table" && page.data.length === 0) return
   const output =
     (input.format === "json"

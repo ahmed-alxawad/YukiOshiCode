@@ -1,6 +1,7 @@
 export * as ConfigAgentDefinition from "./agent-definition.js"
 
 import { ConfigAgent } from "@yukioshi/schema/config/agent"
+import { ConfigHooks } from "@yukioshi/schema/config/hooks"
 import { Result, SchemaIssue, SchemaParser } from "effect"
 import { ConfigAgentV1 } from "../v1/config/agent.js"
 import { ConfigMigrateV1 } from "../v1/config/migrate.js"
@@ -76,6 +77,12 @@ export function fromFields(input: {
       delete data.hooks
       notes.push("hooks in a Claude agent file are ignored")
     }
+  }
+  const events = data.hooks
+  if (typeof events === "object" && events !== null) {
+    // Decoding drops unknown keys, so say which hooks will never run.
+    const unknown = Object.keys(events).filter((key) => !Object.hasOwn(ConfigHooks.AgentInfo.fields, key))
+    if (unknown.length > 0) notes.push(`ignored unknown hook events: ${unknown.join(", ")}`)
   }
   const keys = Object.keys(data)
   const unsupported = keys.filter((key) => !agentKeys.has(key))

@@ -1,6 +1,6 @@
 # Installation
 
-After installing, run `yukioshi doctor` to verify the install, local tools, provider configuration, sandbox, clipboard, and writable state. Add `--network` when you also want provider-host reachability checked. Before you sign in (`yukioshi providers login`) the `provider keys` line shows `hint` with that next step; a `hint` does not fail the check. The exit code is 1 only when a line shows `problem`.
+After installing, run `yukioshi doctor` to verify the install, local tools, provider configuration, sandbox, clipboard, writable state, and session database. Add `--network` when you also want provider-host reachability checked. Before you sign in (`yukioshi providers login`) the `provider keys` line shows `hint` with that next step; a `hint` does not fail the check. The exit code is 1 only when a line shows `problem`.
 
 YukiOshi Code ships as one self-contained binary per platform. Nothing else
 needs to be installed.
@@ -183,6 +183,7 @@ last step, removing the binary itself. Options:
 | Purpose        | Linux and macOS                    |
 | -------------- | ---------------------------------- |
 | Binary         | `~/.yukioshi/bin`                  |
+| Licence files  | `~/.yukioshi` (install script)     |
 | Configuration  | `~/.config/yukioshi`               |
 | Data, sessions | `~/.local/share/yukioshi`          |
 | Cache          | `~/.cache/yukioshi`                |

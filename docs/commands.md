@@ -170,7 +170,7 @@ delay; it is on unless `"loop": { "enabled": false }`. See [Features](features.m
 
 | Command                                  | Does                                     |
 | ---------------------------------------- | ---------------------------------------- |
-| `yukioshi agent create`, `agent list`    | create or list custom agents (`create` takes `--path`, `--description`, `--mode`, `--permissions`, `--model`) |
+| `yukioshi agent create <name>`, `agent list` | create or list custom agents (`create` takes `--path`, `--description`, `--mode`, `--permissions`, `--model`) |
 | `yukioshi agent validate`                 | check every discovered agent markdown file for unknown fields/tools, invalid models, duplicate names, and ignored `bypassPermissions` (`--format json`) |
 | `yukioshi agent show <name>`              | print the resolved agent as JSON: source file, description, model, steps, and final merged permission rules |
 | `yukioshi plugin add <package or git-url> [plugin]` | install an npm or Git plugin into the global config, or skills, commands, and agents from a Claude Code plugin or marketplace (`--name` sets the folder name; a Claude Code plugin first shows what it will install and asks, and `--yes` skips that review; see [Features](features.md#claude-code-plugins-and-marketplaces)) |
@@ -198,7 +198,7 @@ delay; it is on unless `"loop": { "enabled": false }`. See [Features](features.m
 
 | Command                         | Does                                                   |
 | ------------------------------- | ------------------------------------------------------ |
-| `yukioshi doctor`               | check the installation, config, provider keys, Git, ripgrep, sandbox, clipboard, and writable state (`--network`, `--format json`) |
+| `yukioshi doctor`               | check the installation, config, provider keys, Git, ripgrep, sandbox, clipboard, writable state, and session database (`--network`, `--format json`) |
 | `yukioshi status`               | show the version, paths and background service state without the TUI; adds the model and sign-in names when the service is running; never starts a service |
 | `yukioshi logs [--lines N]`     | show the log file path and its last N lines (default 50), secrets masked |
 | `yukioshi dump [--out FILE]`    | write a local, redacted diagnostic file (private to you); nothing is sent anywhere |

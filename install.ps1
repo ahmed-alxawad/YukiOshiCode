@@ -232,12 +232,38 @@ try {
     $destPath = Join-Path $targetFolder "yukioshi.exe"
     $oldBackupPath = Join-Path $targetFolder "yukioshi.exe.old"
 
-    if (Test-Path -Path $destPath) {
-        Write-Host "Backing up existing binary to yukioshi.exe.old..."
-        Move-Item -Path $destPath -Destination $oldBackupPath -Force
-    }
+    # Copy beside the target first: a copy that fails (antivirus, full disk) leaves the old program in place.
+    $stagedPath = Join-Path $targetFolder ".yukioshi.new.$PID.exe"
+    try {
+        Copy-Item -Path $exeSource.FullName -Destination $stagedPath -Force
 
-    Copy-Item -Path $exeSource.FullName -Destination $destPath -Force
+        $backupPath = $null
+        if (Test-Path -Path $destPath) {
+            Remove-Item -Path $oldBackupPath -Force -ErrorAction SilentlyContinue
+            # An earlier one that is still running cannot be removed.
+            if (Test-Path -Path $oldBackupPath) { $oldBackupPath = "$oldBackupPath.$PID" }
+            Write-Host "Backing up existing binary to $(Split-Path -Leaf $oldBackupPath)..."
+            Move-Item -Path $destPath -Destination $oldBackupPath -Force
+            $backupPath = $oldBackupPath
+        }
+
+        try {
+            Move-Item -Path $stagedPath -Destination $destPath -Force
+        } catch {
+            foreach ($wait in 0, 100, 200) {
+                if (-not $backupPath) { break }
+                Start-Sleep -Milliseconds $wait
+                try {
+                    Move-Item -Path $backupPath -Destination $destPath -Force
+                    $backupPath = $null
+                } catch {}
+            }
+            if ($backupPath) { Write-Warning "To go back, rename $backupPath to $destPath." }
+            throw
+        }
+    } finally {
+        Remove-Item -Path $stagedPath -Force -ErrorAction SilentlyContinue
+    }
 
     # The sandbox helper and its licence files. One that is running can be renamed, not overwritten.
     foreach ($helper in Get-ChildItem -Path $extractedDir -Filter "yukioshi-sandbox-windows.*" -Recurse) {
@@ -250,6 +276,17 @@ try {
             Move-Item -Path $helperPath -Destination $old -Force
         }
         Copy-Item -Path $helper.FullName -Destination $helperPath -Force
+    }
+
+    # The licence files go beside the bin folder, so that it holds only programs. Older archives have none.
+    foreach ($name in "LICENSE", "THIRD-PARTY-NOTICES.md") {
+        $license = Join-Path $extractedDir $name
+        if (-not (Test-Path -Path $license)) { continue }
+        try {
+            Copy-Item -Path $license -Destination (Split-Path -Parent $targetFolder) -Force
+        } catch {
+            Write-Warning "Could not install ${name}: $_"
+        }
     }
 } finally {
     Remove-Item -Recurse -Force -Path $tempDir -ErrorAction SilentlyContinue

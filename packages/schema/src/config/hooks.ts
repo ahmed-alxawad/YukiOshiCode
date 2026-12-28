@@ -68,8 +68,10 @@ export class Info extends Schema.Class<Info>("ConfigHooks.Info")({
 
 // An agent's own hooks (its file's `hooks` key): they run in that agent's sessions only, after the global ones.
 // Only the events an agent's own turns reach are accepted here.
-export class AgentInfo extends Schema.Class<AgentInfo>("ConfigHooks.AgentInfo")({
+// A struct, not a class: agent definitions are copied, and the agent list must still encode a plain copy.
+export const AgentInfo = Schema.Struct({
   preToolUse: Event("Before a tool call of this agent. Exit code 2 (or {\"decision\":\"block\"}) blocks it."),
   postToolUse: Event("After a tool call of this agent ran. A block is sent to the model as feedback."),
   stop: Event("When this agent's session goes idle. A block continues the session with the reason."),
-}) {}
+}).annotate({ identifier: "ConfigHooks.AgentInfo" })
+export type AgentInfo = Schema.Schema.Type<typeof AgentInfo>

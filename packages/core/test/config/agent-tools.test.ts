@@ -77,3 +77,12 @@ describe("agent tool allow-lists from frontmatter", () => {
     expect(agent.permissions ?? []).toEqual([])
   })
 })
+
+test("an agent file is told about a hook event that will never run", () => {
+  const outcome = ConfigAgentDefinition.fromFields({
+    name: "t",
+    data: { hooks: { PreToolUse: [{ command: "./check.sh" }] } },
+    body: "Body",
+  })
+  expect(outcome).toMatchObject({ notes: ["ignored unknown hook events: PreToolUse"] })
+})

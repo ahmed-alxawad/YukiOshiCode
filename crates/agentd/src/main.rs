@@ -63,6 +63,10 @@ fn main() -> ExitCode {
         return code;
     }
     #[cfg(unix)]
+    if let Some(code) = yukioshi_agent_supervisor::run_watcher(&args) {
+        return code;
+    }
+    #[cfg(unix)]
     if let Some(code) = job_helper(&args) {
         return code;
     }

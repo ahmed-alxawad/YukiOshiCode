@@ -344,6 +344,7 @@ export function normalize(input: unknown): Result {
   for (const key of Object.keys(input)) {
     if (translatedKeys.has(key) || (unsupportedTopLevel as readonly string[]).includes(key)) continue
     if (Object.hasOwn(Info.fields, key)) {
+      if (key === "hooks") unknownHookEvents(input[key], ConfigHooks.Info.fields, [key], diagnostics)
       if (own(encoded, key) || nativeAtomicKeys.has(key)) continue
       const field = (Info.fields as Record<string, Schema.Codec<unknown, unknown, never, never>>)[key]!
       const value = decodeEncoded(field, input[key], [key], diagnostics)
@@ -893,6 +894,7 @@ function claudeAgent(value: unknown, path: string[], diagnostics: Diagnostic[]):
     delete next.effort
   }
   // Malformed hooks are left out alone: refusing the whole agent for them would also lose its deny rules.
+  if (own(value, "hooks")) unknownHookEvents(value.hooks, ConfigHooks.AgentInfo.fields, [...path, "hooks"], diagnostics)
   if (own(value, "hooks") && Option.isNone(decodeOption(ConfigHooks.AgentInfo, value.hooks))) {
     delete next.hooks
     invalid([...path, "hooks"], diagnostics)
@@ -1089,6 +1091,15 @@ function prefer(legacy: unknown, native: unknown, path: string[], diagnostics: D
 function unsupportedIfPresent(value: Record<string, unknown>, key: string, path: string[], diagnostics: Diagnostic[]) {
   if (!own(value, key)) return
   diagnostics.push({ kind: "unsupported", path, message: "omitted unsupported legacy setting" })
+}
+
+// Decoding drops unknown keys, so a misspelled event would leave a guarding hook silently switched off.
+function unknownHookEvents(value: unknown, events: object, path: string[], diagnostics: Diagnostic[]) {
+  if (!isRecord(value)) return
+  for (const name of Object.keys(value)) {
+    if (Object.hasOwn(events, name)) continue
+    diagnostics.push({ kind: "unsupported", path: [...path, name], message: "ignored: no hook event with this name" })
+  }
 }
 
 function invalid(path: string[], diagnostics: Diagnostic[]) {
