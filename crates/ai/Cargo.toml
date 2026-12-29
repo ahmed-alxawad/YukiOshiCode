@@ -8,6 +8,7 @@ publish.workspace = true
 [dependencies]
 serde.workspace = true
 serde_json = { workspace = true, features = ["preserve_order"] }
+ring = "0.17"
 thiserror.workspace = true
 tokio.workspace = true
 # MIT OR Apache-2.0. TLS is rustls with ring (Apache-2.0 AND ISC); no OpenSSL.

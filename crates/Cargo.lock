@@ -3407,6 +3407,7 @@ version = "0.1.0"
 dependencies = [
  "futures-util",
  "reqwest",
+ "ring",
  "rustls",
  "serde",
  "serde_json",
@@ -3469,6 +3470,7 @@ dependencies = [
  "notify",
  "regex",
  "reqwest",
+ "rusqlite",
  "rustls",
  "serde",
  "serde_json",
@@ -3502,6 +3504,7 @@ dependencies = [
  "tree-sitter-typescript",
  "tree-sitter-zig",
  "uuid",
+ "yukioshi-ai",
 ]
 
 [[package]]

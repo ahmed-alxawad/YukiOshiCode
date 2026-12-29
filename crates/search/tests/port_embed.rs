@@ -15,7 +15,15 @@ use yukioshi_search::embed::{
 use yukioshi_search::types::ProviderName;
 
 fn config(provider: ProviderName) -> EmbedderConfig {
-    EmbedderConfig { provider, model: None, api_key: None, base_url: None, specific_provider: None }
+    EmbedderConfig {
+        provider,
+        model: None,
+        api_key: None,
+        base_url: None,
+        specific_provider: None,
+        region: None,
+        profile: None,
+    }
 }
 
 fn with_key(provider: ProviderName, key: &str) -> EmbedderConfig {

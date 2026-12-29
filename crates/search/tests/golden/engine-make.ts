@@ -8,9 +8,12 @@ import path from "node:path"
 import { CodeSearch } from "../../../../packages/code-search/src/engine"
 import { createEmbedder } from "../../../../packages/code-search/src/embed"
 import { openQdrantStore } from "../../../../packages/code-search/src/store/qdrant"
+import { openLanceStore } from "../../../../packages/code-search/src/store/lancedb"
 import type { SearchHit } from "../../../../packages/code-search/src/types"
 
-const GOLDEN_FILE = path.join(import.meta.dir, "engine.json")
+// `bun engine-make.ts lance` records the same scenario with the LanceDB store, for the Rust local store.
+const LANCE = process.argv[2] === "lance"
+const GOLDEN_FILE = path.join(import.meta.dir, LANCE ? "engine-lance.json" : "engine.json")
 const DIMENSION = 8
 const LIMIT = 10
 const QUERIES = ["parse the config value", "total of the items", "render the page", "empty notes"]
@@ -148,9 +151,11 @@ async function applyOps(root: string, ops: Op[]) {
   }
 }
 
-async function run(fakes: ReturnType<typeof startFakes>, root: string, collection: string, scenario: string) {
+async function run(fakes: ReturnType<typeof startFakes>, root: string, collection: string, scenario: string, lanceRoot: string) {
   const embedder = createEmbedder({ provider: "openai-compatible", baseUrl: `${fakes.url}/v1`, model: "fake-model" })
-  const store = await openQdrantStore({ url: fakes.url, collection, dimension: DIMENSION })
+  const store = LANCE
+    ? await openLanceStore({ directory: path.join(lanceRoot, collection), dimension: DIMENSION, model: "fake-model" })
+    : await openQdrantStore({ url: fakes.url, collection, dimension: DIMENSION })
   const engine = new CodeSearch(root, embedder, store, {
     extensions: [".ts", ".py", ".md"],
     watch: false,
@@ -165,13 +170,16 @@ async function run(fakes: ReturnType<typeof startFakes>, root: string, collectio
     answers.push({ query, hits: hits.map((hit) => ({ path: hit.path, startLine: hit.startLine, endLine: hit.endLine, text: hit.text, score: hit.score })) })
   }
   const status = engine.status()
+  const hashes = Object.fromEntries(await store.fileHashes())
   await engine.dispose()
+  if (LANCE) return { scenario, state: status.state, entries: [], hashes, answers }
   return { scenario, state: status.state, entries: entriesOf(fakes.collections, collection), answers }
 }
 
 const PROJECT_COUNT = 10
 const fakes = startFakes()
 const base = await mkdtemp(path.join(os.tmpdir(), "golden-engine-"))
+const lanceRoot = path.join(base, "lance")
 const projects: unknown[] = []
 try {
   for (let index = 0; index < PROJECT_COUNT; index++) {
@@ -179,10 +187,10 @@ try {
     const files = projectFiles(index)
     await writeProject(root, files)
     const collection = `project-${index}`
-    const first = await run(fakes, root, collection, "first")
+    const first = await run(fakes, root, collection, "first", lanceRoot)
     const ops = operationsFor(index)
     await applyOps(root, ops)
-    const second = await run(fakes, root, collection, "after-changes")
+    const second = await run(fakes, root, collection, "after-changes", lanceRoot)
     projects.push({ name: collection, extensions: [".ts", ".py", ".md"], files, queries: QUERIES, operations: ops, runs: [first, second] })
   }
 } finally {

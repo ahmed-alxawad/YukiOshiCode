@@ -1,0 +1,433 @@
+{
+  "model": "golden-model",
+  "dimension": 8,
+  "summary": {
+    "model": "golden-model",
+    "dimension": 8,
+    "files": 8,
+    "chunks": 26
+  },
+  "files": {
+    "src/parse.ts": {
+      "hash": "h-parse",
+      "chunks": 4
+    },
+    "src/totals.ts": {
+      "hash": "h-totals",
+      "chunks": 3
+    },
+    "src/render/page.tsx": {
+      "hash": "h-page",
+      "chunks": 5
+    },
+    "notes/it's empty.md": {
+      "hash": "h-empty",
+      "chunks": 0
+    },
+    "docs/guide.md": {
+      "hash": "h-guide",
+      "chunks": 4
+    },
+    "lib/zeros.ts": {
+      "hash": "h-zeros",
+      "chunks": 1
+    },
+    "lib/dupes.ts": {
+      "hash": "h-dupes",
+      "chunks": 3
+    },
+    "tools/cli.py": {
+      "hash": "h-cli",
+      "chunks": 6
+    }
+  },
+  "answers": [
+    {
+      "name": "close match",
+      "vector": [
+        -0.428,
+        0.174,
+        0.424,
+        0.31,
+        0.241,
+        -0.436,
+        0.118,
+        -0.004
+      ],
+      "limit": 5,
+      "minScore": 0,
+      "hits": [
+        {
+          "path": "src/parse.ts",
+          "startLine": 21,
+          "endLine": 24,
+          "text": "src/parse.ts part 2",
+          "score": 1.0000001192092896
+        },
+        {
+          "path": "src/render/page.tsx",
+          "startLine": 41,
+          "endLine": 44,
+          "text": "src/render/page.tsx part 4",
+          "score": 0.5817233324050903
+        },
+        {
+          "path": "lib/dupes.ts",
+          "startLine": 1,
+          "endLine": 4,
+          "text": "lib/dupes.ts part 0",
+          "score": 0.5400430560112
+        },
+        {
+          "path": "tools/cli.py",
+          "startLine": 1,
+          "endLine": 4,
+          "text": "tools/cli.py part 0",
+          "score": 0.5042142868041992
+        },
+        {
+          "path": "tools/cli.py",
+          "startLine": 11,
+          "endLine": 14,
+          "text": "tools/cli.py part 1",
+          "score": 0.4770900011062622
+        }
+      ],
+      "bruteForceAgrees": true
+    },
+    {
+      "name": "with a threshold",
+      "vector": [
+        0.266,
+        0.078,
+        -0.487,
+        -0.093,
+        0.315,
+        -0.056,
+        -0.317,
+        -0.28
+      ],
+      "limit": 6,
+      "minScore": 0.2,
+      "hits": [
+        {
+          "path": "src/render/page.tsx",
+          "startLine": 21,
+          "endLine": 24,
+          "text": "src/render/page.tsx part 2",
+          "score": 0.5913201570510864
+        },
+        {
+          "path": "src/render/page.tsx",
+          "startLine": 1,
+          "endLine": 4,
+          "text": "src/render/page.tsx part 0",
+          "score": 0.5656284093856812
+        },
+        {
+          "path": "src/parse.ts",
+          "startLine": 11,
+          "endLine": 14,
+          "text": "src/parse.ts part 1",
+          "score": 0.5052629113197327
+        },
+        {
+          "path": "src/render/page.tsx",
+          "startLine": 31,
+          "endLine": 34,
+          "text": "src/render/page.tsx part 3",
+          "score": 0.36987799406051636
+        },
+        {
+          "path": "docs/guide.md",
+          "startLine": 21,
+          "endLine": 24,
+          "text": "docs/guide.md part 2",
+          "score": 0.2751513719558716
+        }
+      ],
+      "bruteForceAgrees": true
+    },
+    {
+      "name": "limit one",
+      "vector": [
+        -0.34,
+        0.099,
+        0.082,
+        -0.189,
+        0.158,
+        -0.376,
+        0.354,
+        -0.391
+      ],
+      "limit": 1,
+      "minScore": -1,
+      "hits": [
+        {
+          "path": "src/parse.ts",
+          "startLine": 11,
+          "endLine": 14,
+          "text": "src/parse.ts part 1",
+          "score": 0.6944957971572876
+        }
+      ],
+      "bruteForceAgrees": true
+    },
+    {
+      "name": "many hits",
+      "vector": [
+        0.49,
+        -0.36,
+        -0.242,
+        -0.41,
+        0.19,
+        -0.063,
+        0.179,
+        -0.468
+      ],
+      "limit": 40,
+      "minScore": -1,
+      "hits": [
+        {
+          "path": "src/render/page.tsx",
+          "startLine": 21,
+          "endLine": 24,
+          "text": "src/render/page.tsx part 2",
+          "score": 0.7068076133728027
+        },
+        {
+          "path": "src/render/page.tsx",
+          "startLine": 1,
+          "endLine": 4,
+          "text": "src/render/page.tsx part 0",
+          "score": 0.4979649782180786
+        },
+        {
+          "path": "src/render/page.tsx",
+          "startLine": 31,
+          "endLine": 34,
+          "text": "src/render/page.tsx part 3",
+          "score": 0.3109307289123535
+        },
+        {
+          "path": "docs/guide.md",
+          "startLine": 1,
+          "endLine": 4,
+          "text": "docs/guide.md part 0",
+          "score": 0.261361300945282
+        },
+        {
+          "path": "docs/guide.md",
+          "startLine": 21,
+          "endLine": 24,
+          "text": "docs/guide.md part 2",
+          "score": 0.24318945407867432
+        },
+        {
+          "path": "tools/cli.py",
+          "startLine": 11,
+          "endLine": 14,
+          "text": "tools/cli.py part 1",
+          "score": 0.14657104015350342
+        },
+        {
+          "path": "src/parse.ts",
+          "startLine": 11,
+          "endLine": 14,
+          "text": "src/parse.ts part 1",
+          "score": 0.12162983417510986
+        },
+        {
+          "path": "src/totals.ts",
+          "startLine": 11,
+          "endLine": 14,
+          "text": "src/totals.ts part 1",
+          "score": 0.08847296237945557
+        },
+        {
+          "path": "src/render/page.tsx",
+          "startLine": 11,
+          "endLine": 14,
+          "text": "src/render/page.tsx part 1",
+          "score": 0.07159161567687988
+        },
+        {
+          "path": "tools/cli.py",
+          "startLine": 41,
+          "endLine": 44,
+          "text": "tools/cli.py part 4",
+          "score": 0.0460277795791626
+        },
+        {
+          "path": "docs/guide.md",
+          "startLine": 31,
+          "endLine": 34,
+          "text": "docs/guide.md part 3",
+          "score": 0.009746789932250977
+        },
+        {
+          "path": "src/totals.ts",
+          "startLine": 21,
+          "endLine": 24,
+          "text": "src/totals.ts part 2",
+          "score": 0.006135344505310059
+        },
+        {
+          "path": "src/render/page.tsx",
+          "startLine": 41,
+          "endLine": 44,
+          "text": "src/render/page.tsx part 4",
+          "score": -0.0185546875
+        },
+        {
+          "path": "tools/cli.py",
+          "startLine": 51,
+          "endLine": 54,
+          "text": "tools/cli.py part 5",
+          "score": -0.040750861167907715
+        },
+        {
+          "path": "src/parse.ts",
+          "startLine": 1,
+          "endLine": 4,
+          "text": "src/parse.ts part 0",
+          "score": -0.250532865524292
+        },
+        {
+          "path": "lib/dupes.ts",
+          "startLine": 11,
+          "endLine": 14,
+          "text": "lib/dupes.ts part 1",
+          "score": -0.250532865524292
+        },
+        {
+          "path": "lib/dupes.ts",
+          "startLine": 21,
+          "endLine": 24,
+          "text": "lib/dupes.ts part 2",
+          "score": -0.250532865524292
+        },
+        {
+          "path": "tools/cli.py",
+          "startLine": 31,
+          "endLine": 34,
+          "text": "tools/cli.py part 3",
+          "score": -0.2643759250640869
+        },
+        {
+          "path": "tools/cli.py",
+          "startLine": 21,
+          "endLine": 24,
+          "text": "tools/cli.py part 2",
+          "score": -0.3079512119293213
+        },
+        {
+          "path": "lib/dupes.ts",
+          "startLine": 1,
+          "endLine": 4,
+          "text": "lib/dupes.ts part 0",
+          "score": -0.335604190826416
+        },
+        {
+          "path": "src/totals.ts",
+          "startLine": 1,
+          "endLine": 4,
+          "text": "src/totals.ts part 0",
+          "score": -0.3962904214859009
+        },
+        {
+          "path": "tools/cli.py",
+          "startLine": 1,
+          "endLine": 4,
+          "text": "tools/cli.py part 0",
+          "score": -0.433799147605896
+        },
+        {
+          "path": "src/parse.ts",
+          "startLine": 31,
+          "endLine": 34,
+          "text": "src/parse.ts part 3",
+          "score": -0.4487645626068115
+        },
+        {
+          "path": "src/parse.ts",
+          "startLine": 21,
+          "endLine": 24,
+          "text": "src/parse.ts part 2",
+          "score": -0.4969291687011719
+        },
+        {
+          "path": "docs/guide.md",
+          "startLine": 11,
+          "endLine": 14,
+          "text": "docs/guide.md part 1",
+          "score": -0.6130300760269165
+        }
+      ],
+      "bruteForceAgrees": true
+    },
+    {
+      "name": "ties from duplicates",
+      "vector": [
+        0.097,
+        -0.201,
+        0.042,
+        0.487,
+        0.172,
+        0.029,
+        0.37,
+        0.415
+      ],
+      "limit": 4,
+      "minScore": 0,
+      "hits": [
+        {
+          "path": "src/parse.ts",
+          "startLine": 1,
+          "endLine": 4,
+          "text": "src/parse.ts part 0",
+          "score": 1
+        },
+        {
+          "path": "lib/dupes.ts",
+          "startLine": 11,
+          "endLine": 14,
+          "text": "lib/dupes.ts part 1",
+          "score": 1
+        },
+        {
+          "path": "lib/dupes.ts",
+          "startLine": 21,
+          "endLine": 24,
+          "text": "lib/dupes.ts part 2",
+          "score": 1
+        },
+        {
+          "path": "src/totals.ts",
+          "startLine": 21,
+          "endLine": 24,
+          "text": "src/totals.ts part 2",
+          "score": 0.7757655382156372
+        }
+      ],
+      "bruteForceAgrees": true
+    },
+    {
+      "name": "no threshold passes",
+      "vector": [
+        -0.439,
+        -0.5,
+        -0.38,
+        -0.007,
+        -0.438,
+        0.487,
+        -0.187,
+        -0.347
+      ],
+      "limit": 3,
+      "minScore": 0.99,
+      "hits": [],
+      "bruteForceAgrees": true
+    }
+  ]
+}

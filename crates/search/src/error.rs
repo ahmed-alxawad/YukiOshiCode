@@ -23,6 +23,30 @@ pub enum Error {
     Grammar(&'static str),
     #[error("tree-sitter returned no tree for {0}")]
     NoTree(&'static str),
+    #[error("could not open the index at {path}: {source}")]
+    LocalIndex {
+        path: PathBuf,
+        #[source]
+        source: rusqlite::Error,
+    },
+    #[error("local index error: {0}")]
+    Sqlite(#[from] rusqlite::Error),
+    #[error("{} is not a YukiOshi index; move it away or choose another file", .path.display())]
+    NotAnIndex { path: PathBuf },
+    #[error("the index at {} is damaged and could not be built again", .path.display())]
+    LocalDamaged { path: PathBuf },
+    #[error("could not change the index file {}: {source}", .path.display())]
+    LocalFile {
+        path: PathBuf,
+        #[source]
+        source: io::Error,
+    },
+    #[error("the vector has {got} numbers, but the index holds vectors of {expected}")]
+    VectorSize { expected: usize, got: usize },
+    #[error("the local index is closed")]
+    LocalClosed,
+    #[error("a search worker stopped early")]
+    SearchWorker,
     #[error("Failed to connect to Qdrant at {url}")]
     QdrantConnect {
         url: String,
@@ -41,6 +65,12 @@ pub enum Error {
     MissingSetting(String),
     #[error("Missing required setting: indexing.model (no default for {0})")]
     MissingModel(String),
+    #[error("Unsupported Bedrock embedding model: {0}")]
+    UnsupportedBedrockModel(String),
+    #[error("AWS sign-in: {0}")]
+    AwsCredentials(String),
+    #[error("the Bedrock request could not be signed: {0}")]
+    AwsSigning(String),
     #[error("No endpoint for provider {0}")]
     NoEndpoint(String),
     #[error("indexing.openai-compatible.baseUrl is not a valid URL")]

@@ -40,6 +40,8 @@ impl FakeHttp {
 
     /// Starts a server whose answer depends on the request.
     pub fn start_with(responder: Responder) -> Self {
+        // Every client a test builds may reach only the loopback address.
+        yukioshi_search::net::refuse_remote_hosts();
         let listener = TcpListener::bind("127.0.0.1:0").expect("bind a local port");
         let address = listener.local_addr().expect("local address");
         let seen = Arc::new(Mutex::new(Vec::new()));

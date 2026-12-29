@@ -2,7 +2,9 @@
 //!
 //! A store keeps one hash per file, so a file that did not change is not embedded again after a restart.
 
+pub mod local;
 pub mod qdrant;
+pub mod select;
 
 use std::collections::BTreeMap;
 

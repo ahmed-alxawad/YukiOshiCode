@@ -25,10 +25,13 @@ impl fmt::Debug for Secret {
     }
 }
 
+/// The vector store named in the settings. `lancedb` is the name of older files; it opens the local store now.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum VectorStoreKind {
+    /// Kept so that files written with the old name still parse.
     Lancedb,
+    Local,
     Qdrant,
 }
 

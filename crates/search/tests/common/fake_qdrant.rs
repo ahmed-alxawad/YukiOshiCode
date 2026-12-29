@@ -29,6 +29,7 @@ pub struct FakeQdrant {
 
 impl FakeQdrant {
     pub fn start() -> Self {
+        yukioshi_search::net::refuse_remote_hosts();
         let listener = TcpListener::bind("127.0.0.1:0").expect("bind a local port");
         let address = listener.local_addr().expect("local address");
         let state = Arc::new(Mutex::new(State::default()));

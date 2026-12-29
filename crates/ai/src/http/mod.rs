@@ -8,4 +8,5 @@ pub mod pattern;
 pub mod provider_body;
 pub mod retry;
 pub mod secret;
+pub mod sigv4;
 pub mod sse;

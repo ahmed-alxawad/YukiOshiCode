@@ -1,8 +1,10 @@
 //! Embedding providers: each turns texts into vectors with one HTTP call.
 //!
 //! Models, endpoints, headers, request bodies, timeouts and the checks on replies follow the TypeScript
-//! package. Bedrock is not here yet: it needs AWS request signing and the AWS credential chain.
+//! package. Bedrock signs its requests with SigV4 and reads its sign-in data as `aws_credentials` describes.
 
+pub mod aws_credentials;
+pub mod bedrock;
 pub mod http;
 pub mod retry;
 
@@ -12,9 +14,13 @@ use reqwest::Url;
 use reqwest::blocking::Client;
 use serde_json::{Value, json};
 
+use std::sync::Arc;
+
 use crate::error::{Error, Result};
 use crate::net::new_client;
 use crate::types::ProviderName;
+use aws_credentials::SystemEnvironment;
+use bedrock::{BedrockEmbedder, BedrockOptions};
 use http::{bearer_headers, check_vectors, open_ai_vectors, post_json};
 
 const DEFAULT_TIMEOUT: Duration = Duration::from_secs(60);
@@ -31,6 +37,10 @@ pub struct EmbedderConfig {
     pub base_url: Option<String>,
     /// Pins the upstream host of OpenRouter; fallbacks are then switched off.
     pub specific_provider: Option<String>,
+    /// Bedrock only: the region, else the environment or the profile decides.
+    pub region: Option<String>,
+    /// Bedrock only: the shared profile to read keys from.
+    pub profile: Option<String>,
 }
 
 /// Some providers embed stored code and search queries differently.
@@ -142,6 +152,18 @@ pub fn create_embedder(
 ) -> Result<Box<dyn Embedder + Send + Sync>> {
     let provider = config.provider;
     let model = resolve_model(config, provider)?;
+    if provider == ProviderName::Bedrock {
+        let embedder = BedrockEmbedder::new(
+            BedrockOptions {
+                model,
+                region: config.region.clone(),
+                profile: config.profile.clone(),
+                fixed_origin: options.fixed_origin.clone(),
+            },
+            Arc::new(SystemEnvironment),
+        )?;
+        return Ok(Box::new(embedder));
+    }
     let spec = match provider {
         ProviderName::Ollama => ollama_spec(config, model)?,
         ProviderName::OpenaiCompatible => openai_compatible_spec(config, model)?,
@@ -166,11 +188,12 @@ fn default_model(provider: ProviderName) -> Option<&'static str> {
         ProviderName::Openai => "text-embedding-3-small",
         ProviderName::Ollama => "nomic-embed-text",
         ProviderName::Gemini => "gemini-embedding-001",
+        ProviderName::Bedrock => "amazon.titan-embed-text-v2:0",
         ProviderName::Mistral => "codestral-embed-2505",
         ProviderName::Voyage => "voyage-code-3",
         ProviderName::Openrouter => "openai/text-embedding-3-small",
         ProviderName::VercelAiGateway => "text-embedding-3-small",
-        ProviderName::OpenaiCompatible | ProviderName::Bedrock => return None,
+        ProviderName::OpenaiCompatible => return None,
     })
 }
 

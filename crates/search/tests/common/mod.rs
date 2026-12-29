@@ -20,6 +20,7 @@ pub struct Sandbox {
 
 impl Sandbox {
     pub fn new() -> Self {
+        yukioshi_search::net::refuse_remote_hosts();
         let dir = tempfile::tempdir().expect("temporary folder");
         // The fake home is the sandbox folder, an ancestor of the project: the search for a git repository stops there.
         let home = dir.path().to_path_buf();

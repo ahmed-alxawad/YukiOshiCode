@@ -1,0 +1,331 @@
+{
+  "about": "Made-up keys, fixed clocks. TypeScript sigV4 output (bun 1.4.4) and aws4fetch output for other methods.",
+  "signing": [
+    {
+      "name": "converse-basic-colon-in-model-id",
+      "source": "bedrock-auth.ts sigV4",
+      "method": "POST",
+      "url": "https://bedrock-runtime.us-east-1.amazonaws.com/model/anthropic.claude-3-5-sonnet-20240620-v1%3A0/converse",
+      "headers": [],
+      "body": "{\"messages\":[{\"role\":\"user\",\"content\":[{\"text\":\"hello\"}]}]}",
+      "service": "bedrock",
+      "time": "2026-01-02T03:04:05Z",
+      "credentials": {
+        "region": "us-east-1",
+        "accessKeyId": "AKIDEXAMPLE-made-up",
+        "secretAccessKey": "made-up-secret-key"
+      },
+      "expected": {
+        "headers": {
+          "authorization": "AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE-made-up/20260102/us-east-1/bedrock/aws4_request, SignedHeaders=host;x-amz-date, Signature=015429e62eb5bbef303171beea60b64ec89e1c63a328d193bf3cc5e226d3beb9",
+          "content-type": "application/json",
+          "x-amz-date": "20260102T030405Z"
+        }
+      }
+    },
+    {
+      "name": "session-token-with-plus-and-equals",
+      "source": "bedrock-auth.ts sigV4",
+      "method": "POST",
+      "url": "https://bedrock-runtime.eu-west-1.amazonaws.com/model/amazon.nova-pro-v1%3A0/converse",
+      "headers": [],
+      "body": "{\"inferenceConfig\":{\"maxTokens\":16}}",
+      "service": "bedrock",
+      "time": "2026-06-30T23:59:59Z",
+      "credentials": {
+        "region": "eu-west-1",
+        "accessKeyId": "AKIDEXAMPLE-made-up",
+        "secretAccessKey": "made-up-secret-key",
+        "sessionToken": "made-up-session+token/with==chars"
+      },
+      "expected": {
+        "headers": {
+          "authorization": "AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE-made-up/20260630/eu-west-1/bedrock/aws4_request, SignedHeaders=host;x-amz-date;x-amz-security-token, Signature=96680c0e072e7094012b7f22d9768329be2ea2c293a764d09320bf9fe3232022",
+          "content-type": "application/json",
+          "x-amz-date": "20260630T235959Z",
+          "x-amz-security-token": "made-up-session+token/with==chars"
+        }
+      }
+    },
+    {
+      "name": "path-characters-to-encode-and-double-slash",
+      "source": "bedrock-auth.ts sigV4",
+      "method": "POST",
+      "url": "https://bedrock-runtime.us-west-2.amazonaws.com/model/a%20b~c!d*e(f)g/converse//extra/",
+      "headers": [],
+      "body": "{}",
+      "service": "bedrock-mantle",
+      "time": "2026-02-28T12:00:00Z",
+      "credentials": {
+        "region": "us-west-2",
+        "accessKeyId": "AKIDEXAMPLE-made-up",
+        "secretAccessKey": "made-up-secret-key"
+      },
+      "expected": {
+        "headers": {
+          "authorization": "AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE-made-up/20260228/us-west-2/bedrock-mantle/aws4_request, SignedHeaders=host;x-amz-date, Signature=db157ecf30c156600e046848a89baaeb60a91d1d250ce27c7c77655870a45295",
+          "content-type": "application/json",
+          "x-amz-date": "20260228T120000Z"
+        }
+      }
+    },
+    {
+      "name": "query-string-order-repeats-and-empty-keys",
+      "source": "bedrock-auth.ts sigV4",
+      "method": "POST",
+      "url": "https://bedrock-runtime.us-east-1.amazonaws.com/query/x?b=2&a=1&a=0&c=%20x+y&empty=&=skipped&flag&z=%E2%82%AC",
+      "headers": [],
+      "body": "{\"q\":1}",
+      "service": "bedrock",
+      "time": "2027-01-01T00:00:00Z",
+      "credentials": {
+        "region": "us-east-1",
+        "accessKeyId": "AKIDEXAMPLE-made-up",
+        "secretAccessKey": "made-up-secret-key"
+      },
+      "expected": {
+        "headers": {
+          "authorization": "AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE-made-up/20270101/us-east-1/bedrock/aws4_request, SignedHeaders=host;x-amz-date, Signature=764087a2f94a0eb5bc2095cac922af6210b2ec3059013b4f3a87df8aaf15c891",
+          "content-type": "application/json",
+          "x-amz-date": "20270101T000000Z"
+        }
+      }
+    },
+    {
+      "name": "empty-body",
+      "source": "bedrock-auth.ts sigV4",
+      "method": "POST",
+      "url": "https://bedrock-runtime.ap-southeast-2.amazonaws.com/model/m/converse",
+      "headers": [],
+      "body": "",
+      "service": "bedrock",
+      "time": "2026-01-02T03:04:06Z",
+      "credentials": {
+        "region": "ap-southeast-2",
+        "accessKeyId": "AKIDEXAMPLE-made-up",
+        "secretAccessKey": "made-up-secret-key"
+      },
+      "expected": {
+        "headers": {
+          "authorization": "AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE-made-up/20260102/ap-southeast-2/bedrock/aws4_request, SignedHeaders=host;x-amz-date, Signature=7eca9ad2407de409cfec721af5f195d738c143203caeb0482ea4bcec77ea8156",
+          "content-type": "application/json",
+          "x-amz-date": "20260102T030406Z"
+        }
+      }
+    },
+    {
+      "name": "utf8-body-and-secret-with-slash",
+      "source": "bedrock-auth.ts sigV4",
+      "method": "POST",
+      "url": "https://bedrock-runtime.us-east-1.amazonaws.com/model/m/converse",
+      "headers": [],
+      "body": "{\"text\":\"héllo wörld ✓ 日本\"}",
+      "service": "bedrock",
+      "time": "2026-03-15T08:30:00Z",
+      "credentials": {
+        "region": "us-east-1",
+        "accessKeyId": "AKIDEXAMPLE-made-up",
+        "secretAccessKey": "made/secret+key=="
+      },
+      "expected": {
+        "headers": {
+          "authorization": "AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE-made-up/20260315/us-east-1/bedrock/aws4_request, SignedHeaders=host;x-amz-date, Signature=c197f896043d417e07ab1dc58901b83caf803bdb5f684e3a7c9d55bb70064418",
+          "content-type": "application/json",
+          "x-amz-date": "20260315T083000Z"
+        }
+      }
+    },
+    {
+      "name": "extra-headers-trimmed-and-unsigned",
+      "source": "bedrock-auth.ts sigV4",
+      "method": "POST",
+      "url": "https://bedrock-runtime.us-east-1.amazonaws.com/model/m/converse",
+      "headers": [
+        [
+          "X-Amz-Target",
+          "made.Target"
+        ],
+        [
+          "User-Agent",
+          "made-agent/1.0"
+        ],
+        [
+          "x-custom",
+          "  a   b\t c  "
+        ],
+        [
+          "X-Amz-Content-Sha256",
+          "UNSIGNED-PAYLOAD"
+        ]
+      ],
+      "body": "{\"a\":1}",
+      "service": "bedrock",
+      "time": "2026-04-10T10:10:10Z",
+      "credentials": {
+        "region": "us-east-1",
+        "accessKeyId": "AKIDEXAMPLE-made-up",
+        "secretAccessKey": "made-up-secret-key"
+      },
+      "expected": {
+        "headers": {
+          "authorization": "AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE-made-up/20260410/us-east-1/bedrock/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date;x-amz-target;x-custom, Signature=1f182890a84e9bcc3b1d566f33f74095b4288ea9f77a6772735c1259800da8a0",
+          "content-type": "application/json",
+          "user-agent": "made-agent/1.0",
+          "x-amz-content-sha256": "UNSIGNED-PAYLOAD",
+          "x-amz-date": "20260410T101010Z",
+          "x-amz-target": "made.Target",
+          "x-custom": "a   b\t c"
+        }
+      }
+    },
+    {
+      "name": "non-default-port-goes-into-host",
+      "source": "bedrock-auth.ts sigV4",
+      "method": "POST",
+      "url": "https://bedrock-runtime.test:8443/model/m/converse",
+      "headers": [],
+      "body": "{\"a\":1}",
+      "service": "bedrock",
+      "time": "2026-01-02T03:04:05Z",
+      "credentials": {
+        "region": "us-east-1",
+        "accessKeyId": "AKIDEXAMPLE-made-up",
+        "secretAccessKey": "made-up-secret-key",
+        "sessionToken": "made-up-session-token"
+      },
+      "expected": {
+        "headers": {
+          "authorization": "AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE-made-up/20260102/us-east-1/bedrock/aws4_request, SignedHeaders=host;x-amz-date;x-amz-security-token, Signature=c045e0f5a51e65ab28ffaa4c562eb93082df5bc333fe6644cca26702e36c8c14",
+          "content-type": "application/json",
+          "x-amz-date": "20260102T030405Z",
+          "x-amz-security-token": "made-up-session-token"
+        }
+      }
+    },
+    {
+      "name": "get-without-body",
+      "source": "aws4fetch AwsV4Signer with the bedrock-auth.ts options",
+      "method": "GET",
+      "url": "https://bedrock-runtime.us-east-1.amazonaws.com/foundation-models?byProvider=amazon",
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "",
+      "service": "bedrock",
+      "time": "2026-05-05T05:05:05Z",
+      "credentials": {
+        "region": "us-east-1",
+        "accessKeyId": "AKIDEXAMPLE-made-up",
+        "secretAccessKey": "made-up-secret-key"
+      },
+      "expected": {
+        "headers": {
+          "authorization": "AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE-made-up/20260505/us-east-1/bedrock/aws4_request, SignedHeaders=host;x-amz-date, Signature=63aaf92b7969f07c282757661bf0320cc3736dc93c80095963196240b031065f",
+          "content-type": "application/json",
+          "x-amz-date": "20260505T050505Z"
+        }
+      }
+    },
+    {
+      "name": "put-with-session-token",
+      "source": "aws4fetch AwsV4Signer with the bedrock-auth.ts options",
+      "method": "PUT",
+      "url": "https://bedrock-runtime.us-east-1.amazonaws.com/made/path/one",
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": "{\"put\":true}",
+      "service": "bedrock",
+      "time": "2026-05-06T06:06:06Z",
+      "credentials": {
+        "region": "us-east-1",
+        "accessKeyId": "AKIDEXAMPLE-made-up",
+        "secretAccessKey": "made-up-secret-key",
+        "sessionToken": "made-up-session-token"
+      },
+      "expected": {
+        "headers": {
+          "authorization": "AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE-made-up/20260506/us-east-1/bedrock/aws4_request, SignedHeaders=host;x-amz-date;x-amz-security-token, Signature=5b886456d60fa119acbb9b43bb2c57a8bee4a2bbb9d8c93eb1a7f035bf95a72d",
+          "content-type": "application/json",
+          "x-amz-date": "20260506T060606Z",
+          "x-amz-security-token": "made-up-session-token"
+        }
+      }
+    }
+  ],
+  "amzDates": [
+    {
+      "unixSeconds": 0,
+      "amzDate": "19700101T000000Z"
+    },
+    {
+      "unixSeconds": 1767323045,
+      "amzDate": "20260102T030405Z"
+    },
+    {
+      "unixSeconds": 951782400,
+      "amzDate": "20000229T000000Z"
+    },
+    {
+      "unixSeconds": 4102444799,
+      "amzDate": "20991231T235959Z"
+    }
+  ],
+  "sha256": {
+    "empty": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "abc": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  },
+  "hmacSha256": {
+    "key": "made-up-key",
+    "message": "made-up-message",
+    "hex": "781f73abeb8c8d3844753d0791059f0688abe120adcacb14890ced3585f38f02"
+  },
+  "uriEncodings": [
+    {
+      "input": "plain-Az09",
+      "encoded": "plain-Az09",
+      "encodedPath": "plain-Az09"
+    },
+    {
+      "input": "-_.~",
+      "encoded": "-_.~",
+      "encodedPath": "-_.~"
+    },
+    {
+      "input": "a b/c",
+      "encoded": "a%20b%2Fc",
+      "encodedPath": "a%20b/c"
+    },
+    {
+      "input": "é€日",
+      "encoded": "%C3%A9%E2%82%AC%E6%97%A5",
+      "encodedPath": "%C3%A9%E2%82%AC%E6%97%A5"
+    },
+    {
+      "input": "!'()*",
+      "encoded": "%21%27%28%29%2A",
+      "encodedPath": "%21%27%28%29%2A"
+    },
+    {
+      "input": "a+b=c&d",
+      "encoded": "a%2Bb%3Dc%26d",
+      "encodedPath": "a%2Bb%3Dc%26d"
+    },
+    {
+      "input": "~tilde~",
+      "encoded": "~tilde~",
+      "encodedPath": "~tilde~"
+    },
+    {
+      "input": "100%",
+      "encoded": "100%25",
+      "encodedPath": "100%25"
+    }
+  ]
+}
