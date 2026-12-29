@@ -1,0 +1,974 @@
+[
+ {
+  "v1": "app_exit",
+  "command": "app.exit",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "app_debug",
+  "command": "app.debug",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "app_console",
+  "command": "app.console",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "app_heap_snapshot",
+  "command": "app.heap_snapshot",
+  "v2_exists": false,
+  "default_equal": false
+ },
+ {
+  "v1": "app_toggle_animations",
+  "command": "app.toggle.animations",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "app_toggle_file_context",
+  "command": "app.toggle.file_context",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "app_toggle_diffwrap",
+  "command": "app.toggle.diffwrap",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "app_toggle_paste_summary",
+  "command": "app.toggle.paste_summary",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "command_list",
+  "command": "command.palette.show",
+  "v2_exists": true,
+  "default_equal": false
+ },
+ {
+  "v1": "help_show",
+  "command": "help.show",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "docs_open",
+  "command": "docs.open",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "diff_open",
+  "command": "diff.open",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "diff_close",
+  "command": "diff.close",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "diff_toggle",
+  "command": "diff.toggle",
+  "v2_exists": true,
+  "default_equal": false
+ },
+ {
+  "v1": "diff_expand",
+  "command": "diff.expand",
+  "v2_exists": true,
+  "default_equal": false
+ },
+ {
+  "v1": "diff_expand_all",
+  "command": "diff.expand_all",
+  "v2_exists": true,
+  "default_equal": false
+ },
+ {
+  "v1": "diff_collapse",
+  "command": "diff.collapse",
+  "v2_exists": true,
+  "default_equal": false
+ },
+ {
+  "v1": "diff_switch_focus",
+  "command": "diff.switch_focus",
+  "v2_exists": true,
+  "default_equal": false
+ },
+ {
+  "v1": "diff_next_hunk",
+  "command": "diff.next_hunk",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "diff_previous_hunk",
+  "command": "diff.previous_hunk",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "diff_next_file",
+  "command": "diff.next_file",
+  "v2_exists": true,
+  "default_equal": false
+ },
+ {
+  "v1": "diff_previous_file",
+  "command": "diff.previous_file",
+  "v2_exists": true,
+  "default_equal": false
+ },
+ {
+  "v1": "diff_toggle_file_tree",
+  "command": "diff.toggle_file_tree",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "diff_single_patch",
+  "command": "diff.single_patch",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "diff_switch_source",
+  "command": "diff.switch_source",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "diff_toggle_view",
+  "command": "diff.toggle_view",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "diff_help",
+  "command": "diff.help",
+  "v2_exists": true,
+  "default_equal": false
+ },
+ {
+  "v1": "editor_open",
+  "command": "prompt.editor",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "theme_list",
+  "command": "theme.switch",
+  "v2_exists": true,
+  "default_equal": false
+ },
+ {
+  "v1": "theme_switch_mode",
+  "command": "theme.switch_mode",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "theme_mode_lock",
+  "command": "theme.mode.lock",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "sidebar_toggle",
+  "command": "session.sidebar.toggle",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "scrollbar_toggle",
+  "command": "session.toggle.scrollbar",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "status_view",
+  "command": "yukioshi.status",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "debug_view",
+  "command": "yukioshi.debug",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_export",
+  "command": "session.export",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_copy",
+  "command": "session.copy",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_move",
+  "command": "session.move",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_new",
+  "command": "session.new",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_list",
+  "command": "session.list",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "open_menu",
+  "command": "open.menu",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_tab_next",
+  "command": "session.tab.next",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_tab_previous",
+  "command": "session.tab.previous",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_tab_next_unread",
+  "command": "session.tab.next_unread",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_tab_previous_unread",
+  "command": "session.tab.previous_unread",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_tab_close",
+  "command": "session.tab.close",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_tab_reopen",
+  "command": "session.tab.reopen",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_timeline",
+  "command": "session.timeline",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_fork",
+  "command": "session.fork",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_rename",
+  "command": "session.rename",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_delete",
+  "command": "session.delete",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_share",
+  "command": "session.share",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_unshare",
+  "command": "session.unshare",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_interrupt",
+  "command": "session.interrupt",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_background",
+  "command": "session.background",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_compact",
+  "command": "session.compact",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_queued_prompts",
+  "command": "session.queued_prompts",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "queued_prompt_delete",
+  "command": "queued_prompt.delete",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_child_first",
+  "command": "session.child.first",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_parent",
+  "command": "session.parent",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_pin_toggle",
+  "command": "session.pin.toggle",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_quick_switch_1",
+  "command": "session.quick_switch.1",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_quick_switch_2",
+  "command": "session.quick_switch.2",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_quick_switch_3",
+  "command": "session.quick_switch.3",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_quick_switch_4",
+  "command": "session.quick_switch.4",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_quick_switch_5",
+  "command": "session.quick_switch.5",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_quick_switch_6",
+  "command": "session.quick_switch.6",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_quick_switch_7",
+  "command": "session.quick_switch.7",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_quick_switch_8",
+  "command": "session.quick_switch.8",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_quick_switch_9",
+  "command": "session.quick_switch.9",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_tab_select_1",
+  "command": "session.tab.select.1",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_tab_select_2",
+  "command": "session.tab.select.2",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_tab_select_3",
+  "command": "session.tab.select.3",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_tab_select_4",
+  "command": "session.tab.select.4",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_tab_select_5",
+  "command": "session.tab.select.5",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_tab_select_6",
+  "command": "session.tab.select.6",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_tab_select_7",
+  "command": "session.tab.select.7",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_tab_select_8",
+  "command": "session.tab.select.8",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_tab_select_9",
+  "command": "session.tab.select.9",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "session_tab_select_10",
+  "command": "session.tab.select.10",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "stash_delete",
+  "command": "stash.delete",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "model_provider_list",
+  "command": "model.dialog.provider",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "model_favorite_toggle",
+  "command": "model.dialog.favorite",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "model_list",
+  "command": "model.list",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "model_cycle_recent",
+  "command": "model.cycle_recent",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "model_cycle_recent_reverse",
+  "command": "model.cycle_recent_reverse",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "model_cycle_favorite",
+  "command": "model.cycle_favorite",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "model_cycle_favorite_reverse",
+  "command": "model.cycle_favorite_reverse",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "mcp_list",
+  "command": "mcp.list",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "provider_connect",
+  "command": "provider.connect",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "agent_list",
+  "command": "agent.list",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "agent_cycle",
+  "command": "agent.cycle",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "agent_cycle_reverse",
+  "command": "agent.cycle.reverse",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "variant_cycle",
+  "command": "variant.cycle",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "variant_list",
+  "command": "variant.list",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "messages_page_up",
+  "command": "session.page.up",
+  "v2_exists": true,
+  "default_equal": false
+ },
+ {
+  "v1": "messages_page_down",
+  "command": "session.page.down",
+  "v2_exists": true,
+  "default_equal": false
+ },
+ {
+  "v1": "messages_line_up",
+  "command": "session.line.up",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "messages_line_down",
+  "command": "session.line.down",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "messages_half_page_up",
+  "command": "session.half.page.up",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "messages_half_page_down",
+  "command": "session.half.page.down",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "messages_first",
+  "command": "session.first",
+  "v2_exists": true,
+  "default_equal": false
+ },
+ {
+  "v1": "messages_last",
+  "command": "session.last",
+  "v2_exists": true,
+  "default_equal": false
+ },
+ {
+  "v1": "messages_next",
+  "command": "session.message.next",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "messages_previous",
+  "command": "session.message.previous",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "messages_next_user",
+  "command": "session.message.user.next",
+  "v2_exists": true,
+  "default_equal": false
+ },
+ {
+  "v1": "messages_previous_user",
+  "command": "session.message.user.previous",
+  "v2_exists": true,
+  "default_equal": false
+ },
+ {
+  "v1": "messages_last_user",
+  "command": "session.messages_last_user",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "messages_copy",
+  "command": "messages.copy",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "messages_undo",
+  "command": "session.undo",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "messages_redo",
+  "command": "session.redo",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "display_thinking",
+  "command": "session.toggle.thinking",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "prompt_submit",
+  "command": "prompt.submit",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "prompt_queue",
+  "command": "prompt.queue",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "prompt_editor_context_clear",
+  "command": "prompt.editor_context.clear",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "prompt_images_view",
+  "command": "prompt.images.view",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "prompt_skills",
+  "command": "prompt.skills",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "prompt_stash",
+  "command": "prompt.stash",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "prompt_stash_pop",
+  "command": "prompt.stash.pop",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "prompt_stash_list",
+  "command": "prompt.stash.list",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_clear",
+  "command": "prompt.clear",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_paste",
+  "command": "prompt.paste",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_submit",
+  "command": "input.submit",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_newline",
+  "command": "input.newline",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_move_left",
+  "command": "input.move.left",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_move_right",
+  "command": "input.move.right",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_move_up",
+  "command": "input.move.up",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_move_down",
+  "command": "input.move.down",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_select_left",
+  "command": "input.select.left",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_select_right",
+  "command": "input.select.right",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_select_up",
+  "command": "input.select.up",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_select_down",
+  "command": "input.select.down",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_line_home",
+  "command": "input.line.home",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_line_end",
+  "command": "input.line.end",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_select_line_home",
+  "command": "input.select.line.home",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_select_line_end",
+  "command": "input.select.line.end",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_visual_line_home",
+  "command": "input.visual.line.home",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_visual_line_end",
+  "command": "input.visual.line.end",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_select_visual_line_home",
+  "command": "input.select.visual.line.home",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_select_visual_line_end",
+  "command": "input.select.visual.line.end",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_buffer_home",
+  "command": "input.buffer.home",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_buffer_end",
+  "command": "input.buffer.end",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_select_buffer_home",
+  "command": "input.select.buffer.home",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_select_buffer_end",
+  "command": "input.select.buffer.end",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_delete_line",
+  "command": "input.delete.line",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_delete_to_line_end",
+  "command": "input.delete.to.line.end",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_delete_to_line_start",
+  "command": "input.delete.to.line.start",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_backspace",
+  "command": "input.backspace",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_delete",
+  "command": "input.delete",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_undo",
+  "command": "input.undo",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_redo",
+  "command": "input.redo",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_word_forward",
+  "command": "input.word.forward",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_word_backward",
+  "command": "input.word.backward",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_select_word_forward",
+  "command": "input.select.word.forward",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_select_word_backward",
+  "command": "input.select.word.backward",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_delete_word_forward",
+  "command": "input.delete.word.forward",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_delete_word_backward",
+  "command": "input.delete.word.backward",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "input_select_all",
+  "command": "input.select.all",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "history_previous",
+  "command": "prompt.history.previous",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "history_next",
+  "command": "prompt.history.next",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "terminal_suspend",
+  "command": "terminal.suspend",
+  "v2_exists": true,
+  "default_equal": true
+ },
+ {
+  "v1": "terminal_title_toggle",
+  "command": "terminal.title.toggle",
+  "v2_exists": true,
+  "default_equal": true
+ }
+]

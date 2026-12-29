@@ -1,0 +1,166 @@
+[
+ {
+  "input": "",
+  "width": 0
+ },
+ {
+  "input": "hello world",
+  "width": 11
+ },
+ {
+  "input": "tab\there",
+  "width": 7
+ },
+ {
+  "input": "\u0007bell",
+  "width": 4
+ },
+ {
+  "input": "line\nbreak",
+  "width": 9
+ },
+ {
+  "input": "\u001b[31mred\u001b[0m text",
+  "width": 8
+ },
+ {
+  "input": "\u001b]8;;https://example.test\u0007link\u001b]8;;\u0007",
+  "width": 4
+ },
+ {
+  "input": "中文字",
+  "width": 6
+ },
+ {
+  "input": "a中b",
+  "width": 4
+ },
+ {
+  "input": "ＡＢＣ",
+  "width": 6
+ },
+ {
+  "input": "あいう",
+  "width": 6
+ },
+ {
+  "input": "é",
+  "width": 1
+ },
+ {
+  "input": "ạ̈",
+  "width": 1
+ },
+ {
+  "input": "क्ष",
+  "width": 2
+ },
+ {
+  "input": "😀",
+  "width": 2
+ },
+ {
+  "input": "👍🏽",
+  "width": 2
+ },
+ {
+  "input": "👨‍👩‍👧",
+  "width": 2
+ },
+ {
+  "input": "🇯🇵🇺🇸",
+  "width": 4
+ },
+ {
+  "input": "🇯🇵x",
+  "width": 3
+ },
+ {
+  "input": "❤️",
+  "width": 2
+ },
+ {
+  "input": "❤",
+  "width": 1
+ },
+ {
+  "input": "✅",
+  "width": 2
+ },
+ {
+  "input": "⚠️ warn",
+  "width": 7
+ },
+ {
+  "input": "1⃣",
+  "width": 2
+ },
+ {
+  "input": "éèê",
+  "width": 3
+ },
+ {
+  "input": "\u0000\u0001",
+  "width": 0
+ },
+ {
+  "input": "",
+  "width": 0
+ },
+ {
+  "input": "​ zero​width",
+  "width": 10
+ },
+ {
+  "input": "­ soft­",
+  "width": 5
+ },
+ {
+  "input": "กำ",
+  "width": 2
+ },
+ {
+  "input": "𝐀𝐁",
+  "width": 2
+ },
+ {
+  "input": "─│┌",
+  "width": 3
+ },
+ {
+  "input": "…—“",
+  "width": 3
+ },
+ {
+  "input": "！？",
+  "width": 4
+ },
+ {
+  "input": "🧑‍💻 dev",
+  "width": 6
+ },
+ {
+  "input": "🏳️‍🌈",
+  "width": 2
+ },
+ {
+  "input": "😀😀😀",
+  "width": 6
+ },
+ {
+  "input": "ascii only line with some words in it",
+  "width": 37
+ },
+ {
+  "input": "􏿽",
+  "width": 1
+ },
+ {
+  "input": "́",
+  "width": 0
+ },
+ {
+  "input": "x́̂̃",
+  "width": 1
+ }
+]

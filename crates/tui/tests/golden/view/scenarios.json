@@ -1,0 +1,91 @@
+[
+  {
+    "name": "conversation",
+    "messages": [
+      { "user": "How do I list the files in a folder?" },
+      {
+        "assistant": {
+          "agent": "build",
+          "model": "fixture/fixture",
+          "duration_ms": 2500,
+          "parts": [
+            {
+              "text": "## Listing files\n\nUse `ls` in a terminal. The flag `-la` shows hidden files too:\n\n- plain names with `ls`\n- sizes and dates with `ls -l`\n- hidden files with `ls -a`\n\n```bash\nls -la ./notes\n```\n\n> Tip: pipe the output to `less` when it is long."
+            }
+          ]
+        }
+      },
+      { "user": "And how do I count them?" },
+      {
+        "assistant": {
+          "agent": "build",
+          "model": "fixture/fixture",
+          "duration_ms": 1200,
+          "parts": [
+            { "text": "Count the lines of the listing with `ls | wc -l`. The count includes directories." }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "tools",
+    "messages": [
+      { "user": "Check the parser and run the tests." },
+      {
+        "assistant": {
+          "agent": "build",
+          "model": "fixture/fixture",
+          "duration_ms": 12400,
+          "parts": [
+            { "tool": "read", "status": "completed", "input": { "path": "src/parser.rs", "offset": 10, "limit": 20 }, "output": "", "metadata": { "loaded": [] } },
+            { "tool": "grep", "status": "completed", "input": { "pattern": "parse_token", "path": "src" }, "output": "", "metadata": { "matches": 3 } },
+            { "tool": "glob", "status": "completed", "input": { "pattern": "**/*.rs", "path": "src" }, "output": "", "metadata": { "count": 12 } },
+            { "tool": "shell", "status": "completed", "input": { "command": "cargo test -p parser", "workdir": "." }, "output": "running 4 tests\ntest a ... ok\ntest b ... ok\ntest result: ok. 4 passed", "metadata": {} },
+            {
+              "tool": "edit",
+              "status": "completed",
+              "input": { "path": "src/parser.rs" },
+              "output": "",
+              "metadata": {
+                "files": [
+                  {
+                    "status": "modified",
+                    "file": "src/parser.rs",
+                    "filePath": "src/parser.rs",
+                    "patch": "--- a/src/parser.rs\n+++ b/src/parser.rs\n@@ -10,3 +10,4 @@\n fn parse(token: &str) -> Node {\n-    Node::new(token)\n+    let trimmed = token.trim();\n+    Node::new(trimmed)\n }\n",
+                    "additions": 2,
+                    "deletions": 1
+                  }
+                ]
+              }
+            },
+            { "tool": "lookup", "status": "completed", "input": { "query": "tokens" }, "output": "", "metadata": {} },
+            { "text": "The parser now trims tokens. All four tests pass." }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "failure",
+    "messages": [
+      { "user": "Build the docs." },
+      {
+        "assistant": {
+          "agent": "build",
+          "model": "fixture/fixture",
+          "duration_ms": 900,
+          "parts": [
+            { "tool": "shell", "status": "error", "error": "exit code 2", "input": { "command": "make docs" }, "output": "make: *** no rule to make target docs.", "metadata": {} },
+            { "tool": "glob", "status": "error", "error": "permission denied", "input": { "pattern": "docs/*.md" }, "output": "", "metadata": {} }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "long",
+    "generated": { "pairs": 24 }
+  }
+]

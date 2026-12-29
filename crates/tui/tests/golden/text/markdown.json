@@ -1,0 +1,578 @@
+[
+ {
+  "content": "# Heading one\n\nBody text under the heading.",
+  "width": 20,
+  "lines": [
+   "Heading one",
+   "",
+   "Body text under the",
+   "heading."
+  ]
+ },
+ {
+  "content": "# Heading one\n\nBody text under the heading.",
+  "width": 40,
+  "lines": [
+   "Heading one",
+   "",
+   "Body text under the heading."
+  ]
+ },
+ {
+  "content": "## Second level\n\n### Third level\n\n###### Sixth level",
+  "width": 20,
+  "lines": [
+   "Second level",
+   "",
+   "Third level",
+   "",
+   "Sixth level"
+  ]
+ },
+ {
+  "content": "## Second level\n\n### Third level\n\n###### Sixth level",
+  "width": 40,
+  "lines": [
+   "Second level",
+   "",
+   "Third level",
+   "",
+   "Sixth level"
+  ]
+ },
+ {
+  "content": "Some *emphasis*, **strong** and ***both*** and `inline code`.",
+  "width": 20,
+  "lines": [
+   "Some emphasis,",
+   "strong and both and",
+   "inline code."
+  ]
+ },
+ {
+  "content": "Some *emphasis*, **strong** and ***both*** and `inline code`.",
+  "width": 40,
+  "lines": [
+   "Some emphasis, strong and both and",
+   "inline code."
+  ]
+ },
+ {
+  "content": "A [link text](https://example.test/page) and a bare https://example.test/bare link.",
+  "width": 20,
+  "lines": [
+   "A link text (https:/",
+   "/example.test/page)",
+   "and a bare https://",
+   "example.test/bare",
+   "link."
+  ]
+ },
+ {
+  "content": "A [link text](https://example.test/page) and a bare https://example.test/bare link.",
+  "width": 40,
+  "lines": [
+   "A link text (https://example.test/page)",
+   "and a bare https://example.test/bare",
+   "link."
+  ]
+ },
+ {
+  "content": "- first item\n- second item\n  - nested item\n- third item",
+  "width": 20,
+  "lines": [
+   "- first item",
+   "- second item",
+   "  - nested item",
+   "- third item"
+  ]
+ },
+ {
+  "content": "- first item\n- second item\n  - nested item\n- third item",
+  "width": 40,
+  "lines": [
+   "- first item",
+   "- second item",
+   "  - nested item",
+   "- third item"
+  ]
+ },
+ {
+  "content": "1. one\n2. two\n3. three",
+  "width": 20,
+  "lines": [
+   "1. one",
+   "2. two",
+   "3. three"
+  ]
+ },
+ {
+  "content": "1. one\n2. two\n3. three",
+  "width": 40,
+  "lines": [
+   "1. one",
+   "2. two",
+   "3. three"
+  ]
+ },
+ {
+  "content": "- [ ] open task\n- [x] done task",
+  "width": 20,
+  "lines": [
+   "- ☐ open task",
+   "- ☑ done task"
+  ]
+ },
+ {
+  "content": "- [ ] open task\n- [x] done task",
+  "width": 40,
+  "lines": [
+   "- ☐ open task",
+   "- ☑ done task"
+  ]
+ },
+ {
+  "content": "> A quoted line that is long enough to wrap around the available width of the view.\n> Second quoted line.",
+  "width": 20,
+  "lines": [
+   "│ A quoted line that",
+   "│ is long enough to",
+   "│ wrap around the",
+   "│ available width of",
+   "│ the view.",
+   "│ Second quoted",
+   "│ line."
+  ]
+ },
+ {
+  "content": "> A quoted line that is long enough to wrap around the available width of the view.\n> Second quoted line.",
+  "width": 40,
+  "lines": [
+   "│ A quoted line that is long enough to",
+   "│ wrap around the available width of the",
+   "│ view.",
+   "│ Second quoted line."
+  ]
+ },
+ {
+  "content": "```ts\nconst answer = 42\nconsole.log(answer)\n```",
+  "width": 20,
+  "lines": [
+   "const answer = 42",
+   "console.log(answer)"
+  ]
+ },
+ {
+  "content": "```ts\nconst answer = 42\nconsole.log(answer)\n```",
+  "width": 40,
+  "lines": [
+   "const answer = 42",
+   "console.log(answer)"
+  ]
+ },
+ {
+  "content": "```\nplain block\n  indented\n```",
+  "width": 20,
+  "lines": [
+   "plain block",
+   "  indented"
+  ]
+ },
+ {
+  "content": "```\nplain block\n  indented\n```",
+  "width": 40,
+  "lines": [
+   "plain block",
+   "  indented"
+  ]
+ },
+ {
+  "content": "Text before a rule.\n\n---\n\nText after a rule.",
+  "width": 20,
+  "lines": [
+   "Text before a rule.",
+   "",
+   "────────────────────",
+   "",
+   "Text after a rule."
+  ]
+ },
+ {
+  "content": "Text before a rule.\n\n---\n\nText after a rule.",
+  "width": 40,
+  "lines": [
+   "Text before a rule.",
+   "",
+   "────────────────────────────────────────",
+   "",
+   "Text after a rule."
+  ]
+ },
+ {
+  "content": "| Name | Count |\n| --- | ---: |\n| apples | 3 |\n| pears | 12 |",
+  "width": 20,
+  "lines": [
+   "┌─────────┬────────┐",
+   "│ Name    │  Count │",
+   "├─────────┼────────┤",
+   "│ apples  │      3 │",
+   "├─────────┼────────┤",
+   "│ pears   │     12 │",
+   "└─────────┴────────┘"
+  ]
+ },
+ {
+  "content": "| Name | Count |\n| --- | ---: |\n| apples | 3 |\n| pears | 12 |",
+  "width": 40,
+  "lines": [
+   "┌───────────────────┬──────────────────┐",
+   "│ Name              │            Count │",
+   "├───────────────────┼──────────────────┤",
+   "│ apples            │                3 │",
+   "├───────────────────┼──────────────────┤",
+   "│ pears             │               12 │",
+   "└───────────────────┴──────────────────┘"
+  ]
+ },
+ {
+  "content": "A paragraph that is long enough to need wrapping at the narrow width used by the golden frames here.",
+  "width": 20,
+  "lines": [
+   "A paragraph that is",
+   "long enough to need",
+   "wrapping at the",
+   "narrow width used by",
+   "the golden frames",
+   "here."
+  ]
+ },
+ {
+  "content": "A paragraph that is long enough to need wrapping at the narrow width used by the golden frames here.",
+  "width": 40,
+  "lines": [
+   "A paragraph that is long enough to need",
+   "wrapping at the narrow width used by the",
+   "golden frames here."
+  ]
+ },
+ {
+  "content": "Line one with a hard break  \nline two after the break.",
+  "width": 20,
+  "lines": [
+   "Line one with a hard",
+   "break",
+   "line two after the",
+   "break."
+  ]
+ },
+ {
+  "content": "Line one with a hard break  \nline two after the break.",
+  "width": 40,
+  "lines": [
+   "Line one with a hard break",
+   "line two after the break."
+  ]
+ },
+ {
+  "content": "Escaped \\*stars\\* and a <br> tag and ~~struck~~ text.",
+  "width": 20,
+  "lines": [
+   "Escaped *stars* and",
+   "a <br> tag and",
+   "struck text."
+  ]
+ },
+ {
+  "content": "Escaped \\*stars\\* and a <br> tag and ~~struck~~ text.",
+  "width": 40,
+  "lines": [
+   "Escaped *stars* and a <br> tag and",
+   "struck text."
+  ]
+ },
+ {
+  "content": "![alt text for the image](https://example.test/image.png)",
+  "width": 20,
+  "lines": [
+   "alt text for the",
+   "image"
+  ]
+ },
+ {
+  "content": "![alt text for the image](https://example.test/image.png)",
+  "width": 40,
+  "lines": [
+   "alt text for the image"
+  ]
+ },
+ {
+  "content": "Term\n\n- item with `code` and [a link](https://example.test)",
+  "width": 20,
+  "lines": [
+   "Term",
+   "",
+   "- item with code and",
+   "  a link (https://",
+   "  example.test)"
+  ]
+ },
+ {
+  "content": "Term\n\n- item with `code` and [a link](https://example.test)",
+  "width": 40,
+  "lines": [
+   "Term",
+   "",
+   "- item with code and a link (https://",
+   "  example.test)"
+  ]
+ },
+ {
+  "content": "# Heading\ntext right after the heading without a blank line",
+  "width": 20,
+  "lines": [
+   "Heading",
+   "",
+   "text right after the",
+   "heading without a",
+   "blank line"
+  ]
+ },
+ {
+  "content": "# Heading\ntext right after the heading without a blank line",
+  "width": 40,
+  "lines": [
+   "Heading",
+   "",
+   "text right after the heading without a",
+   "blank line"
+  ]
+ },
+ {
+  "content": "Paragraph before a list.\n- one\n- two\n\nParagraph after the list.",
+  "width": 20,
+  "lines": [
+   "Paragraph before a",
+   "list.",
+   "",
+   "- one",
+   "- two",
+   "",
+   "Paragraph after the",
+   "list."
+  ]
+ },
+ {
+  "content": "Paragraph before a list.\n- one\n- two\n\nParagraph after the list.",
+  "width": 40,
+  "lines": [
+   "Paragraph before a list.",
+   "",
+   "- one",
+   "- two",
+   "",
+   "Paragraph after the list."
+  ]
+ },
+ {
+  "content": "Paragraph before code.\n```\ncode right after\n```\nand text after the code",
+  "width": 20,
+  "lines": [
+   "Paragraph before",
+   "code.",
+   "",
+   "code right after",
+   "",
+   "and text after the",
+   "code"
+  ]
+ },
+ {
+  "content": "Paragraph before code.\n```\ncode right after\n```\nand text after the code",
+  "width": 40,
+  "lines": [
+   "Paragraph before code.",
+   "",
+   "code right after",
+   "",
+   "and text after the code"
+  ]
+ },
+ {
+  "content": "- a\n\n- b in a loose list",
+  "width": 20,
+  "lines": [
+   "- a",
+   "",
+   "- b in a loose list"
+  ]
+ },
+ {
+  "content": "- a\n\n- b in a loose list",
+  "width": 40,
+  "lines": [
+   "- a",
+   "",
+   "- b in a loose list"
+  ]
+ },
+ {
+  "content": "- item\n\n  second paragraph of the item",
+  "width": 20,
+  "lines": [
+   "- item",
+   "",
+   "  second paragraph",
+   "  of the item"
+  ]
+ },
+ {
+  "content": "- item\n\n  second paragraph of the item",
+  "width": 40,
+  "lines": [
+   "- item",
+   "",
+   "  second paragraph of the item"
+  ]
+ },
+ {
+  "content": "> quoted\n\n> second quote",
+  "width": 20,
+  "lines": [
+   "│ quoted",
+   "",
+   "│ second quote"
+  ]
+ },
+ {
+  "content": "> quoted\n\n> second quote",
+  "width": 40,
+  "lines": [
+   "│ quoted",
+   "",
+   "│ second quote"
+  ]
+ },
+ {
+  "content": "A |pipe| in text and a * star and a_b_c words.",
+  "width": 20,
+  "lines": [
+   "A |pipe| in text and",
+   "a * star and a_b_c",
+   "words."
+  ]
+ },
+ {
+  "content": "A |pipe| in text and a * star and a_b_c words.",
+  "width": 40,
+  "lines": [
+   "A |pipe| in text and a * star and a_b_c",
+   "words."
+  ]
+ },
+ {
+  "content": "1. first\n   continued line\n2. second\n10. tenth",
+  "width": 20,
+  "lines": [
+   "1. first",
+   "   continued line",
+   "2. second",
+   "3. tenth"
+  ]
+ },
+ {
+  "content": "1. first\n   continued line\n2. second\n10. tenth",
+  "width": 40,
+  "lines": [
+   "1. first",
+   "   continued line",
+   "2. second",
+   "3. tenth"
+  ]
+ },
+ {
+  "content": "| Left | Center | Right |\n|:-----|:------:|------:|\n| a | b | c |\nAfter the table.",
+  "width": 20,
+  "lines": [
+   "┌──────┬─────┬─────┐",
+   "│ Left │ Cen │ Rig │",
+   "│      │ ter │  ht │",
+   "├──────┼─────┼─────┤",
+   "│ a    │  b  │   c │",
+   "├──────┼─────┼─────┤",
+   "│ Afte │     │     │",
+   "│ r    │     │     │",
+   "│ the  │     │     │",
+   "│ tabl │     │     │",
+   "│ e.   │     │     │",
+   "└──────┴─────┴─────┘"
+  ]
+ },
+ {
+  "content": "| Left | Center | Right |\n|:-----|:------:|------:|\n| a | b | c |\nAfter the table.",
+  "width": 40,
+  "lines": [
+   "┌───────────────────┬─────────┬────────┐",
+   "│ Left              │ Center  │  Right │",
+   "├───────────────────┼─────────┼────────┤",
+   "│ a                 │    b    │      c │",
+   "├───────────────────┼─────────┼────────┤",
+   "│ After the table.  │         │        │",
+   "└───────────────────┴─────────┴────────┘"
+  ]
+ },
+ {
+  "content": "~~~\ntilde fence\n~~~",
+  "width": 20,
+  "lines": [
+   "tilde fence"
+  ]
+ },
+ {
+  "content": "~~~\ntilde fence\n~~~",
+  "width": 40,
+  "lines": [
+   "tilde fence"
+  ]
+ },
+ {
+  "content": "    indented code block\n    second line",
+  "width": 20,
+  "lines": [
+   "indented code block",
+   "second line"
+  ]
+ },
+ {
+  "content": "    indented code block\n    second line",
+  "width": 40,
+  "lines": [
+   "indented code block",
+   "second line"
+  ]
+ },
+ {
+  "content": "Tabs\there\tand more.",
+  "width": 20,
+  "lines": [
+   "Tabs  here  and",
+   "more."
+  ]
+ },
+ {
+  "content": "Tabs\there\tand more.",
+  "width": 40,
+  "lines": [
+   "Tabs  here  and more."
+  ]
+ },
+ {
+  "content": "",
+  "width": 20,
+  "lines": []
+ },
+ {
+  "content": "",
+  "width": 40,
+  "lines": []
+ }
+]

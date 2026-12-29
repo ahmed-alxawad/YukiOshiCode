@@ -1,0 +1,1961 @@
+[
+ {
+  "text": "The quick brown fox jumps over the lazy dog.",
+  "width": 1,
+  "lines": [
+   "T",
+   "h",
+   "e",
+   "q",
+   "u",
+   "i",
+   "c",
+   "k",
+   "b",
+   "r",
+   "o",
+   "w",
+   "n",
+   "f",
+   "o",
+   "x",
+   "j",
+   "u",
+   "m",
+   "p",
+   "s",
+   "o",
+   "v",
+   "e",
+   "r",
+   "t",
+   "h",
+   "e",
+   "l",
+   "a",
+   "z",
+   "y",
+   "d",
+   "o",
+   "g",
+   "."
+  ]
+ },
+ {
+  "text": "The quick brown fox jumps over the lazy dog.",
+  "width": 2,
+  "lines": [
+   "Th",
+   "e",
+   "qu",
+   "ic",
+   "k",
+   "br",
+   "ow",
+   "n",
+   "fo",
+   "x",
+   "ju",
+   "mp",
+   "s",
+   "ov",
+   "er",
+   "th",
+   "e",
+   "la",
+   "zy",
+   "do",
+   "g."
+  ]
+ },
+ {
+  "text": "The quick brown fox jumps over the lazy dog.",
+  "width": 3,
+  "lines": [
+   "The",
+   "qui",
+   "ck",
+   "bro",
+   "wn",
+   "fox",
+   "jum",
+   "ps",
+   "ove",
+   "r",
+   "the",
+   "laz",
+   "y",
+   "dog",
+   "."
+  ]
+ },
+ {
+  "text": "The quick brown fox jumps over the lazy dog.",
+  "width": 5,
+  "lines": [
+   "The",
+   "quick",
+   "brown",
+   "fox",
+   "jumps",
+   "over",
+   "the",
+   "lazy",
+   "dog."
+  ]
+ },
+ {
+  "text": "The quick brown fox jumps over the lazy dog.",
+  "width": 8,
+  "lines": [
+   "The",
+   "quick",
+   "brown",
+   "fox",
+   "jumps",
+   "over the",
+   "lazy",
+   "dog."
+  ]
+ },
+ {
+  "text": "The quick brown fox jumps over the lazy dog.",
+  "width": 12,
+  "lines": [
+   "The quick",
+   "brown fox",
+   "jumps over",
+   "the lazy",
+   "dog."
+  ]
+ },
+ {
+  "text": "The quick brown fox jumps over the lazy dog.",
+  "width": 16,
+  "lines": [
+   "The quick brown",
+   "fox jumps over",
+   "the lazy dog."
+  ]
+ },
+ {
+  "text": "The quick brown fox jumps over the lazy dog.",
+  "width": 20,
+  "lines": [
+   "The quick brown fox",
+   "jumps over the lazy",
+   "dog."
+  ]
+ },
+ {
+  "text": "The quick brown fox jumps over the lazy dog.",
+  "width": 30,
+  "lines": [
+   "The quick brown fox jumps over",
+   "the lazy dog."
+  ]
+ },
+ {
+  "text": "short",
+  "width": 1,
+  "lines": [
+   "s",
+   "h",
+   "o",
+   "r",
+   "t"
+  ]
+ },
+ {
+  "text": "short",
+  "width": 2,
+  "lines": [
+   "sh",
+   "or",
+   "t"
+  ]
+ },
+ {
+  "text": "short",
+  "width": 3,
+  "lines": [
+   "sho",
+   "rt"
+  ]
+ },
+ {
+  "text": "short",
+  "width": 5,
+  "lines": [
+   "short"
+  ]
+ },
+ {
+  "text": "short",
+  "width": 8,
+  "lines": [
+   "short"
+  ]
+ },
+ {
+  "text": "short",
+  "width": 12,
+  "lines": [
+   "short"
+  ]
+ },
+ {
+  "text": "short",
+  "width": 16,
+  "lines": [
+   "short"
+  ]
+ },
+ {
+  "text": "short",
+  "width": 20,
+  "lines": [
+   "short"
+  ]
+ },
+ {
+  "text": "short",
+  "width": 30,
+  "lines": [
+   "short"
+  ]
+ },
+ {
+  "text": "averyveryveryverylongwordthatdoesnotfit in a row",
+  "width": 1,
+  "lines": [
+   "a",
+   "v",
+   "e",
+   "r",
+   "y",
+   "v",
+   "e",
+   "r",
+   "y",
+   "v",
+   "e",
+   "r",
+   "y",
+   "v",
+   "e",
+   "r",
+   "y",
+   "l",
+   "o",
+   "n",
+   "g",
+   "w",
+   "o",
+   "r",
+   "d",
+   "t",
+   "h",
+   "a",
+   "t",
+   "d",
+   "o",
+   "e",
+   "s",
+   "n",
+   "o",
+   "t",
+   "f",
+   "i",
+   "t",
+   "i",
+   "n",
+   "a",
+   "r",
+   "o",
+   "w"
+  ]
+ },
+ {
+  "text": "averyveryveryverylongwordthatdoesnotfit in a row",
+  "width": 2,
+  "lines": [
+   "av",
+   "er",
+   "yv",
+   "er",
+   "yv",
+   "er",
+   "yv",
+   "er",
+   "yl",
+   "on",
+   "gw",
+   "or",
+   "dt",
+   "ha",
+   "td",
+   "oe",
+   "sn",
+   "ot",
+   "fi",
+   "t",
+   "in",
+   "a",
+   "ro",
+   "w"
+  ]
+ },
+ {
+  "text": "averyveryveryverylongwordthatdoesnotfit in a row",
+  "width": 3,
+  "lines": [
+   "ave",
+   "ryv",
+   "ery",
+   "ver",
+   "yve",
+   "ryl",
+   "ong",
+   "wor",
+   "dth",
+   "atd",
+   "oes",
+   "not",
+   "fit",
+   "in",
+   "a",
+   "row"
+  ]
+ },
+ {
+  "text": "averyveryveryverylongwordthatdoesnotfit in a row",
+  "width": 5,
+  "lines": [
+   "avery",
+   "veryv",
+   "eryve",
+   "rylon",
+   "gword",
+   "thatd",
+   "oesno",
+   "tfit",
+   "in a",
+   "row"
+  ]
+ },
+ {
+  "text": "averyveryveryverylongwordthatdoesnotfit in a row",
+  "width": 8,
+  "lines": [
+   "averyver",
+   "yveryver",
+   "ylongwor",
+   "dthatdoe",
+   "snotfit",
+   "in a row"
+  ]
+ },
+ {
+  "text": "averyveryveryverylongwordthatdoesnotfit in a row",
+  "width": 12,
+  "lines": [
+   "averyveryver",
+   "yverylongwor",
+   "dthatdoesnot",
+   "fit in a row"
+  ]
+ },
+ {
+  "text": "averyveryveryverylongwordthatdoesnotfit in a row",
+  "width": 16,
+  "lines": [
+   "averyveryveryver",
+   "ylongwordthatdoe",
+   "snotfit in a row"
+  ]
+ },
+ {
+  "text": "averyveryveryverylongwordthatdoesnotfit in a row",
+  "width": 20,
+  "lines": [
+   "averyveryveryverylon",
+   "gwordthatdoesnotfit",
+   "in a row"
+  ]
+ },
+ {
+  "text": "averyveryveryverylongwordthatdoesnotfit in a row",
+  "width": 30,
+  "lines": [
+   "averyveryveryverylongwordthatd",
+   "oesnotfit in a row"
+  ]
+ },
+ {
+  "text": "  leading and trailing spaces  ",
+  "width": 1,
+  "lines": [
+   "",
+   "",
+   "l",
+   "e",
+   "a",
+   "d",
+   "i",
+   "n",
+   "g",
+   "a",
+   "n",
+   "d",
+   "t",
+   "r",
+   "a",
+   "i",
+   "l",
+   "i",
+   "n",
+   "g",
+   "s",
+   "p",
+   "a",
+   "c",
+   "e",
+   "s"
+  ]
+ },
+ {
+  "text": "  leading and trailing spaces  ",
+  "width": 2,
+  "lines": [
+   "",
+   "le",
+   "ad",
+   "in",
+   "g",
+   "an",
+   "d",
+   "tr",
+   "ai",
+   "li",
+   "ng",
+   "sp",
+   "ac",
+   "es"
+  ]
+ },
+ {
+  "text": "  leading and trailing spaces  ",
+  "width": 3,
+  "lines": [
+   "",
+   "lea",
+   "din",
+   "g",
+   "and",
+   "tra",
+   "ili",
+   "ng",
+   "spa",
+   "ces"
+  ]
+ },
+ {
+  "text": "  leading and trailing spaces  ",
+  "width": 5,
+  "lines": [
+   "",
+   "leadi",
+   "ng",
+   "and",
+   "trail",
+   "ing",
+   "space",
+   "s"
+  ]
+ },
+ {
+  "text": "  leading and trailing spaces  ",
+  "width": 8,
+  "lines": [
+   "",
+   "leading",
+   "and",
+   "trailing",
+   "spaces"
+  ]
+ },
+ {
+  "text": "  leading and trailing spaces  ",
+  "width": 12,
+  "lines": [
+   "  leading",
+   "and trailing",
+   "spaces"
+  ]
+ },
+ {
+  "text": "  leading and trailing spaces  ",
+  "width": 16,
+  "lines": [
+   "  leading and",
+   "trailing spaces"
+  ]
+ },
+ {
+  "text": "  leading and trailing spaces  ",
+  "width": 20,
+  "lines": [
+   "  leading and",
+   "trailing spaces"
+  ]
+ },
+ {
+  "text": "  leading and trailing spaces  ",
+  "width": 30,
+  "lines": [
+   "  leading and trailing spaces"
+  ]
+ },
+ {
+  "text": "two  spaces   between words here",
+  "width": 1,
+  "lines": [
+   "t",
+   "w",
+   "o",
+   "s",
+   "p",
+   "a",
+   "c",
+   "e",
+   "s",
+   "b",
+   "e",
+   "t",
+   "w",
+   "e",
+   "e",
+   "n",
+   "w",
+   "o",
+   "r",
+   "d",
+   "s",
+   "h",
+   "e",
+   "r",
+   "e"
+  ]
+ },
+ {
+  "text": "two  spaces   between words here",
+  "width": 2,
+  "lines": [
+   "tw",
+   "o",
+   "sp",
+   "ac",
+   "es",
+   "be",
+   "tw",
+   "ee",
+   "n",
+   "wo",
+   "rd",
+   "s",
+   "he",
+   "re"
+  ]
+ },
+ {
+  "text": "two  spaces   between words here",
+  "width": 3,
+  "lines": [
+   "two",
+   "spa",
+   "ces",
+   "bet",
+   "wee",
+   "n",
+   "wor",
+   "ds",
+   "her",
+   "e"
+  ]
+ },
+ {
+  "text": "two  spaces   between words here",
+  "width": 5,
+  "lines": [
+   "two",
+   "space",
+   "s",
+   "betwe",
+   "en",
+   "words",
+   "here"
+  ]
+ },
+ {
+  "text": "two  spaces   between words here",
+  "width": 8,
+  "lines": [
+   "two",
+   "spaces",
+   "between",
+   "words",
+   "here"
+  ]
+ },
+ {
+  "text": "two  spaces   between words here",
+  "width": 12,
+  "lines": [
+   "two  spaces",
+   "between",
+   "words here"
+  ]
+ },
+ {
+  "text": "two  spaces   between words here",
+  "width": 16,
+  "lines": [
+   "two  spaces",
+   "between words",
+   "here"
+  ]
+ },
+ {
+  "text": "two  spaces   between words here",
+  "width": 20,
+  "lines": [
+   "two  spaces",
+   "between words here"
+  ]
+ },
+ {
+  "text": "two  spaces   between words here",
+  "width": 30,
+  "lines": [
+   "two  spaces   between words",
+   "here"
+  ]
+ },
+ {
+  "text": "中文字不会被切 mixed with ascii words 文字",
+  "width": 1,
+  "lines": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "m",
+   "i",
+   "x",
+   "e",
+   "d",
+   "w",
+   "i",
+   "t",
+   "h",
+   "a",
+   "s",
+   "c",
+   "i",
+   "i",
+   "w",
+   "o",
+   "r",
+   "d",
+   "s"
+  ]
+ },
+ {
+  "text": "中文字不会被切 mixed with ascii words 文字",
+  "width": 2,
+  "lines": [
+   "中",
+   "文",
+   "字",
+   "不",
+   "会",
+   "被",
+   "切",
+   "mi",
+   "xe",
+   "d",
+   "wi",
+   "th",
+   "as",
+   "ci",
+   "i",
+   "wo",
+   "rd",
+   "s",
+   "文",
+   "字"
+  ]
+ },
+ {
+  "text": "中文字不会被切 mixed with ascii words 文字",
+  "width": 3,
+  "lines": [
+   "中",
+   "文",
+   "字",
+   "不",
+   "会",
+   "被",
+   "切",
+   "mix",
+   "ed",
+   "wit",
+   "h",
+   "asc",
+   "ii",
+   "wor",
+   "ds",
+   "文",
+   "字"
+  ]
+ },
+ {
+  "text": "中文字不会被切 mixed with ascii words 文字",
+  "width": 5,
+  "lines": [
+   "中文",
+   "字不",
+   "会被",
+   "切",
+   "mixed",
+   "with",
+   "ascii",
+   "words",
+   "文字"
+  ]
+ },
+ {
+  "text": "中文字不会被切 mixed with ascii words 文字",
+  "width": 8,
+  "lines": [
+   "中文字不",
+   "会被切",
+   "mixed",
+   "with",
+   "ascii",
+   "words 文",
+   "字"
+  ]
+ },
+ {
+  "text": "中文字不会被切 mixed with ascii words 文字",
+  "width": 12,
+  "lines": [
+   "中文字不会被",
+   "切 mixed",
+   "with ascii",
+   "words 文字"
+  ]
+ },
+ {
+  "text": "中文字不会被切 mixed with ascii words 文字",
+  "width": 16,
+  "lines": [
+   "中文字不会被切",
+   "mixed with ascii",
+   "words 文字"
+  ]
+ },
+ {
+  "text": "中文字不会被切 mixed with ascii words 文字",
+  "width": 20,
+  "lines": [
+   "中文字不会被切 mixed",
+   "with ascii words 文",
+   "字"
+  ]
+ },
+ {
+  "text": "中文字不会被切 mixed with ascii words 文字",
+  "width": 30,
+  "lines": [
+   "中文字不会被切 mixed with",
+   "ascii words 文字"
+  ]
+ },
+ {
+  "text": "emoji 😀😀😀😀 wrap here and there",
+  "width": 1,
+  "lines": [
+   "e",
+   "m",
+   "o",
+   "j",
+   "i",
+   "",
+   "",
+   "",
+   "",
+   "w",
+   "r",
+   "a",
+   "p",
+   "h",
+   "e",
+   "r",
+   "e",
+   "a",
+   "n",
+   "d",
+   "t",
+   "h",
+   "e",
+   "r",
+   "e"
+  ]
+ },
+ {
+  "text": "emoji 😀😀😀😀 wrap here and there",
+  "width": 2,
+  "lines": [
+   "em",
+   "oj",
+   "i",
+   "😀",
+   "😀",
+   "😀",
+   "😀",
+   "wr",
+   "ap",
+   "he",
+   "re",
+   "an",
+   "d",
+   "th",
+   "er",
+   "e"
+  ]
+ },
+ {
+  "text": "emoji 😀😀😀😀 wrap here and there",
+  "width": 3,
+  "lines": [
+   "emo",
+   "ji",
+   "😀",
+   "😀",
+   "😀",
+   "😀",
+   "wra",
+   "p",
+   "her",
+   "e",
+   "and",
+   "the",
+   "re"
+  ]
+ },
+ {
+  "text": "emoji 😀😀😀😀 wrap here and there",
+  "width": 5,
+  "lines": [
+   "emoji",
+   "😀😀",
+   "😀😀",
+   "wrap",
+   "here",
+   "and",
+   "there"
+  ]
+ },
+ {
+  "text": "emoji 😀😀😀😀 wrap here and there",
+  "width": 8,
+  "lines": [
+   "emoji",
+   "😀😀😀😀",
+   "wrap",
+   "here and",
+   "there"
+  ]
+ },
+ {
+  "text": "emoji 😀😀😀😀 wrap here and there",
+  "width": 12,
+  "lines": [
+   "emoji",
+   "😀😀😀😀",
+   "wrap here",
+   "and there"
+  ]
+ },
+ {
+  "text": "emoji 😀😀😀😀 wrap here and there",
+  "width": 16,
+  "lines": [
+   "emoji 😀😀😀😀",
+   "wrap here and",
+   "there"
+  ]
+ },
+ {
+  "text": "emoji 😀😀😀😀 wrap here and there",
+  "width": 20,
+  "lines": [
+   "emoji 😀😀😀😀 wrap",
+   "here and there"
+  ]
+ },
+ {
+  "text": "emoji 😀😀😀😀 wrap here and there",
+  "width": 30,
+  "lines": [
+   "emoji 😀😀😀😀 wrap here and",
+   "there"
+  ]
+ },
+ {
+  "text": "line one\nline two is a bit longer than the width\n\nafter an empty line",
+  "width": 1,
+  "lines": [
+   "l",
+   "i",
+   "n",
+   "e",
+   "o",
+   "n",
+   "e",
+   "l",
+   "i",
+   "n",
+   "e",
+   "t",
+   "w",
+   "o",
+   "i",
+   "s",
+   "a",
+   "b",
+   "i",
+   "t",
+   "l",
+   "o",
+   "n",
+   "g",
+   "e",
+   "r",
+   "t",
+   "h",
+   "a",
+   "n",
+   "t",
+   "h",
+   "e",
+   "w",
+   "i",
+   "d",
+   "t",
+   "h",
+   "",
+   "a",
+   "f",
+   "t",
+   "e",
+   "r",
+   "a",
+   "n",
+   "e",
+   "m",
+   "p",
+   "t",
+   "y",
+   "l",
+   "i",
+   "n",
+   "e"
+  ]
+ },
+ {
+  "text": "line one\nline two is a bit longer than the width\n\nafter an empty line",
+  "width": 2,
+  "lines": [
+   "li",
+   "ne",
+   "on",
+   "e",
+   "li",
+   "ne",
+   "tw",
+   "o",
+   "is",
+   "a",
+   "bi",
+   "t",
+   "lo",
+   "ng",
+   "er",
+   "th",
+   "an",
+   "th",
+   "e",
+   "wi",
+   "dt",
+   "h",
+   "",
+   "af",
+   "te",
+   "r",
+   "an",
+   "em",
+   "pt",
+   "y",
+   "li",
+   "ne"
+  ]
+ },
+ {
+  "text": "line one\nline two is a bit longer than the width\n\nafter an empty line",
+  "width": 3,
+  "lines": [
+   "lin",
+   "e",
+   "one",
+   "lin",
+   "e",
+   "two",
+   "is",
+   "a",
+   "bit",
+   "lon",
+   "ger",
+   "tha",
+   "n",
+   "the",
+   "wid",
+   "th",
+   "",
+   "aft",
+   "er",
+   "an",
+   "emp",
+   "ty",
+   "lin",
+   "e"
+  ]
+ },
+ {
+  "text": "line one\nline two is a bit longer than the width\n\nafter an empty line",
+  "width": 5,
+  "lines": [
+   "line",
+   "one",
+   "line",
+   "two",
+   "is a",
+   "bit",
+   "longe",
+   "r",
+   "than",
+   "the",
+   "width",
+   "",
+   "after",
+   "an",
+   "empty",
+   "line"
+  ]
+ },
+ {
+  "text": "line one\nline two is a bit longer than the width\n\nafter an empty line",
+  "width": 8,
+  "lines": [
+   "line one",
+   "line two",
+   "is a bit",
+   "longer",
+   "than the",
+   "width",
+   "",
+   "after an",
+   "empty",
+   "line"
+  ]
+ },
+ {
+  "text": "line one\nline two is a bit longer than the width\n\nafter an empty line",
+  "width": 12,
+  "lines": [
+   "line one",
+   "line two is",
+   "a bit longer",
+   "than the",
+   "width",
+   "",
+   "after an",
+   "empty line"
+  ]
+ },
+ {
+  "text": "line one\nline two is a bit longer than the width\n\nafter an empty line",
+  "width": 16,
+  "lines": [
+   "line one",
+   "line two is a",
+   "bit longer than",
+   "the width",
+   "",
+   "after an empty",
+   "line"
+  ]
+ },
+ {
+  "text": "line one\nline two is a bit longer than the width\n\nafter an empty line",
+  "width": 20,
+  "lines": [
+   "line one",
+   "line two is a bit",
+   "longer than the",
+   "width",
+   "",
+   "after an empty line"
+  ]
+ },
+ {
+  "text": "line one\nline two is a bit longer than the width\n\nafter an empty line",
+  "width": 30,
+  "lines": [
+   "line one",
+   "line two is a bit longer than",
+   "the width",
+   "",
+   "after an empty line"
+  ]
+ },
+ {
+  "text": "tabs\tand\tmore\ttext to see how tabs count",
+  "width": 1,
+  "lines": [
+   "t",
+   "a",
+   "b",
+   "s",
+   "a",
+   "n",
+   "d",
+   "m",
+   "o",
+   "r",
+   "e",
+   "t",
+   "e",
+   "x",
+   "t",
+   "t",
+   "o",
+   "s",
+   "e",
+   "e",
+   "h",
+   "o",
+   "w",
+   "t",
+   "a",
+   "b",
+   "s",
+   "c",
+   "o",
+   "u",
+   "n",
+   "t"
+  ]
+ },
+ {
+  "text": "tabs\tand\tmore\ttext to see how tabs count",
+  "width": 2,
+  "lines": [
+   "ta",
+   "bs",
+   "an",
+   "d",
+   "mo",
+   "re",
+   "te",
+   "xt",
+   "to",
+   "se",
+   "e",
+   "ho",
+   "w",
+   "ta",
+   "bs",
+   "co",
+   "un",
+   "t"
+  ]
+ },
+ {
+  "text": "tabs\tand\tmore\ttext to see how tabs count",
+  "width": 3,
+  "lines": [
+   "tab",
+   "s",
+   "and",
+   "mor",
+   "e",
+   "tex",
+   "t",
+   "to",
+   "see",
+   "how",
+   "tab",
+   "s",
+   "cou",
+   "nt"
+  ]
+ },
+ {
+  "text": "tabs\tand\tmore\ttext to see how tabs count",
+  "width": 5,
+  "lines": [
+   "tabs",
+   "and",
+   "more",
+   "text",
+   "to",
+   "see",
+   "how",
+   "tabs",
+   "count"
+  ]
+ },
+ {
+  "text": "tabs\tand\tmore\ttext to see how tabs count",
+  "width": 8,
+  "lines": [
+   "tabs",
+   "and",
+   "more",
+   "text to",
+   "see how",
+   "tabs",
+   "count"
+  ]
+ },
+ {
+  "text": "tabs\tand\tmore\ttext to see how tabs count",
+  "width": 12,
+  "lines": [
+   "tabs  and",
+   "more  text",
+   "to see how",
+   "tabs count"
+  ]
+ },
+ {
+  "text": "tabs\tand\tmore\ttext to see how tabs count",
+  "width": 16,
+  "lines": [
+   "tabs  and  more",
+   "text to see how",
+   "tabs count"
+  ]
+ },
+ {
+  "text": "tabs\tand\tmore\ttext to see how tabs count",
+  "width": 20,
+  "lines": [
+   "tabs  and  more",
+   "text to see how tabs",
+   "count"
+  ]
+ },
+ {
+  "text": "tabs\tand\tmore\ttext to see how tabs count",
+  "width": 30,
+  "lines": [
+   "tabs  and  more  text to see",
+   "how tabs count"
+  ]
+ },
+ {
+  "text": "punctuation-heavy text: (a), [b], {c}; d/e/f?",
+  "width": 1,
+  "lines": [
+   "p",
+   "u",
+   "n",
+   "c",
+   "t",
+   "u",
+   "a",
+   "t",
+   "i",
+   "o",
+   "n",
+   "-",
+   "h",
+   "e",
+   "a",
+   "v",
+   "y",
+   "t",
+   "e",
+   "x",
+   "t",
+   ":",
+   "(",
+   "a",
+   ")",
+   ",",
+   "[",
+   "b",
+   "]",
+   ",",
+   "{",
+   "c",
+   "}",
+   ";",
+   "d",
+   "/",
+   "e",
+   "/",
+   "f",
+   "?"
+  ]
+ },
+ {
+  "text": "punctuation-heavy text: (a), [b], {c}; d/e/f?",
+  "width": 2,
+  "lines": [
+   "pu",
+   "nc",
+   "tu",
+   "at",
+   "io",
+   "n-",
+   "he",
+   "av",
+   "y",
+   "te",
+   "xt",
+   ":",
+   "(",
+   "a)",
+   ",",
+   "[",
+   "b]",
+   ",",
+   "{",
+   "c}",
+   ";",
+   "d/",
+   "e/",
+   "f?"
+  ]
+ },
+ {
+  "text": "punctuation-heavy text: (a), [b], {c}; d/e/f?",
+  "width": 3,
+  "lines": [
+   "pun",
+   "ctu",
+   "ati",
+   "on-",
+   "hea",
+   "vy",
+   "tex",
+   "t:",
+   "(",
+   "a),",
+   "[",
+   "b],",
+   "{",
+   "c};",
+   "d/",
+   "e/",
+   "f?"
+  ]
+ },
+ {
+  "text": "punctuation-heavy text: (a), [b], {c}; d/e/f?",
+  "width": 5,
+  "lines": [
+   "punct",
+   "uatio",
+   "n-",
+   "heavy",
+   "text:",
+   "(a),",
+   "[b],",
+   "{c};",
+   "d/e/",
+   "f?"
+  ]
+ },
+ {
+  "text": "punctuation-heavy text: (a), [b], {c}; d/e/f?",
+  "width": 8,
+  "lines": [
+   "punctuat",
+   "ion-",
+   "heavy",
+   "text: (",
+   "a), [b],",
+   "{c}; d/",
+   "e/f?"
+  ]
+ },
+ {
+  "text": "punctuation-heavy text: (a), [b], {c}; d/e/f?",
+  "width": 12,
+  "lines": [
+   "punctuation-",
+   "heavy text:",
+   "(a), [b], {",
+   "c}; d/e/f?"
+  ]
+ },
+ {
+  "text": "punctuation-heavy text: (a), [b], {c}; d/e/f?",
+  "width": 16,
+  "lines": [
+   "punctuation-",
+   "heavy text: (a),",
+   "[b], {c}; d/e/f?"
+  ]
+ },
+ {
+  "text": "punctuation-heavy text: (a), [b], {c}; d/e/f?",
+  "width": 20,
+  "lines": [
+   "punctuation-heavy",
+   "text: (a), [b], {c};",
+   "d/e/f?"
+  ]
+ },
+ {
+  "text": "punctuation-heavy text: (a), [b], {c}; d/e/f?",
+  "width": 30,
+  "lines": [
+   "punctuation-heavy text: (a), [",
+   "b], {c}; d/e/f?"
+  ]
+ },
+ {
+  "text": "é combining marks ééé keep together",
+  "width": 1,
+  "lines": [
+   "é",
+   "c",
+   "o",
+   "m",
+   "b",
+   "i",
+   "n",
+   "i",
+   "n",
+   "g",
+   "m",
+   "a",
+   "r",
+   "k",
+   "s",
+   "é",
+   "é",
+   "é",
+   "k",
+   "e",
+   "e",
+   "p",
+   "t",
+   "o",
+   "g",
+   "e",
+   "t",
+   "h",
+   "e",
+   "r"
+  ]
+ },
+ {
+  "text": "é combining marks ééé keep together",
+  "width": 2,
+  "lines": [
+   "é",
+   "co",
+   "mb",
+   "in",
+   "in",
+   "g",
+   "ma",
+   "rk",
+   "s",
+   "éé",
+   "é",
+   "ke",
+   "ep",
+   "to",
+   "ge",
+   "th",
+   "er"
+  ]
+ },
+ {
+  "text": "é combining marks ééé keep together",
+  "width": 3,
+  "lines": [
+   "é",
+   "com",
+   "bin",
+   "ing",
+   "mar",
+   "ks",
+   "ééé",
+   "kee",
+   "p",
+   "tog",
+   "eth",
+   "er"
+  ]
+ },
+ {
+  "text": "é combining marks ééé keep together",
+  "width": 5,
+  "lines": [
+   "é",
+   "combi",
+   "ning",
+   "marks",
+   "ééé",
+   "keep",
+   "toget",
+   "her"
+  ]
+ },
+ {
+  "text": "é combining marks ééé keep together",
+  "width": 8,
+  "lines": [
+   "é",
+   "combinin",
+   "g marks",
+   "ééé keep",
+   "together"
+  ]
+ },
+ {
+  "text": "é combining marks ééé keep together",
+  "width": 12,
+  "lines": [
+   "é combining",
+   "marks ééé",
+   "keep",
+   "together"
+  ]
+ },
+ {
+  "text": "é combining marks ééé keep together",
+  "width": 16,
+  "lines": [
+   "é combining",
+   "marks ééé keep",
+   "together"
+  ]
+ },
+ {
+  "text": "é combining marks ééé keep together",
+  "width": 20,
+  "lines": [
+   "é combining marks",
+   "ééé keep together"
+  ]
+ },
+ {
+  "text": "é combining marks ééé keep together",
+  "width": 30,
+  "lines": [
+   "é combining marks ééé keep",
+   "together"
+  ]
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxx",
+  "width": 1,
+  "lines": [
+   "x",
+   "x",
+   "x",
+   "x",
+   "x",
+   "x",
+   "x",
+   "x",
+   "x",
+   "x",
+   "x",
+   "x",
+   "x",
+   "x",
+   "x",
+   "x",
+   "x",
+   "x",
+   "x",
+   "x",
+   "x",
+   "x",
+   "x",
+   "x",
+   "x"
+  ]
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxx",
+  "width": 2,
+  "lines": [
+   "xx",
+   "xx",
+   "xx",
+   "xx",
+   "xx",
+   "xx",
+   "xx",
+   "xx",
+   "xx",
+   "xx",
+   "xx",
+   "xx",
+   "x"
+  ]
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxx",
+  "width": 3,
+  "lines": [
+   "xxx",
+   "xxx",
+   "xxx",
+   "xxx",
+   "xxx",
+   "xxx",
+   "xxx",
+   "xxx",
+   "x"
+  ]
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxx",
+  "width": 5,
+  "lines": [
+   "xxxxx",
+   "xxxxx",
+   "xxxxx",
+   "xxxxx",
+   "xxxxx"
+  ]
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxx",
+  "width": 8,
+  "lines": [
+   "xxxxxxxx",
+   "xxxxxxxx",
+   "xxxxxxxx",
+   "x"
+  ]
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxx",
+  "width": 12,
+  "lines": [
+   "xxxxxxxxxxxx",
+   "xxxxxxxxxxxx",
+   "x"
+  ]
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxx",
+  "width": 16,
+  "lines": [
+   "xxxxxxxxxxxxxxxx",
+   "xxxxxxxxx"
+  ]
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxx",
+  "width": 20,
+  "lines": [
+   "xxxxxxxxxxxxxxxxxxxx",
+   "xxxxx"
+  ]
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxx",
+  "width": 30,
+  "lines": [
+   "xxxxxxxxxxxxxxxxxxxxxxxxx"
+  ]
+ },
+ {
+  "text": "a b c d e f g h i j k l m n o p q r s t u v w x y z",
+  "width": 1,
+  "lines": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "j",
+   "k",
+   "l",
+   "m",
+   "n",
+   "o",
+   "p",
+   "q",
+   "r",
+   "s",
+   "t",
+   "u",
+   "v",
+   "w",
+   "x",
+   "y",
+   "z"
+  ]
+ },
+ {
+  "text": "a b c d e f g h i j k l m n o p q r s t u v w x y z",
+  "width": 2,
+  "lines": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "j",
+   "k",
+   "l",
+   "m",
+   "n",
+   "o",
+   "p",
+   "q",
+   "r",
+   "s",
+   "t",
+   "u",
+   "v",
+   "w",
+   "x",
+   "y",
+   "z"
+  ]
+ },
+ {
+  "text": "a b c d e f g h i j k l m n o p q r s t u v w x y z",
+  "width": 3,
+  "lines": [
+   "a b",
+   "c d",
+   "e f",
+   "g h",
+   "i j",
+   "k l",
+   "m n",
+   "o p",
+   "q r",
+   "s t",
+   "u v",
+   "w x",
+   "y z"
+  ]
+ },
+ {
+  "text": "a b c d e f g h i j k l m n o p q r s t u v w x y z",
+  "width": 5,
+  "lines": [
+   "a b c",
+   "d e f",
+   "g h i",
+   "j k l",
+   "m n o",
+   "p q r",
+   "s t u",
+   "v w x",
+   "y z"
+  ]
+ },
+ {
+  "text": "a b c d e f g h i j k l m n o p q r s t u v w x y z",
+  "width": 8,
+  "lines": [
+   "a b c d",
+   "e f g h",
+   "i j k l",
+   "m n o p",
+   "q r s t",
+   "u v w x",
+   "y z"
+  ]
+ },
+ {
+  "text": "a b c d e f g h i j k l m n o p q r s t u v w x y z",
+  "width": 12,
+  "lines": [
+   "a b c d e f",
+   "g h i j k l",
+   "m n o p q r",
+   "s t u v w x",
+   "y z"
+  ]
+ },
+ {
+  "text": "a b c d e f g h i j k l m n o p q r s t u v w x y z",
+  "width": 16,
+  "lines": [
+   "a b c d e f g h",
+   "i j k l m n o p",
+   "q r s t u v w x",
+   "y z"
+  ]
+ },
+ {
+  "text": "a b c d e f g h i j k l m n o p q r s t u v w x y z",
+  "width": 20,
+  "lines": [
+   "a b c d e f g h i j",
+   "k l m n o p q r s t",
+   "u v w x y z"
+  ]
+ },
+ {
+  "text": "a b c d e f g h i j k l m n o p q r s t u v w x y z",
+  "width": 30,
+  "lines": [
+   "a b c d e f g h i j k l m n o",
+   "p q r s t u v w x y z"
+  ]
+ },
+ {
+  "text": "🇯🇵 flags 🇺🇸 count as wide",
+  "width": 1,
+  "lines": [
+   "",
+   "f",
+   "l",
+   "a",
+   "g",
+   "s",
+   "",
+   "c",
+   "o",
+   "u",
+   "n",
+   "t",
+   "a",
+   "s",
+   "w",
+   "i",
+   "d",
+   "e"
+  ]
+ },
+ {
+  "text": "🇯🇵 flags 🇺🇸 count as wide",
+  "width": 2,
+  "lines": [
+   "🇯🇵",
+   "fl",
+   "ag",
+   "s",
+   "🇺🇸",
+   "co",
+   "un",
+   "t",
+   "as",
+   "wi",
+   "de"
+  ]
+ },
+ {
+  "text": "🇯🇵 flags 🇺🇸 count as wide",
+  "width": 3,
+  "lines": [
+   "🇯🇵",
+   "fla",
+   "gs",
+   "🇺🇸",
+   "cou",
+   "nt",
+   "as",
+   "wid",
+   "e"
+  ]
+ },
+ {
+  "text": "🇯🇵 flags 🇺🇸 count as wide",
+  "width": 5,
+  "lines": [
+   "🇯🇵",
+   "flags",
+   "🇺🇸",
+   "count",
+   "as",
+   "wide"
+  ]
+ },
+ {
+  "text": "🇯🇵 flags 🇺🇸 count as wide",
+  "width": 8,
+  "lines": [
+   "🇯🇵 flags",
+   "🇺🇸 count",
+   "as wide"
+  ]
+ },
+ {
+  "text": "🇯🇵 flags 🇺🇸 count as wide",
+  "width": 12,
+  "lines": [
+   "🇯🇵 flags 🇺🇸",
+   "count as",
+   "wide"
+  ]
+ },
+ {
+  "text": "🇯🇵 flags 🇺🇸 count as wide",
+  "width": 16,
+  "lines": [
+   "🇯🇵 flags 🇺🇸",
+   "count as wide"
+  ]
+ },
+ {
+  "text": "🇯🇵 flags 🇺🇸 count as wide",
+  "width": 20,
+  "lines": [
+   "🇯🇵 flags 🇺🇸 count as",
+   "wide"
+  ]
+ },
+ {
+  "text": "🇯🇵 flags 🇺🇸 count as wide",
+  "width": 30,
+  "lines": [
+   "🇯🇵 flags 🇺🇸 count as wide"
+  ]
+ }
+]

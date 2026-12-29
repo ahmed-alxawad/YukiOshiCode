@@ -1,0 +1,42 @@
+filetype	file	URL or package path	licence
+javascript	javascript/highlights.scm	@opentui/core@0.9.18 assets/javascript/highlights.scm	MIT
+typescript	typescript/highlights.scm	@opentui/core@0.9.18 assets/typescript/highlights.scm	MIT
+typescriptreact	typescriptreact/highlights.scm	@opentui/core@0.9.18 assets/typescriptreact/highlights.scm	MIT
+markdown	markdown/highlights.scm	@opentui/core@0.9.18 assets/markdown/highlights.scm	MIT
+markdown_inline	markdown_inline/highlights.scm	@opentui/core@0.9.18 assets/markdown_inline/highlights.scm	MIT
+zig	zig/highlights.scm	@opentui/core@0.9.18 assets/zig/highlights.scm	MIT
+markdown	markdown/injections.scm	@opentui/core@0.9.18 assets/markdown/injections.scm	MIT
+python	python/highlights.scm	https://github.com/tree-sitter/tree-sitter-python/raw/refs/heads/master/queries/highlights.scm	MIT
+rust	rust/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/rust/highlights.scm	Apache-2.0
+go	go/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/go/highlights.scm	Apache-2.0
+cpp	cpp/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/cpp/highlights.scm	Apache-2.0
+csharp	csharp/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/c_sharp/highlights.scm	Apache-2.0
+bash	bash/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/bash/highlights.scm	Apache-2.0
+c	c/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/c/highlights.scm	Apache-2.0
+java	java/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/java/highlights.scm	Apache-2.0
+kotlin	kotlin/highlights.scm	https://raw.githubusercontent.com/fwcd/tree-sitter-kotlin/0.3.8/queries/highlights.scm	MIT
+ruby	ruby/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/ruby/highlights.scm	Apache-2.0
+php	php/highlights.scm	https://github.com/tree-sitter/tree-sitter-php/raw/refs/heads/master/queries/highlights.scm	MIT
+scala	scala/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/scala/highlights.scm	Apache-2.0
+html	html/highlights.scm	https://github.com/tree-sitter/tree-sitter-html/raw/refs/heads/master/queries/highlights.scm	MIT
+vue	vue/highlights.scm	https://raw.githubusercontent.com/anomalyco/tree-sitter-vue/v0.1.2/queries/html_tags/highlights.scm + https://raw.githubusercontent.com/anomalyco/tree-sitter-vue/v0.1.2/queries/vue/highlights.scm	MIT
+hcl	hcl/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/hcl/highlights.scm	Apache-2.0
+json	json/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/json/highlights.scm	Apache-2.0
+yaml	yaml/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/yaml/highlights.scm	Apache-2.0
+haskell	haskell/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/haskell/highlights.scm	Apache-2.0
+css	css/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/css/highlights.scm	Apache-2.0
+julia	julia/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/julia/highlights.scm	Apache-2.0
+lua	lua/highlights.scm	https://raw.githubusercontent.com/tree-sitter-grammars/tree-sitter-lua/v0.5.0/queries/highlights.scm	MIT
+ocaml	ocaml/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/ocaml/highlights.scm	Apache-2.0
+clojure	clojure/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/clojure/highlights.scm	Apache-2.0
+swift	swift/highlights.scm	https://raw.githubusercontent.com/alex-pinkus/tree-sitter-swift/main/queries/highlights.scm	MIT
+toml	toml/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/toml/highlights.scm	Apache-2.0
+nix	nix/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/nix/highlights.scm	Apache-2.0
+diff	diff/highlights.scm	https://raw.githubusercontent.com/tree-sitter-grammars/tree-sitter-diff/2520c3f934b3179bb540d23e0ef45f75304b5fed/queries/highlights.scm	MIT
+elixir	elixir/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/elixir/highlights.scm	Apache-2.0
+fsharp	fsharp/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/fsharp/highlights.scm	Apache-2.0
+r	r/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/r/highlights.scm	Apache-2.0
+make	make/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/make/highlights.scm	Apache-2.0
+vim	vim/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/vim/highlights.scm	Apache-2.0
+xml	xml/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/xml/highlights.scm	Apache-2.0
+agda	agda/highlights.scm	https://raw.githubusercontent.com/nvim-treesitter/nvim-treesitter/refs/heads/master/queries/agda/highlights.scm	Apache-2.0

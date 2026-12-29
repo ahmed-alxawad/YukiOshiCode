@@ -707,23 +707,28 @@ function terminalOutcome(event: Event): Outcome | undefined {
 }
 
 /** The IDs of the Session's queued and stored items, taken before a command runs so that its new prompt can be told apart. */
+/**
+ * The queued and the saved items of a session. The queue is read first: an item moves from it to the saved messages,
+ * so one that is delivered in between is still found. Read at the same time, both could miss it.
+ */
+async function promptItems(client: YukiOshiClient, sessionID: string) {
+  const queued = await client.session.inbox.list({ sessionID }).catch(() => [])
+  const stored = await client.message.list({ sessionID, limit: 200, order: "desc" }).catch(() => ({ data: [] }))
+  return { queued, stored: stored.data }
+}
+
 async function promptIDs(client: YukiOshiClient, sessionID: string) {
-  const [queued, stored] = await Promise.all([
-    client.session.inbox.list({ sessionID }).catch(() => []),
-    client.message.list({ sessionID, limit: 200, order: "desc" }).catch(() => ({ data: [] })),
-  ])
-  return new Set<string>([...queued.map((item) => item.id), ...stored.data.map((message) => message.id)])
+  const { queued, stored } = await promptItems(client, sessionID)
+  return new Set<string>([...queued.map((item) => item.id), ...stored.map((message) => message.id)])
 }
 
 /** The first user item that a command added after `before` was taken: queued first, then already delivered. */
-async function newPromptID(client: YukiOshiClient, sessionID: string, before: Set<string>) {
-  const [queued, stored] = await Promise.all([
-    client.session.inbox.list({ sessionID }).catch(() => []),
-    client.message.list({ sessionID, limit: 200, order: "desc" }).catch(() => ({ data: [] })),
-  ])
+export async function newPromptID(client: YukiOshiClient, sessionID: string, before: Set<string>) {
+  const { queued, stored } = await promptItems(client, sessionID)
   const item = queued.find((entry) => entry.type === "user" && !before.has(entry.id))
   if (item) return item.id
-  return stored.data.find((message) => message.type === "user" && !before.has(message.id))?.id
+  // Newest first, so the first one that was added is the last match.
+  return stored.findLast((message) => message.type === "user" && !before.has(message.id))?.id
 }
 
 /** Turns a failed `--command` into the error the run reports; an unknown name lists the commands that exist. */

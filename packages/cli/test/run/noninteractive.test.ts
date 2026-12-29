@@ -10,7 +10,7 @@ import {
   type SessionMessageAssistantTool,
   type SessionMessageInfo,
 } from "@yukioshi/client/promise"
-import { runNonInteractivePrompt, stopNote } from "../../src/run/noninteractive"
+import { newPromptID, runNonInteractivePrompt, stopNote } from "../../src/run/noninteractive"
 
 type V2Event = EventSubscribeOutput
 type FormInfo = Extract<V2Event, { type: "form.created" }>["data"]["form"]
@@ -1386,4 +1386,23 @@ describe("runNonInteractivePrompt with --command", () => {
 test("the max-cost stop note names the whole batch's limit, not what was left for the prompt", () => {
   expect(stopNote("cost", { maxCost: 0.5, maxCostOfRun: 1.5 })).toBe("Stopped at --max-cost 1.5 dollars.")
   expect(stopNote("cost", { maxCost: 1.5 })).toBe("Stopped at --max-cost 1.5 dollars.")
+})
+
+test("finds a command's prompt that is delivered between the two reads, and the first one it added", async () => {
+  const user = (id: string) => ({ id, type: "user" })
+  // The prompt leaves the queue for the saved messages while the queue is being read.
+  let delivered = false
+  const client = {
+    session: {
+      inbox: {
+        list: async () => {
+          await Bun.sleep(1)
+          delivered = true
+          return []
+        },
+      },
+    },
+    message: { list: async () => ({ data: delivered ? [user("msg_3"), user("msg_2"), user("msg_1")] : [user("msg_1")] }) },
+  } as unknown as Parameters<typeof newPromptID>[0]
+  expect(await newPromptID(client, "ses_1", new Set(["msg_1"]))).toBe("msg_2")
 })

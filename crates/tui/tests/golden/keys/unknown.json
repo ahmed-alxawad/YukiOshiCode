@@ -1,0 +1,50 @@
+[
+ {
+  "input": {
+   "session.list": "ctrl+l",
+   "session_list": "x"
+  },
+  "unknown": [
+   "session_list"
+  ],
+  "error": "Unrecognized keybind: session_list"
+ },
+ {
+  "input": {
+   "app_exit": "x",
+   "session_list": "ctrl+l"
+  },
+  "unknown": [
+   "app_exit",
+   "session_list"
+  ],
+  "error": "Unrecognized keybinds: app_exit, session_list"
+ },
+ {
+  "input": {
+   "app.heap_snapshot": "ctrl+h"
+  },
+  "unknown": [
+   "app.heap_snapshot"
+  ],
+  "error": "Unrecognized keybind: app.heap_snapshot"
+ },
+ {
+  "input": {
+   "a": 2,
+   "b": 1
+  },
+  "unknown": [
+   "a",
+   "b"
+  ],
+  "error": "Unrecognized keybinds: a, b"
+ },
+ {
+  "input": {
+   "session.list": "ctrl+l"
+  },
+  "unknown": [],
+  "error": null
+ }
+]

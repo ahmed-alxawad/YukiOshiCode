@@ -1,0 +1,745 @@
+{
+ "maxHistoryEntries": 50,
+ "maxStashEntries": 50,
+ "history": [
+  {
+   "name": "mixed lines",
+   "input": "{\"text\":\"first\",\"pasted\":[]}\nnot json\n\n{\"text\":\"second\",\"pasted\":[],\"mode\":\"shell\"}\n{\"text\":3,\"pasted\":[]}\n{\"text\":\"third\",\"pasted\":[],\"files\":[{\"uri\":\"file:///tmp/a.png\",\"mime\":\"image/png\"}]}\n[1,2]\n{\"text\":\"fourth\",\"pasted\":[{\"text\":\"pasted\",\"source\":{\"start\":0,\"end\":6,\"text\":\"[Pasted ~3 lines]\"}}]}\n",
+   "parsed": [
+    {
+     "text": "first",
+     "pasted": []
+    },
+    {
+     "text": "second",
+     "pasted": [],
+     "mode": "shell"
+    },
+    {
+     "text": "third",
+     "pasted": [],
+     "files": [
+      {
+       "uri": "file:///tmp/a.png",
+       "mime": "image/png",
+       "server": ""
+      }
+     ]
+    },
+    {
+     "text": "fourth",
+     "pasted": [
+      {
+       "text": "pasted",
+       "source": {
+        "start": 0,
+        "end": 6,
+        "text": "[Pasted ~3 lines]"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sixty entries keep the last fifty",
+   "input": "{\"text\":\"entry 0\",\"pasted\":[]}\n{\"text\":\"entry 1\",\"pasted\":[]}\n{\"text\":\"entry 2\",\"pasted\":[]}\n{\"text\":\"entry 3\",\"pasted\":[]}\n{\"text\":\"entry 4\",\"pasted\":[]}\n{\"text\":\"entry 5\",\"pasted\":[]}\n{\"text\":\"entry 6\",\"pasted\":[]}\n{\"text\":\"entry 7\",\"pasted\":[]}\n{\"text\":\"entry 8\",\"pasted\":[]}\n{\"text\":\"entry 9\",\"pasted\":[]}\n{\"text\":\"entry 10\",\"pasted\":[]}\n{\"text\":\"entry 11\",\"pasted\":[]}\n{\"text\":\"entry 12\",\"pasted\":[]}\n{\"text\":\"entry 13\",\"pasted\":[]}\n{\"text\":\"entry 14\",\"pasted\":[]}\n{\"text\":\"entry 15\",\"pasted\":[]}\n{\"text\":\"entry 16\",\"pasted\":[]}\n{\"text\":\"entry 17\",\"pasted\":[]}\n{\"text\":\"entry 18\",\"pasted\":[]}\n{\"text\":\"entry 19\",\"pasted\":[]}\n{\"text\":\"entry 20\",\"pasted\":[]}\n{\"text\":\"entry 21\",\"pasted\":[]}\n{\"text\":\"entry 22\",\"pasted\":[]}\n{\"text\":\"entry 23\",\"pasted\":[]}\n{\"text\":\"entry 24\",\"pasted\":[]}\n{\"text\":\"entry 25\",\"pasted\":[]}\n{\"text\":\"entry 26\",\"pasted\":[]}\n{\"text\":\"entry 27\",\"pasted\":[]}\n{\"text\":\"entry 28\",\"pasted\":[]}\n{\"text\":\"entry 29\",\"pasted\":[]}\n{\"text\":\"entry 30\",\"pasted\":[]}\n{\"text\":\"entry 31\",\"pasted\":[]}\n{\"text\":\"entry 32\",\"pasted\":[]}\n{\"text\":\"entry 33\",\"pasted\":[]}\n{\"text\":\"entry 34\",\"pasted\":[]}\n{\"text\":\"entry 35\",\"pasted\":[]}\n{\"text\":\"entry 36\",\"pasted\":[]}\n{\"text\":\"entry 37\",\"pasted\":[]}\n{\"text\":\"entry 38\",\"pasted\":[]}\n{\"text\":\"entry 39\",\"pasted\":[]}\n{\"text\":\"entry 40\",\"pasted\":[]}\n{\"text\":\"entry 41\",\"pasted\":[]}\n{\"text\":\"entry 42\",\"pasted\":[]}\n{\"text\":\"entry 43\",\"pasted\":[]}\n{\"text\":\"entry 44\",\"pasted\":[]}\n{\"text\":\"entry 45\",\"pasted\":[]}\n{\"text\":\"entry 46\",\"pasted\":[]}\n{\"text\":\"entry 47\",\"pasted\":[]}\n{\"text\":\"entry 48\",\"pasted\":[]}\n{\"text\":\"entry 49\",\"pasted\":[]}\n{\"text\":\"entry 50\",\"pasted\":[]}\n{\"text\":\"entry 51\",\"pasted\":[]}\n{\"text\":\"entry 52\",\"pasted\":[]}\n{\"text\":\"entry 53\",\"pasted\":[]}\n{\"text\":\"entry 54\",\"pasted\":[]}\n{\"text\":\"entry 55\",\"pasted\":[]}\n{\"text\":\"entry 56\",\"pasted\":[]}\n{\"text\":\"entry 57\",\"pasted\":[]}\n{\"text\":\"entry 58\",\"pasted\":[]}\n{\"text\":\"entry 59\",\"pasted\":[]}\n",
+   "parsed": [
+    {
+     "text": "entry 10",
+     "pasted": []
+    },
+    {
+     "text": "entry 11",
+     "pasted": []
+    },
+    {
+     "text": "entry 12",
+     "pasted": []
+    },
+    {
+     "text": "entry 13",
+     "pasted": []
+    },
+    {
+     "text": "entry 14",
+     "pasted": []
+    },
+    {
+     "text": "entry 15",
+     "pasted": []
+    },
+    {
+     "text": "entry 16",
+     "pasted": []
+    },
+    {
+     "text": "entry 17",
+     "pasted": []
+    },
+    {
+     "text": "entry 18",
+     "pasted": []
+    },
+    {
+     "text": "entry 19",
+     "pasted": []
+    },
+    {
+     "text": "entry 20",
+     "pasted": []
+    },
+    {
+     "text": "entry 21",
+     "pasted": []
+    },
+    {
+     "text": "entry 22",
+     "pasted": []
+    },
+    {
+     "text": "entry 23",
+     "pasted": []
+    },
+    {
+     "text": "entry 24",
+     "pasted": []
+    },
+    {
+     "text": "entry 25",
+     "pasted": []
+    },
+    {
+     "text": "entry 26",
+     "pasted": []
+    },
+    {
+     "text": "entry 27",
+     "pasted": []
+    },
+    {
+     "text": "entry 28",
+     "pasted": []
+    },
+    {
+     "text": "entry 29",
+     "pasted": []
+    },
+    {
+     "text": "entry 30",
+     "pasted": []
+    },
+    {
+     "text": "entry 31",
+     "pasted": []
+    },
+    {
+     "text": "entry 32",
+     "pasted": []
+    },
+    {
+     "text": "entry 33",
+     "pasted": []
+    },
+    {
+     "text": "entry 34",
+     "pasted": []
+    },
+    {
+     "text": "entry 35",
+     "pasted": []
+    },
+    {
+     "text": "entry 36",
+     "pasted": []
+    },
+    {
+     "text": "entry 37",
+     "pasted": []
+    },
+    {
+     "text": "entry 38",
+     "pasted": []
+    },
+    {
+     "text": "entry 39",
+     "pasted": []
+    },
+    {
+     "text": "entry 40",
+     "pasted": []
+    },
+    {
+     "text": "entry 41",
+     "pasted": []
+    },
+    {
+     "text": "entry 42",
+     "pasted": []
+    },
+    {
+     "text": "entry 43",
+     "pasted": []
+    },
+    {
+     "text": "entry 44",
+     "pasted": []
+    },
+    {
+     "text": "entry 45",
+     "pasted": []
+    },
+    {
+     "text": "entry 46",
+     "pasted": []
+    },
+    {
+     "text": "entry 47",
+     "pasted": []
+    },
+    {
+     "text": "entry 48",
+     "pasted": []
+    },
+    {
+     "text": "entry 49",
+     "pasted": []
+    },
+    {
+     "text": "entry 50",
+     "pasted": []
+    },
+    {
+     "text": "entry 51",
+     "pasted": []
+    },
+    {
+     "text": "entry 52",
+     "pasted": []
+    },
+    {
+     "text": "entry 53",
+     "pasted": []
+    },
+    {
+     "text": "entry 54",
+     "pasted": []
+    },
+    {
+     "text": "entry 55",
+     "pasted": []
+    },
+    {
+     "text": "entry 56",
+     "pasted": []
+    },
+    {
+     "text": "entry 57",
+     "pasted": []
+    },
+    {
+     "text": "entry 58",
+     "pasted": []
+    },
+    {
+     "text": "entry 59",
+     "pasted": []
+    }
+   ]
+  },
+  {
+   "name": "empty",
+   "input": "",
+   "parsed": []
+  }
+ ],
+ "stash": [
+  {
+   "name": "mixed lines",
+   "input": "{\"prompt\":{\"text\":\"stash one\",\"pasted\":[]},\"timestamp\":1}\n{\"prompt\":{\"text\":\"no timestamp\",\"pasted\":[]}}\n{\"prompt\":{\"text\":5,\"pasted\":[]},\"timestamp\":2}\n{broken\n{\"prompt\":{\"text\":\"stash two\",\"pasted\":[],\"mode\":\"normal\"},\"timestamp\":3}\n",
+   "parsed": [
+    {
+     "prompt": {
+      "text": "stash one",
+      "pasted": []
+     },
+     "timestamp": 1
+    },
+    {
+     "prompt": {
+      "text": "stash two",
+      "pasted": [],
+      "mode": "normal"
+     },
+     "timestamp": 3
+    }
+   ]
+  },
+  {
+   "name": "fifty-five entries keep the last fifty",
+   "input": "{\"prompt\":{\"text\":\"s0\",\"pasted\":[]},\"timestamp\":0}\n{\"prompt\":{\"text\":\"s1\",\"pasted\":[]},\"timestamp\":1}\n{\"prompt\":{\"text\":\"s2\",\"pasted\":[]},\"timestamp\":2}\n{\"prompt\":{\"text\":\"s3\",\"pasted\":[]},\"timestamp\":3}\n{\"prompt\":{\"text\":\"s4\",\"pasted\":[]},\"timestamp\":4}\n{\"prompt\":{\"text\":\"s5\",\"pasted\":[]},\"timestamp\":5}\n{\"prompt\":{\"text\":\"s6\",\"pasted\":[]},\"timestamp\":6}\n{\"prompt\":{\"text\":\"s7\",\"pasted\":[]},\"timestamp\":7}\n{\"prompt\":{\"text\":\"s8\",\"pasted\":[]},\"timestamp\":8}\n{\"prompt\":{\"text\":\"s9\",\"pasted\":[]},\"timestamp\":9}\n{\"prompt\":{\"text\":\"s10\",\"pasted\":[]},\"timestamp\":10}\n{\"prompt\":{\"text\":\"s11\",\"pasted\":[]},\"timestamp\":11}\n{\"prompt\":{\"text\":\"s12\",\"pasted\":[]},\"timestamp\":12}\n{\"prompt\":{\"text\":\"s13\",\"pasted\":[]},\"timestamp\":13}\n{\"prompt\":{\"text\":\"s14\",\"pasted\":[]},\"timestamp\":14}\n{\"prompt\":{\"text\":\"s15\",\"pasted\":[]},\"timestamp\":15}\n{\"prompt\":{\"text\":\"s16\",\"pasted\":[]},\"timestamp\":16}\n{\"prompt\":{\"text\":\"s17\",\"pasted\":[]},\"timestamp\":17}\n{\"prompt\":{\"text\":\"s18\",\"pasted\":[]},\"timestamp\":18}\n{\"prompt\":{\"text\":\"s19\",\"pasted\":[]},\"timestamp\":19}\n{\"prompt\":{\"text\":\"s20\",\"pasted\":[]},\"timestamp\":20}\n{\"prompt\":{\"text\":\"s21\",\"pasted\":[]},\"timestamp\":21}\n{\"prompt\":{\"text\":\"s22\",\"pasted\":[]},\"timestamp\":22}\n{\"prompt\":{\"text\":\"s23\",\"pasted\":[]},\"timestamp\":23}\n{\"prompt\":{\"text\":\"s24\",\"pasted\":[]},\"timestamp\":24}\n{\"prompt\":{\"text\":\"s25\",\"pasted\":[]},\"timestamp\":25}\n{\"prompt\":{\"text\":\"s26\",\"pasted\":[]},\"timestamp\":26}\n{\"prompt\":{\"text\":\"s27\",\"pasted\":[]},\"timestamp\":27}\n{\"prompt\":{\"text\":\"s28\",\"pasted\":[]},\"timestamp\":28}\n{\"prompt\":{\"text\":\"s29\",\"pasted\":[]},\"timestamp\":29}\n{\"prompt\":{\"text\":\"s30\",\"pasted\":[]},\"timestamp\":30}\n{\"prompt\":{\"text\":\"s31\",\"pasted\":[]},\"timestamp\":31}\n{\"prompt\":{\"text\":\"s32\",\"pasted\":[]},\"timestamp\":32}\n{\"prompt\":{\"text\":\"s33\",\"pasted\":[]},\"timestamp\":33}\n{\"prompt\":{\"text\":\"s34\",\"pasted\":[]},\"timestamp\":34}\n{\"prompt\":{\"text\":\"s35\",\"pasted\":[]},\"timestamp\":35}\n{\"prompt\":{\"text\":\"s36\",\"pasted\":[]},\"timestamp\":36}\n{\"prompt\":{\"text\":\"s37\",\"pasted\":[]},\"timestamp\":37}\n{\"prompt\":{\"text\":\"s38\",\"pasted\":[]},\"timestamp\":38}\n{\"prompt\":{\"text\":\"s39\",\"pasted\":[]},\"timestamp\":39}\n{\"prompt\":{\"text\":\"s40\",\"pasted\":[]},\"timestamp\":40}\n{\"prompt\":{\"text\":\"s41\",\"pasted\":[]},\"timestamp\":41}\n{\"prompt\":{\"text\":\"s42\",\"pasted\":[]},\"timestamp\":42}\n{\"prompt\":{\"text\":\"s43\",\"pasted\":[]},\"timestamp\":43}\n{\"prompt\":{\"text\":\"s44\",\"pasted\":[]},\"timestamp\":44}\n{\"prompt\":{\"text\":\"s45\",\"pasted\":[]},\"timestamp\":45}\n{\"prompt\":{\"text\":\"s46\",\"pasted\":[]},\"timestamp\":46}\n{\"prompt\":{\"text\":\"s47\",\"pasted\":[]},\"timestamp\":47}\n{\"prompt\":{\"text\":\"s48\",\"pasted\":[]},\"timestamp\":48}\n{\"prompt\":{\"text\":\"s49\",\"pasted\":[]},\"timestamp\":49}\n{\"prompt\":{\"text\":\"s50\",\"pasted\":[]},\"timestamp\":50}\n{\"prompt\":{\"text\":\"s51\",\"pasted\":[]},\"timestamp\":51}\n{\"prompt\":{\"text\":\"s52\",\"pasted\":[]},\"timestamp\":52}\n{\"prompt\":{\"text\":\"s53\",\"pasted\":[]},\"timestamp\":53}\n{\"prompt\":{\"text\":\"s54\",\"pasted\":[]},\"timestamp\":54}\n",
+   "parsed": [
+    {
+     "prompt": {
+      "text": "s5",
+      "pasted": []
+     },
+     "timestamp": 5
+    },
+    {
+     "prompt": {
+      "text": "s6",
+      "pasted": []
+     },
+     "timestamp": 6
+    },
+    {
+     "prompt": {
+      "text": "s7",
+      "pasted": []
+     },
+     "timestamp": 7
+    },
+    {
+     "prompt": {
+      "text": "s8",
+      "pasted": []
+     },
+     "timestamp": 8
+    },
+    {
+     "prompt": {
+      "text": "s9",
+      "pasted": []
+     },
+     "timestamp": 9
+    },
+    {
+     "prompt": {
+      "text": "s10",
+      "pasted": []
+     },
+     "timestamp": 10
+    },
+    {
+     "prompt": {
+      "text": "s11",
+      "pasted": []
+     },
+     "timestamp": 11
+    },
+    {
+     "prompt": {
+      "text": "s12",
+      "pasted": []
+     },
+     "timestamp": 12
+    },
+    {
+     "prompt": {
+      "text": "s13",
+      "pasted": []
+     },
+     "timestamp": 13
+    },
+    {
+     "prompt": {
+      "text": "s14",
+      "pasted": []
+     },
+     "timestamp": 14
+    },
+    {
+     "prompt": {
+      "text": "s15",
+      "pasted": []
+     },
+     "timestamp": 15
+    },
+    {
+     "prompt": {
+      "text": "s16",
+      "pasted": []
+     },
+     "timestamp": 16
+    },
+    {
+     "prompt": {
+      "text": "s17",
+      "pasted": []
+     },
+     "timestamp": 17
+    },
+    {
+     "prompt": {
+      "text": "s18",
+      "pasted": []
+     },
+     "timestamp": 18
+    },
+    {
+     "prompt": {
+      "text": "s19",
+      "pasted": []
+     },
+     "timestamp": 19
+    },
+    {
+     "prompt": {
+      "text": "s20",
+      "pasted": []
+     },
+     "timestamp": 20
+    },
+    {
+     "prompt": {
+      "text": "s21",
+      "pasted": []
+     },
+     "timestamp": 21
+    },
+    {
+     "prompt": {
+      "text": "s22",
+      "pasted": []
+     },
+     "timestamp": 22
+    },
+    {
+     "prompt": {
+      "text": "s23",
+      "pasted": []
+     },
+     "timestamp": 23
+    },
+    {
+     "prompt": {
+      "text": "s24",
+      "pasted": []
+     },
+     "timestamp": 24
+    },
+    {
+     "prompt": {
+      "text": "s25",
+      "pasted": []
+     },
+     "timestamp": 25
+    },
+    {
+     "prompt": {
+      "text": "s26",
+      "pasted": []
+     },
+     "timestamp": 26
+    },
+    {
+     "prompt": {
+      "text": "s27",
+      "pasted": []
+     },
+     "timestamp": 27
+    },
+    {
+     "prompt": {
+      "text": "s28",
+      "pasted": []
+     },
+     "timestamp": 28
+    },
+    {
+     "prompt": {
+      "text": "s29",
+      "pasted": []
+     },
+     "timestamp": 29
+    },
+    {
+     "prompt": {
+      "text": "s30",
+      "pasted": []
+     },
+     "timestamp": 30
+    },
+    {
+     "prompt": {
+      "text": "s31",
+      "pasted": []
+     },
+     "timestamp": 31
+    },
+    {
+     "prompt": {
+      "text": "s32",
+      "pasted": []
+     },
+     "timestamp": 32
+    },
+    {
+     "prompt": {
+      "text": "s33",
+      "pasted": []
+     },
+     "timestamp": 33
+    },
+    {
+     "prompt": {
+      "text": "s34",
+      "pasted": []
+     },
+     "timestamp": 34
+    },
+    {
+     "prompt": {
+      "text": "s35",
+      "pasted": []
+     },
+     "timestamp": 35
+    },
+    {
+     "prompt": {
+      "text": "s36",
+      "pasted": []
+     },
+     "timestamp": 36
+    },
+    {
+     "prompt": {
+      "text": "s37",
+      "pasted": []
+     },
+     "timestamp": 37
+    },
+    {
+     "prompt": {
+      "text": "s38",
+      "pasted": []
+     },
+     "timestamp": 38
+    },
+    {
+     "prompt": {
+      "text": "s39",
+      "pasted": []
+     },
+     "timestamp": 39
+    },
+    {
+     "prompt": {
+      "text": "s40",
+      "pasted": []
+     },
+     "timestamp": 40
+    },
+    {
+     "prompt": {
+      "text": "s41",
+      "pasted": []
+     },
+     "timestamp": 41
+    },
+    {
+     "prompt": {
+      "text": "s42",
+      "pasted": []
+     },
+     "timestamp": 42
+    },
+    {
+     "prompt": {
+      "text": "s43",
+      "pasted": []
+     },
+     "timestamp": 43
+    },
+    {
+     "prompt": {
+      "text": "s44",
+      "pasted": []
+     },
+     "timestamp": 44
+    },
+    {
+     "prompt": {
+      "text": "s45",
+      "pasted": []
+     },
+     "timestamp": 45
+    },
+    {
+     "prompt": {
+      "text": "s46",
+      "pasted": []
+     },
+     "timestamp": 46
+    },
+    {
+     "prompt": {
+      "text": "s47",
+      "pasted": []
+     },
+     "timestamp": 47
+    },
+    {
+     "prompt": {
+      "text": "s48",
+      "pasted": []
+     },
+     "timestamp": 48
+    },
+    {
+     "prompt": {
+      "text": "s49",
+      "pasted": []
+     },
+     "timestamp": 49
+    },
+    {
+     "prompt": {
+      "text": "s50",
+      "pasted": []
+     },
+     "timestamp": 50
+    },
+    {
+     "prompt": {
+      "text": "s51",
+      "pasted": []
+     },
+     "timestamp": 51
+    },
+    {
+     "prompt": {
+      "text": "s52",
+      "pasted": []
+     },
+     "timestamp": 52
+    },
+    {
+     "prompt": {
+      "text": "s53",
+      "pasted": []
+     },
+     "timestamp": 53
+    },
+    {
+     "prompt": {
+      "text": "s54",
+      "pasted": []
+     },
+     "timestamp": 54
+    }
+   ]
+  }
+ ],
+ "dedupe": [
+  {
+   "a": {
+    "text": "x",
+    "pasted": []
+   },
+   "b": {
+    "text": "x",
+    "pasted": []
+   },
+   "duplicate": true
+  },
+  {
+   "a": {
+    "text": "x",
+    "pasted": []
+   },
+   "b": {
+    "pasted": [],
+    "text": "x"
+   },
+   "duplicate": false
+  },
+  {
+   "a": {
+    "text": "x",
+    "pasted": []
+   },
+   "b": {
+    "text": "y",
+    "pasted": []
+   },
+   "duplicate": false
+  },
+  {
+   "b": {
+    "text": "x",
+    "pasted": []
+   },
+   "duplicate": false
+  }
+ ],
+ "info": [
+  {
+   "value": {
+    "text": "x",
+    "pasted": []
+   },
+   "parsed": {
+    "text": "x",
+    "pasted": []
+   }
+  },
+  {
+   "value": {
+    "text": "x"
+   }
+  },
+  {
+   "value": {
+    "text": "x",
+    "pasted": [],
+    "files": [
+     {
+      "uri": "file:///tmp/a.png",
+      "mime": "image/png"
+     }
+    ]
+   },
+   "parsed": {
+    "text": "x",
+    "pasted": [],
+    "files": [
+     {
+      "uri": "file:///tmp/a.png",
+      "mime": "image/png",
+      "server": ""
+     }
+    ]
+   }
+  },
+  {
+   "value": {
+    "text": "x",
+    "pasted": [],
+    "files": [
+     {
+      "uri": "https://example.test/a.png",
+      "mime": "image/png"
+     }
+    ]
+   },
+   "parsed": {
+    "text": "x",
+    "pasted": [],
+    "files": [
+     {
+      "uri": "https://example.test/a.png",
+      "mime": "image/png"
+     }
+    ]
+   }
+  },
+  {
+   "value": null
+  },
+  {
+   "value": "text"
+  }
+ ]
+}

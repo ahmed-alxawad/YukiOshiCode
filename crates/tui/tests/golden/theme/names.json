@@ -1,0 +1,598 @@
+{
+ "names": [
+  {
+   "input": "original",
+   "themes": "builtin",
+   "result": "original"
+  },
+  {
+   "input": "opencode",
+   "themes": "builtin",
+   "result": "original"
+  },
+  {
+   "input": "opencode2",
+   "themes": "builtin",
+   "result": "original"
+  },
+  {
+   "input": "opencode-classic",
+   "themes": "builtin",
+   "result": "original-classic"
+  },
+  {
+   "input": "yukioshi",
+   "themes": "builtin",
+   "result": "yukioshi"
+  },
+  {
+   "input": "missing-theme",
+   "themes": "builtin",
+   "result": "missing-theme"
+  },
+  {
+   "input": "original-classic",
+   "themes": "builtin",
+   "result": "original-classic"
+  },
+  {
+   "input": "opencode",
+   "themes": "user-opencode",
+   "result": "opencode"
+  },
+  {
+   "input": "opencode-classic",
+   "themes": "user-opencode-classic",
+   "result": "opencode-classic"
+  }
+ ],
+ "custom": {
+  "broken": {
+   "base": {
+    "categorical": [
+     "x"
+    ]
+   }
+  },
+  "dark-only": {
+   "base": {
+    "categorical": [
+     "accent",
+     "interactive"
+    ],
+    "text": {
+     "base": "$hue.neutral.100",
+     "muted": "$hue.neutral.300",
+     "faint": "$hue.neutral.400",
+     "selection": "$hue.neutral.200",
+     "action": {
+      "primary": {
+       "base": "$text.base",
+       "$focused": "$text.base",
+       "$disabled": "$text.muted"
+      },
+      "secondary": {
+       "base": "$text.muted"
+      },
+      "destructive": {
+       "base": "#ff0000"
+      }
+     },
+     "formfield": {
+      "base": "$text.base"
+     },
+     "feedback": {
+      "error": {
+       "base": "#ff5555"
+      },
+      "warning": {
+       "base": "#ffaa00"
+      },
+      "success": {
+       "base": "#55ff55"
+      },
+      "info": {
+       "base": "#55aaff"
+      }
+     }
+    },
+    "background": {
+     "base": "$hue.neutral.900",
+     "raised": {
+      "base": "$hue.neutral.800",
+      "high": "$hue.neutral.700",
+      "max": "$hue.neutral.600"
+     },
+     "action": {
+      "primary": {
+       "base": "transparent"
+      },
+      "secondary": {
+       "base": "transparent"
+      },
+      "destructive": {
+       "base": "#ff0000"
+      }
+     },
+     "formfield": {
+      "base": "$background.base"
+     },
+     "feedback": {
+      "error": {
+       "base": "$background.base"
+      },
+      "warning": {
+       "base": "$background.base"
+      },
+      "success": {
+       "base": "$background.base"
+      },
+      "info": {
+       "base": "$background.base"
+      }
+     }
+    },
+    "border": {
+     "base": "$hue.neutral.700"
+    },
+    "scrollbar": {
+     "base": "$hue.neutral.600"
+    },
+    "diff": {
+     "text": {
+      "added": "#00ff00",
+      "removed": "#ff0000",
+      "context": "#888888",
+      "hunkHeader": "#00ffff"
+     },
+     "background": {
+      "added": "#003300",
+      "removed": "#330000",
+      "context": "#000000"
+     },
+     "highlight": {
+      "added": "#005500",
+      "removed": "#550000"
+     },
+     "lineNumber": {
+      "text": "#777777",
+      "background": {
+       "added": "#002200",
+       "removed": "#220000"
+      }
+     }
+    },
+    "syntax": {
+     "comment": "$hue.accent.300",
+     "keyword": "$hue.accent.300",
+     "function": "$hue.accent.300",
+     "variable": "$hue.accent.300",
+     "string": "$hue.accent.300",
+     "number": "$hue.accent.300",
+     "type": "$hue.accent.300",
+     "operator": "$hue.accent.300",
+     "punctuation": "$hue.accent.300"
+    },
+    "markdown": {
+     "text": "$hue.accent.300",
+     "heading": "$hue.accent.300",
+     "link": "$hue.accent.300",
+     "linkText": "$hue.accent.300",
+     "code": "$hue.accent.300",
+     "blockQuote": "$hue.accent.300",
+     "emphasis": "$hue.accent.300",
+     "strong": "$hue.accent.300",
+     "horizontalRule": "$hue.accent.300",
+     "listItem": "$hue.accent.300",
+     "listEnumeration": "$hue.accent.300",
+     "image": "$hue.accent.300",
+     "imageText": "$hue.accent.300",
+     "codeBlock": "$hue.accent.300"
+    }
+   },
+   "dark": {
+    "hue": {
+     "accent": {
+      "100": "#101010",
+      "200": "#202020",
+      "300": "#303030",
+      "400": "#404040",
+      "500": "#505050",
+      "600": "#606060",
+      "700": "#707070",
+      "800": "#808080",
+      "900": "#909090"
+     },
+     "interactive": {
+      "100": "#101820",
+      "200": "#202830",
+      "300": "#303840",
+      "400": "#404850",
+      "500": "#505860",
+      "600": "#606870",
+      "700": "#707880",
+      "800": "#808890",
+      "900": "#909898"
+     },
+     "neutral": {
+      "100": "#f0f0f0",
+      "200": "#e0e0e0",
+      "300": "#d0d0d0",
+      "400": "#c0c0c0",
+      "500": "#b0b0b0",
+      "600": "#a0a0a0",
+      "700": "#909090",
+      "800": "#202020",
+      "900": "#101010"
+     }
+    }
+   }
+  }
+ },
+ "selection": [
+  {
+   "active": "yukioshi",
+   "requested": "light",
+   "newDesigns": false,
+   "outcome": {
+    "name": "yukioshi",
+    "mode": "light",
+    "error": null
+   }
+  },
+  {
+   "active": "yukioshi",
+   "requested": "light",
+   "newDesigns": true,
+   "outcome": {
+    "name": "yukioshi",
+    "mode": "light",
+    "error": null
+   }
+  },
+  {
+   "active": "yukioshi",
+   "requested": "dark",
+   "newDesigns": false,
+   "outcome": {
+    "name": "yukioshi",
+    "mode": "dark",
+    "error": null
+   }
+  },
+  {
+   "active": "yukioshi",
+   "requested": "dark",
+   "newDesigns": true,
+   "outcome": {
+    "name": "yukioshi",
+    "mode": "dark",
+    "error": null
+   }
+  },
+  {
+   "active": "original",
+   "requested": "light",
+   "newDesigns": false,
+   "outcome": {
+    "name": "original",
+    "mode": "light",
+    "error": null
+   }
+  },
+  {
+   "active": "original",
+   "requested": "light",
+   "newDesigns": true,
+   "outcome": {
+    "name": "original",
+    "mode": "light",
+    "error": null
+   }
+  },
+  {
+   "active": "original",
+   "requested": "dark",
+   "newDesigns": false,
+   "outcome": {
+    "name": "original",
+    "mode": "dark",
+    "error": null
+   }
+  },
+  {
+   "active": "original",
+   "requested": "dark",
+   "newDesigns": true,
+   "outcome": {
+    "name": "original",
+    "mode": "dark",
+    "error": null
+   }
+  },
+  {
+   "active": "opencode",
+   "requested": "light",
+   "newDesigns": false,
+   "outcome": {
+    "name": "original",
+    "mode": "light",
+    "error": null
+   }
+  },
+  {
+   "active": "opencode",
+   "requested": "light",
+   "newDesigns": true,
+   "outcome": {
+    "name": "original",
+    "mode": "light",
+    "error": null
+   }
+  },
+  {
+   "active": "opencode",
+   "requested": "dark",
+   "newDesigns": false,
+   "outcome": {
+    "name": "original",
+    "mode": "dark",
+    "error": null
+   }
+  },
+  {
+   "active": "opencode",
+   "requested": "dark",
+   "newDesigns": true,
+   "outcome": {
+    "name": "original",
+    "mode": "dark",
+    "error": null
+   }
+  },
+  {
+   "active": "opencode2",
+   "requested": "light",
+   "newDesigns": false,
+   "outcome": {
+    "name": "original",
+    "mode": "light",
+    "error": null
+   }
+  },
+  {
+   "active": "opencode2",
+   "requested": "light",
+   "newDesigns": true,
+   "outcome": {
+    "name": "original",
+    "mode": "light",
+    "error": null
+   }
+  },
+  {
+   "active": "opencode2",
+   "requested": "dark",
+   "newDesigns": false,
+   "outcome": {
+    "name": "original",
+    "mode": "dark",
+    "error": null
+   }
+  },
+  {
+   "active": "opencode2",
+   "requested": "dark",
+   "newDesigns": true,
+   "outcome": {
+    "name": "original",
+    "mode": "dark",
+    "error": null
+   }
+  },
+  {
+   "active": "opencode-classic",
+   "requested": "light",
+   "newDesigns": false,
+   "outcome": {
+    "name": "original-classic",
+    "mode": "light",
+    "error": null
+   }
+  },
+  {
+   "active": "opencode-classic",
+   "requested": "light",
+   "newDesigns": true,
+   "outcome": {
+    "name": "original-classic",
+    "mode": "light",
+    "error": null
+   }
+  },
+  {
+   "active": "opencode-classic",
+   "requested": "dark",
+   "newDesigns": false,
+   "outcome": {
+    "name": "original-classic",
+    "mode": "dark",
+    "error": null
+   }
+  },
+  {
+   "active": "opencode-classic",
+   "requested": "dark",
+   "newDesigns": true,
+   "outcome": {
+    "name": "original-classic",
+    "mode": "dark",
+    "error": null
+   }
+  },
+  {
+   "active": "vesper",
+   "requested": "light",
+   "newDesigns": false,
+   "outcome": {
+    "name": "vesper",
+    "mode": "light",
+    "error": null
+   }
+  },
+  {
+   "active": "vesper",
+   "requested": "light",
+   "newDesigns": true,
+   "outcome": {
+    "name": "vesper",
+    "mode": "light",
+    "error": null
+   }
+  },
+  {
+   "active": "vesper",
+   "requested": "dark",
+   "newDesigns": false,
+   "outcome": {
+    "name": "vesper",
+    "mode": "dark",
+    "error": null
+   }
+  },
+  {
+   "active": "vesper",
+   "requested": "dark",
+   "newDesigns": true,
+   "outcome": {
+    "name": "vesper",
+    "mode": "dark",
+    "error": null
+   }
+  },
+  {
+   "active": "missing-theme",
+   "requested": "light",
+   "newDesigns": false,
+   "outcome": {
+    "name": "yukioshi",
+    "mode": "light",
+    "error": null
+   }
+  },
+  {
+   "active": "missing-theme",
+   "requested": "light",
+   "newDesigns": true,
+   "outcome": {
+    "name": "yukioshi",
+    "mode": "light",
+    "error": null
+   }
+  },
+  {
+   "active": "missing-theme",
+   "requested": "dark",
+   "newDesigns": false,
+   "outcome": {
+    "name": "yukioshi",
+    "mode": "dark",
+    "error": null
+   }
+  },
+  {
+   "active": "missing-theme",
+   "requested": "dark",
+   "newDesigns": true,
+   "outcome": {
+    "name": "yukioshi",
+    "mode": "dark",
+    "error": null
+   }
+  },
+  {
+   "active": "",
+   "requested": "light",
+   "newDesigns": false,
+   "outcome": {
+    "name": "yukioshi",
+    "mode": "light",
+    "error": null
+   }
+  },
+  {
+   "active": "",
+   "requested": "light",
+   "newDesigns": true,
+   "outcome": {
+    "name": "yukioshi",
+    "mode": "light",
+    "error": null
+   }
+  },
+  {
+   "active": "",
+   "requested": "dark",
+   "newDesigns": false,
+   "outcome": {
+    "name": "yukioshi",
+    "mode": "dark",
+    "error": null
+   }
+  },
+  {
+   "active": "",
+   "requested": "dark",
+   "newDesigns": true,
+   "outcome": {
+    "name": "yukioshi",
+    "mode": "dark",
+    "error": null
+   }
+  },
+  {
+   "active": "broken",
+   "requested": "light",
+   "newDesigns": false,
+   "outcome": {
+    "name": "yukioshi",
+    "mode": "light",
+    "error": "Invalid theme: broken value is an invalid value"
+   },
+   "custom": true
+  },
+  {
+   "active": "broken",
+   "requested": "dark",
+   "newDesigns": false,
+   "outcome": {
+    "name": "yukioshi",
+    "mode": "dark",
+    "error": "Invalid theme: broken value is an invalid value"
+   },
+   "custom": true
+  },
+  {
+   "active": "dark-only",
+   "requested": "light",
+   "newDesigns": false,
+   "outcome": {
+    "name": "dark-only",
+    "mode": "dark",
+    "error": null
+   },
+   "custom": true
+  },
+  {
+   "active": "dark-only",
+   "requested": "dark",
+   "newDesigns": false,
+   "outcome": {
+    "name": "dark-only",
+    "mode": "dark",
+    "error": null
+   },
+   "custom": true
+  }
+ ]
+}
