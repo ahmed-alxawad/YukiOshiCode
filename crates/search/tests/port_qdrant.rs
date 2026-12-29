@@ -111,10 +111,8 @@ fn clear_empties_the_collection() {
 
 #[test]
 fn reports_a_clear_error_when_the_server_cannot_be_reached() {
-    // A port that was just released has nothing listening on it.
-    let closed = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
-    let url = format!("http://{}", closed.local_addr().expect("address"));
-    drop(closed);
+    // Nothing listens on port 1. A port released by this test could be taken by another one at once.
+    let url = "http://127.0.0.1:1".to_owned();
 
     let error = match open_qdrant_store(&options(&url, DIM)) {
         Ok(_) => panic!("opening a closed port must fail"),
