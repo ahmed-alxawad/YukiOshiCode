@@ -52,6 +52,15 @@ describe("packSecret and unpackSecret", () => {
 })
 
 describe("MacKeychainStore", () => {
+  it("refuses a name that would leave its place in the script", async () => {
+    const runner = new RecordingRunner(() => ({ exitCode: 0 }))
+    const store = new MacKeychainStore(runner, "test-service")
+    for (const name of ['a" -w "b', "a\nhelp", "a\\", ""]) await expect(store.set(name, "secret")).rejects.toThrow("not allowed")
+    expect(runner.calls).toEqual([])
+    await store.set("credential:cred_01:3f2a-b.c", "secret")
+    expect(runner.calls).toHaveLength(1)
+  })
+
   it("passes secrets on stdin via security -i, never on argv", async () => {
     let stored = ""
     const runner = new RecordingRunner((executable, args, stdin) => {

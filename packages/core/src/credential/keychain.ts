@@ -137,6 +137,8 @@ export class MacKeychainStore implements KeychainStore {
   }
 
   async set(key: string, value: string): Promise<void> {
+    // The name is part of the script below, so it may not hold a quote or a line break.
+    if (!/^[\w.:-]+$/.test(key)) throw new Error("Keychain write failed: the name has characters that are not allowed")
     const payload = packSecret(value)
     // Pass add-generic-password on stdin to security -i to keep secret off argv
     const script = `add-generic-password -U -s "${this.service}" -a "${key}" -w "${payload}"\n`

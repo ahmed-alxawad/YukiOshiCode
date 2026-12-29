@@ -181,28 +181,13 @@ function evaluateTemplate(
   },
 ) {
   return Effect.gen(function* () {
-    const args = Command.parseArguments(input)
-    const placeholders = template.match(placeholderRegex) ?? []
-    const last = Math.max(0, ...placeholders.map((item) => Number(item.slice(1))))
-    const withArguments = template.replaceAll(argumentRegex, (match, index) => {
-      if (match === "$ARGUMENTS") return input
-      const position = Number(index)
-      const argIndex = position - 1
-      if (argIndex >= args.length) return ""
-      if (position === last) return args.slice(argIndex).join(" ")
-      return args[argIndex]
-    })
-    const text =
-      placeholders.length === 0 && !template.includes("$ARGUMENTS") && input.trim()
-        ? `${withArguments}\n\n${input}`.trim()
-        : withArguments.trim()
-    const matches = Array.from(text.matchAll(shellRegex))
+    const { text, shellParts: matches } = fillTemplate(template, input)
     if (matches.length === 0) return text
     const shell = yield* services.shell.resolve({ priority: "config" })
     const outputs = yield* Effect.forEach(
       matches,
       (match) => {
-        const source = match[1] ?? ""
+        const source = match.source
         return services.processes
           .run(
             ChildProcess.make(shell, ShellSelect.args(shell, source), {
@@ -222,9 +207,58 @@ function evaluateTemplate(
       },
       { concurrency: 2 },
     )
-    const iterator = outputs[Symbol.iterator]()
-    return text.replace(shellRegex, () => iterator.next().value ?? "")
+    const pieces = matches.map((match, index) => text.slice(matches[index - 1]?.end ?? 0, match.start) + outputs[index])
+    return pieces.join("") + text.slice(matches.at(-1)?.end ?? 0)
   })
+}
+
+/**
+ * Fills the arguments into a template and finds the shell parts to run. A template without a shell part of its own,
+ * such as every one an untrusted project may add, runs only what the user typed in full: its text never becomes a
+ * command by meeting a `!` or a backtick of the input.
+ */
+export function fillTemplate(template: string, input: string) {
+  const args = Command.parseArguments(input)
+  const placeholders = template.match(placeholderRegex) ?? []
+  const last = Math.max(0, ...placeholders.map((item) => Number(item.slice(1))))
+  const argument = (match: string, index: string | undefined) => {
+    if (match === "$ARGUMENTS") return input
+    const position = Number(index)
+    const argIndex = position - 1
+    if (argIndex >= args.length) return ""
+    if (position === last) return args.slice(argIndex).join(" ")
+    return args[argIndex] ?? ""
+  }
+  // Where the input ended up in the filled text.
+  const typed: { start: number; end: number }[] = []
+  let filled = ""
+  const type = (value: string) => {
+    typed.push({ start: filled.length, end: filled.length + value.length })
+    filled += value
+  }
+  let position = 0
+  for (const match of template.matchAll(argumentRegex)) {
+    filled += template.slice(position, match.index)
+    type(argument(match[0], match[1]))
+    position = match.index + match[0].length
+  }
+  filled += template.slice(position)
+  if (position === 0 && input.trim()) {
+    filled += "\n\n"
+    type(input)
+  }
+  const text = filled.trim()
+  const trimmed = filled.length - filled.trimStart().length
+  const ownShell = ConfigUntrusted.runsShell(template)
+  const shellParts = Array.from(text.matchAll(shellRegex), (match) => ({
+    source: match[1] ?? "",
+    start: match.index,
+    end: match.index + match[0].length,
+  })).filter(
+    (part) =>
+      ownShell || typed.some((range) => range.start <= part.start + trimmed && part.end + trimmed <= range.end),
+  )
+  return { text, shellParts }
 }
 
 const placeholderRegex = /\$([1-9]\d*)/g
