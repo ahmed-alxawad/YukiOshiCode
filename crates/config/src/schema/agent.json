@@ -54,6 +54,7 @@
         },
         "url": {
           "type": "string",
+          "pattern": "^[Hh][Tt][Tt][Pp][Ss]?:\\/\\/(?:[^\\s\\/?#@]*@)?(?:\\[[0-9A-Fa-f:.]+\\]|[^\\s\\/?#@:\\[\\]<>\\\\^|]+)(?::\\d{0,5})?(?:[\\/?#].*)?$",
           "description": "HTTP hook endpoint. Must use http:// or https://."
         },
         "headers": {

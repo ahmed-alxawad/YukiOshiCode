@@ -145,19 +145,47 @@ fn line_prefix(text: &str, index: usize) -> &str {
 
 /// The text of one referenced file, or an empty string when the reference is refused or cannot be read.
 fn file_content(input: &Input<'_>, reference: &str) -> String {
+    reference_target(input, reference)
+        .and_then(|target| paths::read_text(&target).ok())
+        .unwrap_or_default()
+}
+
+/// The path a `{file:}` reference reads, or None when the project scope refuses it.
+fn reference_target(input: &Input<'_>, reference: &str) -> Option<PathBuf> {
     let expanded = match (reference.strip_prefix("~/"), input.home) {
         (Some(rest), Some(home)) => home.join(rest).to_string_lossy().into_owned(),
         _ => reference.to_string(),
     };
     let resolved = paths::lexical_resolve(&input.origin.dir(), &expanded);
-    let target = match input.project {
-        Some(scope) => match project_read_path(scope, &resolved) {
-            Some(target) => target,
-            None => return String::new(),
-        },
-        None => resolved,
-    };
-    paths::read_text(&target).unwrap_or_default()
+    match input.project {
+        Some(scope) => project_read_path(scope, &resolved),
+        None => Some(resolved),
+    }
+}
+
+/// The files that `{file:}` references name but cannot be read. A refused reference is not missing: it substitutes
+/// empty without a problem, as the TypeScript loader does.
+pub fn missing_files(input: &Input<'_>) -> Vec<PathBuf> {
+    let text = input.text;
+    let mut missing: Vec<PathBuf> = Vec::new();
+    let mut search = 0;
+    while let Some(relative) = text[search..].find("{file:") {
+        let start = search + relative;
+        let Some(close) = text[start + 6..].find('}').filter(|close| *close > 0) else {
+            search = start + 6;
+            continue;
+        };
+        let end = start + 6 + close + 1;
+        search = end;
+        if line_prefix(text, start).trim_start().starts_with("//") {
+            continue;
+        }
+        let Some(target) = reference_target(input, &text[start + 6..end - 1]) else { continue };
+        if paths::read_text(&target).is_err() && !missing.contains(&target) {
+            missing.push(target);
+        }
+    }
+    missing
 }
 
 /// The real path of a project's file, or None when it lies outside the project root.

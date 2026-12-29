@@ -470,22 +470,35 @@ fn project_background_agents(value: Value) -> Value {
 }
 
 /// An untrusted project may only shorten how long an MCP tool call runs. `ceiling` is what the user's own documents set.
-pub fn lower_execution(mut info: Map<String, Value>, ceiling: Option<u64>) -> Map<String, Value> {
-    let limit = ceiling.unwrap_or(EXECUTION_CEILING);
+///
+/// The ceiling is a JavaScript number, so it may be a fraction. A whole number is written as an integer, as the
+/// TypeScript client writes it.
+pub fn lower_execution(mut info: Map<String, Value>, ceiling: Option<f64>) -> Map<String, Value> {
+    let limit = ceiling.unwrap_or(EXECUTION_CEILING as f64);
     let execution = info
         .get("mcp")
         .and_then(|mcp| mcp.get("timeout"))
         .and_then(|timeout| timeout.get("execution"))
         .cloned();
     let Some(execution) = execution else { return info };
-    let within = execution.as_f64().is_some_and(|value| value <= limit as f64);
+    let within = execution.as_f64().is_some_and(|value| value <= limit);
     if within {
         return info;
     }
     let timeout =
         info.get_mut("mcp").and_then(Value::as_object_mut).and_then(|mcp| mcp.get_mut("timeout"));
     if let Some(timeout) = timeout.and_then(Value::as_object_mut) {
-        timeout.insert("execution".into(), Value::from(limit));
+        timeout.insert("execution".into(), number(limit));
     }
     info
+}
+
+/// A JavaScript number as JSON: an integer when it is one, so `1800000` stays `1800000`.
+fn number(value: f64) -> Value {
+    let whole = value.fract() == 0.0 && value >= 0.0 && value <= u64::MAX as f64;
+    if whole {
+        Value::from(value as u64)
+    } else {
+        serde_json::Number::from_f64(value).map_or(Value::Null, Value::Number)
+    }
 }

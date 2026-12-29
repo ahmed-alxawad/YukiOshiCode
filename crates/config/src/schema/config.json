@@ -54,6 +54,7 @@
         },
         "url": {
           "type": "string",
+          "pattern": "^[Hh][Tt][Tt][Pp][Ss]?:\\/\\/(?:[^\\s\\/?#@]*@)?(?:\\[[0-9A-Fa-f:.]+\\]|[^\\s\\/?#@:\\[\\]<>\\\\^|]+)(?::\\d{0,5})?(?:[\\/?#].*)?$",
           "description": "HTTP hook endpoint. Must use http:// or https://."
         },
         "headers": {
@@ -911,7 +912,12 @@
     },
     "Provider.CacheTTL": {
       "type": "string",
-      "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?(?:ms|s|m|h|d)$"
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[Ee][+-]?\\d+)?(?:ms|s|m|h|d)$",
+      "allOf": [
+        {
+          "pattern": "^\\d+(ms|s|m|h|d)$"
+        }
+      ]
     },
     "Provider.CacheWarming": {
       "anyOf": [
@@ -1060,7 +1066,8 @@
             ]
           }
         }
-      ]
+      ],
+      "x-open": true
     },
     "Config.Provider.DiscoveryFormat": {
       "type": "string",
@@ -1194,7 +1201,8 @@
             ]
           }
         }
-      ]
+      ],
+      "x-open": true
     },
     "Tool.FreeformFormat": {
       "type": "string",
@@ -1318,7 +1326,8 @@
             ]
           }
         }
-      ]
+      ],
+      "x-open": true
     },
     "Money.USDPerMillionTokens": {
       "type": "number"
@@ -2562,10 +2571,12 @@
               "type": "boolean"
             },
             "planner_model": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[^/\\s]+\\/\\S+$"
             },
             "editor_model": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[^/\\s]+\\/\\S+$"
             }
           },
           "additionalProperties": true
@@ -3146,7 +3157,8 @@
                 {
                   "type": "array",
                   "items": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^https?:\\/\\/[^/?#\\\\@\\x00-\\x20\\x7f]+(?:[/?#][^\\\\\\x00-\\x20\\x7f]*)?$"
                   }
                 },
                 {

@@ -267,14 +267,15 @@ fn an_untrusted_project_with_0_4_2_names_cannot_turn_on_what_2_6_cannot() {
 fn an_untrusted_project_may_only_shorten_an_mcp_tool_call() {
     assert_eq!(EXECUTION_CEILING, 1_800_000);
     let hours = 12 * 60 * 60 * 1_000u64;
-    let limit = |execution: u64, ceiling: Option<u64>| {
+    let limit = |execution: u64, ceiling: Option<f64>| {
         let info = object(json!({ "mcp": { "timeout": { "execution": execution } } }));
         lower_execution(info, ceiling)["mcp"]["timeout"]["execution"].as_u64()
     };
     assert_eq!(limit(hours, None), Some(EXECUTION_CEILING));
     assert_eq!(limit(5_000, None), Some(5_000));
-    assert_eq!(limit(5_000, Some(1_000)), Some(1_000));
-    assert_eq!(limit(hours, Some(hours * 2)), Some(hours));
+    assert_eq!(limit(5_000, Some(1_000.0)), Some(1_000));
+    assert_eq!(limit(5_000, Some(1_000.5)), None, "a fraction is kept as a number");
+    assert_eq!(limit(hours, Some((hours * 2) as f64)), Some(hours));
 }
 
 #[test]

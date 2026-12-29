@@ -165,7 +165,7 @@ pub fn normalize(input: &Value) -> Normalized {
 fn enforce_shapes(schema: &Schema, builder: &mut Builder) {
     let keys: Vec<String> = builder.out.keys().cloned().collect();
     for key in keys {
-        schema::enforce_setting(schema, &key, &mut builder.out, &mut builder.diagnostics);
+        schema::enforce_native_setting(schema, &key, &mut builder.out, &mut builder.diagnostics);
     }
 }
 

@@ -20,8 +20,9 @@ const CONFIG_ROOT: &str = "Config.InfoEncoded";
 const AGENT_ROOT: &str = "Config.AgentEncoded";
 
 /// Keywords that only describe a schema and never decide whether a value is accepted.
+/// `x-open` is written by `tests/golden/make.ts` on a struct that keeps the keys it does not name.
 const ANNOTATIONS: &[&str] =
-    &["description", "title", "identifier", "$schema", "dialect", "default", "examples"];
+    &["description", "title", "identifier", "$schema", "dialect", "default", "examples", "x-open"];
 
 /// Keywords this module reads. Any other keyword makes the schema refuse everything.
 const KEYWORDS: &[&str] = &[
@@ -146,12 +147,18 @@ impl Schema {
 
     /// The value as the TypeScript decoder keeps it: a key that a struct-like node does not name is dropped at every
     /// depth, and a union keeps the first branch that accepts the stripped value. A value that fits no branch is
-    /// returned as it is, so the caller's check refuses it.
+    /// returned as it is, so the caller's check refuses it. Maps are not entered: their entries are left as they are.
     pub fn strip_to(&self, node: &Value, value: &Value) -> Value {
-        self.strip_at(node, value, 0)
+        self.strip_at(node, value, 0, false)
     }
 
-    fn strip_at(&self, node: &Value, value: &Value, depth: usize) -> Value {
+    /// As `strip_to`, and also inside every map of the value: the entries of a map are structs of their own (the
+    /// providers, for one), so the keys they do not name are dropped too.
+    pub fn strip_native(&self, node: &Value, value: &Value) -> Value {
+        self.strip_at(node, value, 0, true)
+    }
+
+    fn strip_at(&self, node: &Value, value: &Value, depth: usize, deep: bool) -> Value {
         if depth > MAX_DEPTH {
             return value.clone();
         }
@@ -160,7 +167,7 @@ impl Schema {
         };
         if let Some(branches) = resolved.get("anyOf").and_then(Value::as_array) {
             for branch in branches {
-                let stripped = self.strip_at(branch, value, depth + 1);
+                let stripped = self.strip_at(branch, value, depth + 1, deep);
                 if self.accepts(branch, &stripped) {
                     return stripped;
                 }
@@ -168,25 +175,54 @@ impl Schema {
             return value.clone();
         }
         match value {
-            Value::Object(object) => match resolved.get("properties").and_then(Value::as_object) {
-                Some(properties) => Value::Object(
-                    object
+            Value::Object(object) => self.strip_object(resolved, object, depth, deep),
+            Value::Array(items) => match resolved.get("items") {
+                Some(item_node) => Value::Array(
+                    items
                         .iter()
-                        .filter_map(|(key, item)| {
-                            let child = properties.get(key)?;
-                            Some((key.clone(), self.strip_at(child, item, depth + 1)))
-                        })
+                        .map(|item| self.strip_at(item_node, item, depth + 1, deep))
                         .collect(),
                 ),
                 None => value.clone(),
             },
-            Value::Array(items) => match resolved.get("items") {
-                Some(item_node) => Value::Array(
-                    items.iter().map(|item| self.strip_at(item_node, item, depth + 1)).collect(),
-                ),
-                None => value.clone(),
-            },
             _ => value.clone(),
+        }
+    }
+
+    /// One object. A struct keeps only the keys it names, unless it is marked open; a map (no named keys) keeps its
+    /// keys and, when `deep`, checks each entry against its value schema.
+    fn strip_object(
+        &self,
+        resolved: &Value,
+        object: &Map<String, Value>,
+        depth: usize,
+        deep: bool,
+    ) -> Value {
+        if let Some(properties) = resolved.get("properties").and_then(Value::as_object) {
+            let open = resolved.get("x-open") == Some(&Value::Bool(true));
+            return Value::Object(
+                object
+                    .iter()
+                    .filter_map(|(key, item)| match properties.get(key) {
+                        Some(child) => {
+                            Some((key.clone(), self.strip_at(child, item, depth + 1, deep)))
+                        }
+                        None if open => Some((key.clone(), item.clone())),
+                        None => None,
+                    })
+                    .collect(),
+            );
+        }
+        match resolved.get("additionalProperties").filter(|entry| entry.is_object()) {
+            Some(entry_node) if deep => Value::Object(
+                object
+                    .iter()
+                    .map(|(key, item)| {
+                        (key.clone(), self.strip_at(entry_node, item, depth + 1, deep))
+                    })
+                    .collect(),
+            ),
+            _ => Value::Object(object.clone()),
         }
     }
 
@@ -450,6 +486,27 @@ pub fn enforce_setting(
     out: &mut Map<String, Value>,
     diagnostics: &mut Vec<Diagnostic>,
 ) {
+    enforce(schema, key, out, diagnostics, false);
+}
+
+/// Checks a native setting once every old format has been converted: as `enforce_setting`, and every struct drops
+/// the keys its schema does not name, also inside the maps of the setting.
+pub fn enforce_native_setting(
+    schema: &Schema,
+    key: &str,
+    out: &mut Map<String, Value>,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
+    enforce(schema, key, out, diagnostics, true);
+}
+
+fn enforce(
+    schema: &Schema,
+    key: &str,
+    out: &mut Map<String, Value>,
+    diagnostics: &mut Vec<Diagnostic>,
+    deep: bool,
+) {
     let Some(node) = schema.setting(key) else {
         return;
     };
@@ -466,7 +523,7 @@ pub fn enforce_setting(
         return;
     };
     // The loader decodes a setting before it keeps it, so a key the schema does not name is dropped at every depth.
-    let stripped = schema.strip_to(node, raw);
+    let stripped = if deep { schema.strip_native(node, raw) } else { schema.strip_to(node, raw) };
     out.insert(key.to_string(), stripped);
     let Some(value) = out.get(key) else {
         return;

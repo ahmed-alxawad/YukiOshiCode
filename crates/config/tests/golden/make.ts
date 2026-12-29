@@ -6,7 +6,7 @@ import "../../../../packages/core/test/preload.ts"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { Effect, Layer, Schema } from "effect"
+import { Effect, Layer, Schema } from "../../../../packages/core/node_modules/effect/dist/index.js"
 import { Config as ConfigSchema } from "../../../../packages/schema/src/config"
 import { ConfigAgent } from "../../../../packages/schema/src/config/agent"
 import { ConfigUntrusted } from "../../../../packages/core/src/config/untrusted"
@@ -543,6 +543,32 @@ write("fingerprint.json", fingerprintCases)
 // ---------- schema-derived checks (wrong-type values, session agents) ----------
 // The TypeScript schema is exported as JSON Schema, so the Rust loader checks the same shapes. The export is written
 // into src/schema/ and embedded in the crate; the wrong-type cases below are generated from it.
+// Effect exports a pattern only when its regular expression has the `u` flag, and drops the others without a word.
+// The TypeScript schema keeps its own flags, so the export gives the checks that were dropped their JSON form here:
+// the same source as the check, and the same minimum length. Nothing of the TypeScript source changes.
+function exportLostChecks(ast: unknown) {
+  const seen = new WeakSet<object>()
+  const visit = (node: any) => {
+    if (!node || typeof node !== "object" || seen.has(node)) return
+    seen.add(node)
+    if (Array.isArray(node)) return node.forEach(visit)
+    for (const check of Array.isArray(node.checks) ? node.checks : []) {
+      const representation = check?.annotations?.representation
+      if (representation?.id === "effect/schema/isPattern") {
+        const source: string = representation.payload.source
+        check.annotations.toJsonSchema = () => ({ pattern: source })
+      }
+      if (representation?.id === "effect/schema/isMinLength") {
+        const minLength: number = representation.payload.minLength
+        check.annotations.toJsonSchema = () => ({ minLength })
+      }
+    }
+    for (const key of Object.keys(node)) if (key !== "annotations") visit(node[key])
+  }
+  visit(ast)
+}
+exportLostChecks((ConfigSchema.Info as any).ast)
+exportLostChecks((ConfigAgent.Info as any).ast)
 const infoDoc = Schema.toJsonSchemaDocument(ConfigSchema.Info as never) as unknown as SchemaDoc
 const agentDoc = Schema.toJsonSchemaDocument(ConfigAgent.Info as never) as unknown as SchemaDoc
 
@@ -660,6 +686,39 @@ function getAt(value: unknown, path: (string | number)[]): unknown {
   return path.reduce<unknown>((current, step) => (current as Record<string | number, unknown>)?.[step], value)
 }
 
+// Marks the named structs that keep the keys they do not name: an object with named properties and an index signature
+// (the native provider settings, for one). Effect's representation says which structs those are. Every other struct
+// drops its unknown keys when the loader decodes it, so it gets no mark. An open struct without a name has no place
+// in the export, so it stops the recording.
+function markOpenStructs(doc: SchemaDoc, representation: Json) {
+  const references: Record<string, Json> = representation.references
+  const seen = new Set<string>()
+  const visit = (node: Json, owner: string | undefined): void => {
+    if (!node || typeof node !== "object") return
+    if (node._tag === "Reference") {
+      if (seen.has(node.$ref)) return
+      seen.add(node.$ref)
+      return visit(references[node.$ref], node.$ref)
+    }
+    if (node._tag === "Objects") {
+      if (node.indexSignatures.length > 0 && node.propertySignatures.length > 0) {
+        if (owner === undefined || !doc.definitions[owner]) throw new Error("an open struct without a name cannot be exported")
+        doc.definitions[owner]["x-open"] = true
+      }
+      for (const property of node.propertySignatures) visit(property.type, undefined)
+      for (const index of node.indexSignatures) visit(index.type, undefined)
+    } else if (node._tag === "Union") {
+      for (const member of node.types) visit(member, undefined)
+    } else if (node._tag === "Arrays") {
+      for (const element of node.elements) visit(element, undefined)
+      for (const rest of node.rest) visit(rest, undefined)
+    } else if (node._tag === "Suspend") {
+      visit(node.thunk, undefined)
+    }
+  }
+  visit(references[representation.representation.$ref], representation.representation.$ref)
+}
+
 const infoEntries = (infoDoc.definitions["Config.InfoEncoded"] as Json).properties as Record<string, Json>
 markRefinements(infoDoc, infoEntries, (name, value) => {
   const result = ConfigNormalize.normalize({ [name]: value })
@@ -688,6 +747,8 @@ markDuration(infoDoc, resolveNode(infoDoc, experimentalNode).properties.location
 const warmingNode = (infoDoc.definitions["Config.WarmingEncoded"] as Json).properties
 markDuration(infoDoc, warmingNode.interval)
 markDuration(infoDoc, warmingNode.duration)
+markOpenStructs(infoDoc, Schema.toRepresentation(ConfigSchema.Info as never))
+markOpenStructs(agentDoc, Schema.toRepresentation(ConfigAgent.Info as never))
 write("../../src/schema/config.json", infoDoc)
 write("../../src/schema/agent.json", agentDoc)
 
