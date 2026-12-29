@@ -1,0 +1,1186 @@
+{
+ "tables": {
+  "project": [
+   {
+    "id": "global",
+    "worktree": "/golden/project",
+    "vcs": null,
+    "name": null,
+    "icon_url": null,
+    "icon_url_override": null,
+    "icon_color": null,
+    "time_created": 1798495667729,
+    "time_updated": 1798495667729,
+    "time_initialized": null,
+    "time_active": 1798495667729,
+    "time_archived": null,
+    "sandboxes": [],
+    "commands": null
+   }
+  ],
+  "session_v2": [
+   {
+    "id": "ses_golden_0001",
+    "project_id": "global",
+    "workspace_id": null,
+    "parent_id": null,
+    "fork_session_id": null,
+    "fork_boundary": null,
+    "slug": "golden-1",
+    "directory": "/golden/project/packages/app",
+    "path": "packages/app",
+    "title": "Renamed by golden",
+    "version": "golden",
+    "share_url": null,
+    "summary_additions": null,
+    "summary_deletions": null,
+    "summary_files": null,
+    "summary_diffs": null,
+    "metadata": null,
+    "cost": 0,
+    "tokens_input": 0,
+    "tokens_output": 0,
+    "tokens_reasoning": 0,
+    "tokens_cache_read": 0,
+    "tokens_cache_write": 0,
+    "revert": null,
+    "permission": null,
+    "permission_mode": null,
+    "agent": null,
+    "model": null,
+    "time_created": 1767225601000,
+    "time_updated": 1767226400001,
+    "time_busy": null,
+    "time_idle": null,
+    "time_viewed": null,
+    "idle_outcome": null,
+    "time_compacting": null,
+    "time_archived": null,
+    "time_suspended": null,
+    "resume_attempts": 0,
+    "claim_owner": null,
+    "doorbell": 0
+   },
+   {
+    "id": "ses_golden_0002",
+    "project_id": "global",
+    "workspace_id": null,
+    "parent_id": null,
+    "fork_session_id": null,
+    "fork_boundary": null,
+    "slug": "golden-2",
+    "directory": "/golden/other",
+    "path": "",
+    "title": "Ünïcode ÉTÉ 2",
+    "version": "golden",
+    "share_url": null,
+    "summary_additions": null,
+    "summary_deletions": null,
+    "summary_files": null,
+    "summary_diffs": null,
+    "metadata": null,
+    "cost": 0,
+    "tokens_input": 0,
+    "tokens_output": 0,
+    "tokens_reasoning": 0,
+    "tokens_cache_read": 0,
+    "tokens_cache_write": 0,
+    "revert": null,
+    "permission": null,
+    "permission_mode": null,
+    "agent": null,
+    "model": {
+     "id": "golden-model",
+     "providerID": "golden-provider"
+    },
+    "time_created": 1767225602000,
+    "time_updated": 1767226400003,
+    "time_busy": null,
+    "time_idle": null,
+    "time_viewed": null,
+    "idle_outcome": null,
+    "time_compacting": null,
+    "time_archived": null,
+    "time_suspended": null,
+    "resume_attempts": 0,
+    "claim_owner": null,
+    "doorbell": 0
+   },
+   {
+    "id": "ses_golden_0003",
+    "project_id": "global",
+    "workspace_id": null,
+    "parent_id": null,
+    "fork_session_id": null,
+    "fork_boundary": null,
+    "slug": "golden-3",
+    "directory": "/golden/project",
+    "path": null,
+    "title": "İstanbul notes 3",
+    "version": "golden",
+    "share_url": null,
+    "summary_additions": null,
+    "summary_deletions": null,
+    "summary_files": null,
+    "summary_diffs": null,
+    "metadata": null,
+    "cost": 1.5,
+    "tokens_input": 100,
+    "tokens_output": 20,
+    "tokens_reasoning": 3,
+    "tokens_cache_read": 7,
+    "tokens_cache_write": 2,
+    "revert": null,
+    "permission": null,
+    "permission_mode": null,
+    "agent": null,
+    "model": null,
+    "time_created": 1767225603000,
+    "time_updated": 1767225603000,
+    "time_busy": null,
+    "time_idle": null,
+    "time_viewed": null,
+    "idle_outcome": null,
+    "time_compacting": null,
+    "time_archived": null,
+    "time_suspended": null,
+    "resume_attempts": 0,
+    "claim_owner": null,
+    "doorbell": 0
+   },
+   {
+    "id": "ses_golden_0005",
+    "project_id": "global",
+    "workspace_id": null,
+    "parent_id": null,
+    "fork_session_id": null,
+    "fork_boundary": null,
+    "slug": "golden-5",
+    "directory": "/golden/other",
+    "path": "",
+    "title": "Quarterly review 5",
+    "version": "golden",
+    "share_url": null,
+    "summary_additions": null,
+    "summary_deletions": null,
+    "summary_files": null,
+    "summary_diffs": null,
+    "metadata": null,
+    "cost": 0,
+    "tokens_input": 0,
+    "tokens_output": 0,
+    "tokens_reasoning": 0,
+    "tokens_cache_read": 0,
+    "tokens_cache_write": 0,
+    "revert": null,
+    "permission": null,
+    "permission_mode": null,
+    "agent": null,
+    "model": null,
+    "time_created": 1767225605000,
+    "time_updated": 1767225605000,
+    "time_busy": null,
+    "time_idle": null,
+    "time_viewed": null,
+    "idle_outcome": null,
+    "time_compacting": null,
+    "time_archived": null,
+    "time_suspended": null,
+    "resume_attempts": 0,
+    "claim_owner": null,
+    "doorbell": 0
+   },
+   {
+    "id": "ses_golden_0006",
+    "project_id": "global",
+    "workspace_id": null,
+    "parent_id": null,
+    "fork_session_id": null,
+    "fork_boundary": null,
+    "slug": "golden-6",
+    "directory": "/golden/project",
+    "path": null,
+    "title": null,
+    "version": "golden",
+    "share_url": null,
+    "summary_additions": null,
+    "summary_deletions": null,
+    "summary_files": null,
+    "summary_diffs": null,
+    "metadata": null,
+    "cost": 0,
+    "tokens_input": 0,
+    "tokens_output": 0,
+    "tokens_reasoning": 0,
+    "tokens_cache_read": 0,
+    "tokens_cache_write": 0,
+    "revert": null,
+    "permission": null,
+    "permission_mode": null,
+    "agent": null,
+    "model": {
+     "id": "golden-model",
+     "providerID": "golden-provider"
+    },
+    "time_created": 1767225606000,
+    "time_updated": 1767225606000,
+    "time_busy": null,
+    "time_idle": null,
+    "time_viewed": null,
+    "idle_outcome": null,
+    "time_compacting": null,
+    "time_archived": null,
+    "time_suspended": null,
+    "resume_attempts": 0,
+    "claim_owner": null,
+    "doorbell": 0
+   },
+   {
+    "id": "ses_golden_0100",
+    "project_id": "global",
+    "workspace_id": null,
+    "parent_id": null,
+    "fork_session_id": null,
+    "fork_boundary": null,
+    "slug": "golden-new",
+    "directory": "/golden/project",
+    "path": null,
+    "title": "New golden",
+    "version": "golden",
+    "share_url": null,
+    "summary_additions": null,
+    "summary_deletions": null,
+    "summary_files": null,
+    "summary_diffs": null,
+    "metadata": null,
+    "cost": 0,
+    "tokens_input": 0,
+    "tokens_output": 0,
+    "tokens_reasoning": 0,
+    "tokens_cache_read": 0,
+    "tokens_cache_write": 0,
+    "revert": null,
+    "permission": null,
+    "permission_mode": null,
+    "agent": null,
+    "model": null,
+    "time_created": 1767226400000,
+    "time_updated": 1767226400000,
+    "time_busy": null,
+    "time_idle": null,
+    "time_viewed": null,
+    "idle_outcome": null,
+    "time_compacting": null,
+    "time_archived": null,
+    "time_suspended": null,
+    "resume_attempts": 0,
+    "claim_owner": null,
+    "doorbell": 0
+   }
+  ],
+  "session_message": [
+   {
+    "id": "msg_golden_000000",
+    "session_id": "ses_golden_0001",
+    "type": "user",
+    "seq": 1,
+    "time_created": 1767226100000,
+    "time_updated": 1767226100000,
+    "data": {
+     "time": {
+      "created": 1767226100000
+     },
+     "text": "golden prompt 0",
+     "files": [],
+     "agents": [],
+     "skills": []
+    }
+   },
+   {
+    "id": "msg_golden_000001",
+    "session_id": "ses_golden_0002",
+    "type": "synthetic",
+    "seq": 1,
+    "time_created": 1767226100100,
+    "time_updated": 1767226100100,
+    "data": {
+     "time": {
+      "created": 1767226100100
+     },
+     "text": "golden synthetic 1"
+    }
+   },
+   {
+    "id": "msg_golden_000002",
+    "session_id": "ses_golden_0003",
+    "type": "system",
+    "seq": 1,
+    "time_created": 1767226100200,
+    "time_updated": 1767226100200,
+    "data": {
+     "time": {
+      "created": 1767226100200
+     },
+     "text": "golden system 2"
+    }
+   },
+   {
+    "id": "msg_golden_000004",
+    "session_id": "ses_golden_0005",
+    "type": "agent-switched",
+    "seq": 1,
+    "time_created": 1767226100400,
+    "time_updated": 1767226100400,
+    "data": {
+     "time": {
+      "created": 1767226100400
+     },
+     "agent": "plan"
+    }
+   },
+   {
+    "id": "msg_golden_000005",
+    "session_id": "ses_golden_0006",
+    "type": "model-switched",
+    "seq": 1,
+    "time_created": 1767226100500,
+    "time_updated": 1767226100500,
+    "data": {
+     "time": {
+      "created": 1767226100500
+     },
+     "model": {
+      "id": "golden-model",
+      "providerID": "golden-provider"
+     }
+    }
+   },
+   {
+    "id": "msg_golden_000006",
+    "session_id": "ses_golden_0001",
+    "type": "assistant",
+    "seq": 2,
+    "time_created": 1767226100600,
+    "time_updated": 1767226100600,
+    "data": {
+     "time": {
+      "created": 1767226100600,
+      "completed": 1767226100604
+     },
+     "agent": "build",
+     "model": {
+      "id": "golden-model",
+      "providerID": "golden-provider"
+     },
+     "content": []
+    }
+   },
+   {
+    "id": "msg_golden_000007",
+    "session_id": "ses_golden_0002",
+    "type": "assistant",
+    "seq": 2,
+    "time_created": 1767226100700,
+    "time_updated": 1767226100700,
+    "data": {
+     "time": {
+      "created": 1767226100700
+     },
+     "agent": "build",
+     "model": {
+      "id": "golden-model",
+      "providerID": "golden-provider"
+     },
+     "content": []
+    }
+   },
+   {
+    "id": "msg_golden_000008",
+    "session_id": "ses_golden_0003",
+    "type": "assistant",
+    "seq": 2,
+    "time_created": 1767226100800,
+    "time_updated": 1767226100800,
+    "data": {
+     "time": {
+      "created": 1767226100800
+     },
+     "agent": "build",
+     "model": {
+      "id": "golden-model",
+      "providerID": "golden-provider"
+     },
+     "content": []
+    }
+   },
+   {
+    "id": "msg_golden_000010",
+    "session_id": "ses_golden_0005",
+    "type": "assistant",
+    "seq": 2,
+    "time_created": 1767226101000,
+    "time_updated": 1767226101000,
+    "data": {
+     "time": {
+      "created": 1767226101000,
+      "completed": 1767226101004
+     },
+     "agent": "build",
+     "model": {
+      "id": "golden-model",
+      "providerID": "golden-provider"
+     },
+     "content": []
+    }
+   },
+   {
+    "id": "msg_golden_000011",
+    "session_id": "ses_golden_0006",
+    "type": "assistant",
+    "seq": 2,
+    "time_created": 1767226101100,
+    "time_updated": 1767226101100,
+    "data": {
+     "time": {
+      "created": 1767226101100,
+      "completed": 1767226101104
+     },
+     "agent": "build",
+     "model": {
+      "id": "golden-model",
+      "providerID": "golden-provider"
+     },
+     "content": []
+    }
+   },
+   {
+    "id": "msg_golden_000012",
+    "session_id": "ses_golden_0001",
+    "type": "user",
+    "seq": 3,
+    "time_created": 1767226101200,
+    "time_updated": 1767226101200,
+    "data": {
+     "time": {
+      "created": 1767226101200
+     },
+     "text": "golden prompt 12",
+     "files": [],
+     "agents": [],
+     "skills": []
+    }
+   },
+   {
+    "id": "msg_golden_000013",
+    "session_id": "ses_golden_0002",
+    "type": "synthetic",
+    "seq": 3,
+    "time_created": 1767226101300,
+    "time_updated": 1767226101300,
+    "data": {
+     "time": {
+      "created": 1767226101300
+     },
+     "text": "golden synthetic 13"
+    }
+   },
+   {
+    "id": "msg_golden_000014",
+    "session_id": "ses_golden_0003",
+    "type": "system",
+    "seq": 3,
+    "time_created": 1767226101400,
+    "time_updated": 1767226101400,
+    "data": {
+     "time": {
+      "created": 1767226101400
+     },
+     "text": "golden system 14"
+    }
+   },
+   {
+    "id": "msg_golden_000016",
+    "session_id": "ses_golden_0005",
+    "type": "agent-switched",
+    "seq": 3,
+    "time_created": 1767226101600,
+    "time_updated": 1767226101600,
+    "data": {
+     "time": {
+      "created": 1767226101600
+     },
+     "agent": "plan"
+    }
+   },
+   {
+    "id": "msg_golden_000017",
+    "session_id": "ses_golden_0006",
+    "type": "model-switched",
+    "seq": 3,
+    "time_created": 1767226101700,
+    "time_updated": 1767226101700,
+    "data": {
+     "time": {
+      "created": 1767226101700
+     },
+     "model": {
+      "id": "golden-model",
+      "providerID": "golden-provider"
+     }
+    }
+   },
+   {
+    "id": "msg_golden_000018",
+    "session_id": "ses_golden_0006",
+    "type": "assistant",
+    "seq": 4,
+    "time_created": 1767226101800,
+    "time_updated": 1767226101800,
+    "data": {
+     "time": {
+      "created": 1767226101800,
+      "completed": 1767226101804
+     },
+     "agent": "build",
+     "model": {
+      "id": "golden-model",
+      "providerID": "golden-provider"
+     },
+     "content": []
+    }
+   },
+   {
+    "id": "msg_golden_000019",
+    "session_id": "ses_golden_0006",
+    "type": "assistant",
+    "seq": 5,
+    "time_created": 1767226101900,
+    "time_updated": 1767226101900,
+    "data": {
+     "time": {
+      "created": 1767226101900
+     },
+     "agent": "build",
+     "model": {
+      "id": "golden-model",
+      "providerID": "golden-provider"
+     },
+     "content": []
+    }
+   },
+   {
+    "id": "msg_golden_000020",
+    "session_id": "ses_golden_0006",
+    "type": "assistant",
+    "seq": 6,
+    "time_created": 1767226102000,
+    "time_updated": 1767226102000,
+    "data": {
+     "time": {
+      "created": 1767226102000
+     },
+     "agent": "build",
+     "model": {
+      "id": "golden-model",
+      "providerID": "golden-provider"
+     },
+     "content": []
+    }
+   },
+   {
+    "id": "msg_golden_000021",
+    "session_id": "ses_golden_0006",
+    "type": "assistant",
+    "seq": 7,
+    "time_created": 1767226102100,
+    "time_updated": 1767226102100,
+    "data": {
+     "time": {
+      "created": 1767226102100
+     },
+     "agent": "build",
+     "model": {
+      "id": "golden-model",
+      "providerID": "golden-provider"
+     },
+     "content": []
+    }
+   },
+   {
+    "id": "msg_golden_000022",
+    "session_id": "ses_golden_0006",
+    "type": "assistant",
+    "seq": 8,
+    "time_created": 1767226102200,
+    "time_updated": 1767226102200,
+    "data": {
+     "time": {
+      "created": 1767226102200,
+      "completed": 1767226102204
+     },
+     "agent": "build",
+     "model": {
+      "id": "golden-model",
+      "providerID": "golden-provider"
+     },
+     "content": []
+    }
+   },
+   {
+    "id": "msg_golden_000023",
+    "session_id": "ses_golden_0006",
+    "type": "assistant",
+    "seq": 9,
+    "time_created": 1767226102300,
+    "time_updated": 1767226102300,
+    "data": {
+     "time": {
+      "created": 1767226102300,
+      "completed": 1767226102304
+     },
+     "agent": "build",
+     "model": {
+      "id": "golden-model",
+      "providerID": "golden-provider"
+     },
+     "content": []
+    }
+   },
+   {
+    "id": "msg_golden_000024",
+    "session_id": "ses_golden_0006",
+    "type": "user",
+    "seq": 10,
+    "time_created": 1767226102400,
+    "time_updated": 1767226102400,
+    "data": {
+     "time": {
+      "created": 1767226102400
+     },
+     "text": "golden prompt 24",
+     "files": [],
+     "agents": [],
+     "skills": []
+    }
+   },
+   {
+    "id": "msg_golden_000025",
+    "session_id": "ses_golden_0006",
+    "type": "synthetic",
+    "seq": 11,
+    "time_created": 1767226102500,
+    "time_updated": 1767226102500,
+    "data": {
+     "time": {
+      "created": 1767226102500
+     },
+     "text": "golden synthetic 25"
+    }
+   },
+   {
+    "id": "msg_golden_000026",
+    "session_id": "ses_golden_0006",
+    "type": "system",
+    "seq": 12,
+    "time_created": 1767226102600,
+    "time_updated": 1767226102600,
+    "data": {
+     "time": {
+      "created": 1767226102600
+     },
+     "text": "golden system 26"
+    }
+   },
+   {
+    "id": "msg_golden_000027",
+    "session_id": "ses_golden_0006",
+    "type": "idle",
+    "seq": 13,
+    "time_created": 1767226102700,
+    "time_updated": 1767226102700,
+    "data": {
+     "time": {
+      "created": 1767226102700
+     },
+     "outcome": "succeeded"
+    }
+   },
+   {
+    "id": "msg_golden_000028",
+    "session_id": "ses_golden_0006",
+    "type": "agent-switched",
+    "seq": 14,
+    "time_created": 1767226102800,
+    "time_updated": 1767226102800,
+    "data": {
+     "time": {
+      "created": 1767226102800
+     },
+     "agent": "plan"
+    }
+   },
+   {
+    "id": "msg_golden_000029",
+    "session_id": "ses_golden_0006",
+    "type": "model-switched",
+    "seq": 15,
+    "time_created": 1767226102900,
+    "time_updated": 1767226102900,
+    "data": {
+     "time": {
+      "created": 1767226102900
+     },
+     "model": {
+      "id": "golden-model",
+      "providerID": "golden-provider"
+     }
+    }
+   },
+   {
+    "id": "msg_golden_000042",
+    "session_id": "ses_golden_0100",
+    "type": "assistant",
+    "seq": 1,
+    "time_created": 1767226400005,
+    "time_updated": 1767226400005,
+    "data": {
+     "time": {
+      "created": 1767226400005,
+      "completed": 1767226400009
+     },
+     "agent": "build",
+     "model": {
+      "id": "golden-model",
+      "providerID": "golden-provider"
+     },
+     "content": []
+    }
+   }
+  ],
+  "session_part": [
+   {
+    "message_id": "msg_golden_000006",
+    "session_id": "ses_golden_0001",
+    "ordinal": 0,
+    "type": "text",
+    "call_id": null,
+    "time_created": 1767226100600,
+    "time_updated": 1767226100600,
+    "data": {
+     "type": "text",
+     "text": "golden text 6"
+    }
+   },
+   {
+    "message_id": "msg_golden_000006",
+    "session_id": "ses_golden_0001",
+    "ordinal": 1,
+    "type": "reasoning",
+    "call_id": null,
+    "time_created": 1767226100600,
+    "time_updated": 1767226100600,
+    "data": {
+     "type": "reasoning",
+     "text": "golden reasoning 6",
+     "time": {
+      "created": 1767226100601
+     }
+    }
+   },
+   {
+    "message_id": "msg_golden_000006",
+    "session_id": "ses_golden_0001",
+    "ordinal": 2,
+    "type": "tool",
+    "call_id": "call_golden_6",
+    "time_created": 1767226100600,
+    "time_updated": 1767226100600,
+    "data": {
+     "type": "tool",
+     "id": "call_golden_6",
+     "name": "shell",
+     "executed": true,
+     "state": {
+      "status": "completed",
+      "input": {
+       "command": "echo golden"
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "golden output"
+       }
+      ]
+     },
+     "time": {
+      "created": 1767226100602,
+      "completed": 1767226100603
+     }
+    }
+   },
+   {
+    "message_id": "msg_golden_000007",
+    "session_id": "ses_golden_0002",
+    "ordinal": 0,
+    "type": "text",
+    "call_id": null,
+    "time_created": 1767226100700,
+    "time_updated": 1767226100700,
+    "data": {
+     "type": "text",
+     "text": "golden text 7"
+    }
+   },
+   {
+    "message_id": "msg_golden_000008",
+    "session_id": "ses_golden_0003",
+    "ordinal": 0,
+    "type": "tool",
+    "call_id": "call_golden_8",
+    "time_created": 1767226100800,
+    "time_updated": 1767226100800,
+    "data": {
+     "type": "tool",
+     "id": "call_golden_8",
+     "name": "shell",
+     "executed": true,
+     "state": {
+      "status": "running",
+      "input": {},
+      "metadata": {}
+     },
+     "time": {
+      "created": 1767226100802,
+      "completed": 1767226100803
+     }
+    }
+   },
+   {
+    "message_id": "msg_golden_000010",
+    "session_id": "ses_golden_0005",
+    "ordinal": 0,
+    "type": "reasoning",
+    "call_id": null,
+    "time_created": 1767226101000,
+    "time_updated": 1767226101000,
+    "data": {
+     "type": "reasoning",
+     "text": "golden reasoning 10",
+     "time": {
+      "created": 1767226101001
+     }
+    }
+   },
+   {
+    "message_id": "msg_golden_000011",
+    "session_id": "ses_golden_0006",
+    "ordinal": 0,
+    "type": "text",
+    "call_id": null,
+    "time_created": 1767226101100,
+    "time_updated": 1767226101100,
+    "data": {
+     "type": "text",
+     "text": "golden text 11"
+    }
+   },
+   {
+    "message_id": "msg_golden_000011",
+    "session_id": "ses_golden_0006",
+    "ordinal": 1,
+    "type": "tool",
+    "call_id": "call_golden_11",
+    "time_created": 1767226101100,
+    "time_updated": 1767226101100,
+    "data": {
+     "type": "tool",
+     "id": "call_golden_11",
+     "name": "shell",
+     "executed": true,
+     "state": {
+      "status": "completed",
+      "input": {
+       "command": "echo golden"
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "golden output"
+       }
+      ]
+     },
+     "time": {
+      "created": 1767226101102,
+      "completed": 1767226101103
+     }
+    }
+   },
+   {
+    "message_id": "msg_golden_000018",
+    "session_id": "ses_golden_0006",
+    "ordinal": 0,
+    "type": "text",
+    "call_id": null,
+    "time_created": 1767226101800,
+    "time_updated": 1767226101800,
+    "data": {
+     "type": "text",
+     "text": "golden text 18"
+    }
+   },
+   {
+    "message_id": "msg_golden_000018",
+    "session_id": "ses_golden_0006",
+    "ordinal": 1,
+    "type": "reasoning",
+    "call_id": null,
+    "time_created": 1767226101800,
+    "time_updated": 1767226101800,
+    "data": {
+     "type": "reasoning",
+     "text": "golden reasoning 18",
+     "time": {
+      "created": 1767226101801
+     }
+    }
+   },
+   {
+    "message_id": "msg_golden_000018",
+    "session_id": "ses_golden_0006",
+    "ordinal": 2,
+    "type": "tool",
+    "call_id": "call_golden_18",
+    "time_created": 1767226101800,
+    "time_updated": 1767226101800,
+    "data": {
+     "type": "tool",
+     "id": "call_golden_18",
+     "name": "shell",
+     "executed": true,
+     "state": {
+      "status": "completed",
+      "input": {
+       "command": "echo golden"
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "golden output"
+       }
+      ]
+     },
+     "time": {
+      "created": 1767226101802,
+      "completed": 1767226101803
+     }
+    }
+   },
+   {
+    "message_id": "msg_golden_000019",
+    "session_id": "ses_golden_0006",
+    "ordinal": 0,
+    "type": "text",
+    "call_id": null,
+    "time_created": 1767226101900,
+    "time_updated": 1767226101900,
+    "data": {
+     "type": "text",
+     "text": "golden text 19"
+    }
+   },
+   {
+    "message_id": "msg_golden_000020",
+    "session_id": "ses_golden_0006",
+    "ordinal": 0,
+    "type": "tool",
+    "call_id": "call_golden_20",
+    "time_created": 1767226102000,
+    "time_updated": 1767226102000,
+    "data": {
+     "type": "tool",
+     "id": "call_golden_20",
+     "name": "shell",
+     "executed": true,
+     "state": {
+      "status": "running",
+      "input": {},
+      "metadata": {}
+     },
+     "time": {
+      "created": 1767226102002,
+      "completed": 1767226102003
+     }
+    }
+   },
+   {
+    "message_id": "msg_golden_000021",
+    "session_id": "ses_golden_0006",
+    "ordinal": 0,
+    "type": "tool",
+    "call_id": "call_golden_21",
+    "time_created": 1767226102100,
+    "time_updated": 1767226102100,
+    "data": {
+     "type": "tool",
+     "id": "call_golden_21",
+     "name": "shell",
+     "executed": true,
+     "state": {
+      "status": "streaming",
+      "input": "{}"
+     },
+     "time": {
+      "created": 1767226102102,
+      "completed": 1767226102103
+     }
+    }
+   },
+   {
+    "message_id": "msg_golden_000022",
+    "session_id": "ses_golden_0006",
+    "ordinal": 0,
+    "type": "reasoning",
+    "call_id": null,
+    "time_created": 1767226102200,
+    "time_updated": 1767226102200,
+    "data": {
+     "type": "reasoning",
+     "text": "golden reasoning 22",
+     "time": {
+      "created": 1767226102201
+     }
+    }
+   },
+   {
+    "message_id": "msg_golden_000023",
+    "session_id": "ses_golden_0006",
+    "ordinal": 0,
+    "type": "text",
+    "call_id": null,
+    "time_created": 1767226102300,
+    "time_updated": 1767226102300,
+    "data": {
+     "type": "text",
+     "text": "golden text 23"
+    }
+   },
+   {
+    "message_id": "msg_golden_000023",
+    "session_id": "ses_golden_0006",
+    "ordinal": 1,
+    "type": "tool",
+    "call_id": "call_golden_23",
+    "time_created": 1767226102300,
+    "time_updated": 1767226102300,
+    "data": {
+     "type": "tool",
+     "id": "call_golden_23",
+     "name": "shell",
+     "executed": true,
+     "state": {
+      "status": "completed",
+      "input": {
+       "command": "echo golden"
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "golden output"
+       }
+      ]
+     },
+     "time": {
+      "created": 1767226102302,
+      "completed": 1767226102303
+     }
+    }
+   },
+   {
+    "message_id": "msg_golden_000042",
+    "session_id": "ses_golden_0100",
+    "ordinal": 0,
+    "type": "text",
+    "call_id": null,
+    "time_created": 1767226400005,
+    "time_updated": 1767226400005,
+    "data": {
+     "type": "text",
+     "text": "golden text 42"
+    }
+   },
+   {
+    "message_id": "msg_golden_000042",
+    "session_id": "ses_golden_0100",
+    "ordinal": 1,
+    "type": "reasoning",
+    "call_id": null,
+    "time_created": 1767226400005,
+    "time_updated": 1767226400005,
+    "data": {
+     "type": "reasoning",
+     "text": "golden reasoning 42",
+     "time": {
+      "created": 1767226400006
+     }
+    }
+   },
+   {
+    "message_id": "msg_golden_000042",
+    "session_id": "ses_golden_0100",
+    "ordinal": 2,
+    "type": "tool",
+    "call_id": "call_golden_42",
+    "time_created": 1767226400005,
+    "time_updated": 1767226400005,
+    "data": {
+     "type": "tool",
+     "id": "call_golden_42",
+     "name": "shell",
+     "executed": true,
+     "state": {
+      "status": "completed",
+      "input": {
+       "command": "echo golden"
+      },
+      "content": [
+       {
+        "type": "text",
+        "text": "golden output"
+       }
+      ]
+     },
+     "time": {
+      "created": 1767226400007,
+      "completed": 1767226400008
+     }
+    }
+   }
+  ],
+  "blob_v2": [
+   {
+    "id": "blob_000000000386GoldenBlob0902",
+    "session_id": null,
+    "hash": "0000000000000000000000000000000000000000000000000000000000000386",
+    "mime": "image/png",
+    "bytes": 40,
+    "name": "golden.png",
+    "width": null,
+    "height": null,
+    "duration_ms": null,
+    "metadata": null,
+    "time_created": 1767225600000,
+    "time_updated": 1767225600000
+   }
+  ],
+  "blob_ref_v2": [
+   {
+    "session_id": "ses_golden_0005",
+    "message_id": "msg_golden_000001",
+    "blob_id": "blob_000000000386GoldenBlob0902",
+    "seq": 1
+   }
+  ],
+  "blob": [],
+  "blob_ref": []
+ }
+}

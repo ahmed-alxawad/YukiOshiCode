@@ -1,0 +1,1147 @@
+[
+  {
+    "input": {
+      "worker": {
+        "model": "x",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "model": true,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "model": {
+          "x": 1
+        },
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "model": "",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "request": {
+          "headers": {
+            "entry": "x"
+          },
+          "body": {}
+        },
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "request": {
+          "x": 1
+        },
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "request": 42,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "request": "",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "system": "x",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "system": {
+          "x": 1
+        },
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "system": {
+          "x": 1
+        },
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "system": -3,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "description": "x",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "description": "",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "description": true,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "description": [
+          "x"
+        ],
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "mode": "subagent",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "mode": {
+          "x": 1
+        },
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "mode": {},
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "mode": -3,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "hidden": true,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "hidden": [],
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "hidden": "",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "hidden": -3,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "color": "x",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "color": {
+          "x": 1
+        },
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "color": {
+          "x": 1
+        },
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "color": {
+          "x": 1
+        },
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "steps": 1,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "steps": -3,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "steps": "wrong",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "steps": [],
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "memory": "user",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "memory": true,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "memory": [
+          "x"
+        ],
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "memory": null,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "skills": [],
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "skills": -3,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "skills": "wrong",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "skills": -3,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "disabled": true,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "disabled": [
+          "x"
+        ],
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "disabled": "wrong",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "disabled": -3,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "permissions": [],
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "permissions": [
+          "x"
+        ],
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "permissions": {},
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "permissions": "wrong",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "hooks": {
+          "preToolUse": [],
+          "postToolUse": [],
+          "stop": []
+        },
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "hooks": null,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "hooks": "wrong",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "hooks": 42,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "hidden": {},
+        "other": true,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": true,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "description": -3,
+        "other": "x",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": true,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "description": [
+          "x"
+        ],
+        "other": "x",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": true,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "mode": "wrong",
+        "other": "subagent",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": true,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "color": true,
+        "other": "x",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": true,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "permissions": 42,
+        "other": [],
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "model": "wrong",
+        "other": "x",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": true,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "model": {},
+        "other": "x",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": true,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "disabled": {},
+        "other": true,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "description": {
+          "x": 1
+        },
+        "other": "x",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": true,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "hidden": null,
+        "other": true,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": true,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "model": [
+          "x"
+        ],
+        "other": "x",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": true,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "disabled": -3,
+        "other": true,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "memory": [
+          "x"
+        ],
+        "other": "user",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": true,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "hooks": -3,
+        "other": {
+          "preToolUse": [],
+          "postToolUse": [],
+          "stop": []
+        },
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": true,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "model": {},
+        "other": "x",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": true,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "system": "wrong",
+        "other": "x",
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": false,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Agent"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "hidden": -3,
+        "other": true,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": true,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "steps": "",
+        "other": 1,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": true,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  },
+  {
+    "input": {
+      "worker": {
+        "hidden": null,
+        "other": true,
+        "prompt": "Answer briefly."
+      }
+    },
+    "legacy": true,
+    "outcomes": [
+      {
+        "name": "worker",
+        "tag": "Rejected"
+      }
+    ]
+  }
+]

@@ -1,0 +1,402 @@
+[
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"x\":\"{file:./notes/a.txt}\"}",
+    "trusted": false,
+    "expected": "{\"x\":\"made up note\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"x\":\"{file:../outside/c.txt}\"}",
+    "trusted": true,
+    "expected": "{\"x\":\"\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"x\":\"{file:missing.txt}\"}",
+    "trusted": false,
+    "expected": "{\"x\":\"\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "// {file:b.txt}\n{\"y\":1}",
+    "trusted": true,
+    "expected": "// {file:b.txt}\n{\"y\":1}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"env\":\"{env:YUKI_GOLDEN_WORD}\",\"f\":\"{file:b.txt}\"}",
+    "trusted": false,
+    "expected": "{\"env\":\"\",\"f\":\"B \\\"quoted\\\" \\\\ text\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"z\":\"{file:./home-note.txt}\"}",
+    "trusted": true,
+    "expected": "{\"z\":\"\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"w\":\"{file:notes}\"}",
+    "trusted": false,
+    "expected": "{\"w\":\"\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"v\":\"{file:./notes/a.txt}{file:b.txt}\"}",
+    "trusted": true,
+    "expected": "{\"v\":\"made up noteB \\\"quoted\\\" \\\\ text\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"x\":\"{file:./notes/a.txt}\"}",
+    "trusted": false,
+    "expected": "{\"x\":\"made up note\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"x\":\"{file:../outside/c.txt}\"}",
+    "trusted": true,
+    "expected": "{\"x\":\"\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"x\":\"{file:missing.txt}\"}",
+    "trusted": false,
+    "expected": "{\"x\":\"\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "// {file:b.txt}\n{\"y\":1}",
+    "trusted": true,
+    "expected": "// {file:b.txt}\n{\"y\":1}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"env\":\"{env:YUKI_GOLDEN_WORD}\",\"f\":\"{file:b.txt}\"}",
+    "trusted": false,
+    "expected": "{\"env\":\"\",\"f\":\"B \\\"quoted\\\" \\\\ text\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"z\":\"{file:./home-note.txt}\"}",
+    "trusted": true,
+    "expected": "{\"z\":\"\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"w\":\"{file:notes}\"}",
+    "trusted": false,
+    "expected": "{\"w\":\"\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"v\":\"{file:./notes/a.txt}{file:b.txt}\"}",
+    "trusted": true,
+    "expected": "{\"v\":\"made up noteB \\\"quoted\\\" \\\\ text\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"x\":\"{file:./notes/a.txt}\"}",
+    "trusted": false,
+    "expected": "{\"x\":\"made up note\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"x\":\"{file:../outside/c.txt}\"}",
+    "trusted": true,
+    "expected": "{\"x\":\"\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"x\":\"{file:missing.txt}\"}",
+    "trusted": false,
+    "expected": "{\"x\":\"\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "// {file:b.txt}\n{\"y\":1}",
+    "trusted": true,
+    "expected": "// {file:b.txt}\n{\"y\":1}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"env\":\"{env:YUKI_GOLDEN_WORD}\",\"f\":\"{file:b.txt}\"}",
+    "trusted": false,
+    "expected": "{\"env\":\"\",\"f\":\"B \\\"quoted\\\" \\\\ text\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"z\":\"{file:./home-note.txt}\"}",
+    "trusted": true,
+    "expected": "{\"z\":\"\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"w\":\"{file:notes}\"}",
+    "trusted": false,
+    "expected": "{\"w\":\"\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"v\":\"{file:./notes/a.txt}{file:b.txt}\"}",
+    "trusted": true,
+    "expected": "{\"v\":\"made up noteB \\\"quoted\\\" \\\\ text\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"x\":\"{file:./notes/a.txt}\"}",
+    "trusted": false,
+    "expected": "{\"x\":\"made up note\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"x\":\"{file:../outside/c.txt}\"}",
+    "trusted": true,
+    "expected": "{\"x\":\"\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"x\":\"{file:missing.txt}\"}",
+    "trusted": false,
+    "expected": "{\"x\":\"\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "// {file:b.txt}\n{\"y\":1}",
+    "trusted": true,
+    "expected": "// {file:b.txt}\n{\"y\":1}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"env\":\"{env:YUKI_GOLDEN_WORD}\",\"f\":\"{file:b.txt}\"}",
+    "trusted": false,
+    "expected": "{\"env\":\"\",\"f\":\"B \\\"quoted\\\" \\\\ text\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"z\":\"{file:./home-note.txt}\"}",
+    "trusted": true,
+    "expected": "{\"z\":\"\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"w\":\"{file:notes}\"}",
+    "trusted": false,
+    "expected": "{\"w\":\"\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"v\":\"{file:./notes/a.txt}{file:b.txt}\"}",
+    "trusted": true,
+    "expected": "{\"v\":\"made up noteB \\\"quoted\\\" \\\\ text\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"x\":\"{file:./notes/a.txt}\"}",
+    "trusted": false,
+    "expected": "{\"x\":\"made up note\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"x\":\"{file:../outside/c.txt}\"}",
+    "trusted": true,
+    "expected": "{\"x\":\"\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"x\":\"{file:missing.txt}\"}",
+    "trusted": false,
+    "expected": "{\"x\":\"\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "// {file:b.txt}\n{\"y\":1}",
+    "trusted": true,
+    "expected": "// {file:b.txt}\n{\"y\":1}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"env\":\"{env:YUKI_GOLDEN_WORD}\",\"f\":\"{file:b.txt}\"}",
+    "trusted": false,
+    "expected": "{\"env\":\"\",\"f\":\"B \\\"quoted\\\" \\\\ text\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"z\":\"{file:./home-note.txt}\"}",
+    "trusted": true,
+    "expected": "{\"z\":\"\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"w\":\"{file:notes}\"}",
+    "trusted": false,
+    "expected": "{\"w\":\"\"}"
+  },
+  {
+    "files": {
+      "notes/a.txt": "  made up note\n",
+      "b.txt": "B \"quoted\" \\ text\n",
+      "outside/c.txt": "outside text"
+    },
+    "text": "{\"v\":\"{file:./notes/a.txt}{file:b.txt}\"}",
+    "trusted": true,
+    "expected": "{\"v\":\"made up noteB \\\"quoted\\\" \\\\ text\"}"
+  }
+]

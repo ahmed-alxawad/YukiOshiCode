@@ -1,0 +1,10271 @@
+[
+  {
+    "input": {
+      "$schema": "wrong"
+    },
+    "type": "normalized",
+    "kept": [
+      "$schema"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "$schema": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "$schema"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "$schema": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "$schema"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "$schema": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "$schema"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "$schema": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "$schema"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "$schema": {}
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "$schema"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "$schema": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "$schema"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "$schema": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "$schema"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "$schema": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "$schema"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "$schema": ""
+    },
+    "type": "normalized",
+    "kept": [
+      "$schema"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "shell": "wrong"
+    },
+    "type": "normalized",
+    "kept": [
+      "shell"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "shell": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "shell"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "shell": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "shell"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "shell": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "shell"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "shell": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "shell"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "shell": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "shell_options"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "shell": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "shell"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "shell": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "shell_options"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "shell": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "shell"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "shell": ""
+    },
+    "type": "normalized",
+    "kept": [
+      "shell"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "model": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "model"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "model": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "model"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "model": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "model"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "model": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "model"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "model": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "model"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "model": {}
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "model"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "model": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "model"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "model": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "model"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "model": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "model"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "model": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "model"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "default_agent": "wrong"
+    },
+    "type": "normalized",
+    "kept": [
+      "default_agent"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "default_agent": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "default_agent"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "default_agent": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "default_agent"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "default_agent": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "default_agent"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "default_agent": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "default_agent"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "default_agent": {}
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "default_agent"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "default_agent": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "default_agent"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "default_agent": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "default_agent"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "default_agent": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "default_agent"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "default_agent": ""
+    },
+    "type": "normalized",
+    "kept": [
+      "default_agent"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "update": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "update"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "update": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "update"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "update": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "update"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "update": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "update"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "update": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "update"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "update": {}
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "update"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "update": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "update"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "update": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "update"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "update": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "update"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "update": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "update"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "share": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "share"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "share": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "share"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "share": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "share"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "share": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "share"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "share": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "share"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "share": {}
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "share"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "share": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "share"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "share": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "share"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "share": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "share"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "share": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "share"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "enterprise": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "enterprise"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "enterprise": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "enterprise"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "enterprise": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "enterprise"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "enterprise": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "enterprise"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "enterprise": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "enterprise"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "enterprise": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "enterprise"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "enterprise": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "enterprise"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "enterprise": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "enterprise"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "enterprise": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "enterprise"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "enterprise": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "enterprise"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "enterprise": {
+        "url": []
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "enterprise"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "enterprise": {
+        "url": true
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "enterprise"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "enterprise": {
+        "url": []
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "enterprise"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "username": "wrong"
+    },
+    "type": "normalized",
+    "kept": [
+      "username"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "username": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "username"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "username": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "username"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "username": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "username"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "username": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "username"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "username": {}
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "username"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "username": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "username"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "username": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "username"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "username": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "username"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "username": ""
+    },
+    "type": "normalized",
+    "kept": [
+      "username"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "timezone": "wrong"
+    },
+    "type": "normalized",
+    "kept": [
+      "timezone"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "timezone": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "timezone"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "timezone": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "timezone"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "timezone": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "timezone"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "timezone": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "timezone"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "timezone": {}
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "timezone"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "timezone": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "timezone"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "timezone": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "timezone"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "timezone": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "timezone"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "timezone": ""
+    },
+    "type": "normalized",
+    "kept": [
+      "timezone"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "automations": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "automations"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "automations": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "automations"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "automations": true
+    },
+    "type": "normalized",
+    "kept": [
+      "automations"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "automations": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "automations"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "automations": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "automations"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "automations": {}
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "automations"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "automations": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "automations"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "automations": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "automations"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "automations": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "automations"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "automations": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "automations"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "permissions": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "permissions"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "permissions": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "permissions"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "permissions": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "permissions"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "permissions": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "permissions"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "permissions": []
+    },
+    "type": "normalized",
+    "kept": [
+      "permissions"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "permissions": {}
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "permissions"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "permissions": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [
+      "permissions"
+    ],
+    "invalid": [
+      [
+        "permissions",
+        "0"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "permissions": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "permissions"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "permissions": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "permissions"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "permissions": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "permissions"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "policies": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "policies"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "policies": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "policies"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "policies": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "policies"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "policies": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "policies"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "policies": []
+    },
+    "type": "normalized",
+    "kept": [
+      "policies"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "policies": {}
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "policies"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "policies": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [
+      "policies"
+    ],
+    "invalid": [
+      [
+        "policies",
+        "0"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "policies": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "policies"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "policies": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "policies"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "policies": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "policies"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agents": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "agents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agents": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "agents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agents": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "agents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agents": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "agents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agents": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "agents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agents": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "agents"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "agents": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "agents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agents": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "agents"
+    ],
+    "invalid": [
+      [
+        "agents",
+        "x"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agents": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "agents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agents": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "agents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agents": {
+        "entry": {
+          "model": "x",
+          "request": {
+            "headers": {
+              "entry": []
+            },
+            "body": {}
+          },
+          "system": "x",
+          "description": "x",
+          "mode": "subagent",
+          "hidden": true,
+          "color": "x",
+          "steps": 1,
+          "memory": "user",
+          "skills": [],
+          "disabled": true,
+          "permissions": [],
+          "hooks": {
+            "preToolUse": [],
+            "postToolUse": [],
+            "stop": []
+          }
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "agents"
+    ],
+    "invalid": [
+      [
+        "agents",
+        "entry"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agents": {
+        "entry": {
+          "model": "x",
+          "request": {
+            "headers": {
+              "entry": "x"
+            },
+            "body": {}
+          },
+          "system": "x",
+          "description": "x",
+          "mode": "subagent",
+          "hidden": true,
+          "color": "x",
+          "steps": 1,
+          "memory": "user",
+          "skills": [],
+          "disabled": true,
+          "permissions": [],
+          "hooks": {
+            "preToolUse": [],
+            "postToolUse": [],
+            "stop": {}
+          }
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "agents"
+    ],
+    "invalid": [
+      [
+        "agents",
+        "entry"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agents": {
+        "entry": {
+          "model": "x",
+          "request": {
+            "headers": {
+              "entry": "x"
+            },
+            "body": {}
+          },
+          "system": "x",
+          "description": "x",
+          "mode": "subagent",
+          "hidden": true,
+          "color": "x",
+          "steps": 1,
+          "memory": "user",
+          "skills": [],
+          "disabled": true,
+          "permissions": [],
+          "hooks": {
+            "preToolUse": [],
+            "postToolUse": [],
+            "stop": []
+          }
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "agents"
+    ],
+    "invalid": [
+      [
+        "agents",
+        "entry"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "snapshots": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "snapshots"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "snapshots": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "snapshots"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "snapshots": true
+    },
+    "type": "normalized",
+    "kept": [
+      "snapshots"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "snapshots": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "snapshots"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "snapshots": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "snapshots"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "snapshots": {}
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "snapshots"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "snapshots": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "snapshots"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "snapshots": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "snapshots"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "snapshots": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "snapshots"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "snapshots": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "snapshots"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "steer": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "steer"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "steer": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "steer"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "steer": true
+    },
+    "type": "normalized",
+    "kept": [
+      "steer"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "steer": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "steer"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "steer": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "steer"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "steer": {}
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "steer"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "steer": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "steer"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "steer": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "steer"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "steer": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "steer"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "steer": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "steer"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "watcher": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "watcher"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "watcher": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "watcher"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "watcher": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "watcher"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "watcher": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "watcher"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "watcher": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "watcher"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "watcher": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "watcher"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "watcher": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "watcher"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "watcher": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "watcher"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "watcher": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "watcher"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "watcher": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "watcher"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "watcher": {
+        "ignore": true
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "watcher"
+    ],
+    "invalid": [
+      [
+        "watcher",
+        "ignore"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "watcher": {
+        "ignore": "wrong"
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "watcher"
+    ],
+    "invalid": [
+      [
+        "watcher",
+        "ignore"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "watcher": {
+        "ignore": []
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "watcher"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "formatter": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "formatter"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "formatter": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "formatter"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "formatter": true
+    },
+    "type": "normalized",
+    "kept": [
+      "formatter"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "formatter": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "formatter"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "formatter": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "formatter"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "formatter": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "formatter"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "formatter": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "formatter"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "formatter": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "formatter",
+        "x"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "formatter": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "formatter"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "formatter": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "formatter"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "lsp": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "lsp"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "lsp": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "lsp"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "lsp": true
+    },
+    "type": "normalized",
+    "kept": [
+      "lsp"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "lsp": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "lsp"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "lsp": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "lsp"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "lsp": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "lsp"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "lsp": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "lsp"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "lsp": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "lsp",
+        "x"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "lsp": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "lsp"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "lsp": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "lsp"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "media": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "media"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "media": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "media"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "media": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "media"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "media": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "media"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "media": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "media"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "media": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "media"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "media": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "media"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "media": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "media"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "media": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "media"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "media": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "media"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "media": {
+        "image": {
+          "auto_resize": true,
+          "max_width": 1,
+          "max_height": "",
+          "max_base64_bytes": 1
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "media"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "media": {
+        "image": {
+          "auto_resize": {
+            "x": 1
+          },
+          "max_width": 1,
+          "max_height": 1,
+          "max_base64_bytes": 1
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "media"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "media": {
+        "image": {
+          "auto_resize": 42,
+          "max_width": 1,
+          "max_height": 1,
+          "max_base64_bytes": 1
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "media"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_output": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_output"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_output": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_output"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_output": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_output"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_output": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_output"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_output": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_output"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_output": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "tool_output"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "tool_output": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_output"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_output": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "tool_output"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "tool_output": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_output"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_output": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_output"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_output": {
+        "max_lines": 1,
+        "max_bytes": {}
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_output"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_output": {
+        "max_lines": {},
+        "max_bytes": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_output"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_output": {
+        "max_lines": null,
+        "max_bytes": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_output"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "mcp": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "mcp"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "mcp": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "mcp"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "mcp": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "mcp"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "mcp": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "mcp"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "mcp": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "mcp"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "mcp": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "mcp"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "mcp": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "mcp"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "mcp": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "mcp",
+        "x"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "mcp": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "mcp"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "mcp": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "mcp"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "mcp": {
+        "timeout": {
+          "startup": 1,
+          "catalog": 1,
+          "execution": 1
+        },
+        "servers": {
+          "entry": {
+            "type": "local",
+            "command": [],
+            "cwd": "x",
+            "environment": {},
+            "inherit_env": true,
+            "disabled": true,
+            "codemode": true,
+            "timeout": {
+              "startup": 1,
+              "catalog": 1,
+              "execution": 1
+            },
+            "protocol": "legacy",
+            "pool": true
+          }
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "mcp"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "mcp": {
+        "timeout": {
+          "startup": 1,
+          "catalog": 1,
+          "execution": 1
+        },
+        "servers": {
+          "entry": {
+            "type": "local",
+            "command": [],
+            "cwd": -3,
+            "environment": {
+              "entry": "x"
+            },
+            "inherit_env": true,
+            "disabled": true,
+            "codemode": true,
+            "timeout": {
+              "startup": 1,
+              "catalog": 1,
+              "execution": 1
+            },
+            "protocol": "legacy",
+            "pool": true
+          }
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "mcp"
+    ],
+    "invalid": [
+      [
+        "mcp",
+        "servers",
+        "entry"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "mcp": {
+        "timeout": {
+          "x": 1
+        },
+        "servers": {
+          "entry": {
+            "type": "local",
+            "command": [],
+            "cwd": "x",
+            "environment": {
+              "entry": "x"
+            },
+            "inherit_env": true,
+            "disabled": true,
+            "codemode": true,
+            "timeout": {
+              "startup": 1,
+              "catalog": 1,
+              "execution": 1
+            },
+            "protocol": "legacy",
+            "pool": true
+          }
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "mcp"
+    ],
+    "invalid": [
+      [
+        "mcp",
+        "timeout"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "browser"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "browser": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "browser"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "browser": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser": {
+        "enabled": true,
+        "headless": [
+          "x"
+        ],
+        "engine": "brave",
+        "executable": "x",
+        "allow_private": true
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser": {
+        "enabled": -3,
+        "headless": true,
+        "engine": "brave",
+        "executable": "x",
+        "allow_private": true
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser": {
+        "enabled": true,
+        "headless": true,
+        "engine": "brave",
+        "executable": [
+          "x"
+        ],
+        "allow_private": true
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser_control": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser_control"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser_control": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser_control"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser_control": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser_control"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser_control": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser_control"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser_control": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser_control"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser_control": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "browser_control"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "browser_control": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser_control"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser_control": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "browser_control"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "browser_control": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser_control"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser_control": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser_control"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser_control": {
+        "enabled": true,
+        "headless": true,
+        "executable": "x",
+        "sign_in": true
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "browser_control"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "browser_control": {
+        "enabled": true,
+        "headless": true,
+        "executable": true,
+        "sign_in": true
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser_control"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "browser_control": {
+        "enabled": true,
+        "headless": true,
+        "executable": "x",
+        "sign_in": -3
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "browser_control"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "compaction": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "compaction"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "compaction": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "compaction"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "compaction": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "compaction"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "compaction": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "compaction"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "compaction": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "compaction"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "compaction": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "compaction"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "compaction": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "compaction"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "compaction": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": []
+  },
+  {
+    "input": {
+      "compaction": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "compaction"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "compaction": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "compaction"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "compaction": {
+        "auto": [
+          "x"
+        ],
+        "background": true,
+        "keep": {
+          "tokens": 0
+        },
+        "buffer": "x"
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "compaction"
+    ],
+    "invalid": [
+      [
+        "compaction",
+        "auto"
+      ],
+      [
+        "compaction",
+        "buffer"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "compaction": {
+        "auto": true,
+        "background": -3,
+        "keep": {
+          "tokens": 0
+        },
+        "buffer": "x"
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "compaction"
+    ],
+    "invalid": [
+      [
+        "compaction",
+        "background"
+      ],
+      [
+        "compaction",
+        "buffer"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "compaction": {
+        "auto": true,
+        "background": true,
+        "keep": {
+          "tokens": 0
+        },
+        "buffer": ""
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "compaction"
+    ],
+    "invalid": [
+      [
+        "compaction",
+        "buffer"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "skills": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "skills"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "skills": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "skills"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "skills": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "skills"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "skills": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "skills"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "skills": []
+    },
+    "type": "normalized",
+    "kept": [
+      "skills"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "skills": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "skills"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "skills": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [
+      "skills"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "skills": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "skills"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "skills": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "skills"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "skills": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "skills"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "commands": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "commands"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "commands": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "commands"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "commands": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "commands"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "commands": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "commands"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "commands": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "commands"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "commands": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "commands"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "commands": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "commands"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "commands": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "commands"
+    ],
+    "invalid": [
+      [
+        "commands",
+        "x"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "commands": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "commands"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "commands": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "commands"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "commands": {
+        "entry": {
+          "template": "x",
+          "description": "x",
+          "agent": "x",
+          "model": "x",
+          "subagent": true,
+          "subtask": {
+            "x": 1
+          }
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "commands"
+    ],
+    "invalid": [
+      [
+        "commands",
+        "entry"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "commands": {
+        "entry": {
+          "template": "x",
+          "description": "x",
+          "agent": "x",
+          "model": {},
+          "subagent": true,
+          "subtask": true
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "commands"
+    ],
+    "invalid": [
+      [
+        "commands",
+        "entry"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "commands": {
+        "entry": {
+          "template": "x",
+          "description": -3,
+          "agent": "x",
+          "model": "x",
+          "subagent": true,
+          "subtask": true
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "commands"
+    ],
+    "invalid": [
+      [
+        "commands",
+        "entry"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "instructions": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "instructions"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "instructions": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "instructions"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "instructions": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "instructions"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "instructions": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "instructions"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "instructions": []
+    },
+    "type": "normalized",
+    "kept": [
+      "instructions"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "instructions": {}
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "instructions"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "instructions": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [
+      "instructions"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "instructions": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "instructions"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "instructions": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "instructions"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "instructions": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "instructions"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "references": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "references"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "references": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "references"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "references": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "references"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "references": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "references"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "references": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "references"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "references": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "references"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "references": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "references"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "references": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "references"
+    ],
+    "invalid": [
+      [
+        "references",
+        "x"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "references": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "references"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "references": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "references"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "references": {
+        "entry": -3
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "references"
+    ],
+    "invalid": [
+      [
+        "references",
+        "entry"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "references": {
+        "entry": 42
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "references"
+    ],
+    "invalid": [
+      [
+        "references",
+        "entry"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "references": {
+        "entry": "wrong"
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "references"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "delegate": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "delegate"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "delegate": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "delegate"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "delegate": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "delegate"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "delegate": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "delegate"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "delegate": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "delegate"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "delegate": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "delegate"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "delegate": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "delegate"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "delegate": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "delegate"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "delegate": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "delegate"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "delegate": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "delegate"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "delegate": {
+        "enabled": true,
+        "agents": {
+          "entry": {
+            "command": [],
+            "env": [],
+            "timeout": 1,
+            "handshakeTimeout": {}
+          }
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "delegate"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "delegate": {
+        "enabled": true,
+        "agents": {}
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "delegate"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "delegate": {
+        "enabled": true,
+        "agents": {
+          "entry": {
+            "command": [],
+            "env": {
+              "x": 1
+            },
+            "timeout": 1,
+            "handshakeTimeout": {}
+          }
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "delegate"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "hooks": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "hooks"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "hooks": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "hooks"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "hooks": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "hooks"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "hooks": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "hooks"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "hooks": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "hooks"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "hooks": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "hooks"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "hooks": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "hooks"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "hooks": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "hooks"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "hooks": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "hooks"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "hooks": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "hooks"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "hooks": {
+        "preToolUse": [],
+        "postToolUse": [],
+        "userPromptSubmit": [],
+        "sessionStart": [],
+        "stop": "",
+        "subagentStart": [],
+        "subagentStop": [],
+        "preCompact": [],
+        "notification": []
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "hooks"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "hooks": {
+        "preToolUse": [],
+        "postToolUse": [],
+        "userPromptSubmit": [],
+        "sessionStart": [],
+        "stop": [],
+        "subagentStart": {
+          "x": 1
+        },
+        "subagentStop": [],
+        "preCompact": [],
+        "notification": []
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "hooks"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "hooks": {
+        "preToolUse": [],
+        "postToolUse": [],
+        "userPromptSubmit": [],
+        "sessionStart": true,
+        "stop": [],
+        "subagentStart": [],
+        "subagentStop": [],
+        "preCompact": [],
+        "notification": []
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "hooks"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "webhooks": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "webhooks"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "webhooks": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "webhooks"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "webhooks": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "webhooks"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "webhooks": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "webhooks"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "webhooks": []
+    },
+    "type": "normalized",
+    "kept": [
+      "webhooks"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "webhooks": {}
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "webhooks"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "webhooks": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "webhooks"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "webhooks": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "webhooks"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "webhooks": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "webhooks"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "webhooks": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "webhooks"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "webfetch": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "webfetch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "webfetch": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "webfetch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "webfetch": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "webfetch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "webfetch": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "webfetch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "webfetch": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "webfetch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "webfetch": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "webfetch"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "webfetch": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "webfetch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "webfetch": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "webfetch"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "webfetch": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "webfetch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "webfetch": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "webfetch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "webfetch": {
+        "allow_private": 42
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "webfetch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "webfetch": {
+        "allow_private": null
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "webfetch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "webfetch": {
+        "allow_private": {}
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "webfetch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "budget": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "budget"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "budget": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "budget"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "budget": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "budget"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "budget": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "budget"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "budget": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "budget"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "budget": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "budget"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "budget": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "budget"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "budget": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "budget"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "budget": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "budget"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "budget": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "budget"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "budget": {
+        "session": 1,
+        "daily": 1,
+        "monthly": 1,
+        "tokens": {
+          "session": true,
+          "daily": 0,
+          "monthly": 0
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "budget"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "budget": {
+        "session": 1,
+        "daily": 1,
+        "monthly": [],
+        "tokens": {
+          "session": 0,
+          "daily": 0,
+          "monthly": 0
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "budget"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "budget": {
+        "session": 1,
+        "daily": 1,
+        "monthly": 1,
+        "tokens": {
+          "session": "",
+          "daily": 0,
+          "monthly": 0
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "budget"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "sandbox": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "sandbox"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "sandbox": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "sandbox"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "sandbox": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "sandbox"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "sandbox": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "sandbox"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "sandbox": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "sandbox"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "sandbox": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "sandbox"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "sandbox": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "sandbox"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "sandbox": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "sandbox"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "sandbox": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "sandbox"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "sandbox": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "sandbox"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "sandbox": {
+        "enabled": true,
+        "network": "allow",
+        "windows": "low-integrity",
+        "writablePaths": [],
+        "readablePaths": null
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "sandbox"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "sandbox": {
+        "enabled": [
+          "x"
+        ],
+        "network": "allow",
+        "windows": "low-integrity",
+        "writablePaths": [],
+        "readablePaths": []
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "sandbox"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "sandbox": {
+        "enabled": true,
+        "network": "allow",
+        "windows": "low-integrity",
+        "writablePaths": [],
+        "readablePaths": true
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "sandbox"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "shell_options": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "shell_options"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "shell_options": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "shell_options"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "shell_options": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "shell_options"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "shell_options": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "shell_options"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "shell_options": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "shell_options"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "shell_options": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "shell_options"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "shell_options": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "shell_options"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "shell_options": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "shell_options"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "shell_options": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "shell_options"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "shell_options": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "shell_options"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "shell_options": {
+        "backend": "local",
+        "docker": {
+          "image": "x",
+          "network": "x",
+          "mount": "project"
+        },
+        "ssh": {
+          "host": "x",
+          "user": "x",
+          "port": 1,
+          "identity_file": []
+        },
+        "kill_on_exit": true
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "shell_options"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "shell_options": {
+        "backend": "local",
+        "docker": {
+          "image": "x",
+          "network": "x",
+          "mount": null
+        },
+        "ssh": {
+          "host": "x",
+          "user": "x",
+          "port": 1,
+          "identity_file": "x"
+        },
+        "kill_on_exit": true
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "shell_options"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "shell_options": {
+        "backend": "local",
+        "docker": {
+          "image": "x",
+          "network": "x",
+          "mount": "project"
+        },
+        "ssh": {
+          "host": "x",
+          "user": [
+            "x"
+          ],
+          "port": 1,
+          "identity_file": "x"
+        },
+        "kill_on_exit": true
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "shell_options"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_limits": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_limits"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_limits": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_limits"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_limits": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_limits"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_limits": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_limits"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_limits": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_limits"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_limits": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "tool_limits"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "tool_limits": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_limits"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_limits": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "tool_limits"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "tool_limits": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_limits"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_limits": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_limits"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_limits": {
+        "repeat_nudge": true,
+        "timeout": "wrong"
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_limits"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_limits": {
+        "repeat_nudge": true,
+        "timeout": 42
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "tool_limits"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "tool_limits": {
+        "repeat_nudge": true,
+        "timeout": "wrong"
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_limits"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_search": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_search"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_search": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_search"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_search": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_search"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_search": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_search"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_search": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_search"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_search": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "tool_search"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "tool_search": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_search"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_search": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "tool_search"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "tool_search": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_search"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_search": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_search"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_search": {
+        "enabled": true,
+        "threshold": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "tool_search"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "tool_search": {
+        "enabled": {},
+        "threshold": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_search"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "tool_search": {
+        "enabled": -3,
+        "threshold": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "tool_search"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "plugin_autoupdate": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "plugin_autoupdate"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "plugin_autoupdate": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "plugin_autoupdate"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "plugin_autoupdate": true
+    },
+    "type": "normalized",
+    "kept": [
+      "plugin_autoupdate"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "plugin_autoupdate": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "plugin_autoupdate"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "plugin_autoupdate": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "plugin_autoupdate"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "plugin_autoupdate": {}
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "plugin_autoupdate"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "plugin_autoupdate": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "plugin_autoupdate"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "plugin_autoupdate": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "plugin_autoupdate"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "plugin_autoupdate": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "plugin_autoupdate"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "plugin_autoupdate": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "plugin_autoupdate"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "memory": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "memory"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "memory": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "memory"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "memory": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "memory"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "memory": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "memory"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "memory": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "memory"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "memory": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "memory"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "memory": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "memory"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "memory": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "memory"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "memory": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "memory"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "memory": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "memory"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "memory": {
+        "enabled": true,
+        "max_chars": []
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "memory"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "memory": {
+        "enabled": null,
+        "max_chars": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "memory"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "memory": {
+        "enabled": null,
+        "max_chars": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "memory"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "learning": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "learning"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "learning": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "learning"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "learning": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "learning"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "learning": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "learning"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "learning": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "learning"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "learning": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "learning"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "learning": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "learning"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "learning": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "learning"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "learning": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "learning"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "learning": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "learning"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "learning": {
+        "skills": true,
+        "nudges": "wrong",
+        "min_tool_calls": 1,
+        "every_turns": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "learning"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "learning": {
+        "skills": [
+          "x"
+        ],
+        "nudges": true,
+        "min_tool_calls": 1,
+        "every_turns": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "learning"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "learning": {
+        "skills": true,
+        "nudges": {},
+        "min_tool_calls": 1,
+        "every_turns": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "learning"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "repo_map": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "repo_map"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "repo_map": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "repo_map"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "repo_map": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "repo_map"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "repo_map": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "repo_map"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "repo_map": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "repo_map"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "repo_map": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "repo_map"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "repo_map": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "repo_map"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "repo_map": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "repo_map"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "repo_map": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "repo_map"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "repo_map": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "repo_map"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "repo_map": {
+        "enabled": true,
+        "tokens": true
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "repo_map"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "repo_map": {
+        "enabled": true,
+        "tokens": ""
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "repo_map"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "repo_map": {
+        "enabled": true,
+        "tokens": null
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "repo_map"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "fallback": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "fallback"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "fallback": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "fallback"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "fallback": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "fallback"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "fallback": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "fallback"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "fallback": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "fallback"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "fallback": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "fallback"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "fallback": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "fallback"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "fallback": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "fallback"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "fallback": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "fallback"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "fallback": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "fallback"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "fallback": {
+        "enabled": true,
+        "models": -3,
+        "cooldown": 0,
+        "rotate_keys": true
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "fallback"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "fallback": {
+        "enabled": true,
+        "models": [],
+        "cooldown": 0,
+        "rotate_keys": {}
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "fallback"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "fallback": {
+        "enabled": true,
+        "models": 42,
+        "cooldown": 0,
+        "rotate_keys": true
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "fallback"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "code_graph": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "code_graph"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "code_graph": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "code_graph"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "code_graph": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "code_graph"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "code_graph": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "code_graph"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "code_graph": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "code_graph"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "code_graph": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "code_graph"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "code_graph": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "code_graph"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "code_graph": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "code_graph"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "code_graph": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "code_graph"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "code_graph": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "code_graph"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "code_graph": {
+        "enabled": true,
+        "graphPath": "x",
+        "command": "x",
+        "args": [],
+        "timeoutMs": 1,
+        "maxGraphBytes": {}
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "code_graph"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "code_graph": {
+        "enabled": true,
+        "graphPath": "x",
+        "command": -3,
+        "args": [],
+        "timeoutMs": 1,
+        "maxGraphBytes": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "code_graph"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "code_graph": {
+        "enabled": true,
+        "graphPath": "x",
+        "command": "x",
+        "args": {
+          "x": 1
+        },
+        "timeoutMs": 1,
+        "maxGraphBytes": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "code_graph"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "indexing": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "indexing"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "indexing": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "indexing"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "indexing": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "indexing"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "indexing": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "indexing"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "indexing": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "indexing"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "indexing": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "indexing"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "indexing": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "indexing"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "indexing": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "indexing"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "indexing": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "indexing"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "indexing": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "indexing"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "goal": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "goal"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "goal": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "goal"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "goal": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "goal"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "goal": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "goal"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "goal": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "goal"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "goal": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "goal"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "goal": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "goal"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "goal": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "goal"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "goal": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "goal"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "goal": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "goal"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "goal": {
+        "enabled": null,
+        "max_rounds": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "goal"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "goal": {
+        "enabled": "",
+        "max_rounds": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "goal"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "goal": {
+        "enabled": true,
+        "max_rounds": 42
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "goal"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "loop": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "loop"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "loop": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "loop"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "loop": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "loop"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "loop": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "loop"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "loop": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "loop"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "loop": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "loop"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "loop": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "loop"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "loop": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "loop"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "loop": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "loop"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "loop": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "loop"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "loop": {
+        "enabled": true,
+        "max_runs": 42,
+        "min_interval": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "loop"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "loop": {
+        "enabled": true,
+        "max_runs": "wrong",
+        "min_interval": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "loop"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "loop": {
+        "enabled": true,
+        "max_runs": {
+          "x": 1
+        },
+        "min_interval": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "loop"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "architect": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "architect"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "architect": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "architect"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "architect": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "architect"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "architect": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "architect"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "architect": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "architect"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "architect": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "architect"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "architect": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "architect"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "architect": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "architect"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "architect": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "architect"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "architect": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "architect"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "architect": {
+        "enabled": 42,
+        "planner_model": "x",
+        "editor_model": "x"
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "architect"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "architect": {
+        "enabled": [],
+        "planner_model": "x",
+        "editor_model": "x"
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "architect"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "architect": {
+        "enabled": true,
+        "planner_model": "x",
+        "editor_model": []
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "architect"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_agents": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_agents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_agents": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_agents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_agents": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_agents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_agents": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_agents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_agents": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_agents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_agents": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "background_agents"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "background_agents": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_agents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_agents": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "background_agents"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "background_agents": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_agents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_agents": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_agents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_agents": {
+        "enabled": true,
+        "reserve_percent": 1,
+        "keep_running": true,
+        "sandbox": true,
+        "job_tools": true,
+        "require_agent_sandbox": true,
+        "env_keep": {
+          "entry": []
+        },
+        "limits": {
+          "max_running": 1,
+          "minutes": 1,
+          "turns": 1,
+          "cost_usd": 1
+        },
+        "programs": "wrong",
+        "network": "off",
+        "vm": {
+          "engine": "off",
+          "image": "x"
+        },
+        "allow_hosts": []
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_agents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_agents": {
+        "enabled": true,
+        "reserve_percent": 1,
+        "keep_running": true,
+        "sandbox": true,
+        "job_tools": true,
+        "require_agent_sandbox": true,
+        "env_keep": {
+          "entry": []
+        },
+        "limits": "wrong",
+        "programs": {
+          "entry": "x"
+        },
+        "network": "off",
+        "vm": {
+          "engine": "off",
+          "image": "x"
+        },
+        "allow_hosts": []
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_agents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_agents": {
+        "enabled": true,
+        "reserve_percent": 1,
+        "keep_running": true,
+        "sandbox": true,
+        "job_tools": true,
+        "require_agent_sandbox": true,
+        "env_keep": {
+          "entry": []
+        },
+        "limits": {
+          "max_running": 1,
+          "minutes": 1,
+          "turns": 1,
+          "cost_usd": 1
+        },
+        "programs": {
+          "entry": true
+        },
+        "network": "off",
+        "vm": {
+          "engine": "off",
+          "image": "x"
+        },
+        "allow_hosts": []
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_agents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "subagents": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "subagents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "subagents": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "subagents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "subagents": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "subagents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "subagents": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "subagents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "subagents": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "subagents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "subagents": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "subagents"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "subagents": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "subagents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "subagents": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "subagents"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "subagents": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "subagents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "subagents": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "subagents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "subagents": {
+        "background": -3,
+        "parallel": true,
+        "fork": true
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "subagents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "subagents": {
+        "background": "wrong",
+        "parallel": true,
+        "fork": true
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "subagents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "subagents": {
+        "background": true,
+        "parallel": true,
+        "fork": [
+          "x"
+        ]
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "subagents"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "checkpoints": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "checkpoints"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "checkpoints": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "checkpoints"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "checkpoints": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "checkpoints"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "checkpoints": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "checkpoints"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "checkpoints": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "checkpoints"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "checkpoints": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "checkpoints"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "checkpoints": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "checkpoints"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "checkpoints": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "checkpoints"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "checkpoints": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "checkpoints"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "checkpoints": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "checkpoints"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "checkpoints": {
+        "enabled": "wrong"
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "checkpoints"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "checkpoints": {
+        "enabled": {
+          "x": 1
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "checkpoints"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "checkpoints": {
+        "enabled": ""
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "checkpoints"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "git": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "git"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "git": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "git"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "git": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "git"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "git": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "git"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "git": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "git"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "git": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "git"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "git": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "git"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "git": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "git"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "git": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "git"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "git": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "git"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "git": {
+        "auto_commit": [
+          "x"
+        ]
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "git"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "git": {
+        "auto_commit": [
+          "x"
+        ]
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "git"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "git": {
+        "auto_commit": {}
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "git"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agent_sources": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "agent_sources"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agent_sources": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "agent_sources"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agent_sources": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "agent_sources"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agent_sources": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "agent_sources"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agent_sources": []
+    },
+    "type": "normalized",
+    "kept": [
+      "agent_sources"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "agent_sources": {}
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "agent_sources"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agent_sources": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "agent_sources"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agent_sources": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "agent_sources"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agent_sources": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "agent_sources"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "agent_sources": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "agent_sources"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "audit": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "audit"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "audit": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "audit"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "audit": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "audit"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "audit": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "audit"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "audit": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "audit"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "audit": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "audit"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "audit": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "audit"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "audit": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "audit"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "audit": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "audit"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "audit": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "audit"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "audit": {
+        "enabled": []
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "audit"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "audit": {
+        "enabled": true
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "audit"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "audit": {
+        "enabled": []
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "audit"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_shell": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_shell"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_shell": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_shell"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_shell": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_shell"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_shell": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_shell"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_shell": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_shell"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_shell": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "background_shell"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "background_shell": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_shell"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_shell": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "background_shell"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "background_shell": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_shell"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_shell": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_shell"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_shell": {
+        "enabled": true,
+        "max_jobs": 1,
+        "max_minutes": 1,
+        "run_wait_seconds": 0
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "background_shell"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "background_shell": {
+        "enabled": true,
+        "max_jobs": {},
+        "max_minutes": 1,
+        "run_wait_seconds": 0
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_shell"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "background_shell": {
+        "enabled": "",
+        "max_jobs": 1,
+        "max_minutes": 1,
+        "run_wait_seconds": 0
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "background_shell"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "triggers": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "triggers"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "triggers": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "triggers"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "triggers": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "triggers"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "triggers": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "triggers"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "triggers": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "triggers"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "triggers": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "triggers"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "triggers": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "triggers"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "triggers": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "triggers"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "triggers": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "triggers"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "triggers": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "triggers"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "triggers": {
+        "enabled": true,
+        "token_env": "x",
+        "directories": [],
+        "mode": true
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "triggers"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "triggers": {
+        "enabled": true,
+        "token_env": "x",
+        "directories": [],
+        "mode": {
+          "x": 1
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "triggers"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "triggers": {
+        "enabled": true,
+        "token_env": "x",
+        "directories": [],
+        "mode": "review"
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "triggers"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "redact": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "redact"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "redact": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "redact"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "redact": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "redact"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "redact": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "redact"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "redact": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "redact"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "redact": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "redact"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "redact": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "redact"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "redact": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "redact"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "redact": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "redact"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "redact": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "redact"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "redact": {
+        "enabled": true,
+        "patterns": [],
+        "allow": []
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "redact"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "redact": {
+        "enabled": true,
+        "patterns": [],
+        "allow": ""
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "redact"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "redact": {
+        "enabled": true,
+        "patterns": [],
+        "allow": ""
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "redact"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "websearch": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "websearch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "websearch": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "websearch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "websearch": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "websearch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "websearch": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "websearch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "websearch": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "websearch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "websearch": {}
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "websearch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "websearch": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "websearch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "websearch": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "websearch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "websearch": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "websearch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "websearch": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "websearch"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "plugins": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "plugins"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "plugins": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "plugins"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "plugins": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "plugins"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "plugins": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "plugins"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "plugins": []
+    },
+    "type": "normalized",
+    "kept": [
+      "plugins"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "plugins": {}
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "plugins"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "plugins": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [
+      "plugins"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "plugins": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "plugins"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "plugins": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "plugins"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "plugins": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "plugins"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "worktree": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "worktree"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "worktree": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "worktree"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "worktree": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "worktree"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "worktree": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "worktree"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "worktree": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "worktree"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "worktree": {}
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "worktree"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "worktree": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "worktree"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "worktree": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "worktree"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "worktree": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "worktree"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "worktree": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "worktree"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "worktree": {
+        "directory": ""
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "worktree"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "worktree": {
+        "directory": {
+          "x": 1
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "worktree"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "worktree": {
+        "directory": true
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "worktree"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "warming": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "warming"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "warming": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "warming"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "warming": true
+    },
+    "type": "normalized",
+    "kept": [
+      "warming"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "warming": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "warming"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "warming": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "warming"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "warming": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "warming"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "warming": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "warming"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "warming": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "warming"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "warming": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "warming"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "warming": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "warming"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "providers": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "providers"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "providers": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "providers"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "providers": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "providers"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "providers": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "providers"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "providers": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "providers"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "providers": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "providers"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "providers": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "providers"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "providers": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "providers"
+    ],
+    "invalid": [
+      [
+        "providers",
+        "x"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "providers": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "providers"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "providers": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "providers"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "providers": {
+        "entry": {
+          "canonical": "x",
+          "name": "x",
+          "env": [],
+          "package": "x",
+          "compatibility": {
+            "reasoningField": "reasoning",
+            "requireReasoning": true,
+            "maxTokensField": "max_completion_tokens",
+            "requireFinishReason": true,
+            "requireAssistantAfterTool": true,
+            "supportsPromptCacheKey": true,
+            "streamUsage": true,
+            "cacheFormat": "anthropic",
+            "requireSignature": true,
+            "mediaInput": "assets"
+          },
+          "settings": {
+            "entry": {}
+          },
+          "headers": {
+            "entry": "x"
+          },
+          "body": {},
+          "identity": "x",
+          "discovery": {
+            "format": "openai",
+            "path": "x"
+          },
+          "models": {
+            "entry": {
+              "modelID": "x",
+              "type": "chat",
+              "family": "x",
+              "name": "x",
+              "releaseDate": "x",
+              "compatibility": {
+                "reasoningField": "reasoning",
+                "requireReasoning": true,
+                "maxTokensField": "max_completion_tokens",
+                "requireFinishReason": true,
+                "requireAssistantAfterTool": true,
+                "supportsPromptCacheKey": true,
+                "streamUsage": true,
+                "cacheFormat": "anthropic",
+                "requireSignature": true,
+                "supportsThinkingBlockBinding": true,
+                "supportsEffortUpdates": true,
+                "supportsSystemUpdates": true,
+                "mediaInput": "assets"
+              },
+              "package": "x",
+              "realtime": {
+                "protocol": "x",
+                "transports": [],
+                "auth": "ephemeral"
+              },
+              "settings": {
+                "entry": {}
+              },
+              "headers": {
+                "entry": "x"
+              },
+              "body": {},
+              "capabilities": {
+                "tools": true,
+                "freeform": [],
+                "input": [],
+                "output": [],
+                "temperature": true,
+                "reasoning": {
+                  "supported": -3
+                }
+              },
+              "variants": [],
+              "cost": {
+                "tier": {
+                  "type": "context",
+                  "size": -9007199254740991
+                },
+                "input": 1,
+                "output": 1,
+                "cache": {
+                  "read": 1,
+                  "write": 1
+                }
+              },
+              "disabled": true,
+              "limit": {
+                "context": -9007199254740991,
+                "input": -9007199254740991,
+                "output": -9007199254740991
+              }
+            }
+          }
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "providers"
+    ],
+    "invalid": [
+      [
+        "providers",
+        "entry"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "providers": {
+        "entry": {
+          "canonical": "x",
+          "name": "x",
+          "env": [],
+          "package": "x",
+          "compatibility": {
+            "reasoningField": "reasoning",
+            "requireReasoning": true,
+            "maxTokensField": "max_completion_tokens",
+            "requireFinishReason": true,
+            "requireAssistantAfterTool": true,
+            "supportsPromptCacheKey": true,
+            "streamUsage": true,
+            "cacheFormat": "anthropic",
+            "requireSignature": true,
+            "mediaInput": "assets"
+          },
+          "settings": {
+            "entry": {}
+          },
+          "headers": {
+            "entry": "x"
+          },
+          "body": {},
+          "identity": "x",
+          "discovery": {
+            "format": "openai",
+            "path": "x"
+          },
+          "models": {
+            "entry": {
+              "modelID": "x",
+              "type": "chat",
+              "family": "x",
+              "name": "x",
+              "releaseDate": "x",
+              "compatibility": {
+                "reasoningField": "reasoning",
+                "requireReasoning": true,
+                "maxTokensField": "max_completion_tokens",
+                "requireFinishReason": true,
+                "requireAssistantAfterTool": true,
+                "supportsPromptCacheKey": true,
+                "streamUsage": true,
+                "cacheFormat": "anthropic",
+                "requireSignature": true,
+                "supportsThinkingBlockBinding": true,
+                "supportsEffortUpdates": true,
+                "supportsSystemUpdates": true,
+                "mediaInput": "assets"
+              },
+              "package": "x",
+              "realtime": {
+                "protocol": "x",
+                "transports": null,
+                "auth": "ephemeral"
+              },
+              "settings": {
+                "entry": {}
+              },
+              "headers": {
+                "entry": "x"
+              },
+              "body": {},
+              "capabilities": {
+                "tools": true,
+                "freeform": [],
+                "input": [],
+                "output": [],
+                "temperature": true,
+                "reasoning": {
+                  "supported": false
+                }
+              },
+              "variants": [],
+              "cost": {
+                "tier": {
+                  "type": "context",
+                  "size": -9007199254740991
+                },
+                "input": 1,
+                "output": 1,
+                "cache": {
+                  "read": 1,
+                  "write": 1
+                }
+              },
+              "disabled": true,
+              "limit": {
+                "context": -9007199254740991,
+                "input": -9007199254740991,
+                "output": -9007199254740991
+              }
+            }
+          }
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "providers"
+    ],
+    "invalid": [
+      [
+        "providers",
+        "entry"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "providers": {
+        "entry": {
+          "canonical": "x",
+          "name": "x",
+          "env": [],
+          "package": "x",
+          "compatibility": {
+            "reasoningField": "reasoning",
+            "requireReasoning": true,
+            "maxTokensField": "max_completion_tokens",
+            "requireFinishReason": true,
+            "requireAssistantAfterTool": true,
+            "supportsPromptCacheKey": true,
+            "streamUsage": true,
+            "cacheFormat": 42,
+            "requireSignature": true,
+            "mediaInput": "assets"
+          },
+          "settings": {
+            "entry": {}
+          },
+          "headers": {
+            "entry": "x"
+          },
+          "body": {},
+          "identity": "x",
+          "discovery": {
+            "format": "openai",
+            "path": "x"
+          },
+          "models": {
+            "entry": {
+              "modelID": "x",
+              "type": "chat",
+              "family": "x",
+              "name": "x",
+              "releaseDate": "x",
+              "compatibility": {
+                "reasoningField": "reasoning",
+                "requireReasoning": true,
+                "maxTokensField": "max_completion_tokens",
+                "requireFinishReason": true,
+                "requireAssistantAfterTool": true,
+                "supportsPromptCacheKey": true,
+                "streamUsage": true,
+                "cacheFormat": "anthropic",
+                "requireSignature": true,
+                "supportsThinkingBlockBinding": true,
+                "supportsEffortUpdates": true,
+                "supportsSystemUpdates": true,
+                "mediaInput": "assets"
+              },
+              "package": "x",
+              "realtime": {
+                "protocol": "x",
+                "transports": [],
+                "auth": "ephemeral"
+              },
+              "settings": {
+                "entry": {}
+              },
+              "headers": {
+                "entry": "x"
+              },
+              "body": {},
+              "capabilities": {
+                "tools": true,
+                "freeform": [],
+                "input": [],
+                "output": [],
+                "temperature": true,
+                "reasoning": {
+                  "supported": false
+                }
+              },
+              "variants": [],
+              "cost": {
+                "tier": {
+                  "type": "context",
+                  "size": -9007199254740991
+                },
+                "input": 1,
+                "output": 1,
+                "cache": {
+                  "read": 1,
+                  "write": 1
+                }
+              },
+              "disabled": true,
+              "limit": {
+                "context": -9007199254740991,
+                "input": -9007199254740991,
+                "output": -9007199254740991
+              }
+            }
+          }
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "providers"
+    ],
+    "invalid": [
+      [
+        "providers",
+        "entry"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "identities": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "identities"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "identities": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "identities"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "identities": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "identities"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "identities": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "identities"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "identities": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "identities"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "identities": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "identities"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "identities": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "identities"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "identities": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "identities"
+    ],
+    "invalid": [
+      [
+        "identities",
+        "x"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "identities": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "identities"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "identities": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "identities"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "identities": {
+        "entry": {
+          "type": "oidc",
+          "name": "x",
+          "issuer": "x",
+          "client_id": "x",
+          "client_secret": [
+            "x"
+          ],
+          "scope": "x",
+          "token": "access",
+          "callback_port": 1,
+          "redirect_uri": "x"
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "identities"
+    ],
+    "invalid": [
+      [
+        "identities",
+        "entry"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "identities": {
+        "entry": {
+          "type": "oidc",
+          "name": "x",
+          "issuer": "x",
+          "client_id": "x",
+          "client_secret": "x",
+          "scope": "x",
+          "token": true,
+          "callback_port": 1,
+          "redirect_uri": "x"
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "identities"
+    ],
+    "invalid": [
+      [
+        "identities",
+        "entry"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "identities": {
+        "entry": {
+          "type": {},
+          "name": "x",
+          "issuer": "x",
+          "client_id": "x",
+          "client_secret": "x",
+          "scope": "x",
+          "token": "access",
+          "callback_port": 1,
+          "redirect_uri": "x"
+        }
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "identities"
+    ],
+    "invalid": [
+      [
+        "identities",
+        "entry"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "experimental": "wrong"
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "experimental"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "experimental": 42
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "experimental"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "experimental": true
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "experimental"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "experimental": null
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "experimental"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "experimental": []
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "experimental"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "experimental": {}
+    },
+    "type": "normalized",
+    "kept": [
+      "experimental"
+    ],
+    "invalid": []
+  },
+  {
+    "input": {
+      "experimental": [
+        "x"
+      ]
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "experimental"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "experimental": {
+        "x": 1
+      }
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": []
+  },
+  {
+    "input": {
+      "experimental": -3
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "experimental"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "experimental": ""
+    },
+    "type": "normalized",
+    "kept": [],
+    "invalid": [
+      [
+        "experimental"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "experimental": {
+        "portable_shell_scanner": true,
+        "codemode_vm": true,
+        "session_tools": true,
+        "all_flags": true,
+        "todo": true,
+        "media_blob": true,
+        "session_asset": true,
+        "artifacts": true,
+        "console_watches": true,
+        "model_promotions": true,
+        "model_speeds": [],
+        "background_shell": true,
+        "full_codemode": true,
+        "subagent_join": true,
+        "codemode_repl": true,
+        "codemode_shell_timeout": true,
+        "codemode_agents": true,
+        "machines": true,
+        "home_memory": true,
+        "project_overlay": true,
+        "yukioshi_api": true,
+        "compaction_jobs": true,
+        "sqlite_fts": true,
+        "litellm_gateways": true,
+        "portkey": true,
+        "bifrost": true,
+        "browser_stream_tunnel": true,
+        "rich_media": true,
+        "mcp_apps": true,
+        "no_project": true,
+        "lsp_tool": true,
+        "lsp_ty": true,
+        "sidebar_multi_select": true,
+        "video_generate": true,
+        "part_rows": true,
+        "image_generate": true,
+        "subagent_depth": 0,
+        "location_idle_timeout": "x",
+        "machine_relays": [],
+        "policies": []
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "experimental",
+      "policies"
+    ],
+    "invalid": [
+      [
+        "experimental",
+        "model_speeds"
+      ],
+      [
+        "experimental",
+        "location_idle_timeout"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "experimental": {
+        "portable_shell_scanner": true,
+        "codemode_vm": true,
+        "session_tools": true,
+        "all_flags": true,
+        "todo": true,
+        "media_blob": true,
+        "session_asset": true,
+        "artifacts": true,
+        "console_watches": true,
+        "model_promotions": true,
+        "model_speeds": true,
+        "background_shell": true,
+        "full_codemode": true,
+        "subagent_join": true,
+        "codemode_repl": true,
+        "codemode_shell_timeout": true,
+        "codemode_agents": true,
+        "machines": true,
+        "home_memory": true,
+        "project_overlay": true,
+        "yukioshi_api": true,
+        "compaction_jobs": true,
+        "sqlite_fts": true,
+        "litellm_gateways": true,
+        "portkey": true,
+        "bifrost": true,
+        "browser_stream_tunnel": true,
+        "rich_media": true,
+        "mcp_apps": true,
+        "no_project": true,
+        "lsp_tool": true,
+        "lsp_ty": true,
+        "sidebar_multi_select": true,
+        "video_generate": true,
+        "part_rows": null,
+        "image_generate": true,
+        "subagent_depth": 0,
+        "location_idle_timeout": "x",
+        "machine_relays": [],
+        "policies": []
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "experimental",
+      "policies"
+    ],
+    "invalid": [
+      [
+        "experimental",
+        "part_rows"
+      ],
+      [
+        "experimental",
+        "location_idle_timeout"
+      ]
+    ]
+  },
+  {
+    "input": {
+      "experimental": {
+        "portable_shell_scanner": true,
+        "codemode_vm": true,
+        "session_tools": true,
+        "all_flags": true,
+        "todo": true,
+        "media_blob": true,
+        "session_asset": true,
+        "artifacts": true,
+        "console_watches": true,
+        "model_promotions": true,
+        "model_speeds": true,
+        "background_shell": true,
+        "full_codemode": true,
+        "subagent_join": true,
+        "codemode_repl": true,
+        "codemode_shell_timeout": true,
+        "codemode_agents": true,
+        "machines": true,
+        "home_memory": true,
+        "project_overlay": true,
+        "yukioshi_api": true,
+        "compaction_jobs": true,
+        "sqlite_fts": true,
+        "litellm_gateways": true,
+        "portkey": true,
+        "bifrost": true,
+        "browser_stream_tunnel": true,
+        "rich_media": true,
+        "mcp_apps": true,
+        "no_project": true,
+        "lsp_tool": true,
+        "lsp_ty": true,
+        "sidebar_multi_select": true,
+        "video_generate": true,
+        "part_rows": true,
+        "image_generate": true,
+        "subagent_depth": 0,
+        "location_idle_timeout": "x",
+        "machine_relays": [],
+        "policies": {}
+      }
+    },
+    "type": "normalized",
+    "kept": [
+      "experimental"
+    ],
+    "invalid": [
+      [
+        "experimental",
+        "policies"
+      ],
+      [
+        "experimental",
+        "location_idle_timeout"
+      ]
+    ]
+  }
+]

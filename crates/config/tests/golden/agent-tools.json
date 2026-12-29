@@ -1,0 +1,226 @@
+{
+  "frontmatter": [
+    {
+      "data": {
+        "description": "plain"
+      },
+      "permission": null
+    },
+    {
+      "data": {
+        "tools": "read, edit ,, bash"
+      },
+      "permission": {
+        "*": "deny",
+        "read": "allow",
+        "edit": "allow",
+        "bash": "allow"
+      }
+    },
+    {
+      "data": {
+        "tools": [
+          "Read",
+          "Write",
+          "mcp__docs__search",
+          "mcp__Srv__Tool!x",
+          7
+        ]
+      },
+      "permission": {
+        "*": "deny",
+        "read": "allow",
+        "edit": "allow",
+        "docs_search": "allow",
+        "srv_tool_x": "allow"
+      }
+    },
+    {
+      "data": {
+        "tools": "read",
+        "disallowedTools": "bash, Edit"
+      },
+      "permission": {
+        "*": "deny",
+        "read": "allow",
+        "bash": "deny",
+        "edit": "deny"
+      }
+    },
+    {
+      "data": {
+        "disallowedTools": [
+          "webfetch"
+        ]
+      },
+      "permission": {
+        "webfetch": "deny"
+      }
+    },
+    {
+      "data": {
+        "permissionMode": "plan"
+      },
+      "permission": {
+        "edit": "deny",
+        "bash": "deny",
+        "webfetch": "deny",
+        "task": "deny",
+        "delegate": "deny",
+        "external_directory": "deny",
+        "todowrite": "deny",
+        "memory_save": "deny",
+        "skill_save": "deny",
+        "lsp": "deny",
+        "skill": "deny"
+      }
+    },
+    {
+      "data": {
+        "permissionMode": " AcceptEdits "
+      },
+      "permission": {
+        "edit": "allow"
+      }
+    },
+    {
+      "data": {
+        "permissionMode": "bypassPermissions"
+      },
+      "permission": null
+    },
+    {
+      "data": {
+        "permission": {
+          "bash": "allow",
+          "*": "ask"
+        },
+        "tools": "grep"
+      },
+      "permission": {
+        "bash": "allow",
+        "*": "deny",
+        "grep": "allow"
+      }
+    },
+    {
+      "data": {
+        "tools": "run_shell_command, web_search, todo_write",
+        "permissionMode": "plan"
+      },
+      "permission": {
+        "*": "deny",
+        "bash": "deny",
+        "websearch": "allow",
+        "todowrite": "deny",
+        "edit": "deny",
+        "webfetch": "deny",
+        "task": "deny",
+        "delegate": "deny",
+        "external_directory": "deny",
+        "memory_save": "deny",
+        "skill_save": "deny",
+        "lsp": "deny",
+        "skill": "deny"
+      }
+    },
+    {
+      "data": {
+        "tools": [
+          "Unknown Tool"
+        ]
+      },
+      "permission": {
+        "*": "deny",
+        "unknown tool": "allow"
+      }
+    },
+    {
+      "data": {
+        "disallowedTools": 3
+      },
+      "permission": {}
+    },
+    {
+      "data": {
+        "tools": ""
+      },
+      "permission": {
+        "*": "deny"
+      }
+    },
+    {
+      "data": {
+        "tools": []
+      },
+      "permission": {
+        "*": "deny"
+      }
+    },
+    {
+      "data": {
+        "tools": "glob",
+        "permissionMode": "acceptEdits",
+        "disallowedTools": [
+          "read_many_files"
+        ]
+      },
+      "permission": {
+        "*": "deny",
+        "glob": "allow",
+        "edit": "allow",
+        "read": "deny"
+      }
+    }
+  ],
+  "toolPermission": [
+    {
+      "name": "Read",
+      "permission": "read"
+    },
+    {
+      "name": "write",
+      "permission": "edit"
+    },
+    {
+      "name": "MultiEdit",
+      "permission": "edit"
+    },
+    {
+      "name": "run_shell_command",
+      "permission": "bash"
+    },
+    {
+      "name": "mcp__Docs__Search",
+      "permission": "docs_search"
+    },
+    {
+      "name": "mcp____x__y",
+      "permission": "x_y"
+    },
+    {
+      "name": "Custom",
+      "permission": "custom"
+    },
+    {
+      "name": " spaced ",
+      "permission": "spaced"
+    },
+    {
+      "name": "a.b c",
+      "permission": "a.b c"
+    },
+    {
+      "name": "mcp__a-b__c.d",
+      "permission": "a-b_c_d"
+    },
+    {
+      "name": "Grep_Search",
+      "permission": "grep"
+    },
+    {
+      "name": "TODO_WRITE",
+      "permission": "todowrite"
+    }
+  ]
+}

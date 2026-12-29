@@ -1,0 +1,1487 @@
+[
+  {
+    "input": {
+      "model": "acme/model-one",
+      "share": "disabled",
+      "snapshots": true
+    },
+    "type": "normalized",
+    "encoded": {
+      "model": {
+        "providerID": "acme",
+        "model": "model-one"
+      },
+      "share": "disabled",
+      "snapshots": true
+    }
+  },
+  {
+    "input": {
+      "snapshot": false,
+      "tools": {
+        "bash": true,
+        "write": false,
+        "read": "yes"
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "snapshots": false,
+      "permissions": [
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "permissions": [
+        {
+          "action": "bash",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "experimental_image_generate",
+          "resource": "*",
+          "effect": "ask"
+        }
+      ],
+      "disabled_providers": [
+        "google-vertex-anthropic"
+      ],
+      "subagent_depth": 5,
+      "experimental": {
+        "subagent_depth": 5
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "permissions": [
+        {
+          "action": "bash",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "generate_image",
+          "resource": "*",
+          "effect": "ask"
+        }
+      ],
+      "policies": [
+        {
+          "action": "provider.use",
+          "resource": "google-vertex",
+          "effect": "deny"
+        }
+      ],
+      "experimental": {
+        "subagent_depth": 5
+      }
+    }
+  },
+  {
+    "input": {
+      "skills": [
+        "docs/a.md",
+        4
+      ]
+    },
+    "type": "normalized",
+    "encoded": {
+      "skills": [
+        "docs/a.md"
+      ]
+    }
+  },
+  {
+    "input": {
+      "shell": "./sh",
+      "mcp": {
+        "docs": {
+          "enabled": false
+        }
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "mcp": {
+        "servers": {
+          "docs": {
+            "disabled": true
+          }
+        }
+      },
+      "shell": "./sh"
+    }
+  },
+  {
+    "input": {
+      "mcp": "bad",
+      "reference": {
+        "r": "https://example.invalid/r"
+      },
+      "update": "auto"
+    },
+    "type": "normalized",
+    "encoded": {
+      "update": "auto",
+      "references": {
+        "r": "https://example.invalid/r"
+      }
+    }
+  },
+  {
+    "input": {
+      "update": "nope"
+    },
+    "type": "normalized",
+    "encoded": {}
+  },
+  {
+    "input": {
+      "autoupdate": 3,
+      "update": "disable",
+      "snapshot": false
+    },
+    "type": "normalized",
+    "encoded": {
+      "snapshots": false,
+      "update": "disable"
+    }
+  },
+  {
+    "input": {
+      "permission": {
+        "bash": "allow",
+        "write": {
+          "*.md": "ask"
+        }
+      },
+      "permissions": [
+        {
+          "action": "bash",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "experimental_image_generate",
+          "resource": "*",
+          "effect": "ask"
+        }
+      ],
+      "disabled_providers": [
+        "google-vertex-anthropic"
+      ]
+    },
+    "type": "normalized",
+    "encoded": {
+      "permissions": [
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*.md",
+          "effect": "ask"
+        },
+        {
+          "action": "bash",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "generate_image",
+          "resource": "*",
+          "effect": "ask"
+        }
+      ],
+      "policies": [
+        {
+          "action": "provider.use",
+          "resource": "google-vertex",
+          "effect": "deny"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "experimental": {
+        "todo": false,
+        "batch_tool": true,
+        "subagent_depth": 2
+      },
+      "lsp_tool": true
+    },
+    "type": "normalized",
+    "encoded": {
+      "experimental": {
+        "todo": false,
+        "subagent_depth": 2,
+        "lsp_tool": true
+      }
+    }
+  },
+  {
+    "input": {
+      "watcher": {
+        "ignore": [
+          "dist/**",
+          1
+        ]
+      },
+      "shell": "./sh"
+    },
+    "type": "normalized",
+    "encoded": {
+      "watcher": {
+        "ignore": [
+          "dist/**"
+        ]
+      },
+      "shell": "./sh"
+    }
+  },
+  {
+    "input": {
+      "mcp": "bad",
+      "reference": {
+        "r": "https://example.invalid/r"
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "references": {
+        "r": "https://example.invalid/r"
+      }
+    }
+  },
+  {
+    "input": {
+      "references": {
+        "s": "https://example.invalid/s"
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "references": {
+        "s": "https://example.invalid/s"
+      }
+    }
+  },
+  {
+    "input": {
+      "autoupdate": 3,
+      "update": "disable"
+    },
+    "type": "normalized",
+    "encoded": {
+      "update": "disable"
+    }
+  },
+  {
+    "input": {
+      "web_search": {
+        "enabled": true,
+        "provider": "tavily"
+      },
+      "permission": {
+        "bash": "allow",
+        "write": {
+          "*.md": "ask"
+        }
+      },
+      "permissions": [
+        {
+          "action": "bash",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "experimental_image_generate",
+          "resource": "*",
+          "effect": "ask"
+        }
+      ]
+    },
+    "type": "normalized",
+    "encoded": {
+      "permissions": [
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*.md",
+          "effect": "ask"
+        },
+        {
+          "action": "bash",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "generate_image",
+          "resource": "*",
+          "effect": "ask"
+        }
+      ],
+      "websearch": {
+        "provider": "tavily"
+      }
+    }
+  },
+  {
+    "input": {
+      "enabled_providers": [
+        "openai",
+        "azure-cognitive-services"
+      ]
+    },
+    "type": "normalized",
+    "encoded": {
+      "policies": [
+        {
+          "action": "provider.use",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "provider.use",
+          "resource": "openai",
+          "effect": "allow"
+        },
+        {
+          "action": "provider.use",
+          "resource": "azure",
+          "effect": "allow"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "skills": {
+        "paths": [
+          "x.md"
+        ],
+        "urls": [
+          "https://example.invalid/s.md"
+        ],
+        "learn": true
+      },
+      "watcher": {
+        "ignore": [
+          "dist/**",
+          1
+        ]
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "skills": [
+        "x.md",
+        "https://example.invalid/s.md"
+      ],
+      "learning": {
+        "skills": true
+      },
+      "watcher": {
+        "ignore": [
+          "dist/**"
+        ]
+      }
+    }
+  },
+  {
+    "input": {
+      "shell_options": {
+        "kill_on_exit": false
+      },
+      "mcp": "bad"
+    },
+    "type": "normalized",
+    "encoded": {
+      "shell_options": {
+        "kill_on_exit": false
+      }
+    }
+  },
+  {
+    "input": {
+      "default_agent": "build",
+      "timezone": "UTC",
+      "username": "dev",
+      "media": {
+        "image": true
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "default_agent": "build",
+      "username": "dev",
+      "timezone": "UTC"
+    }
+  },
+  {
+    "input": {
+      "compaction": {
+        "auto": false
+      },
+      "folder_like": "x",
+      "autoupdate": true
+    },
+    "type": "normalized",
+    "encoded": {
+      "update": "auto",
+      "compaction": {
+        "auto": false
+      }
+    }
+  },
+  {
+    "input": {
+      "autoshare": true,
+      "web_search": {
+        "enabled": true,
+        "provider": "tavily"
+      },
+      "permission": {
+        "bash": "allow",
+        "write": {
+          "*.md": "ask"
+        }
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "share": "auto",
+      "permissions": [
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*.md",
+          "effect": "ask"
+        }
+      ],
+      "websearch": {
+        "provider": "tavily"
+      }
+    }
+  },
+  {
+    "input": {
+      "permission": "deny"
+    },
+    "type": "normalized",
+    "encoded": {
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "experimental": {
+        "policies": [
+          {
+            "action": "shell",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      },
+      "skills": {
+        "paths": [
+          "x.md"
+        ],
+        "urls": [
+          "https://example.invalid/s.md"
+        ],
+        "learn": true
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "skills": [
+        "x.md",
+        "https://example.invalid/s.md"
+      ],
+      "learning": {
+        "skills": true
+      },
+      "policies": []
+    }
+  },
+  {
+    "input": {
+      "watcher": "bad",
+      "shell_options": {
+        "kill_on_exit": false
+      },
+      "mcp": {
+        "docs": {
+          "enabled": true
+        }
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "mcp": {
+        "servers": {
+          "docs": {
+            "disabled": false
+          }
+        }
+      },
+      "shell_options": {
+        "kill_on_exit": false
+      }
+    }
+  },
+  {
+    "input": {
+      "experimental": {
+        "mcp_timeout": 7
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "mcp": {
+        "timeout": {
+          "catalog": 7,
+          "execution": 7
+        }
+      }
+    }
+  },
+  {
+    "input": {
+      "unknown_top": 1,
+      "other_unknown": {
+        "a": [
+          1
+        ]
+      },
+      "compaction": {
+        "auto": false
+      },
+      "folder_like": "x"
+    },
+    "type": "normalized",
+    "encoded": {
+      "compaction": {
+        "auto": false
+      }
+    }
+  },
+  {
+    "input": {
+      "autoupdate": false,
+      "autoshare": true,
+      "web_search": {
+        "enabled": true,
+        "provider": "tavily"
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "update": "disable",
+      "share": "auto",
+      "websearch": {
+        "provider": "tavily"
+      }
+    }
+  },
+  {
+    "input": {
+      "web_search": {
+        "enabled": false
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "websearch": false
+    }
+  },
+  {
+    "input": {
+      "enabled_providers": [],
+      "experimental": {
+        "policies": [
+          {
+            "action": "shell",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "policies": [
+        {
+          "action": "provider.use",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "instructions": [
+        "A.md",
+        2
+      ],
+      "watcher": "bad",
+      "shell_options": {
+        "kill_on_exit": false
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "shell_options": {
+        "kill_on_exit": false
+      },
+      "instructions": [
+        "A.md"
+      ]
+    }
+  },
+  {
+    "input": {
+      "mcp": {
+        "timeout": {
+          "startup": 5
+        }
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "mcp": {
+        "timeout": {
+          "startup": 5
+        }
+      }
+    }
+  },
+  {
+    "input": {
+      "attachment": {
+        "image": false
+      },
+      "unknown_top": 1,
+      "other_unknown": {
+        "a": [
+          1
+        ]
+      }
+    },
+    "type": "normalized",
+    "encoded": {}
+  },
+  {
+    "input": {
+      "bogus": null,
+      "autoupdate": false,
+      "autoshare": true
+    },
+    "type": "normalized",
+    "encoded": {
+      "update": "disable",
+      "share": "auto"
+    }
+  },
+  {
+    "input": {
+      "autoshare": false
+    },
+    "type": "normalized",
+    "encoded": {}
+  },
+  {
+    "input": {
+      "permission": {
+        "edit": "bogus"
+      },
+      "enabled_providers": []
+    },
+    "type": "normalized",
+    "encoded": {
+      "policies": [
+        {
+          "action": "provider.use",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "subagent_depth": 5,
+      "experimental": {
+        "subagent_depth": 5
+      },
+      "instructions": [
+        "A.md",
+        2
+      ],
+      "watcher": "bad"
+    },
+    "type": "normalized",
+    "encoded": {
+      "experimental": {
+        "subagent_depth": 5
+      },
+      "instructions": [
+        "A.md"
+      ]
+    }
+  },
+  {
+    "input": {
+      "shell": {
+        "backend": "docker",
+        "kill_on_exit": true
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "shell_options": {
+        "backend": "docker",
+        "kill_on_exit": true
+      }
+    }
+  },
+  {
+    "input": {
+      "mcp": {},
+      "attachment": {
+        "image": false
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "mcp": {}
+    }
+  },
+  {
+    "input": {
+      "update": "auto",
+      "bogus": null,
+      "autoupdate": false
+    },
+    "type": "normalized",
+    "encoded": {
+      "update": "auto"
+    }
+  },
+  {
+    "input": {
+      "autoupdate": "notify"
+    },
+    "type": "normalized",
+    "encoded": {
+      "update": "notify"
+    }
+  },
+  {
+    "input": {
+      "tools": {
+        "bash": true,
+        "write": false,
+        "read": "yes"
+      },
+      "permission": {
+        "edit": "bogus"
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "permissions": [
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "disabled_providers": [
+        "google-vertex-anthropic"
+      ],
+      "subagent_depth": 5,
+      "experimental": {
+        "subagent_depth": 5
+      },
+      "instructions": [
+        "A.md",
+        2
+      ]
+    },
+    "type": "normalized",
+    "encoded": {
+      "policies": [
+        {
+          "action": "provider.use",
+          "resource": "google-vertex",
+          "effect": "deny"
+        }
+      ],
+      "experimental": {
+        "subagent_depth": 5
+      },
+      "instructions": [
+        "A.md"
+      ]
+    }
+  },
+  {
+    "input": {
+      "instructions": "single"
+    },
+    "type": "normalized",
+    "encoded": {}
+  },
+  {
+    "input": {
+      "mcp": {}
+    },
+    "type": "normalized",
+    "encoded": {
+      "mcp": {}
+    }
+  },
+  {
+    "input": {
+      "reference": {
+        "r": "https://example.invalid/r"
+      },
+      "update": "auto",
+      "bogus": null
+    },
+    "type": "normalized",
+    "encoded": {
+      "update": "auto",
+      "references": {
+        "r": "https://example.invalid/r"
+      }
+    }
+  },
+  {
+    "input": {
+      "model": "acme/model-one",
+      "share": "disabled",
+      "snapshots": true
+    },
+    "type": "normalized",
+    "encoded": {
+      "model": {
+        "providerID": "acme",
+        "model": "model-one"
+      },
+      "share": "disabled",
+      "snapshots": true
+    }
+  },
+  {
+    "input": {
+      "snapshot": false,
+      "tools": {
+        "bash": true,
+        "write": false,
+        "read": "yes"
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "snapshots": false,
+      "permissions": [
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "permissions": [
+        {
+          "action": "bash",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "experimental_image_generate",
+          "resource": "*",
+          "effect": "ask"
+        }
+      ],
+      "disabled_providers": [
+        "google-vertex-anthropic"
+      ],
+      "subagent_depth": 5,
+      "experimental": {
+        "subagent_depth": 5
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "permissions": [
+        {
+          "action": "bash",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "generate_image",
+          "resource": "*",
+          "effect": "ask"
+        }
+      ],
+      "policies": [
+        {
+          "action": "provider.use",
+          "resource": "google-vertex",
+          "effect": "deny"
+        }
+      ],
+      "experimental": {
+        "subagent_depth": 5
+      }
+    }
+  },
+  {
+    "input": {
+      "skills": [
+        "docs/a.md",
+        4
+      ]
+    },
+    "type": "normalized",
+    "encoded": {
+      "skills": [
+        "docs/a.md"
+      ]
+    }
+  },
+  {
+    "input": {
+      "shell": "./sh",
+      "mcp": {
+        "docs": {
+          "enabled": false
+        }
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "mcp": {
+        "servers": {
+          "docs": {
+            "disabled": true
+          }
+        }
+      },
+      "shell": "./sh"
+    }
+  },
+  {
+    "input": {
+      "mcp": "bad",
+      "reference": {
+        "r": "https://example.invalid/r"
+      },
+      "update": "auto"
+    },
+    "type": "normalized",
+    "encoded": {
+      "update": "auto",
+      "references": {
+        "r": "https://example.invalid/r"
+      }
+    }
+  },
+  {
+    "input": {
+      "update": "nope"
+    },
+    "type": "normalized",
+    "encoded": {}
+  },
+  {
+    "input": {
+      "autoupdate": 3,
+      "update": "disable",
+      "snapshot": false
+    },
+    "type": "normalized",
+    "encoded": {
+      "snapshots": false,
+      "update": "disable"
+    }
+  },
+  {
+    "input": {
+      "permission": {
+        "bash": "allow",
+        "write": {
+          "*.md": "ask"
+        }
+      },
+      "permissions": [
+        {
+          "action": "bash",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "experimental_image_generate",
+          "resource": "*",
+          "effect": "ask"
+        }
+      ],
+      "disabled_providers": [
+        "google-vertex-anthropic"
+      ]
+    },
+    "type": "normalized",
+    "encoded": {
+      "permissions": [
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*.md",
+          "effect": "ask"
+        },
+        {
+          "action": "bash",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "generate_image",
+          "resource": "*",
+          "effect": "ask"
+        }
+      ],
+      "policies": [
+        {
+          "action": "provider.use",
+          "resource": "google-vertex",
+          "effect": "deny"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "experimental": {
+        "todo": false,
+        "batch_tool": true,
+        "subagent_depth": 2
+      },
+      "lsp_tool": true
+    },
+    "type": "normalized",
+    "encoded": {
+      "experimental": {
+        "todo": false,
+        "subagent_depth": 2,
+        "lsp_tool": true
+      }
+    }
+  },
+  {
+    "input": {
+      "watcher": {
+        "ignore": [
+          "dist/**",
+          1
+        ]
+      },
+      "shell": "./sh"
+    },
+    "type": "normalized",
+    "encoded": {
+      "watcher": {
+        "ignore": [
+          "dist/**"
+        ]
+      },
+      "shell": "./sh"
+    }
+  },
+  {
+    "input": {
+      "mcp": "bad",
+      "reference": {
+        "r": "https://example.invalid/r"
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "references": {
+        "r": "https://example.invalid/r"
+      }
+    }
+  },
+  {
+    "input": {
+      "references": {
+        "s": "https://example.invalid/s"
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "references": {
+        "s": "https://example.invalid/s"
+      }
+    }
+  },
+  {
+    "input": {
+      "autoupdate": 3,
+      "update": "disable"
+    },
+    "type": "normalized",
+    "encoded": {
+      "update": "disable"
+    }
+  },
+  {
+    "input": {
+      "web_search": {
+        "enabled": true,
+        "provider": "tavily"
+      },
+      "permission": {
+        "bash": "allow",
+        "write": {
+          "*.md": "ask"
+        }
+      },
+      "permissions": [
+        {
+          "action": "bash",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "experimental_image_generate",
+          "resource": "*",
+          "effect": "ask"
+        }
+      ]
+    },
+    "type": "normalized",
+    "encoded": {
+      "permissions": [
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*.md",
+          "effect": "ask"
+        },
+        {
+          "action": "bash",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "generate_image",
+          "resource": "*",
+          "effect": "ask"
+        }
+      ],
+      "websearch": {
+        "provider": "tavily"
+      }
+    }
+  },
+  {
+    "input": {
+      "enabled_providers": [
+        "openai",
+        "azure-cognitive-services"
+      ]
+    },
+    "type": "normalized",
+    "encoded": {
+      "policies": [
+        {
+          "action": "provider.use",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "provider.use",
+          "resource": "openai",
+          "effect": "allow"
+        },
+        {
+          "action": "provider.use",
+          "resource": "azure",
+          "effect": "allow"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "skills": {
+        "paths": [
+          "x.md"
+        ],
+        "urls": [
+          "https://example.invalid/s.md"
+        ],
+        "learn": true
+      },
+      "watcher": {
+        "ignore": [
+          "dist/**",
+          1
+        ]
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "skills": [
+        "x.md",
+        "https://example.invalid/s.md"
+      ],
+      "learning": {
+        "skills": true
+      },
+      "watcher": {
+        "ignore": [
+          "dist/**"
+        ]
+      }
+    }
+  },
+  {
+    "input": {
+      "shell_options": {
+        "kill_on_exit": false
+      },
+      "mcp": "bad"
+    },
+    "type": "normalized",
+    "encoded": {
+      "shell_options": {
+        "kill_on_exit": false
+      }
+    }
+  },
+  {
+    "input": {
+      "default_agent": "build",
+      "timezone": "UTC",
+      "username": "dev",
+      "media": {
+        "image": true
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "default_agent": "build",
+      "username": "dev",
+      "timezone": "UTC"
+    }
+  },
+  {
+    "input": {
+      "compaction": {
+        "auto": false
+      },
+      "folder_like": "x",
+      "autoupdate": true
+    },
+    "type": "normalized",
+    "encoded": {
+      "update": "auto",
+      "compaction": {
+        "auto": false
+      }
+    }
+  },
+  {
+    "input": {
+      "autoshare": true,
+      "web_search": {
+        "enabled": true,
+        "provider": "tavily"
+      },
+      "permission": {
+        "bash": "allow",
+        "write": {
+          "*.md": "ask"
+        }
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "share": "auto",
+      "permissions": [
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "edit",
+          "resource": "*.md",
+          "effect": "ask"
+        }
+      ],
+      "websearch": {
+        "provider": "tavily"
+      }
+    }
+  },
+  {
+    "input": {
+      "permission": "deny"
+    },
+    "type": "normalized",
+    "encoded": {
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "experimental": {
+        "policies": [
+          {
+            "action": "shell",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      },
+      "skills": {
+        "paths": [
+          "x.md"
+        ],
+        "urls": [
+          "https://example.invalid/s.md"
+        ],
+        "learn": true
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "skills": [
+        "x.md",
+        "https://example.invalid/s.md"
+      ],
+      "learning": {
+        "skills": true
+      },
+      "policies": []
+    }
+  },
+  {
+    "input": {
+      "watcher": "bad",
+      "shell_options": {
+        "kill_on_exit": false
+      },
+      "mcp": {
+        "docs": {
+          "enabled": true
+        }
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "mcp": {
+        "servers": {
+          "docs": {
+            "disabled": false
+          }
+        }
+      },
+      "shell_options": {
+        "kill_on_exit": false
+      }
+    }
+  },
+  {
+    "input": {
+      "experimental": {
+        "mcp_timeout": 7
+      }
+    },
+    "type": "normalized",
+    "encoded": {
+      "mcp": {
+        "timeout": {
+          "catalog": 7,
+          "execution": 7
+        }
+      }
+    }
+  },
+  {
+    "input": [
+      1,
+      2
+    ],
+    "type": "rejected"
+  }
+]

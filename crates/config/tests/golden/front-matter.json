@@ -1,0 +1,2368 @@
+[
+  {
+    "content": "---\nhidden: FALSE\nmodel: [a, b]\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": false,
+      "model": [
+        "a",
+        "b"
+      ]
+    }
+  },
+  {
+    "content": "---\nsteps: \"7\"\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": "7"
+    }
+  },
+  {
+    "content": "---\ndescription: 2026-1-2\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "2026-1-2"
+    }
+  },
+  {
+    "content": "---\n123: numeric key\nmodel: acme/model-one\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "123": "numeric key",
+      "model": "acme/model-one"
+    }
+  },
+  {
+    "content": "---\nsteps: .nan\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": {
+        "$number": "NaN"
+      }
+    }
+  },
+  {
+    "content": "---\ndescription: 1.0\nmodel: acme/model-one\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": 1,
+      "model": "acme/model-one"
+    }
+  },
+  {
+    "content": "---\ncolor: #abcdef\ndescription: 2026-1-2\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "color": null,
+      "description": "2026-1-2"
+    }
+  },
+  {
+    "content": "---\nmode: Subagent\npermission: {bad\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\nhidden: Yes\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": "Yes"
+    }
+  },
+  {
+    "content": "---\ndescription: a: b\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "a: b"
+    }
+  },
+  {
+    "content": "---\ndescription: null\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": null
+    }
+  },
+  {
+    "content": "---\nhidden: true\nsteps: 0b101\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": true,
+      "steps": 5
+    }
+  },
+  {
+    "content": "---\nsteps: 0x1F\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": 31
+    }
+  },
+  {
+    "content": "---\nhidden: FALSE\nskills: [one, two]\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": false,
+      "skills": [
+        "one",
+        "two"
+      ]
+    }
+  },
+  {
+    "content": "---\nhidden: on\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": "on"
+    }
+  },
+  {
+    "content": "---\nbase: &base {a: 1}\nderived:\n  <<: *base\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "base": {
+        "a": 1
+      },
+      "derived": {
+        "a": 1
+      }
+    }
+  },
+  {
+    "content": "---\nhidden: True\nsteps: .nan\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": true,
+      "steps": {
+        "$number": "NaN"
+      }
+    }
+  },
+  {
+    "content": "---\ndescription: 2026-1-2\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "2026-1-2"
+    }
+  },
+  {
+    "content": "---\nsteps: \"7\"\ndescription: null\nhidden: true\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": "7",
+      "description": null,
+      "hidden": true
+    }
+  },
+  {
+    "content": "---\nmode: primary\npermission: {bash: 'x'}\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "mode": "primary",
+      "permission": {
+        "bash": "x"
+      }
+    }
+  },
+  {
+    "content": "---\ndescription: a: b\ncolor: primary\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "a: b",
+      "color": "primary"
+    }
+  },
+  {
+    "content": "---\nsteps: 0x1F\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": 31
+    }
+  },
+  {
+    "content": "---\ndescription: plain text\nmemory: project\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "plain text",
+      "memory": "project"
+    }
+  },
+  {
+    "content": "---\nhidden: true\npermission: {bash: 'x'}\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": true,
+      "permission": {
+        "bash": "x"
+      }
+    }
+  },
+  {
+    "content": "---\nsteps: .nan\ndescription: a: b\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": {
+        "$number": "NaN"
+      },
+      "description": "a: b"
+    }
+  },
+  {
+    "content": "---\ndescription: \"esc \\n tab\"\nhidden: off\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "esc \n tab",
+      "hidden": "off"
+    }
+  },
+  {
+    "content": "---\ndescription: |\n  block one\n  block two\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "block one\nblock two\n"
+    }
+  },
+  {
+    "content": "---\ndescription: |\n  block one\n  block two\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "block one\nblock two\n"
+    }
+  },
+  {
+    "content": "---\ndescription: ~\nmode: subagent\ncolor: \"#abcdef\"\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": null,
+      "mode": "subagent",
+      "color": "#abcdef"
+    }
+  },
+  {
+    "content": "---\nx_merge: <<: 1\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "x_merge": "<<: 1"
+    }
+  },
+  {
+    "content": "---\ndescription: ~\nmode: subagent\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": null,
+      "mode": "subagent"
+    }
+  },
+  {
+    "content": "---\ndescription: one\n\tdescription: tabbed\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\nsteps: 3.0\nx_merge: <<: 1\nhidden: off\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": 3,
+      "x_merge": "<<: 1",
+      "hidden": "off"
+    }
+  },
+  {
+    "content": "---\nsteps: .inf\nhidden: no\ncolor: #abcdef\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": {
+        "$number": "Infinity"
+      },
+      "hidden": "no",
+      "color": null
+    }
+  },
+  {
+    "content": "---\nsteps: null\ndescription: [Tag] text\nhidden: off\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": null,
+      "description": "[Tag] text",
+      "hidden": "off"
+    }
+  },
+  {
+    "content": "---\ndescription: |-\n  keep\nsteps: -2\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "keep",
+      "steps": -2
+    }
+  },
+  {
+    "content": "---\nsteps: 012\nmode: Subagent\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": 10,
+      "mode": "Subagent"
+    }
+  },
+  {
+    "content": "---\nhidden: Yes\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": "Yes"
+    }
+  },
+  {
+    "content": "---\ndescription: ~\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": null
+    }
+  },
+  {
+    "content": "---js\n\"quoted key\": 1\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\ndescription: \"esc \\n tab\"\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "esc \n tab"
+    }
+  },
+  {
+    "content": "---\nsteps: 3.0\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": 3
+    }
+  },
+  {
+    "content": "---\npermission: {bash: 'x'}\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "permission": {
+        "bash": "x"
+      }
+    }
+  },
+  {
+    "content": "---\ndescription: 1.0\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": 1
+    }
+  },
+  {
+    "content": "---\nsteps: -2\ndescription: #comment-looking\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": -2,
+      "description": null
+    }
+  },
+  {
+    "content": "---\ndescription: 1.0\npermission: {bash: 'x'}\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": 1,
+      "permission": {
+        "bash": "x"
+      }
+    }
+  },
+  {
+    "content": "---\nhidden: yes\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": "yes"
+    }
+  },
+  {
+    "content": "---\njust text without a key\n---\nBody text.\n",
+    "type": "ok",
+    "data": "just text without a key"
+  },
+  {
+    "content": "---\nsteps: .inf\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": {
+        "$number": "Infinity"
+      }
+    }
+  },
+  {
+    "content": "---\ndescription: ~\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": null
+    }
+  },
+  {
+    "content": "---\ndescription: 'quoted: colon'\nhidden: y\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "quoted: colon",
+      "hidden": "y"
+    }
+  },
+  {
+    "content": "---\ndescription: #comment-looking\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": null
+    }
+  },
+  {
+    "content": "---\nx_note: *anchor\nsteps: null\nmodel: {providerID: acme, model: m}\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\nsteps: \"7\"\nx_note: *anchor\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\ndescription: [Tag] text\ncolor: primary\nskills: [one, 2, true]\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "[Tag] text",
+      "color": "primary",
+      "skills": [
+        "one",
+        2,
+        true
+      ]
+    }
+  },
+  {
+    "content": "---\nsteps: 3.0\npermission: {bad\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\nsteps: -2\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": -2
+    }
+  },
+  {
+    "content": "---\nmodel: [a, b]\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "model": [
+        "a",
+        "b"
+      ]
+    }
+  },
+  {
+    "content": "---\nsteps: null\nskills: [one, two]\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": null,
+      "skills": [
+        "one",
+        "two"
+      ]
+    }
+  },
+  {
+    "content": "---\nhidden: 'true'\nmode: subagent\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": "true",
+      "mode": "subagent"
+    }
+  },
+  {
+    "content": "---\nsteps: \"7\"\nhidden: true\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": "7",
+      "hidden": true
+    }
+  },
+  {
+    "content": "---\ndescription: a: b\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "a: b"
+    }
+  },
+  {
+    "content": "---\nmodel: [a, b]\ncolor: \"#abcdef\"\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "model": [
+        "a",
+        "b"
+      ],
+      "color": "#abcdef"
+    }
+  },
+  {
+    "content": "---\nsteps: 1\r\ndescription: crlf\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": 1,
+      "description": "crlf"
+    }
+  },
+  {
+    "content": "---\nsteps: 1:20\ndescription: \"unterminated\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\n\"quoted key\": 1\nsteps: .inf\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "quoted key": 1,
+      "steps": {
+        "$number": "Infinity"
+      }
+    }
+  },
+  {
+    "content": "---\nmode: Subagent\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "mode": "Subagent"
+    }
+  },
+  {
+    "content": "---\ndescription: 0.1e-2\nmodel: [a, b]\nhidden: 'true'\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": 0.001,
+      "model": [
+        "a",
+        "b"
+      ],
+      "hidden": "true"
+    }
+  },
+  {
+    "content": "---\nskills: - 3\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\ndescription: 2026-12-29\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": {
+        "$date": "2026-12-29T00:00:00.000Z"
+      }
+    }
+  },
+  {
+    "content": "---\nsteps: null\ndescription: 2026-12-29\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": null,
+      "description": {
+        "$date": "2026-12-29T00:00:00.000Z"
+      }
+    }
+  },
+  {
+    "content": "---\nsteps: 0x1F\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": 31
+    }
+  },
+  {
+    "content": "---\npermission: {bash: allow, edit: deny}\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "permission": {
+        "bash": "allow",
+        "edit": "deny"
+      }
+    }
+  },
+  {
+    "content": "---\nsteps: +5\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": 5
+    }
+  },
+  {
+    "content": "---\nmodel: {providerID: acme, model: m}\nsteps: 1:20\ndescription: null\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "model": {
+        "providerID": "acme",
+        "model": "m"
+      },
+      "steps": 80,
+      "description": null
+    }
+  },
+  {
+    "content": "---\ncolor: #abcdef\ndescription: a: b\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "color": null,
+      "description": "a: b"
+    }
+  },
+  {
+    "content": "---\nsteps: 3.0\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": 3
+    }
+  },
+  {
+    "content": "---\nsteps: .nan\ndescription: >\n  folded\n  text\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": {
+        "$number": "NaN"
+      },
+      "description": "folded text\n"
+    }
+  },
+  {
+    "content": "---\ndescription: #comment-looking\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": null
+    }
+  },
+  {
+    "content": "---js\nsteps: 1\r\ndescription: crlf\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\nsteps: 0x1F\ndescription: 2026-12-29\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": 31,
+      "description": {
+        "$date": "2026-12-29T00:00:00.000Z"
+      }
+    }
+  },
+  {
+    "content": "---\nhidden: y\ndescription: 2026-12-29T10:00:00Z\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": "y",
+      "description": {
+        "$date": "2026-12-29T10:00:00.000Z"
+      }
+    }
+  },
+  {
+    "content": "---\ndescription: #comment-looking\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": null
+    }
+  },
+  {
+    "content": "---\ndescription: 0.1e-2\nsteps: 0b101\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": 0.001,
+      "steps": 5
+    }
+  },
+  {
+    "content": "---\nsteps: 1e3\nx_note: *anchor\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\nsteps: 1_000\nhidden: Yes\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": 1000,
+      "hidden": "Yes"
+    }
+  },
+  {
+    "content": "---\nhidden: y\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": "y"
+    }
+  },
+  {
+    "content": "---\nhidden: no\nsteps: 1\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": "no",
+      "steps": 1
+    }
+  },
+  {
+    "content": "---\nmode: Subagent\ndescription: [Tag] text\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "mode": "Subagent",
+      "description": "[Tag] text"
+    }
+  },
+  {
+    "content": "---\npermission: {bash: 'x'}\nsteps: 012\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "permission": {
+        "bash": "x"
+      },
+      "steps": 10
+    }
+  },
+  {
+    "content": "---\npermission: {bad\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\nhidden: Yes\ndescription: 2026-12-29T10:00:00Z\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": "Yes",
+      "description": {
+        "$date": "2026-12-29T10:00:00.000Z"
+      }
+    }
+  },
+  {
+    "content": "---\n\"quoted key\": 1\ndescription: |-\n  keep\npermission: {bash: allow, edit: deny}\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "quoted key": 1,
+      "description": "keep",
+      "permission": {
+        "bash": "allow",
+        "edit": "deny"
+      }
+    }
+  },
+  {
+    "content": "---\ndescription: #comment-looking\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": null
+    }
+  },
+  {
+    "content": "---\ndescription: null\nmode: subagent\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": null,
+      "mode": "subagent"
+    }
+  },
+  {
+    "content": "---\nsteps: 1\nsteps: 2\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\ndescription: null\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": null
+    }
+  },
+  {
+    "content": "---\ndescription: |-\n  keep\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "keep"
+    }
+  },
+  {
+    "content": "---\nhidden: true\ndescription: >\n  folded\n  text\nskills: [one, 2, true]\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": true,
+      "description": "folded text\n",
+      "skills": [
+        "one",
+        2,
+        true
+      ]
+    }
+  },
+  {
+    "content": "---\nhidden: true\nsteps: ~\nx_merge: <<: 1\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": true,
+      "steps": null,
+      "x_merge": "<<: 1"
+    }
+  },
+  {
+    "content": "---\nhidden: off\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": "off"
+    }
+  },
+  {
+    "content": "---\nsteps: 1\ndescription: \"esc \\n tab\"\nhidden: on\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": 1,
+      "description": "esc \n tab",
+      "hidden": "on"
+    }
+  },
+  {
+    "content": "---\nhidden: no\ndescription: 2026-1-2\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": "no",
+      "description": "2026-1-2"
+    }
+  },
+  {
+    "content": "---\nhidden: Yes\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": "Yes"
+    }
+  },
+  {
+    "content": "---\nskills: [one, two]\nsteps: 3.0\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "skills": [
+        "one",
+        "two"
+      ],
+      "steps": 3
+    }
+  },
+  {
+    "content": "---\ndescription: 'unterminated\nx_note: *anchor\nsteps: +5\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\nhidden: off\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": "off"
+    }
+  },
+  {
+    "content": "---\nhidden: off\nmodel: [a, b]\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": "off",
+      "model": [
+        "a",
+        "b"
+      ]
+    }
+  },
+  {
+    "content": "---\nsteps: 1_000\ndescription: 2026-12-29\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": 1000,
+      "description": {
+        "$date": "2026-12-29T00:00:00.000Z"
+      }
+    }
+  },
+  {
+    "content": "---\nhidden: y\nsteps: -2\ndescription: ~\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": "y",
+      "steps": -2,
+      "description": null
+    }
+  },
+  {
+    "content": "---\nhidden: on\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": "on"
+    }
+  },
+  {
+    "content": "---\nsteps: 1\nsteps: 2\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\nmode: Subagent\npermission: {bash: 'x'}\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "mode": "Subagent",
+      "permission": {
+        "bash": "x"
+      }
+    }
+  },
+  {
+    "content": "---\nx_note: &anchor value\nmode: primary\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "x_note": "value",
+      "mode": "primary"
+    }
+  },
+  {
+    "content": "---\nhidden: on\ndescription: |-\n  keep\nskills: [one, 2, true]\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": "on",
+      "description": "keep",
+      "skills": [
+        "one",
+        2,
+        true
+      ]
+    }
+  },
+  {
+    "content": "---\ndescription: |-\n  keep\nsteps: 012\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "keep",
+      "steps": 10
+    }
+  },
+  {
+    "content": "---\ndescription: 'quoted: colon'\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "quoted: colon"
+    }
+  },
+  {
+    "content": "---\ndescription: plain text\ncolor: primary\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "plain text",
+      "color": "primary"
+    }
+  },
+  {
+    "content": "---\nhidden: on\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": "on"
+    }
+  },
+  {
+    "content": "---js\nx_note: *anchor\nsteps: 1:20\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\nx_note: &anchor value\nsteps: 012\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "x_note": "value",
+      "steps": 10
+    }
+  },
+  {
+    "content": "---\ndescription: 0.1e-2\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": 0.001
+    }
+  },
+  {
+    "content": "---\nsteps: .inf\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": {
+        "$number": "Infinity"
+      }
+    }
+  },
+  {
+    "content": "---\ndescription: |-\n  keep\nskills: [one, 2, true]\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "keep",
+      "skills": [
+        "one",
+        2,
+        true
+      ]
+    }
+  },
+  {
+    "content": "---\ndescription: a: b\n123: numeric key\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "123": "numeric key",
+      "description": "a: b"
+    }
+  },
+  {
+    "content": "---\nskills: [one, 2, true]\ndescription: 0.1e-2\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "skills": [
+        "one",
+        2,
+        true
+      ],
+      "description": 0.001
+    }
+  },
+  {
+    "content": "---\nsteps: 0b101\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": 5
+    }
+  },
+  {
+    "content": "---\nsteps: 1\nsteps: 2\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\ndescription: a: b\nhidden: off\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "a: b",
+      "hidden": "off"
+    }
+  },
+  {
+    "content": "---\nsteps: +5\npermission: {bash: allow, edit: deny}\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": 5,
+      "permission": {
+        "bash": "allow",
+        "edit": "deny"
+      }
+    }
+  },
+  {
+    "content": "---\nmodel: acme/model-one\ndescription: null\nhidden: yes\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "model": "acme/model-one",
+      "description": null,
+      "hidden": "yes"
+    }
+  },
+  {
+    "content": "---\ndescription: 2026-1-2\nmode: primary\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "2026-1-2",
+      "mode": "primary"
+    }
+  },
+  {
+    "content": "---\nhidden: true\nskills: - 3\ndescription: plain text\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\ndescription: [Tag] text\nskills: [one, 2, true]\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "[Tag] text",
+      "skills": [
+        "one",
+        2,
+        true
+      ]
+    }
+  },
+  {
+    "content": "---\ndescription: \"unterminated\nsteps: 1e3\n\"quoted key\": 1\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "unterminated steps: 1e3 ",
+      "quoted key\"": 1
+    }
+  },
+  {
+    "content": "---\npermission: {bad\ndescription: ~\nhidden: y\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\ncolor: \"#abcdef\"\nhidden: FALSE\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "color": "#abcdef",
+      "hidden": false
+    }
+  },
+  {
+    "content": "---\ndescription: 'unterminated\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\ncolor: primary\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "color": "primary"
+    }
+  },
+  {
+    "content": "---\nskills: [one, 2, true]\nmemory: project\nsteps: ~\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "skills": [
+        "one",
+        2,
+        true
+      ],
+      "memory": "project",
+      "steps": null
+    }
+  },
+  {
+    "content": "---\nsteps: 3.0\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": 3
+    }
+  },
+  {
+    "content": "---\nsteps: \"7\"\ncolor: \"#abcdef\"\nhidden: Yes\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": "7",
+      "color": "#abcdef",
+      "hidden": "Yes"
+    }
+  },
+  {
+    "content": "---\nmodel: acme/model-one\nsteps: 0o17\ncolor: primary\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "model": "acme/model-one",
+      "steps": "0o17",
+      "color": "primary"
+    }
+  },
+  {
+    "content": "---\n- just\n- a list\n---\nBody text.\n",
+    "type": "ok",
+    "data": [
+      "just",
+      "a list"
+    ]
+  },
+  {
+    "content": "---\n\"quoted key\": 1\nhidden: y\ncolor: \"#abcdef\"\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "quoted key": 1,
+      "hidden": "y",
+      "color": "#abcdef"
+    }
+  },
+  {
+    "content": "---\nsteps: 0o17\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": "0o17"
+    }
+  },
+  {
+    "content": "---\nsteps: +5\nx_note: *anchor\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\ndescription: \"unterminated\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\nhidden: y\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": "y"
+    }
+  },
+  {
+    "content": "---\nsteps: null\ncolor: #abcdef\nx_note: &anchor value\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": null,
+      "color": null,
+      "x_note": "value"
+    }
+  },
+  {
+    "content": "---\ndescription: 2026-12-29T10:00:00Z\nskills: - 3\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\nhidden: on\nskills: - one\n  - two\nsteps: 1e3\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\nskills: - one\n  - two\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\ndescription: 2026-12-29\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": {
+        "$date": "2026-12-29T00:00:00.000Z"
+      }
+    }
+  },
+  {
+    "content": "---\nsteps: \"7\"\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": "7"
+    }
+  },
+  {
+    "content": "---\nhidden: off\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "hidden": "off"
+    }
+  },
+  {
+    "content": "---\ndescription: 2026-1-2\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "2026-1-2"
+    }
+  },
+  {
+    "content": "---\nmode: Subagent\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "mode": "Subagent"
+    }
+  },
+  {
+    "content": "---\ndescription: 'unterminated\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---js\ndescription: x # inline comment\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\nwhen: 2026-12-29\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "when": {
+        "$date": "2026-12-29T00:00:00.000Z"
+      }
+    }
+  },
+  {
+    "content": "---\nwhen: 2026-12-29 10:00:00\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "when": {
+        "$date": "2026-12-29T10:00:00.000Z"
+      }
+    }
+  },
+  {
+    "content": "---\nwhen: 2026-12-29T10:00:00.5+02:00\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "when": {
+        "$date": "2026-12-29T08:00:00.500Z"
+      }
+    }
+  },
+  {
+    "content": "---\nwhen: 2026-12-29t1:2:3Z\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "when": "2026-12-29t1:2:3Z"
+    }
+  },
+  {
+    "content": "---\nwhen: 2026-12-29 10:00:00 -05\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "when": {
+        "$date": "2026-12-29T15:00:00.000Z"
+      }
+    }
+  },
+  {
+    "content": "---\nwhen: 1999-02-30\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "when": {
+        "$date": "1999-03-02T00:00:00.000Z"
+      }
+    }
+  },
+  {
+    "content": "---\nwhen: 0050-01-01\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "when": {
+        "$date": "1950-01-01T00:00:00.000Z"
+      }
+    }
+  },
+  {
+    "content": "---\nwhen: 2026-13-01\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "when": {
+        "$date": "2027-01-01T00:00:00.000Z"
+      }
+    }
+  },
+  {
+    "content": "---\nwhen: 9999-12-31T23:59:59.999-01:30\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "when": {
+        "$date": "+010000-01-01T01:29:59.999Z"
+      }
+    }
+  },
+  {
+    "content": "---\nitems:\n  - 2026-12-29\n  - .nan\n  - 1_000\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "items": [
+        {
+          "$date": "2026-12-29T00:00:00.000Z"
+        },
+        {
+          "$number": "NaN"
+        },
+        1000
+      ]
+    }
+  },
+  {
+    "content": "---\nflow: [1, 2026-12-29, .inf, yes]\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "flow": [
+        1,
+        {
+          "$date": "2026-12-29T00:00:00.000Z"
+        },
+        {
+          "$number": "Infinity"
+        },
+        "yes"
+      ]
+    }
+  },
+  {
+    "content": "---\nflow: {a: 1_0, b: 0x1F, c: 0o17}\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "flow": {
+        "a": 10,
+        "b": 31,
+        "c": "0o17"
+      }
+    }
+  },
+  {
+    "content": "---\nn: 0b1010\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 10
+    }
+  },
+  {
+    "content": "---\nn: 0b\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": "0b"
+    }
+  },
+  {
+    "content": "---\nn: 0x\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": "0x"
+    }
+  },
+  {
+    "content": "---\nn: 017\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 15
+    }
+  },
+  {
+    "content": "---\nn: 019\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": "019"
+    }
+  },
+  {
+    "content": "---\nn: 08\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": "08"
+    }
+  },
+  {
+    "content": "---\nn: -0\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 0
+    }
+  },
+  {
+    "content": "---\nn: +12\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 12
+    }
+  },
+  {
+    "content": "---\nn: 1_000_000\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 1000000
+    }
+  },
+  {
+    "content": "---\nn: 1__0\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 10
+    }
+  },
+  {
+    "content": "---\nn: _1\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": "_1"
+    }
+  },
+  {
+    "content": "---\nn: 1_\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": "1_"
+    }
+  },
+  {
+    "content": "---\nn: 1.5e3\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 1500
+    }
+  },
+  {
+    "content": "---\nn: .5\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 0.5
+    }
+  },
+  {
+    "content": "---\nn: 5.\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 5
+    }
+  },
+  {
+    "content": "---\nn: -.inf\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": {
+        "$number": "-Infinity"
+      }
+    }
+  },
+  {
+    "content": "---\nn: +.Inf\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": {
+        "$number": "Infinity"
+      }
+    }
+  },
+  {
+    "content": "---\nn: .NAN\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": {
+        "$number": "NaN"
+      }
+    }
+  },
+  {
+    "content": "---\nn: -.nan\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": "-.nan"
+    }
+  },
+  {
+    "content": "---\nn: 1:30\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 90
+    }
+  },
+  {
+    "content": "---\nn: 1:60\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": "1:60"
+    }
+  },
+  {
+    "content": "---\nn: 1:30.5\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 90.5
+    }
+  },
+  {
+    "content": "---\nn: 12:30:45\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 45045
+    }
+  },
+  {
+    "content": "---\nn: 1e400\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": {
+        "$number": "Infinity"
+      }
+    }
+  },
+  {
+    "content": "---\nn: 9007199254740993\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 9007199254740992
+    }
+  },
+  {
+    "content": "---\nn: 0.0.1\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": "0.0.1"
+    }
+  },
+  {
+    "content": "---\nn: e5\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": "e5"
+    }
+  },
+  {
+    "content": "---\na: On\nb: Y\nc: TRUE\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "a": "On",
+      "b": "Y",
+      "c": true
+    }
+  },
+  {
+    "content": "---\na: ~\nb: Null\nc: NULL\nd: nul\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "a": null,
+      "b": null,
+      "c": null,
+      "d": "nul"
+    }
+  },
+  {
+    "content": "---\n01: first\n1.0: second\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\n01: first\n2: second\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "1": "first",
+      "2": "second"
+    }
+  },
+  {
+    "content": "---\n0x10: sixteen\ntrue: t\nnull: n\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "16": "sixteen",
+      "true": "t",
+      "null": "n"
+    }
+  },
+  {
+    "content": "---\n~: tilde\n.nan: nan\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "null": "tilde",
+      "NaN": "nan"
+    }
+  },
+  {
+    "content": "---\nbase: &b\n  a: 1\nd:\n  <<: *b\n  c: 2\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "base": {
+        "a": 1
+      },
+      "d": {
+        "a": 1,
+        "c": 2
+      }
+    }
+  },
+  {
+    "content": "---\nbase: &b\n  a: 1\nd:\n  c: 3\n  <<: *b\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "base": {
+        "a": 1
+      },
+      "d": {
+        "c": 3,
+        "a": 1
+      }
+    }
+  },
+  {
+    "content": "---\nbase: &b\n  a: 1\nlist: &l\n  x: 1\nd:\n  <<: [*b, *l]\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "base": {
+        "a": 1
+      },
+      "list": {
+        "x": 1
+      },
+      "d": {
+        "a": 1,
+        "x": 1
+      }
+    }
+  },
+  {
+    "content": "---\nd:\n  <<: 1\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\nd:\n  <<: [1, 2]\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\nd:\n  <<: *missing\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\nd: *missing\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\na: &x 1\nb: *x\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "a": 1,
+      "b": 1
+    }
+  },
+  {
+    "content": "---\nd:\n  <<: {a: 1}\n  <<: {b: 2}\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "d": {
+        "a": 1,
+        "b": 2
+      }
+    }
+  },
+  {
+    "content": "---\nd:\n  x: 1\n  x: 2\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\nd:\n  x:\n    y: 1\n    y: 2\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\n\"<<\": quoted merge key\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "<<": "quoted merge key"
+    }
+  },
+  {
+    "content": "---\nk: 'single'\nj: \"double\\tescape\"\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "k": "single",
+      "j": "double\tescape"
+    }
+  },
+  {
+    "content": "---\ndescription: first\n  second\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "first second"
+    }
+  },
+  {
+    "content": "---\ndescription: |\n  block\n  when: 2026-01-01\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "block\nwhen: 2026-01-01\n"
+    }
+  },
+  {
+    "content": "---\ndescription: >\n  folded\n  text\n\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "folded text\n"
+    }
+  },
+  {
+    "content": "---\na: [1, [2, 3]]\nb: {c: {d: [true, null]}}\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "a": [
+        1,
+        [
+          2,
+          3
+        ]
+      ],
+      "b": {
+        "c": {
+          "d": [
+            true,
+            null
+          ]
+        }
+      }
+    }
+  },
+  {
+    "content": "---\na: 1\r\nb: 2026-12-29\r\n\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "a": 1,
+      "b": {
+        "$date": "2026-12-29T00:00:00.000Z"
+      }
+    }
+  },
+  {
+    "content": "---\na: \"x\"  # comment: here\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "a": "x"
+    }
+  },
+  {
+    "content": "---\nn: 0o7\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": "0o7"
+    }
+  },
+  {
+    "content": "---\nn: 0_1\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 1
+    }
+  },
+  {
+    "content": "---\nn: 00\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 0
+    }
+  },
+  {
+    "content": "---\nn: 1e+3\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 1000
+    }
+  },
+  {
+    "content": "---\nn: 1E-3\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 0.001
+    }
+  },
+  {
+    "content": "---\nn: -1_0.5\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": -10.5
+    }
+  },
+  {
+    "content": "---\nn: 2026-12-29 10:00\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": "2026-12-29 10:00"
+    }
+  },
+  {
+    "content": "---\nn: 12e\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": "12e"
+    }
+  },
+  {
+    "content": "---\n- one\n- 2026-12-29\n---\nBody text.\n",
+    "type": "ok",
+    "data": [
+      "one",
+      {
+        "$date": "2026-12-29T00:00:00.000Z"
+      }
+    ]
+  },
+  {
+    "content": "---\na:\n  b:\n    c: .inf\n  d: 0x_1\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "a": {
+        "b": {
+          "c": {
+            "$number": "Infinity"
+          }
+        },
+        "d": 1
+      }
+    }
+  },
+  {
+    "content": "---\na: 1\n  b: 2\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\na: !!str 123\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "a": "123"
+    }
+  },
+  {
+    "content": "---\na: !!str true\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "a": "true"
+    }
+  },
+  {
+    "content": "---\na: !!str \"quoted\"\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "a": "quoted"
+    }
+  },
+  {
+    "content": "---\na: !!int 42\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "a": 42
+    }
+  },
+  {
+    "content": "---\na: !!int \"0x1F\"\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "a": 31
+    }
+  },
+  {
+    "content": "---\na: !!int abc\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\na: !!int 1.5\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\na: !!float 1\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "a": 1
+    }
+  },
+  {
+    "content": "---\na: !!float .inf\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "a": {
+        "$number": "Infinity"
+      }
+    }
+  },
+  {
+    "content": "---\na: !!bool yes\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\na: !!bool true\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "a": true
+    }
+  },
+  {
+    "content": "---\na: !!null ~\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "a": null
+    }
+  },
+  {
+    "content": "---\na: !!null x\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\na: !!binary aGVsbG8=\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "a": {
+        "$binary": "68656c6c6f"
+      }
+    }
+  },
+  {
+    "content": "---\na: !!binary \"!!!\"\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\na: !foo bar\n---\nBody text.\n",
+    "type": "refused"
+  },
+  {
+    "content": "---\na: !<tag:example.com,2000:thing> x\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "a": "!<tag:example.com,2000:thing> x"
+    }
+  },
+  {
+    "content": "---\nseq: !!seq [1, 2]\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "seq": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "content": "---\nmap: !!map {a: 1}\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "map": {
+        "a": 1
+      }
+    }
+  },
+  {
+    "content": "---\ndescription: \"first line\nsecond line\"\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "first line second line"
+    }
+  },
+  {
+    "content": "---\ndescription: 'first\nsecond'\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "first second"
+    }
+  },
+  {
+    "content": "---\ndescription: \"a\n\n  b\"\nsteps: 2\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "description": "a\nb",
+      "steps": 2
+    }
+  },
+  {
+    "content": "---\nd: 2026-12-29\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "d": {
+        "$date": "2026-12-29T00:00:00.000Z"
+      }
+    }
+  },
+  {
+    "content": "---\nd: yes\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "d": "yes"
+    }
+  },
+  {
+    "content": "---\nd: 1_0\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "d": 10
+    }
+  },
+  {
+    "content": "---\nn: 1e2\nwhen: ~\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 100,
+      "when": null
+    }
+  },
+  {
+    "content": "---\nflag: 1e2\nsteps: 0x2A\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "flag": 100,
+      "steps": 42
+    }
+  },
+  {
+    "content": "---\nd: .inf\nsteps: 1:20\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "d": {
+        "$number": "Infinity"
+      },
+      "steps": 80
+    }
+  },
+  {
+    "content": "---\nflag: yes\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "flag": "yes"
+    }
+  },
+  {
+    "content": "---\nwhen: +3\nitems: true\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "when": 3,
+      "items": true
+    }
+  },
+  {
+    "content": "---\nflag: 0x2A\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "flag": 42
+    }
+  },
+  {
+    "content": "---\nflag: 010\nn: 1:20\nwhen: 1_0\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "flag": 8,
+      "n": 80,
+      "when": 10
+    }
+  },
+  {
+    "content": "---\nd: yes\nitems: ~\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "d": "yes",
+      "items": null
+    }
+  },
+  {
+    "content": "---\nd: .NaN\nitems: 010\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "d": {
+        "$number": "NaN"
+      },
+      "items": 8
+    }
+  },
+  {
+    "content": "---\nn: 1e2\nsteps: 7.0\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 100,
+      "steps": 7
+    }
+  },
+  {
+    "content": "---\nd: .inf\nflag: .inf\nn: true\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "d": {
+        "$number": "Infinity"
+      },
+      "flag": {
+        "$number": "Infinity"
+      },
+      "n": true
+    }
+  },
+  {
+    "content": "---\nitems: '7'\nd: 2026-12-29 1:02:03\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "items": "7",
+      "d": {
+        "$date": "2026-12-29T01:02:03.000Z"
+      }
+    }
+  },
+  {
+    "content": "---\nd: 1:20\nsteps: true\nwhen: 2026-12-29\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "d": 80,
+      "steps": true,
+      "when": {
+        "$date": "2026-12-29T00:00:00.000Z"
+      }
+    }
+  },
+  {
+    "content": "---\nitems: '7'\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "items": "7"
+    }
+  },
+  {
+    "content": "---\nd: 1:20\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "d": 80
+    }
+  },
+  {
+    "content": "---\nwhen: 1e2\nitems: +3\nflag: 2026-12-29\nd: 1e2\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "when": 100,
+      "items": 3,
+      "flag": {
+        "$date": "2026-12-29T00:00:00.000Z"
+      },
+      "d": 100
+    }
+  },
+  {
+    "content": "---\nflag: ~\nwhen: 010\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "flag": null,
+      "when": 8
+    }
+  },
+  {
+    "content": "---\nn: +3\nitems: yes\nflag: 0x2A\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 3,
+      "items": "yes",
+      "flag": 42
+    }
+  },
+  {
+    "content": "---\nsteps: .NaN\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": {
+        "$number": "NaN"
+      }
+    }
+  },
+  {
+    "content": "---\nn: +3\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 3
+    }
+  },
+  {
+    "content": "---\nn: 0x2A\nwhen: .inf\nitems: .inf\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": 42,
+      "when": {
+        "$number": "Infinity"
+      },
+      "items": {
+        "$number": "Infinity"
+      }
+    }
+  },
+  {
+    "content": "---\nsteps: 2026-12-29\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": {
+        "$date": "2026-12-29T00:00:00.000Z"
+      }
+    }
+  },
+  {
+    "content": "---\nd: 010\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "d": 8
+    }
+  },
+  {
+    "content": "---\nflag: 1e2\nsteps: 0x2A\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "flag": 100,
+      "steps": 42
+    }
+  },
+  {
+    "content": "---\nd: ~\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "d": null
+    }
+  },
+  {
+    "content": "---\nitems: .inf\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "items": {
+        "$number": "Infinity"
+      }
+    }
+  },
+  {
+    "content": "---\nsteps: .inf\nitems: .inf\nflag: +3\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": {
+        "$number": "Infinity"
+      },
+      "items": {
+        "$number": "Infinity"
+      },
+      "flag": 3
+    }
+  },
+  {
+    "content": "---\nflag: .inf\nn: 1_0\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "flag": {
+        "$number": "Infinity"
+      },
+      "n": 10
+    }
+  },
+  {
+    "content": "---\nflag: 2026-12-29\nd: .NaN\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "flag": {
+        "$date": "2026-12-29T00:00:00.000Z"
+      },
+      "d": {
+        "$number": "NaN"
+      }
+    }
+  },
+  {
+    "content": "---\nwhen: ~\nn: 1_0\nflag: +3\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "when": null,
+      "n": 10,
+      "flag": 3
+    }
+  },
+  {
+    "content": "---\nitems: 2026-12-29 1:02:03\nsteps: 2026-12-29\nn: 0x2A\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "items": {
+        "$date": "2026-12-29T01:02:03.000Z"
+      },
+      "steps": {
+        "$date": "2026-12-29T00:00:00.000Z"
+      },
+      "n": 42
+    }
+  },
+  {
+    "content": "---\nn: 2026-12-29 1:02:03\nd: 7.0\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": {
+        "$date": "2026-12-29T01:02:03.000Z"
+      },
+      "d": 7
+    }
+  },
+  {
+    "content": "---\nitems: '7'\nn: 010\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "items": "7",
+      "n": 8
+    }
+  },
+  {
+    "content": "---\nitems: 7.0\nd: ~\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "items": 7,
+      "d": null
+    }
+  },
+  {
+    "content": "---\nn: 2026-12-29 1:02:03\nd: 010\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "n": {
+        "$date": "2026-12-29T01:02:03.000Z"
+      },
+      "d": 8
+    }
+  },
+  {
+    "content": "---\nsteps: true\nitems: 1_0\nflag: .NaN\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "steps": true,
+      "items": 10,
+      "flag": {
+        "$number": "NaN"
+      }
+    }
+  },
+  {
+    "content": "---\nd: true\nsteps: 7.0\nwhen: 010\n---\nBody text.\n",
+    "type": "ok",
+    "data": {
+      "d": true,
+      "steps": 7,
+      "when": 8
+    }
+  }
+]

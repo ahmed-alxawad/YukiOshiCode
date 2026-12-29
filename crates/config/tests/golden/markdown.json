@@ -1,0 +1,224 @@
+[
+  {
+    "content": "---\ndescription: hi\n---\nbody",
+    "ok": true,
+    "data": {
+      "description": "hi"
+    },
+    "body": "body",
+    "sanitized": "---\ndescription: hi\n---\nbody"
+  },
+  {
+    "content": "---\ndescription: Use when the user needs to crawl pages. Keywords: crawl, scrape\n---\nbody",
+    "ok": true,
+    "data": {
+      "description": "Use when the user needs to crawl pages. Keywords: crawl, scrape"
+    },
+    "body": "body",
+    "sanitized": "---\ndescription: |-\n  Use when the user needs to crawl pages. Keywords: crawl, scrape\n---\nbody"
+  },
+  {
+    "content": "---\ndescription: [Team] Does a thing\ntools: [read, edit]\n---\nbody",
+    "ok": true,
+    "data": {
+      "description": "[Team] Does a thing",
+      "tools": [
+        "read",
+        "edit"
+      ]
+    },
+    "body": "body",
+    "sanitized": "---\ndescription: |-\n  [Team] Does a thing\ntools: [read, edit]\n---\nbody"
+  },
+  {
+    "content": "---\ndescription: Review changes. Keywords: review, audit\nmodel: { providerID: example, model: chat, variant: high }\ntools: { edit: false }\n---\nbody",
+    "ok": true,
+    "data": {
+      "description": "Review changes. Keywords: review, audit",
+      "model": {
+        "providerID": "example",
+        "model": "chat",
+        "variant": "high"
+      },
+      "tools": {
+        "edit": false
+      }
+    },
+    "body": "body",
+    "sanitized": "---\ndescription: |-\n  Review changes. Keywords: review, audit\nmodel: { providerID: example, model: chat, variant: high }\ntools: { edit: false }\n---\nbody"
+  },
+  {
+    "content": "---\ndescription: Review changes. Keywords: review, audit\nnested: [[read], [edit]]\ntools: [read, edit] # comment: with colon\n---\nbody",
+    "ok": true,
+    "data": {
+      "description": "Review changes. Keywords: review, audit",
+      "nested": [
+        [
+          "read"
+        ],
+        [
+          "edit"
+        ]
+      ],
+      "tools": [
+        "read",
+        "edit"
+      ]
+    },
+    "body": "body",
+    "sanitized": "---\ndescription: |-\n  Review changes. Keywords: review, audit\nnested: [[read], [edit]]\ntools: [read, edit] # comment: with colon\n---\nbody"
+  },
+  {
+    "content": "---\ndescription: Review changes. Keywords: review, audit\nmodel: { providerID: example, # note: don't close } here\n  model: chat,\n  variant: high\n} # trailing: comment\nnote: Remember: check tests\n---\nbody",
+    "ok": true,
+    "data": {
+      "description": "Review changes. Keywords: review, audit",
+      "model": {
+        "providerID": "example",
+        "model": "chat",
+        "variant": "high"
+      },
+      "note": "Remember: check tests"
+    },
+    "body": "body",
+    "sanitized": "---\ndescription: |-\n  Review changes. Keywords: review, audit\nmodel: { providerID: example, # note: don't close } here\n  model: chat,\n  variant: high\n} # trailing: comment\nnote: |-\n  Remember: check tests\n---\nbody"
+  },
+  {
+    "content": "---\ndescription: [Team: Core] Does a thing\nsummary: {Team} Review changes\nowner: [User's] Follow up\n---\nbody",
+    "ok": true,
+    "data": {
+      "description": "[Team: Core] Does a thing",
+      "summary": "{Team} Review changes",
+      "owner": "[User's] Follow up"
+    },
+    "body": "body",
+    "sanitized": "---\ndescription: |-\n  [Team: Core] Does a thing\nsummary: |-\n  {Team} Review changes\nowner: |-\n  [User's] Follow up\n---\nbody"
+  },
+  {
+    "content": "---\r\ndescription: Review changes. Keywords: review, audit\r\nmodel: { providerID: example, model: chat }\r\n---\r\nbody",
+    "ok": true,
+    "data": {
+      "description": "Review changes. Keywords: review, audit",
+      "model": {
+        "providerID": "example",
+        "model": "chat"
+      }
+    },
+    "body": "body",
+    "sanitized": "---\r\ndescription: |-\n  Review changes. Keywords: review, audit\nmodel: { providerID: example, model: chat }\r\n---\r\nbody"
+  },
+  {
+    "content": "---\ndescription: Review changes. Keywords: review, audit\nprompt: |- # see: docs\n  Review carefully.\n---\nbody",
+    "ok": true,
+    "data": {
+      "description": "Review changes. Keywords: review, audit",
+      "prompt": "Review carefully."
+    },
+    "body": "body",
+    "sanitized": "---\ndescription: |-\n  Review changes. Keywords: review, audit\nprompt: |- # see: docs\n  Review carefully.\n---\nbody"
+  },
+  {
+    "content": "---\nmodel: { providerID: example\n---\nbody",
+    "ok": false,
+    "data": null,
+    "body": null,
+    "sanitized": "---\nmodel: { providerID: example\n---\nbody"
+  },
+  {
+    "content": "---\ndescription: [Tag} text\n---\nbody",
+    "ok": false,
+    "data": null,
+    "body": null,
+    "sanitized": "---\ndescription: [Tag} text\n---\nbody"
+  },
+  {
+    "content": "---js\n{ description: (globalThis.x = true) }\n---\nbody",
+    "ok": false,
+    "data": null,
+    "body": null,
+    "sanitized": "---js\n{ description: (globalThis.x = true) }\n---\nbody"
+  },
+  {
+    "content": "---javascript\n{ description: 'x' }\n---\nbody",
+    "ok": false,
+    "data": null,
+    "body": null,
+    "sanitized": "---javascript\n{ description: 'x' }\n---\nbody"
+  },
+  {
+    "content": "just body without front matter",
+    "ok": true,
+    "data": {},
+    "body": "just body without front matter",
+    "sanitized": "just body without front matter"
+  },
+  {
+    "content": "---\n---\nbody only",
+    "ok": true,
+    "data": {},
+    "body": "body only",
+    "sanitized": "---\n---\nbody only"
+  },
+  {
+    "content": "---\ntemperature: 1\ntop_p: 0.5\nmade_up: x\n---\nbody",
+    "ok": true,
+    "data": {
+      "temperature": 1,
+      "top_p": 0.5,
+      "made_up": "x"
+    },
+    "body": "body",
+    "sanitized": "---\ntemperature: 1\ntop_p: 0.5\nmade_up: x\n---\nbody"
+  },
+  {
+    "content": "---\ndescription: a\nmaxTurns: 4\nhooks:\n  Stop:\n    - command: ./x\n---\nbody",
+    "ok": true,
+    "data": {
+      "description": "a",
+      "maxTurns": 4,
+      "hooks": {
+        "Stop": [
+          {
+            "command": "./x"
+          }
+        ]
+      }
+    },
+    "body": "body",
+    "sanitized": "---\ndescription: a\nmaxTurns: 4\nhooks:\n  Stop:\n    - command: ./x\n---\nbody"
+  },
+  {
+    "content": "---\nlist:\n  - one\n  - two: 2\n---\nbody",
+    "ok": true,
+    "data": {
+      "list": [
+        "one",
+        {
+          "two": 2
+        }
+      ]
+    },
+    "body": "body",
+    "sanitized": "---\nlist:\n  - one\n  - two: 2\n---\nbody"
+  },
+  {
+    "content": "---\nnumber: 3.5\nflag: yes\nnothing: ~\n---\nbody",
+    "ok": true,
+    "data": {
+      "number": 3.5,
+      "flag": "yes",
+      "nothing": null
+    },
+    "body": "body",
+    "sanitized": "---\nnumber: 3.5\nflag: yes\nnothing: ~\n---\nbody"
+  },
+  {
+    "content": "---\ndescription: x\n---",
+    "ok": true,
+    "data": {
+      "description": "x"
+    },
+    "body": "",
+    "sanitized": "---\ndescription: x\n---"
+  }
+]

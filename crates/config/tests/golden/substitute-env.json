@@ -1,0 +1,782 @@
+[
+  {
+    "text": "{\"provider\":{\"x\":{\"options\":{\"apiKey\":\"{env:YUKI_GOLDEN_KEY_A}\"}}}}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": false
+    },
+    "expected": "{\"provider\":{\"x\":{\"options\":{\"apiKey\":\"\"}}}}"
+  },
+  {
+    "text": "{\"name\":\"{env:YUKI_GOLDEN_WORD}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"name\":\"word\"}"
+  },
+  {
+    "text": "{\"path\":\"{env:YUKI_GOLDEN_PATH}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": true
+    },
+    "expected": "{\"path\":\"C:\\\\made\\\\up \\\"path\\\"\"}"
+  },
+  {
+    "text": "{\"a\":\"{env:YUKI_GOLDEN_MISSING_1}\",\"b\":\"{env:YUKI_GOLDEN_WORD}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"a\":\"\",\"b\":\"word\"}"
+  },
+  {
+    "text": "{\"quote\":\"{env:YUKI_GOLDEN_QUOTE}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": true
+    },
+    "expected": "{\"quote\":\"say \\\"hi\\\"\\\\now\"}"
+  },
+  {
+    "text": "{\"empty\":\"{env:}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"empty\":\"{env:}\"}"
+  },
+  {
+    "text": "{\"nested\":\"{env:{env:YUKI_GOLDEN_WORD}}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": false
+    },
+    "expected": "{\"nested\":\"}\"}"
+  },
+  {
+    "text": "no placeholder here",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "no placeholder here"
+  },
+  {
+    "text": "{\"model\":\"{env:YUKI_GOLDEN_WORD}\"} // {env:YUKI_GOLDEN_WORD}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": true
+    },
+    "expected": "{\"model\":\"word\"} // word"
+  },
+  {
+    "text": "{\"list\":[\"{env:YUKI_GOLDEN_WORD}\", \"{env:YUKI_GOLDEN_KEY_A}\"],}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"list\":[\"word\", \"made-up-key-a\"],}"
+  },
+  {
+    "text": "{\"multi\":\"{env:YUKI_GOLDEN_MULTI}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": true
+    },
+    "expected": "{\"multi\":\"line one\\nline two\"}"
+  },
+  {
+    "text": "{\"provider\":{\"x\":{\"options\":{\"apiKey\":\"{env:YUKI_GOLDEN_KEY_A}\"}}}}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"provider\":{\"x\":{\"options\":{\"apiKey\":\"made-up-key-a\"}}}}"
+  },
+  {
+    "text": "{\"name\":\"{env:YUKI_GOLDEN_WORD}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": false
+    },
+    "expected": "{\"name\":\"\"}"
+  },
+  {
+    "text": "{\"path\":\"{env:YUKI_GOLDEN_PATH}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"path\":\"C:\\\\made\\\\up \\\"path\\\"\"}"
+  },
+  {
+    "text": "{\"a\":\"{env:YUKI_GOLDEN_MISSING_1}\",\"b\":\"{env:YUKI_GOLDEN_WORD}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": true
+    },
+    "expected": "{\"a\":\"\",\"b\":\"word\"}"
+  },
+  {
+    "text": "{\"quote\":\"{env:YUKI_GOLDEN_QUOTE}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"quote\":\"say \\\"hi\\\"\\\\now\"}"
+  },
+  {
+    "text": "{\"empty\":\"{env:}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": true
+    },
+    "expected": "{\"empty\":\"{env:}\"}"
+  },
+  {
+    "text": "{\"nested\":\"{env:{env:YUKI_GOLDEN_WORD}}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"nested\":\"}\"}"
+  },
+  {
+    "text": "no placeholder here",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": false
+    },
+    "expected": "no placeholder here"
+  },
+  {
+    "text": "{\"model\":\"{env:YUKI_GOLDEN_WORD}\"} // {env:YUKI_GOLDEN_WORD}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"model\":\"word\"} // word"
+  },
+  {
+    "text": "{\"list\":[\"{env:YUKI_GOLDEN_WORD}\", \"{env:YUKI_GOLDEN_KEY_A}\"],}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": true
+    },
+    "expected": "{\"list\":[\"word\", \"made-up-key-a\"],}"
+  },
+  {
+    "text": "{\"multi\":\"{env:YUKI_GOLDEN_MULTI}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"multi\":\"line one\\nline two\"}"
+  },
+  {
+    "text": "{\"provider\":{\"x\":{\"options\":{\"apiKey\":\"{env:YUKI_GOLDEN_KEY_A}\"}}}}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": true
+    },
+    "expected": "{\"provider\":{\"x\":{\"options\":{\"apiKey\":\"made-up-key-a\"}}}}"
+  },
+  {
+    "text": "{\"name\":\"{env:YUKI_GOLDEN_WORD}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"name\":\"word\"}"
+  },
+  {
+    "text": "{\"path\":\"{env:YUKI_GOLDEN_PATH}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": false
+    },
+    "expected": "{\"path\":\"\"}"
+  },
+  {
+    "text": "{\"a\":\"{env:YUKI_GOLDEN_MISSING_1}\",\"b\":\"{env:YUKI_GOLDEN_WORD}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"a\":\"\",\"b\":\"word\"}"
+  },
+  {
+    "text": "{\"quote\":\"{env:YUKI_GOLDEN_QUOTE}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": true
+    },
+    "expected": "{\"quote\":\"say \\\"hi\\\"\\\\now\"}"
+  },
+  {
+    "text": "{\"empty\":\"{env:}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"empty\":\"{env:}\"}"
+  },
+  {
+    "text": "{\"nested\":\"{env:{env:YUKI_GOLDEN_WORD}}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": true
+    },
+    "expected": "{\"nested\":\"}\"}"
+  },
+  {
+    "text": "no placeholder here",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "no placeholder here"
+  },
+  {
+    "text": "{\"model\":\"{env:YUKI_GOLDEN_WORD}\"} // {env:YUKI_GOLDEN_WORD}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": false
+    },
+    "expected": "{\"model\":\"\"} // "
+  },
+  {
+    "text": "{\"list\":[\"{env:YUKI_GOLDEN_WORD}\", \"{env:YUKI_GOLDEN_KEY_A}\"],}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"list\":[\"word\", \"made-up-key-a\"],}"
+  },
+  {
+    "text": "{\"multi\":\"{env:YUKI_GOLDEN_MULTI}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": true
+    },
+    "expected": "{\"multi\":\"line one\\nline two\"}"
+  },
+  {
+    "text": "{\"provider\":{\"x\":{\"options\":{\"apiKey\":\"{env:YUKI_GOLDEN_KEY_A}\"}}}}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"provider\":{\"x\":{\"options\":{\"apiKey\":\"made-up-key-a\"}}}}"
+  },
+  {
+    "text": "{\"name\":\"{env:YUKI_GOLDEN_WORD}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": true
+    },
+    "expected": "{\"name\":\"word\"}"
+  },
+  {
+    "text": "{\"path\":\"{env:YUKI_GOLDEN_PATH}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"path\":\"C:\\\\made\\\\up \\\"path\\\"\"}"
+  },
+  {
+    "text": "{\"a\":\"{env:YUKI_GOLDEN_MISSING_1}\",\"b\":\"{env:YUKI_GOLDEN_WORD}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": false
+    },
+    "expected": "{\"a\":\"\",\"b\":\"\"}"
+  },
+  {
+    "text": "{\"quote\":\"{env:YUKI_GOLDEN_QUOTE}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"quote\":\"say \\\"hi\\\"\\\\now\"}"
+  },
+  {
+    "text": "{\"empty\":\"{env:}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": true
+    },
+    "expected": "{\"empty\":\"{env:}\"}"
+  },
+  {
+    "text": "{\"nested\":\"{env:{env:YUKI_GOLDEN_WORD}}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"nested\":\"}\"}"
+  },
+  {
+    "text": "no placeholder here",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": true
+    },
+    "expected": "no placeholder here"
+  },
+  {
+    "text": "{\"model\":\"{env:YUKI_GOLDEN_WORD}\"} // {env:YUKI_GOLDEN_WORD}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"model\":\"word\"} // word"
+  },
+  {
+    "text": "{\"list\":[\"{env:YUKI_GOLDEN_WORD}\", \"{env:YUKI_GOLDEN_KEY_A}\"],}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": false
+    },
+    "expected": "{\"list\":[\"\", \"\"],}"
+  },
+  {
+    "text": "{\"multi\":\"{env:YUKI_GOLDEN_MULTI}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"multi\":\"line one\\nline two\"}"
+  },
+  {
+    "text": "{\"provider\":{\"x\":{\"options\":{\"apiKey\":\"{env:YUKI_GOLDEN_KEY_A}\"}}}}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": true
+    },
+    "expected": "{\"provider\":{\"x\":{\"options\":{\"apiKey\":\"made-up-key-a\"}}}}"
+  },
+  {
+    "text": "{\"name\":\"{env:YUKI_GOLDEN_WORD}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"name\":\"word\"}"
+  },
+  {
+    "text": "{\"path\":\"{env:YUKI_GOLDEN_PATH}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": true
+    },
+    "expected": "{\"path\":\"C:\\\\made\\\\up \\\"path\\\"\"}"
+  },
+  {
+    "text": "{\"a\":\"{env:YUKI_GOLDEN_MISSING_1}\",\"b\":\"{env:YUKI_GOLDEN_WORD}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"a\":\"\",\"b\":\"word\"}"
+  },
+  {
+    "text": "{\"quote\":\"{env:YUKI_GOLDEN_QUOTE}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": false
+    },
+    "expected": "{\"quote\":\"\"}"
+  },
+  {
+    "text": "{\"empty\":\"{env:}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"empty\":\"{env:}\"}"
+  },
+  {
+    "text": "{\"nested\":\"{env:{env:YUKI_GOLDEN_WORD}}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": true
+    },
+    "expected": "{\"nested\":\"}\"}"
+  },
+  {
+    "text": "no placeholder here",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "no placeholder here"
+  },
+  {
+    "text": "{\"model\":\"{env:YUKI_GOLDEN_WORD}\"} // {env:YUKI_GOLDEN_WORD}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": true
+    },
+    "expected": "{\"model\":\"word\"} // word"
+  },
+  {
+    "text": "{\"list\":[\"{env:YUKI_GOLDEN_WORD}\", \"{env:YUKI_GOLDEN_KEY_A}\"],}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"list\":[\"word\", \"made-up-key-a\"],}"
+  },
+  {
+    "text": "{\"multi\":\"{env:YUKI_GOLDEN_MULTI}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": false
+    },
+    "expected": "{\"multi\":\"\"}"
+  },
+  {
+    "text": "{\"provider\":{\"x\":{\"options\":{\"apiKey\":\"{env:YUKI_GOLDEN_KEY_A}\"}}}}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"provider\":{\"x\":{\"options\":{\"apiKey\":\"made-up-key-a\"}}}}"
+  },
+  {
+    "text": "{\"name\":\"{env:YUKI_GOLDEN_WORD}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": true
+    },
+    "expected": "{\"name\":\"word\"}"
+  },
+  {
+    "text": "{\"path\":\"{env:YUKI_GOLDEN_PATH}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"path\":\"C:\\\\made\\\\up \\\"path\\\"\"}"
+  },
+  {
+    "text": "{\"a\":\"{env:YUKI_GOLDEN_MISSING_1}\",\"b\":\"{env:YUKI_GOLDEN_WORD}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": {
+      "trusted": true
+    },
+    "expected": "{\"a\":\"\",\"b\":\"word\"}"
+  },
+  {
+    "text": "{\"quote\":\"{env:YUKI_GOLDEN_QUOTE}\"}",
+    "env": {
+      "YUKI_GOLDEN_KEY_A": "made-up-key-a",
+      "YUKI_GOLDEN_WORD": "word",
+      "YUKI_GOLDEN_PATH": "C:\\made\\up \"path\"",
+      "YUKI_GOLDEN_QUOTE": "say \"hi\"\\now",
+      "YUKI_GOLDEN_MULTI": "line one\nline two"
+    },
+    "project": null,
+    "expected": "{\"quote\":\"say \\\"hi\\\"\\\\now\"}"
+  }
+]

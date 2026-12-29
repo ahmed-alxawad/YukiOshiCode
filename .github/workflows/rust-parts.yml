@@ -18,7 +18,7 @@ concurrency:
 env:
   RUST_VERSION: "1.100.0"
   # yukioshi-tools follows when its tests know Windows paths.
-  PACKAGES: -p yukioshi-permission -p yukioshi-database -p yukioshi-api -p yukioshi-server -p yukioshi-search -p yukioshi-ai
+  PACKAGES: -p yukioshi-permission -p yukioshi-database -p yukioshi-api -p yukioshi-server -p yukioshi-search -p yukioshi-ai -p yukioshi-config
 
 jobs:
   test:

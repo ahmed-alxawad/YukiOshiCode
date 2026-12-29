@@ -1,0 +1,122 @@
+{
+ "actions": [
+  {
+   "op": "create",
+   "id": "ses_golden_0100",
+   "projectID": "global",
+   "directory": "/golden/project",
+   "slug": "golden-new",
+   "title": "New golden",
+   "time": 1767226400000
+  },
+  {
+   "op": "rename",
+   "id": "ses_golden_0001",
+   "title": "Renamed by golden",
+   "time": 1767226400001
+  },
+  {
+   "op": "archive",
+   "id": "ses_golden_0002",
+   "time": 1767226400002
+  },
+  {
+   "op": "unarchive",
+   "id": "ses_golden_0002",
+   "time": 1767226400003
+  },
+  {
+   "op": "usage",
+   "id": "ses_golden_0003",
+   "cost": 1.5,
+   "input": 100,
+   "output": 20,
+   "reasoning": 3,
+   "cacheRead": 7,
+   "cacheWrite": 2
+  },
+  {
+   "op": "insert_message",
+   "sessionID": "ses_golden_0100",
+   "message": {
+    "id": "msg_golden_000042",
+    "type": "assistant",
+    "seq": 1,
+    "timeCreated": 1767226400005,
+    "timeUpdated": 1767226400005,
+    "data": {
+     "time": {
+      "created": 1767226400005,
+      "completed": 1767226400009
+     },
+     "agent": "build",
+     "model": {
+      "id": "golden-model",
+      "providerID": "golden-provider"
+     },
+     "content": []
+    },
+    "parts": [
+     {
+      "ordinal": 0,
+      "type": "text",
+      "callID": null,
+      "timeCreated": 1767226400005,
+      "timeUpdated": 1767226400005,
+      "data": {
+       "type": "text",
+       "text": "golden text 42"
+      }
+     },
+     {
+      "ordinal": 1,
+      "type": "reasoning",
+      "callID": null,
+      "timeCreated": 1767226400005,
+      "timeUpdated": 1767226400005,
+      "data": {
+       "type": "reasoning",
+       "text": "golden reasoning 42",
+       "time": {
+        "created": 1767226400006
+       }
+      }
+     },
+     {
+      "ordinal": 2,
+      "type": "tool",
+      "callID": "call_golden_42",
+      "timeCreated": 1767226400005,
+      "timeUpdated": 1767226400005,
+      "data": {
+       "type": "tool",
+       "id": "call_golden_42",
+       "name": "shell",
+       "executed": true,
+       "state": {
+        "status": "completed",
+        "input": {
+         "command": "echo golden"
+        },
+        "content": [
+         {
+          "type": "text",
+          "text": "golden output"
+         }
+        ]
+       },
+       "time": {
+        "created": 1767226400007,
+        "completed": 1767226400008
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "delete",
+   "id": "ses_golden_0004"
+  }
+ ]
+}

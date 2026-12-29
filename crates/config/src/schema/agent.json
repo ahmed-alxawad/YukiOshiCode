@@ -1,0 +1,256 @@
+{
+  "dialect": "draft-2020-12",
+  "schema": {
+    "$ref": "#/$defs/Config.AgentEncoded"
+  },
+  "definitions": {
+    "Config.ModelShort": {
+      "type": "string",
+      "pattern": "^[^/#]+\\/[^#]+(?:#[^#]+)?$"
+    },
+    "Permission.Effect": {
+      "type": "string",
+      "enum": [
+        "allow",
+        "deny",
+        "ask"
+      ]
+    },
+    "Permission.Rule": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "resource": {
+          "type": "string"
+        },
+        "effect": {
+          "$ref": "#/$defs/Permission.Effect"
+        }
+      },
+      "required": [
+        "action",
+        "resource",
+        "effect"
+      ],
+      "additionalProperties": true
+    },
+    "Permission.Ruleset": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Permission.Rule"
+      }
+    },
+    "ConfigHookHttp": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "http"
+          ],
+          "description": "An HTTP hook: POSTs the hook's JSON to `url`."
+        },
+        "url": {
+          "type": "string",
+          "description": "HTTP hook endpoint. Must use http:// or https://."
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "allowedEnvVars": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allowPrivateAddress": {
+          "type": "boolean"
+        },
+        "matcher": {
+          "type": "string"
+        },
+        "timeoutMs": {
+          "type": "number"
+        },
+        "failClosed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type",
+        "url"
+      ],
+      "additionalProperties": true
+    },
+    "ConfigHookCommand": {
+      "type": "object",
+      "properties": {
+        "command": {
+          "type": "string",
+          "description": "Shell command line. Runs with the configured `shell`; without one, with $SHELL or bash on macOS/Linux and PowerShell on Windows."
+        },
+        "matcher": {
+          "type": "string"
+        },
+        "timeoutMs": {
+          "type": "number"
+        },
+        "failClosed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "command"
+      ],
+      "additionalProperties": true
+    },
+    "ConfigHooks.AgentInfo": {
+      "type": "object",
+      "properties": {
+        "preToolUse": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ConfigHookHttp"
+              },
+              {
+                "$ref": "#/$defs/ConfigHookCommand"
+              }
+            ]
+          }
+        },
+        "postToolUse": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ConfigHookHttp"
+              },
+              {
+                "$ref": "#/$defs/ConfigHookCommand"
+              }
+            ]
+          }
+        },
+        "stop": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ConfigHookHttp"
+              },
+              {
+                "$ref": "#/$defs/ConfigHookCommand"
+              }
+            ]
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "Config.AgentEncoded": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Config.ModelShort"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "providerID": {
+                  "type": "string",
+                  "pattern": "^[^/#]+$"
+                },
+                "model": {
+                  "type": "string",
+                  "pattern": "^[^#]+$"
+                },
+                "variant": {
+                  "type": "string",
+                  "pattern": "^[^#]+$"
+                }
+              },
+              "required": [
+                "providerID",
+                "model"
+              ],
+              "additionalProperties": true
+            }
+          ]
+        },
+        "request": {
+          "type": "object",
+          "properties": {
+            "headers": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "body": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": true
+        },
+        "system": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "subagent",
+            "primary",
+            "all"
+          ]
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "steps": {
+          "type": "integer",
+          "maximum": 9007199254740991,
+          "exclusiveMinimum": 0
+        },
+        "memory": {
+          "type": "string",
+          "enum": [
+            "user",
+            "project"
+          ]
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "permissions": {
+          "$ref": "#/$defs/Permission.Ruleset"
+        },
+        "hooks": {
+          "$ref": "#/$defs/ConfigHooks.AgentInfo"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

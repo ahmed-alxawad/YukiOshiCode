@@ -11,6 +11,7 @@ pub mod layout;
 pub mod lock;
 pub mod media_type;
 pub mod migrate;
+pub mod session;
 
 use std::path::Path;
 use std::time::Duration;

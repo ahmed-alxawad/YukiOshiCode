@@ -1,0 +1,69 @@
+[
+  {
+    "value": "{\"scout\":{\"prompt\":\"Find the file.\",\"description\":\"Finds files\"}}",
+    "ok": true,
+    "json": {
+      "scout": {
+        "prompt": "Find the file.",
+        "description": "Finds files"
+      }
+    }
+  },
+  {
+    "value": "{\"reviewer\":{\"prompt\":\"Review the diff.\"}, \"helper\": {\"prompt\": \"  Help.  \", \"description\": \"d\"}}",
+    "ok": true,
+    "json": {
+      "reviewer": {
+        "prompt": "Review the diff."
+      },
+      "helper": {
+        "prompt": "  Help.  ",
+        "description": "d"
+      }
+    }
+  },
+  {
+    "value": "{\"bad\":{\"description\":\"no prompt\"}}",
+    "ok": false,
+    "message": "--agents: agent \"bad\" is not valid: needs a non-empty \"prompt\" (the system prompt)"
+  },
+  {
+    "value": "{\"empty\":{\"prompt\":\"   \"}}",
+    "ok": false,
+    "message": "--agents: agent \"empty\" is not valid: needs a non-empty \"prompt\" (the system prompt)"
+  },
+  {
+    "value": "{\"nonobject\": 5}",
+    "ok": false,
+    "message": "--agents: agent \"nonobject\" is not valid: must be an object"
+  },
+  {
+    "value": "[1,2]",
+    "ok": false,
+    "message": "--agents: \"[1,2]\" is neither a JSON object nor a readable file"
+  },
+  {
+    "value": "{\"a\":",
+    "ok": false,
+    "message": "--agents: invalid JSON (JSON Parse error: Unexpected EOF)"
+  },
+  {
+    "value": "{}",
+    "ok": true,
+    "json": {}
+  },
+  {
+    "value": "  {\"x\":{\"prompt\":\"p\"}}  ",
+    "ok": true,
+    "json": {
+      "x": {
+        "prompt": "p"
+      }
+    }
+  },
+  {
+    "value": "{\"n\":{\"prompt\":3}}",
+    "ok": false,
+    "message": "--agents: agent \"n\" is not valid: needs a non-empty \"prompt\" (the system prompt)"
+  }
+]

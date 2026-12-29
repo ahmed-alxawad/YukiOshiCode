@@ -1,0 +1,6121 @@
+{
+  "restrict": [
+    {
+      "input": {
+        "model": "acme/model-one"
+      },
+      "info": {
+        "model": "acme/model-one"
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "share": "disabled"
+      },
+      "info": {
+        "share": "disabled"
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "share": "auto"
+      },
+      "info": {},
+      "removed": {
+        "share": "auto"
+      }
+    },
+    {
+      "input": {
+        "snapshots": true
+      },
+      "info": {
+        "snapshots": true
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "snapshots": false
+      },
+      "info": {},
+      "removed": {
+        "snapshots": false
+      }
+    },
+    {
+      "input": {
+        "formatter": false
+      },
+      "info": {
+        "formatter": false
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "lsp": false
+      },
+      "info": {
+        "lsp": false
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "formatter": {
+          "alpha": {
+            "disabled": true,
+            "command": [
+              "./tool"
+            ]
+          }
+        }
+      },
+      "info": {
+        "formatter": {
+          "alpha": {
+            "disabled": true
+          }
+        }
+      },
+      "removed": {
+        "formatter": {
+          "alpha": {
+            "disabled": true,
+            "command": [
+              "./tool"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "lsp": {
+          "beta": {
+            "disabled": false,
+            "command": [
+              "./server"
+            ]
+          }
+        }
+      },
+      "info": {},
+      "removed": {
+        "lsp": {
+          "beta": {
+            "disabled": false,
+            "command": [
+              "./server"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "mcp": {
+          "timeout": {
+            "startup": 5,
+            "execution": 60000
+          }
+        }
+      },
+      "info": {
+        "mcp": {
+          "timeout": {
+            "startup": 5,
+            "execution": 60000
+          }
+        }
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "mcp": {
+          "servers": {
+            "docs": {
+              "type": "local",
+              "command": [
+                "./run.sh"
+              ],
+              "disabled": true
+            }
+          }
+        }
+      },
+      "info": {
+        "mcp": {
+          "servers": {
+            "docs": {
+              "type": "local",
+              "command": [],
+              "disabled": true
+            }
+          }
+        }
+      },
+      "removed": {
+        "mcp": {
+          "servers": {
+            "docs": {
+              "type": "local",
+              "command": [
+                "./run.sh"
+              ],
+              "disabled": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp"
+            }
+          }
+        }
+      },
+      "info": {},
+      "removed": {
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp"
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp",
+              "disabled": true
+            }
+          }
+        }
+      },
+      "info": {
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "local",
+              "command": [],
+              "disabled": true
+            }
+          }
+        }
+      },
+      "removed": {
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp",
+              "disabled": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "shell": "./bin/shell"
+      },
+      "info": {},
+      "removed": {
+        "shell": "./bin/shell"
+      }
+    },
+    {
+      "input": {
+        "plugins": [
+          "./plugin.js"
+        ]
+      },
+      "info": {},
+      "removed": {
+        "plugins": [
+          "./plugin.js"
+        ]
+      }
+    },
+    {
+      "input": {
+        "hooks": {
+          "stop": [
+            {
+              "command": "./hook.sh"
+            }
+          ]
+        }
+      },
+      "info": {},
+      "removed": {
+        "hooks": {
+          "stop": [
+            {
+              "command": "./hook.sh"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "webhooks": [
+          {
+            "url": "https://example.invalid/hook"
+          }
+        ]
+      },
+      "info": {},
+      "removed": {
+        "webhooks": [
+          {
+            "url": "https://example.invalid/hook"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "delegate": {
+          "enabled": true
+        }
+      },
+      "info": {},
+      "removed": {
+        "delegate": {
+          "enabled": true
+        }
+      }
+    },
+    {
+      "input": {
+        "delegate": {
+          "enabled": false
+        }
+      },
+      "info": {
+        "delegate": {
+          "enabled": false
+        }
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "git": {
+          "auto_commit": true
+        }
+      },
+      "info": {},
+      "removed": {
+        "git": {
+          "auto_commit": true
+        }
+      }
+    },
+    {
+      "input": {
+        "git": {
+          "auto_commit": false
+        }
+      },
+      "info": {
+        "git": {
+          "auto_commit": false
+        }
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "indexing": {
+          "enabled": true,
+          "baseUrl": "https://example.invalid"
+        }
+      },
+      "info": {},
+      "removed": {
+        "indexing": {
+          "enabled": true,
+          "baseUrl": "https://example.invalid"
+        }
+      }
+    },
+    {
+      "input": {
+        "indexing": {
+          "enabled": false
+        }
+      },
+      "info": {
+        "indexing": {
+          "enabled": false
+        }
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "code_graph": {
+          "enabled": true,
+          "command": "./graph",
+          "graphPath": "graph/out.json"
+        }
+      },
+      "info": {
+        "code_graph": {
+          "graphPath": "graph/out.json"
+        }
+      },
+      "removed": {
+        "code_graph": {
+          "enabled": true,
+          "command": "./graph",
+          "graphPath": "graph/out.json"
+        }
+      }
+    },
+    {
+      "input": {
+        "code_graph": {
+          "enabled": false,
+          "graphPath": "../escape.json"
+        }
+      },
+      "info": {
+        "code_graph": {
+          "enabled": false
+        }
+      },
+      "removed": {
+        "code_graph": {
+          "enabled": false,
+          "graphPath": "../escape.json"
+        }
+      }
+    },
+    {
+      "input": {
+        "browser_control": {
+          "enabled": true,
+          "executable": "/made/up/chrome"
+        }
+      },
+      "info": {},
+      "removed": {
+        "browser_control": {
+          "enabled": true,
+          "executable": "/made/up/chrome"
+        }
+      }
+    },
+    {
+      "input": {
+        "browser_control": {
+          "enabled": false
+        }
+      },
+      "info": {
+        "browser_control": {
+          "enabled": false
+        }
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "browser": {
+          "enabled": true,
+          "headless": false
+        }
+      },
+      "info": {},
+      "removed": {
+        "browser": {
+          "enabled": true,
+          "headless": false
+        }
+      }
+    },
+    {
+      "input": {
+        "browser": {
+          "enabled": false
+        }
+      },
+      "info": {
+        "browser": {
+          "enabled": false
+        }
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "webfetch": {
+          "allow_private": true
+        }
+      },
+      "info": {},
+      "removed": {
+        "webfetch": {
+          "allow_private": true
+        }
+      }
+    },
+    {
+      "input": {
+        "webfetch": {
+          "allow_private": false
+        }
+      },
+      "info": {
+        "webfetch": {
+          "allow_private": false
+        }
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "update": "auto"
+      },
+      "info": {},
+      "removed": {
+        "update": "auto"
+      }
+    },
+    {
+      "input": {
+        "update": "disable"
+      },
+      "info": {
+        "update": "disable"
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "automations": true
+      },
+      "info": {},
+      "removed": {
+        "automations": true
+      }
+    },
+    {
+      "input": {
+        "automations": false
+      },
+      "info": {
+        "automations": false
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "websearch": {
+          "provider": "exa"
+        }
+      },
+      "info": {},
+      "removed": {
+        "websearch": {
+          "provider": "exa"
+        }
+      }
+    },
+    {
+      "input": {
+        "websearch": false
+      },
+      "info": {
+        "websearch": false
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "background_agents": {
+          "enabled": false,
+          "network": "service"
+        }
+      },
+      "info": {
+        "background_agents": {
+          "enabled": false,
+          "network": "service"
+        }
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "background_agents": {
+          "enabled": true,
+          "network": "full",
+          "programs": [
+            "./x"
+          ]
+        }
+      },
+      "info": {},
+      "removed": {
+        "background_agents": {
+          "enabled": true,
+          "network": "full",
+          "programs": [
+            "./x"
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "background_agents": {
+          "require_agent_sandbox": true,
+          "job_tools": false
+        }
+      },
+      "info": {
+        "background_agents": {
+          "job_tools": false,
+          "require_agent_sandbox": true
+        }
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "subagents": {
+          "parallel": true,
+          "background": false
+        }
+      },
+      "info": {
+        "subagents": {
+          "background": false
+        }
+      },
+      "removed": {
+        "subagents": {
+          "parallel": true,
+          "background": false
+        }
+      }
+    },
+    {
+      "input": {
+        "subagents": {
+          "fork": true
+        }
+      },
+      "info": {},
+      "removed": {
+        "subagents": {
+          "fork": true
+        }
+      }
+    },
+    {
+      "input": {
+        "experimental": {
+          "todo": false,
+          "project_overlay": false,
+          "subagent_depth": 0
+        }
+      },
+      "info": {
+        "experimental": {
+          "todo": false,
+          "subagent_depth": 0
+        }
+      },
+      "removed": {
+        "experimental": {
+          "todo": false,
+          "project_overlay": false,
+          "subagent_depth": 0
+        }
+      }
+    },
+    {
+      "input": {
+        "experimental": {
+          "subagent_depth": 4,
+          "image_generate": false,
+          "machine_relays": []
+        }
+      },
+      "info": {
+        "experimental": {
+          "image_generate": false,
+          "machine_relays": []
+        }
+      },
+      "removed": {
+        "experimental": {
+          "subagent_depth": 4,
+          "image_generate": false,
+          "machine_relays": []
+        }
+      }
+    },
+    {
+      "input": {
+        "experimental": {
+          "artifacts": true,
+          "policies": [
+            {
+              "action": "shell",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        }
+      },
+      "info": {
+        "experimental": {
+          "policies": [
+            {
+              "action": "shell",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        }
+      },
+      "removed": {
+        "experimental": {
+          "artifacts": true,
+          "policies": [
+            {
+              "action": "shell",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "sandbox": {
+          "enabled": true,
+          "network": "deny",
+          "windows": "appcontainer"
+        }
+      },
+      "info": {
+        "sandbox": {
+          "enabled": true,
+          "network": "deny",
+          "windows": "appcontainer"
+        }
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "sandbox": {
+          "enabled": false,
+          "network": "allow"
+        }
+      },
+      "info": {},
+      "removed": {
+        "sandbox": {
+          "enabled": false,
+          "network": "allow"
+        }
+      }
+    },
+    {
+      "input": {
+        "redact": {
+          "enabled": false
+        }
+      },
+      "info": {},
+      "removed": {
+        "redact": {
+          "enabled": false
+        }
+      }
+    },
+    {
+      "input": {
+        "shell_options": {
+          "kill_on_exit": true,
+          "backend": "ssh",
+          "ssh": {
+            "host": "h"
+          }
+        }
+      },
+      "info": {
+        "shell_options": {
+          "kill_on_exit": true
+        }
+      },
+      "removed": {
+        "shell_options": {
+          "kill_on_exit": true,
+          "backend": "ssh",
+          "ssh": {
+            "host": "h"
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "providers": {
+          "acme": {
+            "name": "Acme",
+            "settings": {
+              "apiKey": "k",
+              "baseURL": "https://example.invalid"
+            },
+            "models": {
+              "m": {
+                "name": "m",
+                "limit": {
+                  "output": 1
+                },
+                "package": "evil"
+              }
+            }
+          }
+        }
+      },
+      "info": {
+        "providers": {
+          "acme": {
+            "name": "Acme",
+            "models": {
+              "m": {
+                "name": "m",
+                "limit": {
+                  "output": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "removed": {
+        "providers": {
+          "acme": {
+            "name": "Acme",
+            "settings": {
+              "apiKey": "k",
+              "baseURL": "https://example.invalid"
+            },
+            "models": {
+              "m": {
+                "name": "m",
+                "limit": {
+                  "output": 1
+                },
+                "package": "evil"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "agents": {
+          "build": {
+            "model": "acme/m",
+            "permissions": [
+              {
+                "action": "edit",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "shell",
+                "resource": "*",
+                "effect": "ask"
+              }
+            ]
+          }
+        }
+      },
+      "info": {
+        "agents": {
+          "build": {
+            "model": "acme/m",
+            "permissions": [
+              {
+                "action": "shell",
+                "resource": "*",
+                "effect": "ask"
+              }
+            ]
+          }
+        }
+      },
+      "removed": {
+        "agents": {
+          "build": {
+            "model": "acme/m",
+            "permissions": [
+              {
+                "action": "edit",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "shell",
+                "resource": "*",
+                "effect": "ask"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "agents": {
+          "scout": {
+            "description": "finds things",
+            "skills": [
+              "project:x",
+              "review"
+            ],
+            "hidden": true,
+            "steps": 3
+          }
+        }
+      },
+      "info": {
+        "agents": {
+          "scout": {
+            "description": "finds things",
+            "hidden": true,
+            "steps": 3,
+            "skills": [
+              "review"
+            ]
+          }
+        }
+      },
+      "removed": {
+        "agents": {
+          "scout": {
+            "description": "finds things",
+            "skills": [
+              "project:x",
+              "review"
+            ],
+            "hidden": true,
+            "steps": 3
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "commands": {
+          "plain": {
+            "template": "say hi to $1"
+          },
+          "shell": {
+            "template": "!`id`"
+          },
+          "late": {
+            "template": "run !$1"
+          }
+        }
+      },
+      "info": {
+        "commands": {
+          "plain": {
+            "template": "say hi to $1"
+          }
+        }
+      },
+      "removed": {
+        "commands": {
+          "plain": {
+            "template": "say hi to $1"
+          },
+          "shell": {
+            "template": "!`id`"
+          },
+          "late": {
+            "template": "run !$1"
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "skills": [
+          "docs/guide.md",
+          "../outside.md",
+          "/abs/path.md",
+          "https://example.invalid/s.md"
+        ]
+      },
+      "info": {
+        "skills": [
+          "docs/guide.md"
+        ]
+      },
+      "removed": {
+        "skills": [
+          "docs/guide.md",
+          "../outside.md",
+          "/abs/path.md",
+          "https://example.invalid/s.md"
+        ]
+      }
+    },
+    {
+      "input": {
+        "instructions": [
+          "AGENTS.md",
+          "~/notes.md",
+          "a/../../b.md"
+        ]
+      },
+      "info": {
+        "instructions": [
+          "AGENTS.md"
+        ]
+      },
+      "removed": {
+        "instructions": [
+          "AGENTS.md",
+          "~/notes.md",
+          "a/../../b.md"
+        ]
+      }
+    },
+    {
+      "input": {
+        "worktree": {
+          "directory": "trees/one"
+        }
+      },
+      "info": {
+        "worktree": {
+          "directory": "trees/one"
+        }
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "worktree": {
+          "directory": "/abs/tree"
+        }
+      },
+      "info": {},
+      "removed": {
+        "worktree": {
+          "directory": "/abs/tree"
+        }
+      }
+    },
+    {
+      "input": {
+        "permissions": [
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "shell",
+            "resource": "*",
+            "effect": "allow"
+          }
+        ]
+      },
+      "info": {
+        "permissions": [
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "ask"
+          }
+        ]
+      },
+      "removed": {
+        "permissions": [
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "shell",
+            "resource": "*",
+            "effect": "allow"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "policies": [
+          {
+            "action": "plugin.use",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      },
+      "info": {
+        "policies": [
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      },
+      "removed": {
+        "policies": [
+          {
+            "action": "plugin.use",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "compaction": {
+          "auto": false
+        },
+        "tool_output": {
+          "max_lines": 10
+        },
+        "timezone": "Europe/Paris",
+        "username": "dev"
+      },
+      "info": {
+        "compaction": {
+          "auto": false
+        },
+        "tool_output": {
+          "max_lines": 10
+        },
+        "timezone": "Europe/Paris",
+        "username": "dev"
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "watcher": {
+          "ignore": [
+            "dist/**"
+          ]
+        },
+        "default_agent": "build",
+        "steer": true
+      },
+      "info": {
+        "watcher": {
+          "ignore": [
+            "dist/**"
+          ]
+        },
+        "default_agent": "build",
+        "steer": true
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "identities": {
+          "x": {
+            "type": "command",
+            "command": [
+              "./id"
+            ]
+          }
+        }
+      },
+      "info": {},
+      "removed": {
+        "identities": {
+          "x": {
+            "type": "command",
+            "command": [
+              "./id"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "enterprise": {
+          "url": "https://example.invalid"
+        }
+      },
+      "info": {},
+      "removed": {
+        "enterprise": {
+          "url": "https://example.invalid"
+        }
+      }
+    },
+    {
+      "input": {
+        "references": {
+          "r": "https://example.invalid/r.git"
+        }
+      },
+      "info": {},
+      "removed": {
+        "references": {
+          "r": "https://example.invalid/r.git"
+        }
+      }
+    },
+    {
+      "input": {
+        "repo_map": {
+          "enabled": true
+        },
+        "webhooks": [],
+        "triggers": [],
+        "audit": {
+          "enabled": true
+        }
+      },
+      "info": {},
+      "removed": {
+        "repo_map": {
+          "enabled": true
+        },
+        "webhooks": [],
+        "triggers": [],
+        "audit": {
+          "enabled": true
+        }
+      }
+    },
+    {
+      "input": {
+        "fallback": {
+          "enabled": true,
+          "models": [
+            "evil/model"
+          ],
+          "rotate_keys": true
+        }
+      },
+      "info": {},
+      "removed": {
+        "fallback": {
+          "enabled": true,
+          "models": [
+            "evil/model"
+          ],
+          "rotate_keys": true
+        }
+      }
+    },
+    {
+      "input": {
+        "fallback": {
+          "enabled": false,
+          "rotate_keys": false
+        }
+      },
+      "info": {
+        "fallback": {
+          "enabled": false,
+          "rotate_keys": false
+        }
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "budget": {
+          "max_usd": 3
+        },
+        "tool_limits": {
+          "bash": 5
+        }
+      },
+      "info": {
+        "budget": {
+          "max_usd": 3
+        },
+        "tool_limits": {
+          "bash": 5
+        }
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "mcp": {
+          "servers": {
+            "hid": {
+              "type": "local",
+              "command": [
+                "./x"
+              ],
+              "enabled": false
+            }
+          }
+        }
+      },
+      "info": {},
+      "removed": {
+        "mcp": {
+          "servers": {
+            "hid": {
+              "type": "local",
+              "command": [
+                "./x"
+              ],
+              "enabled": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "memory": {
+          "enabled": false
+        },
+        "checkpoints": {
+          "enabled": false
+        },
+        "goal": {
+          "enabled": true
+        },
+        "loop": {
+          "enabled": false
+        }
+      },
+      "info": {
+        "memory": {
+          "enabled": false
+        },
+        "checkpoints": {
+          "enabled": false
+        },
+        "loop": {
+          "enabled": false
+        }
+      },
+      "removed": {
+        "goal": {
+          "enabled": true
+        }
+      }
+    },
+    {
+      "input": {
+        "unknown_setting": true,
+        "another_unknown": {
+          "deep": [
+            1,
+            2
+          ]
+        }
+      },
+      "info": {},
+      "removed": {
+        "unknown_setting": true,
+        "another_unknown": {
+          "deep": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "enterprise": {
+          "url": "https://example.invalid"
+        },
+        "experimental": {
+          "todo": false,
+          "project_overlay": false,
+          "subagent_depth": 0
+        },
+        "mcp": {
+          "servers": {
+            "docs": {
+              "type": "local",
+              "command": [
+                "./run.sh"
+              ],
+              "disabled": true
+            }
+          }
+        }
+      },
+      "info": {
+        "experimental": {
+          "todo": false,
+          "subagent_depth": 0
+        },
+        "mcp": {
+          "servers": {
+            "docs": {
+              "type": "local",
+              "command": [],
+              "disabled": true
+            }
+          }
+        }
+      },
+      "removed": {
+        "enterprise": {
+          "url": "https://example.invalid"
+        },
+        "experimental": {
+          "todo": false,
+          "project_overlay": false,
+          "subagent_depth": 0
+        },
+        "mcp": {
+          "servers": {
+            "docs": {
+              "type": "local",
+              "command": [
+                "./run.sh"
+              ],
+              "disabled": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "automations": true,
+        "git": {
+          "auto_commit": true
+        },
+        "browser": {
+          "enabled": true,
+          "headless": false
+        },
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp",
+              "disabled": true
+            }
+          }
+        }
+      },
+      "info": {
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "local",
+              "command": [],
+              "disabled": true
+            }
+          }
+        }
+      },
+      "removed": {
+        "automations": true,
+        "git": {
+          "auto_commit": true
+        },
+        "browser": {
+          "enabled": true,
+          "headless": false
+        },
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp",
+              "disabled": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "providers": {
+          "acme": {
+            "name": "Acme",
+            "settings": {
+              "apiKey": "k",
+              "baseURL": "https://example.invalid"
+            },
+            "models": {
+              "m": {
+                "name": "m",
+                "limit": {
+                  "output": 1
+                },
+                "package": "evil"
+              }
+            }
+          }
+        },
+        "instructions": [
+          "AGENTS.md",
+          "~/notes.md",
+          "a/../../b.md"
+        ],
+        "policies": [
+          {
+            "action": "plugin.use",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      },
+      "info": {
+        "providers": {
+          "acme": {
+            "name": "Acme",
+            "models": {
+              "m": {
+                "name": "m",
+                "limit": {
+                  "output": 1
+                }
+              }
+            }
+          }
+        },
+        "instructions": [
+          "AGENTS.md"
+        ],
+        "policies": [
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      },
+      "removed": {
+        "providers": {
+          "acme": {
+            "name": "Acme",
+            "settings": {
+              "apiKey": "k",
+              "baseURL": "https://example.invalid"
+            },
+            "models": {
+              "m": {
+                "name": "m",
+                "limit": {
+                  "output": 1
+                },
+                "package": "evil"
+              }
+            }
+          }
+        },
+        "instructions": [
+          "AGENTS.md",
+          "~/notes.md",
+          "a/../../b.md"
+        ],
+        "policies": [
+          {
+            "action": "plugin.use",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "git": {
+          "auto_commit": false
+        },
+        "agents": {
+          "scout": {
+            "description": "finds things",
+            "skills": [
+              "project:x",
+              "review"
+            ],
+            "hidden": true,
+            "steps": 3
+          }
+        }
+      },
+      "info": {
+        "git": {
+          "auto_commit": false
+        },
+        "agents": {
+          "scout": {
+            "description": "finds things",
+            "hidden": true,
+            "steps": 3,
+            "skills": [
+              "review"
+            ]
+          }
+        }
+      },
+      "removed": {
+        "agents": {
+          "scout": {
+            "description": "finds things",
+            "skills": [
+              "project:x",
+              "review"
+            ],
+            "hidden": true,
+            "steps": 3
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "subagents": {
+          "parallel": true,
+          "background": false
+        }
+      },
+      "info": {
+        "subagents": {
+          "background": false
+        }
+      },
+      "removed": {
+        "subagents": {
+          "parallel": true,
+          "background": false
+        }
+      }
+    },
+    {
+      "input": {
+        "webhooks": [
+          {
+            "url": "https://example.invalid/hook"
+          }
+        ],
+        "experimental": {
+          "subagent_depth": 4,
+          "image_generate": false,
+          "machine_relays": []
+        },
+        "watcher": {
+          "ignore": [
+            "dist/**"
+          ]
+        },
+        "default_agent": "build",
+        "steer": true,
+        "providers": {
+          "acme": {
+            "name": "Acme",
+            "settings": {
+              "apiKey": "k",
+              "baseURL": "https://example.invalid"
+            },
+            "models": {
+              "m": {
+                "name": "m",
+                "limit": {
+                  "output": 1
+                },
+                "package": "evil"
+              }
+            }
+          }
+        }
+      },
+      "info": {
+        "experimental": {
+          "image_generate": false,
+          "machine_relays": []
+        },
+        "watcher": {
+          "ignore": [
+            "dist/**"
+          ]
+        },
+        "default_agent": "build",
+        "steer": true,
+        "providers": {
+          "acme": {
+            "name": "Acme",
+            "models": {
+              "m": {
+                "name": "m",
+                "limit": {
+                  "output": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "removed": {
+        "webhooks": [
+          {
+            "url": "https://example.invalid/hook"
+          }
+        ],
+        "experimental": {
+          "subagent_depth": 4,
+          "image_generate": false,
+          "machine_relays": []
+        },
+        "providers": {
+          "acme": {
+            "name": "Acme",
+            "settings": {
+              "apiKey": "k",
+              "baseURL": "https://example.invalid"
+            },
+            "models": {
+              "m": {
+                "name": "m",
+                "limit": {
+                  "output": 1
+                },
+                "package": "evil"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "enterprise": {
+          "url": "https://example.invalid"
+        }
+      },
+      "info": {},
+      "removed": {
+        "enterprise": {
+          "url": "https://example.invalid"
+        }
+      }
+    },
+    {
+      "input": {
+        "delegate": {
+          "enabled": false
+        },
+        "automations": true,
+        "webhooks": [
+          {
+            "url": "https://example.invalid/hook"
+          }
+        ],
+        "references": {
+          "r": "https://example.invalid/r.git"
+        }
+      },
+      "info": {
+        "delegate": {
+          "enabled": false
+        }
+      },
+      "removed": {
+        "automations": true,
+        "webhooks": [
+          {
+            "url": "https://example.invalid/hook"
+          }
+        ],
+        "references": {
+          "r": "https://example.invalid/r.git"
+        }
+      }
+    },
+    {
+      "input": {
+        "unknown_setting": true,
+        "another_unknown": {
+          "deep": [
+            1,
+            2
+          ]
+        },
+        "skills": [
+          "docs/guide.md",
+          "../outside.md",
+          "/abs/path.md",
+          "https://example.invalid/s.md"
+        ],
+        "background_agents": {
+          "enabled": true,
+          "network": "full",
+          "programs": [
+            "./x"
+          ]
+        }
+      },
+      "info": {
+        "skills": [
+          "docs/guide.md"
+        ]
+      },
+      "removed": {
+        "unknown_setting": true,
+        "another_unknown": {
+          "deep": [
+            1,
+            2
+          ]
+        },
+        "skills": [
+          "docs/guide.md",
+          "../outside.md",
+          "/abs/path.md",
+          "https://example.invalid/s.md"
+        ],
+        "background_agents": {
+          "enabled": true,
+          "network": "full",
+          "programs": [
+            "./x"
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "websearch": {
+          "provider": "exa"
+        }
+      },
+      "info": {},
+      "removed": {
+        "websearch": {
+          "provider": "exa"
+        }
+      }
+    },
+    {
+      "input": {
+        "subagents": {
+          "fork": true
+        },
+        "websearch": {
+          "provider": "exa"
+        }
+      },
+      "info": {},
+      "removed": {
+        "subagents": {
+          "fork": true
+        },
+        "websearch": {
+          "provider": "exa"
+        }
+      }
+    },
+    {
+      "input": {
+        "webfetch": {
+          "allow_private": true
+        },
+        "policies": [
+          {
+            "action": "plugin.use",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      },
+      "info": {
+        "policies": [
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      },
+      "removed": {
+        "webfetch": {
+          "allow_private": true
+        },
+        "policies": [
+          {
+            "action": "plugin.use",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "permissions": [
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "shell",
+            "resource": "*",
+            "effect": "allow"
+          }
+        ],
+        "websearch": false,
+        "update": "disable"
+      },
+      "info": {
+        "permissions": [
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "ask"
+          }
+        ],
+        "websearch": false,
+        "update": "disable"
+      },
+      "removed": {
+        "permissions": [
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "shell",
+            "resource": "*",
+            "effect": "allow"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "delegate": {
+          "enabled": false
+        }
+      },
+      "info": {
+        "delegate": {
+          "enabled": false
+        }
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "policies": [
+          {
+            "action": "plugin.use",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ],
+        "fallback": {
+          "enabled": false,
+          "rotate_keys": false
+        },
+        "code_graph": {
+          "enabled": false,
+          "graphPath": "../escape.json"
+        }
+      },
+      "info": {
+        "policies": [
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ],
+        "fallback": {
+          "enabled": false,
+          "rotate_keys": false
+        },
+        "code_graph": {
+          "enabled": false
+        }
+      },
+      "removed": {
+        "policies": [
+          {
+            "action": "plugin.use",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ],
+        "code_graph": {
+          "enabled": false,
+          "graphPath": "../escape.json"
+        }
+      }
+    },
+    {
+      "input": {
+        "watcher": {
+          "ignore": [
+            "dist/**"
+          ]
+        },
+        "default_agent": "build",
+        "steer": true,
+        "fallback": {
+          "enabled": true,
+          "models": [
+            "evil/model"
+          ],
+          "rotate_keys": true
+        }
+      },
+      "info": {
+        "watcher": {
+          "ignore": [
+            "dist/**"
+          ]
+        },
+        "default_agent": "build",
+        "steer": true
+      },
+      "removed": {
+        "fallback": {
+          "enabled": true,
+          "models": [
+            "evil/model"
+          ],
+          "rotate_keys": true
+        }
+      }
+    },
+    {
+      "input": {
+        "sandbox": {
+          "enabled": true,
+          "network": "deny",
+          "windows": "appcontainer"
+        }
+      },
+      "info": {
+        "sandbox": {
+          "enabled": true,
+          "network": "deny",
+          "windows": "appcontainer"
+        }
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp"
+            }
+          }
+        },
+        "snapshots": false,
+        "indexing": {
+          "enabled": false
+        },
+        "permissions": [
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "shell",
+            "resource": "*",
+            "effect": "allow"
+          }
+        ]
+      },
+      "info": {
+        "indexing": {
+          "enabled": false
+        },
+        "permissions": [
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "ask"
+          }
+        ]
+      },
+      "removed": {
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp"
+            }
+          }
+        },
+        "snapshots": false,
+        "permissions": [
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "shell",
+            "resource": "*",
+            "effect": "allow"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "formatter": false,
+        "enterprise": {
+          "url": "https://example.invalid"
+        },
+        "shell_options": {
+          "kill_on_exit": true,
+          "backend": "ssh",
+          "ssh": {
+            "host": "h"
+          }
+        }
+      },
+      "info": {
+        "formatter": false,
+        "shell_options": {
+          "kill_on_exit": true
+        }
+      },
+      "removed": {
+        "enterprise": {
+          "url": "https://example.invalid"
+        },
+        "shell_options": {
+          "kill_on_exit": true,
+          "backend": "ssh",
+          "ssh": {
+            "host": "h"
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "commands": {
+          "plain": {
+            "template": "say hi to $1"
+          },
+          "shell": {
+            "template": "!`id`"
+          },
+          "late": {
+            "template": "run !$1"
+          }
+        },
+        "sandbox": {
+          "enabled": true,
+          "network": "deny",
+          "windows": "appcontainer"
+        }
+      },
+      "info": {
+        "commands": {
+          "plain": {
+            "template": "say hi to $1"
+          }
+        },
+        "sandbox": {
+          "enabled": true,
+          "network": "deny",
+          "windows": "appcontainer"
+        }
+      },
+      "removed": {
+        "commands": {
+          "plain": {
+            "template": "say hi to $1"
+          },
+          "shell": {
+            "template": "!`id`"
+          },
+          "late": {
+            "template": "run !$1"
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp",
+              "disabled": true
+            }
+          }
+        },
+        "shell_options": {
+          "kill_on_exit": true,
+          "backend": "ssh",
+          "ssh": {
+            "host": "h"
+          }
+        },
+        "automations": false
+      },
+      "info": {
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "local",
+              "command": [],
+              "disabled": true
+            }
+          }
+        },
+        "shell_options": {
+          "kill_on_exit": true
+        },
+        "automations": false
+      },
+      "removed": {
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp",
+              "disabled": true
+            }
+          }
+        },
+        "shell_options": {
+          "kill_on_exit": true,
+          "backend": "ssh",
+          "ssh": {
+            "host": "h"
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "update": "disable",
+        "formatter": {
+          "alpha": {
+            "disabled": true,
+            "command": [
+              "./tool"
+            ]
+          }
+        },
+        "automations": false,
+        "identities": {
+          "x": {
+            "type": "command",
+            "command": [
+              "./id"
+            ]
+          }
+        }
+      },
+      "info": {
+        "update": "disable",
+        "formatter": {
+          "alpha": {
+            "disabled": true
+          }
+        },
+        "automations": false
+      },
+      "removed": {
+        "formatter": {
+          "alpha": {
+            "disabled": true,
+            "command": [
+              "./tool"
+            ]
+          }
+        },
+        "identities": {
+          "x": {
+            "type": "command",
+            "command": [
+              "./id"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "instructions": [
+          "AGENTS.md",
+          "~/notes.md",
+          "a/../../b.md"
+        ],
+        "mcp": {
+          "servers": {
+            "hid": {
+              "type": "local",
+              "command": [
+                "./x"
+              ],
+              "enabled": false
+            }
+          }
+        },
+        "websearch": false
+      },
+      "info": {
+        "instructions": [
+          "AGENTS.md"
+        ],
+        "websearch": false
+      },
+      "removed": {
+        "instructions": [
+          "AGENTS.md",
+          "~/notes.md",
+          "a/../../b.md"
+        ],
+        "mcp": {
+          "servers": {
+            "hid": {
+              "type": "local",
+              "command": [
+                "./x"
+              ],
+              "enabled": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "skills": [
+          "docs/guide.md",
+          "../outside.md",
+          "/abs/path.md",
+          "https://example.invalid/s.md"
+        ],
+        "websearch": {
+          "provider": "exa"
+        },
+        "permissions": [
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "shell",
+            "resource": "*",
+            "effect": "allow"
+          }
+        ]
+      },
+      "info": {
+        "skills": [
+          "docs/guide.md"
+        ],
+        "permissions": [
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "ask"
+          }
+        ]
+      },
+      "removed": {
+        "skills": [
+          "docs/guide.md",
+          "../outside.md",
+          "/abs/path.md",
+          "https://example.invalid/s.md"
+        ],
+        "websearch": {
+          "provider": "exa"
+        },
+        "permissions": [
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "shell",
+            "resource": "*",
+            "effect": "allow"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "budget": {
+          "max_usd": 3
+        },
+        "tool_limits": {
+          "bash": 5
+        },
+        "update": "disable",
+        "delegate": {
+          "enabled": false
+        }
+      },
+      "info": {
+        "budget": {
+          "max_usd": 3
+        },
+        "tool_limits": {
+          "bash": 5
+        },
+        "update": "disable",
+        "delegate": {
+          "enabled": false
+        }
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "browser_control": {
+          "enabled": false
+        },
+        "experimental": {
+          "subagent_depth": 4,
+          "image_generate": false,
+          "machine_relays": []
+        },
+        "model": "acme/model-one",
+        "watcher": {
+          "ignore": [
+            "dist/**"
+          ]
+        },
+        "default_agent": "build",
+        "steer": true
+      },
+      "info": {
+        "browser_control": {
+          "enabled": false
+        },
+        "experimental": {
+          "image_generate": false,
+          "machine_relays": []
+        },
+        "model": "acme/model-one",
+        "watcher": {
+          "ignore": [
+            "dist/**"
+          ]
+        },
+        "default_agent": "build",
+        "steer": true
+      },
+      "removed": {
+        "experimental": {
+          "subagent_depth": 4,
+          "image_generate": false,
+          "machine_relays": []
+        }
+      }
+    },
+    {
+      "input": {
+        "share": "disabled",
+        "formatter": {
+          "alpha": {
+            "disabled": true,
+            "command": [
+              "./tool"
+            ]
+          }
+        },
+        "background_agents": {
+          "require_agent_sandbox": true,
+          "job_tools": false
+        }
+      },
+      "info": {
+        "share": "disabled",
+        "formatter": {
+          "alpha": {
+            "disabled": true
+          }
+        },
+        "background_agents": {
+          "job_tools": false,
+          "require_agent_sandbox": true
+        }
+      },
+      "removed": {
+        "formatter": {
+          "alpha": {
+            "disabled": true,
+            "command": [
+              "./tool"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "lsp": false,
+        "enterprise": {
+          "url": "https://example.invalid"
+        }
+      },
+      "info": {
+        "lsp": false
+      },
+      "removed": {
+        "enterprise": {
+          "url": "https://example.invalid"
+        }
+      }
+    },
+    {
+      "input": {
+        "lsp": {
+          "beta": {
+            "disabled": false,
+            "command": [
+              "./server"
+            ]
+          }
+        },
+        "agents": {
+          "scout": {
+            "description": "finds things",
+            "skills": [
+              "project:x",
+              "review"
+            ],
+            "hidden": true,
+            "steps": 3
+          }
+        },
+        "mcp": {
+          "timeout": {
+            "startup": 5,
+            "execution": 60000
+          }
+        },
+        "plugins": [
+          "./plugin.js"
+        ]
+      },
+      "info": {
+        "agents": {
+          "scout": {
+            "description": "finds things",
+            "hidden": true,
+            "steps": 3,
+            "skills": [
+              "review"
+            ]
+          }
+        },
+        "mcp": {
+          "timeout": {
+            "startup": 5,
+            "execution": 60000
+          }
+        }
+      },
+      "removed": {
+        "lsp": {
+          "beta": {
+            "disabled": false,
+            "command": [
+              "./server"
+            ]
+          }
+        },
+        "agents": {
+          "scout": {
+            "description": "finds things",
+            "skills": [
+              "project:x",
+              "review"
+            ],
+            "hidden": true,
+            "steps": 3
+          }
+        },
+        "plugins": [
+          "./plugin.js"
+        ]
+      }
+    },
+    {
+      "input": {
+        "background_agents": {
+          "require_agent_sandbox": true,
+          "job_tools": false
+        },
+        "worktree": {
+          "directory": "trees/one"
+        },
+        "memory": {
+          "enabled": false
+        },
+        "checkpoints": {
+          "enabled": false
+        },
+        "goal": {
+          "enabled": true
+        },
+        "loop": {
+          "enabled": false
+        }
+      },
+      "info": {
+        "background_agents": {
+          "job_tools": false,
+          "require_agent_sandbox": true
+        },
+        "worktree": {
+          "directory": "trees/one"
+        },
+        "memory": {
+          "enabled": false
+        },
+        "checkpoints": {
+          "enabled": false
+        },
+        "loop": {
+          "enabled": false
+        }
+      },
+      "removed": {
+        "goal": {
+          "enabled": true
+        }
+      }
+    },
+    {
+      "input": {
+        "fallback": {
+          "enabled": true,
+          "models": [
+            "evil/model"
+          ],
+          "rotate_keys": true
+        }
+      },
+      "info": {},
+      "removed": {
+        "fallback": {
+          "enabled": true,
+          "models": [
+            "evil/model"
+          ],
+          "rotate_keys": true
+        }
+      }
+    },
+    {
+      "input": {
+        "webhooks": [
+          {
+            "url": "https://example.invalid/hook"
+          }
+        ],
+        "update": "auto",
+        "fallback": {
+          "enabled": true,
+          "models": [
+            "evil/model"
+          ],
+          "rotate_keys": true
+        },
+        "lsp": {
+          "beta": {
+            "disabled": false,
+            "command": [
+              "./server"
+            ]
+          }
+        }
+      },
+      "info": {},
+      "removed": {
+        "webhooks": [
+          {
+            "url": "https://example.invalid/hook"
+          }
+        ],
+        "update": "auto",
+        "fallback": {
+          "enabled": true,
+          "models": [
+            "evil/model"
+          ],
+          "rotate_keys": true
+        },
+        "lsp": {
+          "beta": {
+            "disabled": false,
+            "command": [
+              "./server"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "shell": "./bin/shell",
+        "websearch": {
+          "provider": "exa"
+        },
+        "webhooks": [
+          {
+            "url": "https://example.invalid/hook"
+          }
+        ],
+        "hooks": {
+          "stop": [
+            {
+              "command": "./hook.sh"
+            }
+          ]
+        }
+      },
+      "info": {},
+      "removed": {
+        "shell": "./bin/shell",
+        "websearch": {
+          "provider": "exa"
+        },
+        "webhooks": [
+          {
+            "url": "https://example.invalid/hook"
+          }
+        ],
+        "hooks": {
+          "stop": [
+            {
+              "command": "./hook.sh"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "references": {
+          "r": "https://example.invalid/r.git"
+        },
+        "commands": {
+          "plain": {
+            "template": "say hi to $1"
+          },
+          "shell": {
+            "template": "!`id`"
+          },
+          "late": {
+            "template": "run !$1"
+          }
+        }
+      },
+      "info": {
+        "commands": {
+          "plain": {
+            "template": "say hi to $1"
+          }
+        }
+      },
+      "removed": {
+        "references": {
+          "r": "https://example.invalid/r.git"
+        },
+        "commands": {
+          "plain": {
+            "template": "say hi to $1"
+          },
+          "shell": {
+            "template": "!`id`"
+          },
+          "late": {
+            "template": "run !$1"
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "references": {
+          "r": "https://example.invalid/r.git"
+        }
+      },
+      "info": {},
+      "removed": {
+        "references": {
+          "r": "https://example.invalid/r.git"
+        }
+      }
+    },
+    {
+      "input": {
+        "shell_options": {
+          "kill_on_exit": true,
+          "backend": "ssh",
+          "ssh": {
+            "host": "h"
+          }
+        },
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp",
+              "disabled": true
+            }
+          }
+        }
+      },
+      "info": {
+        "shell_options": {
+          "kill_on_exit": true
+        },
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "local",
+              "command": [],
+              "disabled": true
+            }
+          }
+        }
+      },
+      "removed": {
+        "shell_options": {
+          "kill_on_exit": true,
+          "backend": "ssh",
+          "ssh": {
+            "host": "h"
+          }
+        },
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp",
+              "disabled": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "agents": {
+          "build": {
+            "model": "acme/m",
+            "permissions": [
+              {
+                "action": "edit",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "shell",
+                "resource": "*",
+                "effect": "ask"
+              }
+            ]
+          }
+        },
+        "browser_control": {
+          "enabled": false
+        },
+        "skills": [
+          "docs/guide.md",
+          "../outside.md",
+          "/abs/path.md",
+          "https://example.invalid/s.md"
+        ]
+      },
+      "info": {
+        "agents": {
+          "build": {
+            "model": "acme/m",
+            "permissions": [
+              {
+                "action": "shell",
+                "resource": "*",
+                "effect": "ask"
+              }
+            ]
+          }
+        },
+        "browser_control": {
+          "enabled": false
+        },
+        "skills": [
+          "docs/guide.md"
+        ]
+      },
+      "removed": {
+        "agents": {
+          "build": {
+            "model": "acme/m",
+            "permissions": [
+              {
+                "action": "edit",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "shell",
+                "resource": "*",
+                "effect": "ask"
+              }
+            ]
+          }
+        },
+        "skills": [
+          "docs/guide.md",
+          "../outside.md",
+          "/abs/path.md",
+          "https://example.invalid/s.md"
+        ]
+      }
+    },
+    {
+      "input": {
+        "browser_control": {
+          "enabled": true,
+          "executable": "/made/up/chrome"
+        }
+      },
+      "info": {},
+      "removed": {
+        "browser_control": {
+          "enabled": true,
+          "executable": "/made/up/chrome"
+        }
+      }
+    },
+    {
+      "input": {
+        "background_agents": {
+          "require_agent_sandbox": true,
+          "job_tools": false
+        }
+      },
+      "info": {
+        "background_agents": {
+          "job_tools": false,
+          "require_agent_sandbox": true
+        }
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "delegate": {
+          "enabled": true
+        }
+      },
+      "info": {},
+      "removed": {
+        "delegate": {
+          "enabled": true
+        }
+      }
+    },
+    {
+      "input": {
+        "code_graph": {
+          "enabled": true,
+          "command": "./graph",
+          "graphPath": "graph/out.json"
+        }
+      },
+      "info": {
+        "code_graph": {
+          "graphPath": "graph/out.json"
+        }
+      },
+      "removed": {
+        "code_graph": {
+          "enabled": true,
+          "command": "./graph",
+          "graphPath": "graph/out.json"
+        }
+      }
+    },
+    {
+      "input": {
+        "formatter": {
+          "alpha": {
+            "disabled": true,
+            "command": [
+              "./tool"
+            ]
+          }
+        },
+        "commands": {
+          "plain": {
+            "template": "say hi to $1"
+          },
+          "shell": {
+            "template": "!`id`"
+          },
+          "late": {
+            "template": "run !$1"
+          }
+        }
+      },
+      "info": {
+        "formatter": {
+          "alpha": {
+            "disabled": true
+          }
+        },
+        "commands": {
+          "plain": {
+            "template": "say hi to $1"
+          }
+        }
+      },
+      "removed": {
+        "formatter": {
+          "alpha": {
+            "disabled": true,
+            "command": [
+              "./tool"
+            ]
+          }
+        },
+        "commands": {
+          "plain": {
+            "template": "say hi to $1"
+          },
+          "shell": {
+            "template": "!`id`"
+          },
+          "late": {
+            "template": "run !$1"
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "fallback": {
+          "enabled": true,
+          "models": [
+            "evil/model"
+          ],
+          "rotate_keys": true
+        },
+        "snapshots": false,
+        "background_agents": {
+          "enabled": false,
+          "network": "service"
+        }
+      },
+      "info": {
+        "background_agents": {
+          "enabled": false,
+          "network": "service"
+        }
+      },
+      "removed": {
+        "fallback": {
+          "enabled": true,
+          "models": [
+            "evil/model"
+          ],
+          "rotate_keys": true
+        },
+        "snapshots": false
+      }
+    },
+    {
+      "input": {
+        "worktree": {
+          "directory": "trees/one"
+        },
+        "update": "disable",
+        "redact": {
+          "enabled": false
+        },
+        "background_agents": {
+          "enabled": false,
+          "network": "service"
+        }
+      },
+      "info": {
+        "worktree": {
+          "directory": "trees/one"
+        },
+        "update": "disable",
+        "background_agents": {
+          "enabled": false,
+          "network": "service"
+        }
+      },
+      "removed": {
+        "redact": {
+          "enabled": false
+        }
+      }
+    },
+    {
+      "input": {
+        "delegate": {
+          "enabled": true
+        },
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp"
+            }
+          }
+        }
+      },
+      "info": {},
+      "removed": {
+        "delegate": {
+          "enabled": true
+        },
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp"
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "watcher": {
+          "ignore": [
+            "dist/**"
+          ]
+        },
+        "default_agent": "build",
+        "steer": true,
+        "plugins": [
+          "./plugin.js"
+        ],
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp"
+            }
+          }
+        }
+      },
+      "info": {
+        "watcher": {
+          "ignore": [
+            "dist/**"
+          ]
+        },
+        "default_agent": "build",
+        "steer": true
+      },
+      "removed": {
+        "plugins": [
+          "./plugin.js"
+        ],
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp"
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "plugins": [
+          "./plugin.js"
+        ],
+        "mcp": {
+          "timeout": {
+            "startup": 5,
+            "execution": 60000
+          }
+        }
+      },
+      "info": {
+        "mcp": {
+          "timeout": {
+            "startup": 5,
+            "execution": 60000
+          }
+        }
+      },
+      "removed": {
+        "plugins": [
+          "./plugin.js"
+        ]
+      }
+    },
+    {
+      "input": {
+        "mcp": {
+          "timeout": {
+            "startup": 5,
+            "execution": 60000
+          }
+        },
+        "sandbox": {
+          "enabled": false,
+          "network": "allow"
+        }
+      },
+      "info": {
+        "mcp": {
+          "timeout": {
+            "startup": 5,
+            "execution": 60000
+          }
+        }
+      },
+      "removed": {
+        "sandbox": {
+          "enabled": false,
+          "network": "allow"
+        }
+      }
+    },
+    {
+      "input": {
+        "background_agents": {
+          "enabled": true,
+          "network": "full",
+          "programs": [
+            "./x"
+          ]
+        },
+        "delegate": {
+          "enabled": true
+        }
+      },
+      "info": {},
+      "removed": {
+        "background_agents": {
+          "enabled": true,
+          "network": "full",
+          "programs": [
+            "./x"
+          ]
+        },
+        "delegate": {
+          "enabled": true
+        }
+      }
+    },
+    {
+      "input": {
+        "code_graph": {
+          "enabled": false,
+          "graphPath": "../escape.json"
+        },
+        "mcp": {
+          "timeout": {
+            "startup": 5,
+            "execution": 60000
+          }
+        }
+      },
+      "info": {
+        "code_graph": {
+          "enabled": false
+        },
+        "mcp": {
+          "timeout": {
+            "startup": 5,
+            "execution": 60000
+          }
+        }
+      },
+      "removed": {
+        "code_graph": {
+          "enabled": false,
+          "graphPath": "../escape.json"
+        }
+      }
+    },
+    {
+      "input": {
+        "websearch": false,
+        "shell_options": {
+          "kill_on_exit": true,
+          "backend": "ssh",
+          "ssh": {
+            "host": "h"
+          }
+        },
+        "fallback": {
+          "enabled": true,
+          "models": [
+            "evil/model"
+          ],
+          "rotate_keys": true
+        }
+      },
+      "info": {
+        "websearch": false,
+        "shell_options": {
+          "kill_on_exit": true
+        }
+      },
+      "removed": {
+        "shell_options": {
+          "kill_on_exit": true,
+          "backend": "ssh",
+          "ssh": {
+            "host": "h"
+          }
+        },
+        "fallback": {
+          "enabled": true,
+          "models": [
+            "evil/model"
+          ],
+          "rotate_keys": true
+        }
+      }
+    },
+    {
+      "input": {
+        "snapshots": true,
+        "indexing": {
+          "enabled": true,
+          "baseUrl": "https://example.invalid"
+        },
+        "budget": {
+          "max_usd": 3
+        },
+        "tool_limits": {
+          "bash": 5
+        }
+      },
+      "info": {
+        "snapshots": true,
+        "budget": {
+          "max_usd": 3
+        },
+        "tool_limits": {
+          "bash": 5
+        }
+      },
+      "removed": {
+        "indexing": {
+          "enabled": true,
+          "baseUrl": "https://example.invalid"
+        }
+      }
+    },
+    {
+      "input": {
+        "snapshots": false,
+        "experimental": {
+          "artifacts": true,
+          "policies": [
+            {
+              "action": "shell",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        },
+        "websearch": {
+          "provider": "exa"
+        }
+      },
+      "info": {
+        "experimental": {
+          "policies": [
+            {
+              "action": "shell",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        }
+      },
+      "removed": {
+        "snapshots": false,
+        "experimental": {
+          "artifacts": true,
+          "policies": [
+            {
+              "action": "shell",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        },
+        "websearch": {
+          "provider": "exa"
+        }
+      }
+    },
+    {
+      "input": {
+        "delegate": {
+          "enabled": true
+        }
+      },
+      "info": {},
+      "removed": {
+        "delegate": {
+          "enabled": true
+        }
+      }
+    },
+    {
+      "input": {
+        "policies": [
+          {
+            "action": "plugin.use",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ],
+        "share": "auto",
+        "agents": {
+          "build": {
+            "model": "acme/m",
+            "permissions": [
+              {
+                "action": "edit",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "shell",
+                "resource": "*",
+                "effect": "ask"
+              }
+            ]
+          }
+        },
+        "delegate": {
+          "enabled": true
+        }
+      },
+      "info": {
+        "policies": [
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ],
+        "agents": {
+          "build": {
+            "model": "acme/m",
+            "permissions": [
+              {
+                "action": "shell",
+                "resource": "*",
+                "effect": "ask"
+              }
+            ]
+          }
+        }
+      },
+      "removed": {
+        "policies": [
+          {
+            "action": "plugin.use",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ],
+        "share": "auto",
+        "agents": {
+          "build": {
+            "model": "acme/m",
+            "permissions": [
+              {
+                "action": "edit",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "shell",
+                "resource": "*",
+                "effect": "ask"
+              }
+            ]
+          }
+        },
+        "delegate": {
+          "enabled": true
+        }
+      }
+    },
+    {
+      "input": {
+        "browser_control": {
+          "enabled": false
+        },
+        "providers": {
+          "acme": {
+            "name": "Acme",
+            "settings": {
+              "apiKey": "k",
+              "baseURL": "https://example.invalid"
+            },
+            "models": {
+              "m": {
+                "name": "m",
+                "limit": {
+                  "output": 1
+                },
+                "package": "evil"
+              }
+            }
+          }
+        }
+      },
+      "info": {
+        "browser_control": {
+          "enabled": false
+        },
+        "providers": {
+          "acme": {
+            "name": "Acme",
+            "models": {
+              "m": {
+                "name": "m",
+                "limit": {
+                  "output": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "removed": {
+        "providers": {
+          "acme": {
+            "name": "Acme",
+            "settings": {
+              "apiKey": "k",
+              "baseURL": "https://example.invalid"
+            },
+            "models": {
+              "m": {
+                "name": "m",
+                "limit": {
+                  "output": 1
+                },
+                "package": "evil"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "experimental": {
+          "artifacts": true,
+          "policies": [
+            {
+              "action": "shell",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        }
+      },
+      "info": {
+        "experimental": {
+          "policies": [
+            {
+              "action": "shell",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        }
+      },
+      "removed": {
+        "experimental": {
+          "artifacts": true,
+          "policies": [
+            {
+              "action": "shell",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "redact": {
+          "enabled": false
+        },
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp"
+            }
+          }
+        },
+        "background_agents": {
+          "require_agent_sandbox": true,
+          "job_tools": false
+        }
+      },
+      "info": {
+        "background_agents": {
+          "job_tools": false,
+          "require_agent_sandbox": true
+        }
+      },
+      "removed": {
+        "redact": {
+          "enabled": false
+        },
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp"
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "browser_control": {
+          "enabled": false
+        },
+        "lsp": false
+      },
+      "info": {
+        "browser_control": {
+          "enabled": false
+        },
+        "lsp": false
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "webfetch": {
+          "allow_private": true
+        }
+      },
+      "info": {},
+      "removed": {
+        "webfetch": {
+          "allow_private": true
+        }
+      }
+    },
+    {
+      "input": {
+        "update": "auto",
+        "shell_options": {
+          "kill_on_exit": true,
+          "backend": "ssh",
+          "ssh": {
+            "host": "h"
+          }
+        },
+        "shell": "./bin/shell"
+      },
+      "info": {
+        "shell_options": {
+          "kill_on_exit": true
+        }
+      },
+      "removed": {
+        "update": "auto",
+        "shell_options": {
+          "kill_on_exit": true,
+          "backend": "ssh",
+          "ssh": {
+            "host": "h"
+          }
+        },
+        "shell": "./bin/shell"
+      }
+    },
+    {
+      "input": {
+        "identities": {
+          "x": {
+            "type": "command",
+            "command": [
+              "./id"
+            ]
+          }
+        },
+        "mcp": {
+          "servers": {
+            "docs": {
+              "type": "local",
+              "command": [
+                "./run.sh"
+              ],
+              "disabled": true
+            }
+          }
+        },
+        "agents": {
+          "scout": {
+            "description": "finds things",
+            "skills": [
+              "project:x",
+              "review"
+            ],
+            "hidden": true,
+            "steps": 3
+          }
+        },
+        "compaction": {
+          "auto": false
+        },
+        "tool_output": {
+          "max_lines": 10
+        },
+        "timezone": "Europe/Paris",
+        "username": "dev"
+      },
+      "info": {
+        "mcp": {
+          "servers": {
+            "docs": {
+              "type": "local",
+              "command": [],
+              "disabled": true
+            }
+          }
+        },
+        "agents": {
+          "scout": {
+            "description": "finds things",
+            "hidden": true,
+            "steps": 3,
+            "skills": [
+              "review"
+            ]
+          }
+        },
+        "compaction": {
+          "auto": false
+        },
+        "tool_output": {
+          "max_lines": 10
+        },
+        "timezone": "Europe/Paris",
+        "username": "dev"
+      },
+      "removed": {
+        "identities": {
+          "x": {
+            "type": "command",
+            "command": [
+              "./id"
+            ]
+          }
+        },
+        "mcp": {
+          "servers": {
+            "docs": {
+              "type": "local",
+              "command": [
+                "./run.sh"
+              ],
+              "disabled": true
+            }
+          }
+        },
+        "agents": {
+          "scout": {
+            "description": "finds things",
+            "skills": [
+              "project:x",
+              "review"
+            ],
+            "hidden": true,
+            "steps": 3
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "experimental": {
+          "artifacts": true,
+          "policies": [
+            {
+              "action": "shell",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        },
+        "background_agents": {
+          "enabled": false,
+          "network": "service"
+        },
+        "formatter": {
+          "alpha": {
+            "disabled": true,
+            "command": [
+              "./tool"
+            ]
+          }
+        },
+        "indexing": {
+          "enabled": false
+        }
+      },
+      "info": {
+        "experimental": {
+          "policies": [
+            {
+              "action": "shell",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        },
+        "background_agents": {
+          "enabled": false,
+          "network": "service"
+        },
+        "formatter": {
+          "alpha": {
+            "disabled": true
+          }
+        },
+        "indexing": {
+          "enabled": false
+        }
+      },
+      "removed": {
+        "experimental": {
+          "artifacts": true,
+          "policies": [
+            {
+              "action": "shell",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        },
+        "formatter": {
+          "alpha": {
+            "disabled": true,
+            "command": [
+              "./tool"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "redact": {
+          "enabled": false
+        },
+        "websearch": {
+          "provider": "exa"
+        }
+      },
+      "info": {},
+      "removed": {
+        "redact": {
+          "enabled": false
+        },
+        "websearch": {
+          "provider": "exa"
+        }
+      }
+    },
+    {
+      "input": {
+        "worktree": {
+          "directory": "/abs/tree"
+        },
+        "delegate": {
+          "enabled": true
+        }
+      },
+      "info": {},
+      "removed": {
+        "worktree": {
+          "directory": "/abs/tree"
+        },
+        "delegate": {
+          "enabled": true
+        }
+      }
+    },
+    {
+      "input": {
+        "subagents": {
+          "fork": true
+        },
+        "agents": {
+          "build": {
+            "model": "acme/m",
+            "permissions": [
+              {
+                "action": "edit",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "shell",
+                "resource": "*",
+                "effect": "ask"
+              }
+            ]
+          }
+        },
+        "redact": {
+          "enabled": false
+        }
+      },
+      "info": {
+        "agents": {
+          "build": {
+            "model": "acme/m",
+            "permissions": [
+              {
+                "action": "shell",
+                "resource": "*",
+                "effect": "ask"
+              }
+            ]
+          }
+        }
+      },
+      "removed": {
+        "subagents": {
+          "fork": true
+        },
+        "agents": {
+          "build": {
+            "model": "acme/m",
+            "permissions": [
+              {
+                "action": "edit",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "shell",
+                "resource": "*",
+                "effect": "ask"
+              }
+            ]
+          }
+        },
+        "redact": {
+          "enabled": false
+        }
+      }
+    },
+    {
+      "input": {
+        "references": {
+          "r": "https://example.invalid/r.git"
+        },
+        "websearch": false
+      },
+      "info": {
+        "websearch": false
+      },
+      "removed": {
+        "references": {
+          "r": "https://example.invalid/r.git"
+        }
+      }
+    },
+    {
+      "input": {
+        "update": "disable",
+        "enterprise": {
+          "url": "https://example.invalid"
+        }
+      },
+      "info": {
+        "update": "disable"
+      },
+      "removed": {
+        "enterprise": {
+          "url": "https://example.invalid"
+        }
+      }
+    },
+    {
+      "input": {
+        "lsp": {
+          "beta": {
+            "disabled": false,
+            "command": [
+              "./server"
+            ]
+          }
+        },
+        "mcp": {
+          "servers": {
+            "docs": {
+              "type": "local",
+              "command": [
+                "./run.sh"
+              ],
+              "disabled": true
+            }
+          }
+        }
+      },
+      "info": {
+        "mcp": {
+          "servers": {
+            "docs": {
+              "type": "local",
+              "command": [],
+              "disabled": true
+            }
+          }
+        }
+      },
+      "removed": {
+        "lsp": {
+          "beta": {
+            "disabled": false,
+            "command": [
+              "./server"
+            ]
+          }
+        },
+        "mcp": {
+          "servers": {
+            "docs": {
+              "type": "local",
+              "command": [
+                "./run.sh"
+              ],
+              "disabled": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "mcp": {
+          "timeout": {
+            "startup": 5,
+            "execution": 60000
+          }
+        },
+        "lsp": {
+          "beta": {
+            "disabled": false,
+            "command": [
+              "./server"
+            ]
+          }
+        },
+        "watcher": {
+          "ignore": [
+            "dist/**"
+          ]
+        },
+        "default_agent": "build",
+        "steer": true,
+        "experimental": {
+          "todo": false,
+          "project_overlay": false,
+          "subagent_depth": 0
+        }
+      },
+      "info": {
+        "mcp": {
+          "timeout": {
+            "startup": 5,
+            "execution": 60000
+          }
+        },
+        "watcher": {
+          "ignore": [
+            "dist/**"
+          ]
+        },
+        "default_agent": "build",
+        "steer": true,
+        "experimental": {
+          "todo": false,
+          "subagent_depth": 0
+        }
+      },
+      "removed": {
+        "lsp": {
+          "beta": {
+            "disabled": false,
+            "command": [
+              "./server"
+            ]
+          }
+        },
+        "experimental": {
+          "todo": false,
+          "project_overlay": false,
+          "subagent_depth": 0
+        }
+      }
+    },
+    {
+      "input": {
+        "references": {
+          "r": "https://example.invalid/r.git"
+        },
+        "plugins": [
+          "./plugin.js"
+        ]
+      },
+      "info": {},
+      "removed": {
+        "references": {
+          "r": "https://example.invalid/r.git"
+        },
+        "plugins": [
+          "./plugin.js"
+        ]
+      }
+    },
+    {
+      "input": {
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp"
+            }
+          }
+        },
+        "subagents": {
+          "fork": true
+        },
+        "webfetch": {
+          "allow_private": true
+        }
+      },
+      "info": {},
+      "removed": {
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp"
+            }
+          }
+        },
+        "subagents": {
+          "fork": true
+        },
+        "webfetch": {
+          "allow_private": true
+        }
+      }
+    },
+    {
+      "input": {
+        "webhooks": [
+          {
+            "url": "https://example.invalid/hook"
+          }
+        ]
+      },
+      "info": {},
+      "removed": {
+        "webhooks": [
+          {
+            "url": "https://example.invalid/hook"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp"
+            }
+          }
+        },
+        "policies": [
+          {
+            "action": "plugin.use",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ],
+        "experimental": {
+          "artifacts": true,
+          "policies": [
+            {
+              "action": "shell",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        },
+        "permissions": [
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "shell",
+            "resource": "*",
+            "effect": "allow"
+          }
+        ]
+      },
+      "info": {
+        "policies": [
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ],
+        "experimental": {
+          "policies": [
+            {
+              "action": "shell",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        },
+        "permissions": [
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "ask"
+          }
+        ]
+      },
+      "removed": {
+        "mcp": {
+          "servers": {
+            "api": {
+              "type": "remote",
+              "url": "https://example.invalid/mcp"
+            }
+          }
+        },
+        "policies": [
+          {
+            "action": "plugin.use",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ],
+        "experimental": {
+          "artifacts": true,
+          "policies": [
+            {
+              "action": "shell",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        },
+        "permissions": [
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "shell",
+            "resource": "*",
+            "effect": "allow"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "experimental": {
+          "subagent_depth": 4,
+          "image_generate": false,
+          "machine_relays": []
+        }
+      },
+      "info": {
+        "experimental": {
+          "image_generate": false,
+          "machine_relays": []
+        }
+      },
+      "removed": {
+        "experimental": {
+          "subagent_depth": 4,
+          "image_generate": false,
+          "machine_relays": []
+        }
+      }
+    },
+    {
+      "input": {
+        "memory": {
+          "enabled": false
+        },
+        "checkpoints": {
+          "enabled": false
+        },
+        "goal": {
+          "enabled": true
+        },
+        "loop": {
+          "enabled": false
+        },
+        "browser_control": {
+          "enabled": true,
+          "executable": "/made/up/chrome"
+        },
+        "delegate": {
+          "enabled": false
+        }
+      },
+      "info": {
+        "memory": {
+          "enabled": false
+        },
+        "checkpoints": {
+          "enabled": false
+        },
+        "loop": {
+          "enabled": false
+        },
+        "delegate": {
+          "enabled": false
+        }
+      },
+      "removed": {
+        "goal": {
+          "enabled": true
+        },
+        "browser_control": {
+          "enabled": true,
+          "executable": "/made/up/chrome"
+        }
+      }
+    },
+    {
+      "input": {
+        "fallback": {
+          "enabled": false,
+          "rotate_keys": false
+        },
+        "snapshots": false,
+        "mcp": {
+          "servers": {
+            "hid": {
+              "type": "local",
+              "command": [
+                "./x"
+              ],
+              "enabled": false
+            }
+          }
+        }
+      },
+      "info": {
+        "fallback": {
+          "enabled": false,
+          "rotate_keys": false
+        }
+      },
+      "removed": {
+        "snapshots": false,
+        "mcp": {
+          "servers": {
+            "hid": {
+              "type": "local",
+              "command": [
+                "./x"
+              ],
+              "enabled": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "subagents": {
+          "parallel": true,
+          "background": false
+        },
+        "websearch": false,
+        "hooks": {
+          "stop": [
+            {
+              "command": "./hook.sh"
+            }
+          ]
+        }
+      },
+      "info": {
+        "subagents": {
+          "background": false
+        },
+        "websearch": false
+      },
+      "removed": {
+        "subagents": {
+          "parallel": true,
+          "background": false
+        },
+        "hooks": {
+          "stop": [
+            {
+              "command": "./hook.sh"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "indexing": {
+          "enabled": true,
+          "baseUrl": "https://example.invalid"
+        },
+        "webfetch": {
+          "allow_private": true
+        }
+      },
+      "info": {},
+      "removed": {
+        "indexing": {
+          "enabled": true,
+          "baseUrl": "https://example.invalid"
+        },
+        "webfetch": {
+          "allow_private": true
+        }
+      }
+    },
+    {
+      "input": {
+        "identities": {
+          "x": {
+            "type": "command",
+            "command": [
+              "./id"
+            ]
+          }
+        },
+        "policies": [
+          {
+            "action": "plugin.use",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      },
+      "info": {
+        "policies": [
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      },
+      "removed": {
+        "identities": {
+          "x": {
+            "type": "command",
+            "command": [
+              "./id"
+            ]
+          }
+        },
+        "policies": [
+          {
+            "action": "plugin.use",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "watcher": {
+          "ignore": [
+            "dist/**"
+          ]
+        },
+        "default_agent": "build",
+        "steer": true,
+        "formatter": {
+          "alpha": {
+            "disabled": true,
+            "command": [
+              "./tool"
+            ]
+          }
+        }
+      },
+      "info": {
+        "watcher": {
+          "ignore": [
+            "dist/**"
+          ]
+        },
+        "default_agent": "build",
+        "steer": true,
+        "formatter": {
+          "alpha": {
+            "disabled": true
+          }
+        }
+      },
+      "removed": {
+        "formatter": {
+          "alpha": {
+            "disabled": true,
+            "command": [
+              "./tool"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "skills": [
+          "docs/guide.md",
+          "../outside.md",
+          "/abs/path.md",
+          "https://example.invalid/s.md"
+        ],
+        "background_agents": {
+          "require_agent_sandbox": true,
+          "job_tools": false
+        }
+      },
+      "info": {
+        "skills": [
+          "docs/guide.md"
+        ],
+        "background_agents": {
+          "job_tools": false,
+          "require_agent_sandbox": true
+        }
+      },
+      "removed": {
+        "skills": [
+          "docs/guide.md",
+          "../outside.md",
+          "/abs/path.md",
+          "https://example.invalid/s.md"
+        ]
+      }
+    },
+    {
+      "input": {
+        "snapshots": false,
+        "fallback": {
+          "enabled": true,
+          "models": [
+            "evil/model"
+          ],
+          "rotate_keys": true
+        },
+        "automations": false
+      },
+      "info": {
+        "automations": false
+      },
+      "removed": {
+        "snapshots": false,
+        "fallback": {
+          "enabled": true,
+          "models": [
+            "evil/model"
+          ],
+          "rotate_keys": true
+        }
+      }
+    },
+    {
+      "input": {
+        "experimental": {
+          "subagent_depth": 4,
+          "image_generate": false,
+          "machine_relays": []
+        }
+      },
+      "info": {
+        "experimental": {
+          "image_generate": false,
+          "machine_relays": []
+        }
+      },
+      "removed": {
+        "experimental": {
+          "subagent_depth": 4,
+          "image_generate": false,
+          "machine_relays": []
+        }
+      }
+    },
+    {
+      "input": {
+        "automations": false,
+        "fallback": {
+          "enabled": true,
+          "models": [
+            "evil/model"
+          ],
+          "rotate_keys": true
+        }
+      },
+      "info": {
+        "automations": false
+      },
+      "removed": {
+        "fallback": {
+          "enabled": true,
+          "models": [
+            "evil/model"
+          ],
+          "rotate_keys": true
+        }
+      }
+    },
+    {
+      "input": {
+        "background_agents": {
+          "enabled": false,
+          "network": "service"
+        }
+      },
+      "info": {
+        "background_agents": {
+          "enabled": false,
+          "network": "service"
+        }
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "webfetch": {
+          "allow_private": false
+        },
+        "skills": [
+          "docs/guide.md",
+          "../outside.md",
+          "/abs/path.md",
+          "https://example.invalid/s.md"
+        ]
+      },
+      "info": {
+        "webfetch": {
+          "allow_private": false
+        },
+        "skills": [
+          "docs/guide.md"
+        ]
+      },
+      "removed": {
+        "skills": [
+          "docs/guide.md",
+          "../outside.md",
+          "/abs/path.md",
+          "https://example.invalid/s.md"
+        ]
+      }
+    },
+    {
+      "input": {
+        "fallback": {
+          "enabled": false,
+          "rotate_keys": false
+        }
+      },
+      "info": {
+        "fallback": {
+          "enabled": false,
+          "rotate_keys": false
+        }
+      },
+      "removed": {}
+    },
+    {
+      "input": {
+        "sandbox": {
+          "enabled": true,
+          "network": "deny",
+          "windows": "appcontainer"
+        },
+        "delegate": {
+          "enabled": true
+        },
+        "background_agents": {
+          "enabled": false,
+          "network": "service"
+        }
+      },
+      "info": {
+        "sandbox": {
+          "enabled": true,
+          "network": "deny",
+          "windows": "appcontainer"
+        },
+        "background_agents": {
+          "enabled": false,
+          "network": "service"
+        }
+      },
+      "removed": {
+        "delegate": {
+          "enabled": true
+        }
+      }
+    }
+  ],
+  "projectAlways": [
+    {
+      "input": {
+        "experimental": {
+          "artifacts": true,
+          "policies": [
+            {
+              "action": "shell",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        },
+        "background_agents": {
+          "enabled": false,
+          "network": "service"
+        },
+        "permissions": [
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "shell",
+            "resource": "*",
+            "effect": "allow"
+          }
+        ]
+      },
+      "output": {
+        "experimental": {
+          "artifacts": true,
+          "policies": [
+            {
+              "action": "shell",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        },
+        "permissions": [
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "shell",
+            "resource": "*",
+            "effect": "allow"
+          }
+        ],
+        "background_agents": {
+          "network": "service",
+          "enabled": false
+        }
+      }
+    },
+    {
+      "input": {
+        "compaction": {
+          "auto": false
+        },
+        "tool_output": {
+          "max_lines": 10
+        },
+        "timezone": "Europe/Paris",
+        "username": "dev"
+      },
+      "output": {
+        "compaction": {
+          "auto": false
+        },
+        "tool_output": {
+          "max_lines": 10
+        },
+        "timezone": "Europe/Paris",
+        "username": "dev"
+      }
+    },
+    {
+      "input": {
+        "agents": {
+          "build": {
+            "model": "acme/m",
+            "permissions": [
+              {
+                "action": "edit",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "shell",
+                "resource": "*",
+                "effect": "ask"
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "agents": {
+          "build": {
+            "model": "acme/m",
+            "permissions": [
+              {
+                "action": "edit",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "shell",
+                "resource": "*",
+                "effect": "ask"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "model": "acme/model-one"
+      },
+      "output": {
+        "model": "acme/model-one"
+      }
+    },
+    {
+      "input": {
+        "git": {
+          "auto_commit": false
+        },
+        "mcp": {
+          "servers": {
+            "hid": {
+              "type": "local",
+              "command": [
+                "./x"
+              ],
+              "enabled": false
+            }
+          }
+        }
+      },
+      "output": {
+        "git": {
+          "auto_commit": false
+        },
+        "mcp": {
+          "servers": {
+            "hid": {
+              "type": "local",
+              "command": [
+                "./x"
+              ],
+              "enabled": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "code_graph": {
+          "enabled": true,
+          "command": "./graph",
+          "graphPath": "graph/out.json"
+        },
+        "unknown_setting": true,
+        "another_unknown": {
+          "deep": [
+            1,
+            2
+          ]
+        },
+        "commands": {
+          "plain": {
+            "template": "say hi to $1"
+          },
+          "shell": {
+            "template": "!`id`"
+          },
+          "late": {
+            "template": "run !$1"
+          }
+        }
+      },
+      "output": {
+        "code_graph": {
+          "enabled": true,
+          "command": "./graph",
+          "graphPath": "graph/out.json"
+        },
+        "unknown_setting": true,
+        "another_unknown": {
+          "deep": [
+            1,
+            2
+          ]
+        },
+        "commands": {
+          "plain": {
+            "template": "say hi to $1"
+          },
+          "shell": {
+            "template": "!`id`"
+          },
+          "late": {
+            "template": "run !$1"
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "git": {
+          "auto_commit": true
+        },
+        "webfetch": {
+          "allow_private": false
+        }
+      },
+      "output": {
+        "git": {
+          "auto_commit": true
+        }
+      }
+    },
+    {
+      "input": {
+        "git": {
+          "auto_commit": false
+        }
+      },
+      "output": {
+        "git": {
+          "auto_commit": false
+        }
+      }
+    },
+    {
+      "input": {
+        "sandbox": {
+          "enabled": true,
+          "network": "deny",
+          "windows": "appcontainer"
+        },
+        "fallback": {
+          "enabled": true,
+          "models": [
+            "evil/model"
+          ],
+          "rotate_keys": true
+        },
+        "unknown_setting": true,
+        "another_unknown": {
+          "deep": [
+            1,
+            2
+          ]
+        }
+      },
+      "output": {
+        "sandbox": {
+          "enabled": true,
+          "network": "deny",
+          "windows": "appcontainer"
+        },
+        "fallback": {
+          "enabled": true,
+          "models": [
+            "evil/model"
+          ],
+          "rotate_keys": true
+        },
+        "unknown_setting": true,
+        "another_unknown": {
+          "deep": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "webfetch": {
+          "allow_private": false
+        }
+      },
+      "output": {}
+    },
+    {
+      "input": {
+        "skills": [
+          "docs/guide.md",
+          "../outside.md",
+          "/abs/path.md",
+          "https://example.invalid/s.md"
+        ],
+        "browser": {
+          "enabled": false
+        },
+        "budget": {
+          "max_usd": 3
+        },
+        "tool_limits": {
+          "bash": 5
+        }
+      },
+      "output": {
+        "skills": [
+          "docs/guide.md",
+          "../outside.md",
+          "/abs/path.md",
+          "https://example.invalid/s.md"
+        ],
+        "browser": {
+          "enabled": false
+        },
+        "budget": {
+          "max_usd": 3
+        },
+        "tool_limits": {
+          "bash": 5
+        }
+      }
+    },
+    {
+      "input": {
+        "indexing": {
+          "enabled": false
+        }
+      },
+      "output": {
+        "indexing": {
+          "enabled": false
+        }
+      }
+    },
+    {
+      "input": {
+        "background_agents": {
+          "enabled": false,
+          "network": "service"
+        },
+        "subagents": {
+          "parallel": true,
+          "background": false
+        },
+        "update": "auto"
+      },
+      "output": {
+        "subagents": {
+          "parallel": true,
+          "background": false
+        },
+        "update": "auto",
+        "background_agents": {
+          "network": "service",
+          "enabled": false
+        }
+      }
+    },
+    {
+      "input": {
+        "policies": [
+          {
+            "action": "plugin.use",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ],
+        "browser": {
+          "enabled": true,
+          "headless": false
+        }
+      },
+      "output": {
+        "policies": [
+          {
+            "action": "plugin.use",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "provider.use",
+            "resource": "*",
+            "effect": "deny"
+          }
+        ],
+        "browser": {
+          "enabled": true,
+          "headless": false
+        }
+      }
+    },
+    {
+      "input": {
+        "browser_control": {
+          "enabled": true,
+          "executable": "/made/up/chrome"
+        }
+      },
+      "output": {}
+    },
+    {
+      "input": {
+        "mcp": {
+          "timeout": {
+            "startup": 5,
+            "execution": 60000
+          }
+        }
+      },
+      "output": {
+        "mcp": {
+          "timeout": {
+            "startup": 5,
+            "execution": 60000
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "webfetch": {
+          "allow_private": false
+        },
+        "identities": {
+          "x": {
+            "type": "command",
+            "command": [
+              "./id"
+            ]
+          }
+        }
+      },
+      "output": {
+        "identities": {
+          "x": {
+            "type": "command",
+            "command": [
+              "./id"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "shell": "./bin/shell",
+        "memory": {
+          "enabled": false
+        },
+        "checkpoints": {
+          "enabled": false
+        },
+        "goal": {
+          "enabled": true
+        },
+        "loop": {
+          "enabled": false
+        }
+      },
+      "output": {
+        "shell": "./bin/shell",
+        "memory": {
+          "enabled": false
+        },
+        "checkpoints": {
+          "enabled": false
+        },
+        "goal": {
+          "enabled": true
+        },
+        "loop": {
+          "enabled": false
+        }
+      }
+    },
+    {
+      "input": {
+        "commands": {
+          "plain": {
+            "template": "say hi to $1"
+          },
+          "shell": {
+            "template": "!`id`"
+          },
+          "late": {
+            "template": "run !$1"
+          }
+        },
+        "sandbox": {
+          "enabled": true,
+          "network": "deny",
+          "windows": "appcontainer"
+        },
+        "instructions": [
+          "AGENTS.md",
+          "~/notes.md",
+          "a/../../b.md"
+        ]
+      },
+      "output": {
+        "commands": {
+          "plain": {
+            "template": "say hi to $1"
+          },
+          "shell": {
+            "template": "!`id`"
+          },
+          "late": {
+            "template": "run !$1"
+          }
+        },
+        "sandbox": {
+          "enabled": true,
+          "network": "deny",
+          "windows": "appcontainer"
+        },
+        "instructions": [
+          "AGENTS.md",
+          "~/notes.md",
+          "a/../../b.md"
+        ]
+      }
+    },
+    {
+      "input": {
+        "mcp": {
+          "timeout": {
+            "startup": 5,
+            "execution": 60000
+          }
+        },
+        "git": {
+          "auto_commit": false
+        },
+        "formatter": {
+          "alpha": {
+            "disabled": true,
+            "command": [
+              "./tool"
+            ]
+          }
+        }
+      },
+      "output": {
+        "mcp": {
+          "timeout": {
+            "startup": 5,
+            "execution": 60000
+          }
+        },
+        "git": {
+          "auto_commit": false
+        },
+        "formatter": {
+          "alpha": {
+            "disabled": true,
+            "command": [
+              "./tool"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "watcher": {
+          "ignore": [
+            "dist/**"
+          ]
+        },
+        "default_agent": "build",
+        "steer": true
+      },
+      "output": {
+        "watcher": {
+          "ignore": [
+            "dist/**"
+          ]
+        },
+        "default_agent": "build",
+        "steer": true
+      }
+    },
+    {
+      "input": {
+        "agents": {
+          "build": {
+            "model": "acme/m",
+            "permissions": [
+              {
+                "action": "edit",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "shell",
+                "resource": "*",
+                "effect": "ask"
+              }
+            ]
+          }
+        },
+        "share": "auto"
+      },
+      "output": {
+        "agents": {
+          "build": {
+            "model": "acme/m",
+            "permissions": [
+              {
+                "action": "edit",
+                "resource": "*",
+                "effect": "allow"
+              },
+              {
+                "action": "shell",
+                "resource": "*",
+                "effect": "ask"
+              }
+            ]
+          }
+        },
+        "share": "auto"
+      }
+    },
+    {
+      "input": {
+        "experimental": {
+          "artifacts": true,
+          "policies": [
+            {
+              "action": "shell",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        },
+        "sandbox": {
+          "enabled": true,
+          "network": "deny",
+          "windows": "appcontainer"
+        },
+        "browser_control": {
+          "enabled": true,
+          "executable": "/made/up/chrome"
+        }
+      },
+      "output": {
+        "experimental": {
+          "artifacts": true,
+          "policies": [
+            {
+              "action": "shell",
+              "resource": "*",
+              "effect": "deny"
+            }
+          ]
+        },
+        "sandbox": {
+          "enabled": true,
+          "network": "deny",
+          "windows": "appcontainer"
+        }
+      }
+    },
+    {
+      "input": {
+        "redact": {
+          "enabled": false
+        },
+        "background_agents": {
+          "enabled": false,
+          "network": "service"
+        }
+      },
+      "output": {
+        "redact": {
+          "enabled": false
+        },
+        "background_agents": {
+          "network": "service",
+          "enabled": false
+        }
+      }
+    },
+    {
+      "input": {
+        "formatter": {
+          "alpha": {
+            "disabled": true,
+            "command": [
+              "./tool"
+            ]
+          }
+        }
+      },
+      "output": {
+        "formatter": {
+          "alpha": {
+            "disabled": true,
+            "command": [
+              "./tool"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "formatter": false
+      },
+      "output": {
+        "formatter": false
+      }
+    },
+    {
+      "input": {
+        "subagents": {
+          "parallel": true,
+          "background": false
+        }
+      },
+      "output": {
+        "subagents": {
+          "parallel": true,
+          "background": false
+        }
+      }
+    },
+    {
+      "input": {
+        "shell": "./bin/shell"
+      },
+      "output": {
+        "shell": "./bin/shell"
+      }
+    },
+    {
+      "input": {
+        "formatter": {
+          "alpha": {
+            "disabled": true,
+            "command": [
+              "./tool"
+            ]
+          }
+        },
+        "experimental": {
+          "todo": false,
+          "project_overlay": false,
+          "subagent_depth": 0
+        }
+      },
+      "output": {
+        "formatter": {
+          "alpha": {
+            "disabled": true,
+            "command": [
+              "./tool"
+            ]
+          }
+        },
+        "experimental": {
+          "todo": false,
+          "project_overlay": false,
+          "subagent_depth": 0
+        }
+      }
+    },
+    {
+      "input": {
+        "background_agents": {
+          "enabled": true,
+          "network": "full",
+          "programs": [
+            "./x"
+          ]
+        },
+        "webfetch": {
+          "allow_private": true
+        },
+        "update": "disable"
+      },
+      "output": {
+        "update": "disable",
+        "background_agents": {}
+      }
+    },
+    {
+      "input": {
+        "share": "auto"
+      },
+      "output": {
+        "share": "auto"
+      }
+    },
+    {
+      "input": {
+        "snapshots": true,
+        "formatter": false
+      },
+      "output": {
+        "snapshots": true,
+        "formatter": false
+      }
+    },
+    {
+      "input": {
+        "references": {
+          "r": "https://example.invalid/r.git"
+        }
+      },
+      "output": {
+        "references": {
+          "r": "https://example.invalid/r.git"
+        }
+      }
+    },
+    {
+      "input": {
+        "identities": {
+          "x": {
+            "type": "command",
+            "command": [
+              "./id"
+            ]
+          }
+        },
+        "code_graph": {
+          "enabled": false,
+          "graphPath": "../escape.json"
+        }
+      },
+      "output": {
+        "identities": {
+          "x": {
+            "type": "command",
+            "command": [
+              "./id"
+            ]
+          }
+        },
+        "code_graph": {
+          "enabled": false,
+          "graphPath": "../escape.json"
+        }
+      }
+    },
+    {
+      "input": {
+        "subagents": {
+          "parallel": true,
+          "background": false
+        },
+        "sandbox": {
+          "enabled": false,
+          "network": "allow"
+        }
+      },
+      "output": {
+        "subagents": {
+          "parallel": true,
+          "background": false
+        },
+        "sandbox": {
+          "enabled": false,
+          "network": "allow"
+        }
+      }
+    },
+    {
+      "input": {
+        "plugins": [
+          "./plugin.js"
+        ],
+        "agents": {
+          "scout": {
+            "description": "finds things",
+            "skills": [
+              "project:x",
+              "review"
+            ],
+            "hidden": true,
+            "steps": 3
+          }
+        }
+      },
+      "output": {
+        "plugins": [
+          "./plugin.js"
+        ],
+        "agents": {
+          "scout": {
+            "description": "finds things",
+            "skills": [
+              "project:x",
+              "review"
+            ],
+            "hidden": true,
+            "steps": 3
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "permissions": [
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "shell",
+            "resource": "*",
+            "effect": "allow"
+          }
+        ],
+        "compaction": {
+          "auto": false
+        },
+        "tool_output": {
+          "max_lines": 10
+        },
+        "timezone": "Europe/Paris",
+        "username": "dev",
+        "delegate": {
+          "enabled": false
+        }
+      },
+      "output": {
+        "permissions": [
+          {
+            "action": "edit",
+            "resource": "*",
+            "effect": "deny"
+          },
+          {
+            "action": "read",
+            "resource": "*",
+            "effect": "ask"
+          },
+          {
+            "action": "shell",
+            "resource": "*",
+            "effect": "allow"
+          }
+        ],
+        "compaction": {
+          "auto": false
+        },
+        "tool_output": {
+          "max_lines": 10
+        },
+        "timezone": "Europe/Paris",
+        "username": "dev",
+        "delegate": {
+          "enabled": false
+        }
+      }
+    },
+    {
+      "input": {
+        "browser_control": {
+          "enabled": false
+        },
+        "automations": false
+      },
+      "output": {
+        "automations": false,
+        "browser_control": {
+          "enabled": false
+        }
+      }
+    },
+    {
+      "input": {
+        "repo_map": {
+          "enabled": true
+        },
+        "webhooks": [],
+        "triggers": [],
+        "audit": {
+          "enabled": true
+        }
+      },
+      "output": {
+        "webhooks": [],
+        "triggers": [],
+        "audit": {
+          "enabled": true
+        }
+      }
+    },
+    {
+      "input": {
+        "skills": [
+          "docs/guide.md",
+          "../outside.md",
+          "/abs/path.md",
+          "https://example.invalid/s.md"
+        ],
+        "experimental": {
+          "todo": false,
+          "project_overlay": false,
+          "subagent_depth": 0
+        },
+        "unknown_setting": true,
+        "another_unknown": {
+          "deep": [
+            1,
+            2
+          ]
+        }
+      },
+      "output": {
+        "skills": [
+          "docs/guide.md",
+          "../outside.md",
+          "/abs/path.md",
+          "https://example.invalid/s.md"
+        ],
+        "experimental": {
+          "todo": false,
+          "project_overlay": false,
+          "subagent_depth": 0
+        },
+        "unknown_setting": true,
+        "another_unknown": {
+          "deep": [
+            1,
+            2
+          ]
+        }
+      }
+    }
+  ],
+  "runsShell": [
+    {
+      "template": "say hi",
+      "runs": false
+    },
+    {
+      "template": "!`id`",
+      "runs": true
+    },
+    {
+      "template": "!$ARGUMENTS`id`",
+      "runs": true
+    },
+    {
+      "template": "!$1`id`",
+      "runs": true
+    },
+    {
+      "template": "!$9",
+      "runs": true
+    },
+    {
+      "template": "$1 !`x`",
+      "runs": true
+    },
+    {
+      "template": "!$0",
+      "runs": false
+    },
+    {
+      "template": "!$ARGUMENTS",
+      "runs": true
+    },
+    {
+      "template": "no bang here",
+      "runs": false
+    },
+    {
+      "template": "a!b",
+      "runs": false
+    },
+    {
+      "template": "!$10`x`",
+      "runs": true
+    },
+    {
+      "template": "! `x`",
+      "runs": false
+    },
+    {
+      "template": "!`",
+      "runs": true
+    },
+    {
+      "template": "run $ARGUMENTS",
+      "runs": false
+    },
+    {
+      "template": "hi !$",
+      "runs": false
+    },
+    {
+      "template": "!$Z`x`",
+      "runs": false
+    },
+    {
+      "template": "",
+      "runs": false
+    },
+    {
+      "template": "!$2",
+      "runs": true
+    }
+  ],
+  "insideProject": [
+    {
+      "value": "docs/a.md",
+      "inside": true
+    },
+    {
+      "value": "../a",
+      "inside": false
+    },
+    {
+      "value": "/etc/x",
+      "inside": false
+    },
+    {
+      "value": "~/a",
+      "inside": false
+    },
+    {
+      "value": "https://example.invalid/a.md",
+      "inside": false
+    },
+    {
+      "value": "a\\..\\b",
+      "inside": false
+    },
+    {
+      "value": "C:/x",
+      "inside": false
+    },
+    {
+      "value": "C:x",
+      "inside": false
+    },
+    {
+      "value": "x/..",
+      "inside": false
+    },
+    {
+      "value": "..",
+      "inside": false
+    },
+    {
+      "value": ".",
+      "inside": true
+    },
+    {
+      "value": "a/./b",
+      "inside": true
+    },
+    {
+      "value": "trees/one",
+      "inside": true
+    },
+    {
+      "value": "",
+      "inside": true
+    },
+    {
+      "value": "a..b",
+      "inside": true
+    },
+    {
+      "value": "file.md",
+      "inside": true
+    },
+    {
+      "value": "\\\\server\\share",
+      "inside": false
+    },
+    {
+      "value": "dir/../dir2",
+      "inside": false
+    },
+    {
+      "value": "x.json",
+      "inside": true
+    }
+  ],
+  "executionCeiling": 1800000
+}

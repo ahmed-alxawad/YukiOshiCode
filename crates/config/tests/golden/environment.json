@@ -1,0 +1,1066 @@
+[
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": " 1 ",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "Exa",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "TRUE"
+    },
+    "config": {
+      "share": "disabled",
+      "subagents": {
+        "background": true
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": " { } ",
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": "{bad",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "tavily",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": " 1 ",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "false",
+      "YUKIOSHI_PERMISSION": "Exa"
+    },
+    "config": {
+      "subagents": {
+        "background": true
+      }
+    },
+    "errors": [
+      "YUKIOSHI_PERMISSION is not valid JSON; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "false",
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": " 1 ",
+      "YUKIOSHI_BACKGROUND_SHELL": "[1]"
+    },
+    "config": {
+      "compaction": {
+        "auto": false
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "{bad",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "1",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "TRUE",
+      "YUKIOSHI_PERMISSION": "Exa"
+    },
+    "config": {
+      "subagents": {
+        "background": true
+      }
+    },
+    "errors": [
+      "YUKIOSHI_PERMISSION is not valid JSON; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_BACKGROUND_SHELL": "true",
+      "YUKIOSHI_PERMISSION": ""
+    },
+    "config": {
+      "background_shell": {
+        "enabled": true
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": " { } ",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "{\"bash\":{\"*\":\"ask\"}}",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "TRUE",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "unknown",
+      "YUKIOSHI_ENABLE_EXA": "0"
+    },
+    "config": {
+      "subagents": {
+        "background": true
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "true",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "false",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "tavily",
+      "YUKIOSHI_EXPERIMENTAL_EXA": "1",
+      "YUKIOSHI_ENABLE_PARALLEL": "",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "true"
+    },
+    "config": {
+      "share": "disabled",
+      "websearch": {
+        "provider": "tavily"
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": " { } ",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "{bad",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "false",
+      "YUKIOSHI_EXPERIMENTAL": "{\"bash\":{\"*\":\"ask\"}}"
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "tavily",
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": "TRUE",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "[1]",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "true",
+      "YUKIOSHI_ENABLE_EXA": "yes",
+      "YUKIOSHI_EXPERIMENTAL_EXA": " 1 "
+    },
+    "config": {
+      "compaction": {
+        "auto": false
+      },
+      "websearch": {
+        "provider": "exa"
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": "yes",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "tavily",
+      "YUKIOSHI_ENABLE_PARALLEL": "false",
+      "YUKIOSHI_BACKGROUND_SHELL": " { } "
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "TRUE",
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": "0",
+      "YUKIOSHI_ENABLE_EXA": "tavily",
+      "YUKIOSHI_ENABLE_PARALLEL": "[1]",
+      "YUKIOSHI_EXPERIMENTAL": "0",
+      "YUKIOSHI_PERMISSION": "{\"bash\":{\"*\":\"ask\"}}"
+    },
+    "config": {
+      "share": "disabled",
+      "permission": {
+        "bash": {
+          "*": "ask"
+        }
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_BACKGROUND_SHELL": "Exa",
+      "YUKIOSHI_PERMISSION": "Exa"
+    },
+    "config": {},
+    "errors": [
+      "YUKIOSHI_PERMISSION is not valid JSON; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "Exa",
+      "YUKIOSHI_EXPERIMENTAL_EXA": "yes",
+      "YUKIOSHI_BACKGROUND_SHELL": "unknown"
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "false",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "true",
+      "YUKIOSHI_EXPERIMENTAL_EXA": "parallel",
+      "YUKIOSHI_ENABLE_PARALLEL": "0",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "parallel",
+      "YUKIOSHI_BACKGROUND_SHELL": "tavily"
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "true",
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": " 1 ",
+      "YUKIOSHI_EXPERIMENTAL_EXA": "1",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "parallel",
+      "YUKIOSHI_PERMISSION": "{\"bash\":{\"*\":\"ask\"}}"
+    },
+    "config": {
+      "share": "disabled",
+      "compaction": {
+        "auto": false
+      },
+      "websearch": {
+        "provider": "exa"
+      },
+      "permission": {
+        "bash": {
+          "*": "ask"
+        }
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "Exa",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "{\"bash\":{\"*\":\"ask\"}}",
+      "YUKIOSHI_ENABLE_PARALLEL": " { } ",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "{bad"
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "parallel",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "TRUE",
+      "YUKIOSHI_ENABLE_PARALLEL": "false",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "true",
+      "YUKIOSHI_EXPERIMENTAL": "Exa",
+      "YUKIOSHI_BACKGROUND_SHELL": "tavily"
+    },
+    "config": {
+      "websearch": {
+        "provider": "parallel"
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "{bad",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "unknown",
+      "YUKIOSHI_ENABLE_EXA": "TRUE",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "1"
+    },
+    "config": {
+      "websearch": {
+        "provider": "exa"
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": " 1 ",
+      "YUKIOSHI_ENABLE_PARALLEL": "yes",
+      "YUKIOSHI_PERMISSION": " 1 "
+    },
+    "config": {
+      "compaction": {
+        "auto": false
+      }
+    },
+    "errors": [
+      "YUKIOSHI_PERMISSION must be a JSON object; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": "",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "parallel",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "[1]",
+      "YUKIOSHI_EXPERIMENTAL_EXA": "0",
+      "YUKIOSHI_ENABLE_PARALLEL": "",
+      "YUKIOSHI_EXPERIMENTAL": "parallel"
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": " { } "
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": " { } ",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "{bad",
+      "YUKIOSHI_ENABLE_PARALLEL": "{\"bash\":{\"*\":\"ask\"}}",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "Exa"
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "false",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "1",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "unknown",
+      "YUKIOSHI_EXPERIMENTAL": "0",
+      "YUKIOSHI_BACKGROUND_SHELL": "[1]"
+    },
+    "config": {
+      "subagents": {
+        "background": true
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "true",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "[1]",
+      "YUKIOSHI_ENABLE_EXA": "false",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "tavily",
+      "YUKIOSHI_PERMISSION": " { } "
+    },
+    "config": {
+      "share": "disabled",
+      "permission": {}
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_ENABLE_EXA": "true",
+      "YUKIOSHI_ENABLE_PARALLEL": "{bad",
+      "YUKIOSHI_EXPERIMENTAL": "",
+      "YUKIOSHI_PERMISSION": "unknown"
+    },
+    "config": {
+      "websearch": {
+        "provider": "exa"
+      }
+    },
+    "errors": [
+      "YUKIOSHI_PERMISSION is not valid JSON; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "false",
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": "",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": " { } ",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "parallel",
+      "YUKIOSHI_ENABLE_PARALLEL": "{bad",
+      "YUKIOSHI_PERMISSION": "1"
+    },
+    "config": {
+      "websearch": {
+        "provider": "parallel"
+      }
+    },
+    "errors": [
+      "YUKIOSHI_PERMISSION must be a JSON object; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "Exa",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "unknown",
+      "YUKIOSHI_ENABLE_PARALLEL": ""
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "unknown",
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": "TRUE",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "[1]",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "TRUE",
+      "YUKIOSHI_EXPERIMENTAL_EXA": "yes",
+      "YUKIOSHI_EXPERIMENTAL": "TRUE",
+      "YUKIOSHI_PERMISSION": " 1 "
+    },
+    "config": {
+      "compaction": {
+        "auto": false
+      },
+      "subagents": {
+        "background": true
+      },
+      "websearch": {
+        "provider": "exa"
+      }
+    },
+    "errors": [
+      "YUKIOSHI_PERMISSION must be a JSON object; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "[1]",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "[1]"
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "true",
+      "YUKIOSHI_EXPERIMENTAL": "0",
+      "YUKIOSHI_PERMISSION": "tavily"
+    },
+    "config": {
+      "subagents": {
+        "parallel": true
+      }
+    },
+    "errors": [
+      "YUKIOSHI_PERMISSION is not valid JSON; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_EXA": "[1]",
+      "YUKIOSHI_ENABLE_PARALLEL": "1",
+      "YUKIOSHI_BACKGROUND_SHELL": "tavily",
+      "YUKIOSHI_PERMISSION": "tavily"
+    },
+    "config": {
+      "websearch": {
+        "provider": "parallel"
+      }
+    },
+    "errors": [
+      "YUKIOSHI_PERMISSION is not valid JSON; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "parallel",
+      "YUKIOSHI_ENABLE_PARALLEL": "{\"bash\":{\"*\":\"ask\"}}",
+      "YUKIOSHI_EXPERIMENTAL": "false",
+      "YUKIOSHI_BACKGROUND_SHELL": "1"
+    },
+    "config": {
+      "background_shell": {
+        "enabled": true
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "Exa",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "false",
+      "YUKIOSHI_PERMISSION": "tavily"
+    },
+    "config": {},
+    "errors": [
+      "YUKIOSHI_PERMISSION is not valid JSON; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "{\"bash\":{\"*\":\"ask\"}}",
+      "YUKIOSHI_PERMISSION": " 1 "
+    },
+    "config": {},
+    "errors": [
+      "YUKIOSHI_PERMISSION must be a JSON object; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": "TRUE",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "Exa",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "yes",
+      "YUKIOSHI_EXPERIMENTAL_EXA": "{\"bash\":{\"*\":\"ask\"}}",
+      "YUKIOSHI_EXPERIMENTAL": " 1 "
+    },
+    "config": {
+      "compaction": {
+        "auto": false
+      },
+      "websearch": {
+        "provider": "exa"
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_EXA": "{\"bash\":{\"*\":\"ask\"}}",
+      "YUKIOSHI_BACKGROUND_SHELL": "tavily"
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "false",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "parallel"
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "TRUE",
+      "YUKIOSHI_ENABLE_EXA": "false",
+      "YUKIOSHI_EXPERIMENTAL_EXA": "false",
+      "YUKIOSHI_ENABLE_PARALLEL": "parallel",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "false",
+      "YUKIOSHI_BACKGROUND_SHELL": "0",
+      "YUKIOSHI_PERMISSION": "yes"
+    },
+    "config": {
+      "subagents": {
+        "background": true
+      }
+    },
+    "errors": [
+      "YUKIOSHI_PERMISSION is not valid JSON; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "false",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "Exa",
+      "YUKIOSHI_EXPERIMENTAL_EXA": " { } ",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "true",
+      "YUKIOSHI_PERMISSION": ""
+    },
+    "config": {
+      "websearch": {
+        "provider": "exa"
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "tavily",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "[1]",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "Exa",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "{\"bash\":{\"*\":\"ask\"}}",
+      "YUKIOSHI_EXPERIMENTAL": "TRUE",
+      "YUKIOSHI_BACKGROUND_SHELL": "0",
+      "YUKIOSHI_PERMISSION": "parallel"
+    },
+    "config": {
+      "websearch": {
+        "provider": "exa"
+      }
+    },
+    "errors": [
+      "YUKIOSHI_PERMISSION is not valid JSON; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": " 1 ",
+      "YUKIOSHI_EXPERIMENTAL": "Exa"
+    },
+    "config": {
+      "websearch": {
+        "provider": "parallel"
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "{bad",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "TRUE"
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": "{bad",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "{bad",
+      "YUKIOSHI_BACKGROUND_SHELL": "{\"bash\":{\"*\":\"ask\"}}",
+      "YUKIOSHI_PERMISSION": " 1 "
+    },
+    "config": {},
+    "errors": [
+      "YUKIOSHI_PERMISSION must be a JSON object; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "{bad",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "false",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "false",
+      "YUKIOSHI_ENABLE_EXA": " { } ",
+      "YUKIOSHI_EXPERIMENTAL_EXA": "tavily"
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": " { } ",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "Exa",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "0",
+      "YUKIOSHI_ENABLE_PARALLEL": "unknown",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": " 1 ",
+      "YUKIOSHI_BACKGROUND_SHELL": "1"
+    },
+    "config": {
+      "websearch": {
+        "provider": "parallel"
+      },
+      "background_shell": {
+        "enabled": true
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_BACKGROUND_SHELL": "true"
+    },
+    "config": {
+      "background_shell": {
+        "enabled": true
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "{\"bash\":{\"*\":\"ask\"}}",
+      "YUKIOSHI_ENABLE_EXA": "[1]",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "yes",
+      "YUKIOSHI_EXPERIMENTAL": "0",
+      "YUKIOSHI_PERMISSION": " { } "
+    },
+    "config": {
+      "permission": {}
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "true",
+      "YUKIOSHI_ENABLE_PARALLEL": "unknown",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "1",
+      "YUKIOSHI_EXPERIMENTAL": "unknown",
+      "YUKIOSHI_BACKGROUND_SHELL": "false",
+      "YUKIOSHI_PERMISSION": "false"
+    },
+    "config": {
+      "subagents": {
+        "background": true
+      },
+      "websearch": {
+        "provider": "parallel"
+      }
+    },
+    "errors": [
+      "YUKIOSHI_PERMISSION must be a JSON object; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": "Exa",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "false"
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": "1",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "false",
+      "YUKIOSHI_ENABLE_EXA": "tavily",
+      "YUKIOSHI_EXPERIMENTAL": " 1 ",
+      "YUKIOSHI_PERMISSION": "tavily"
+    },
+    "config": {
+      "compaction": {
+        "auto": false
+      },
+      "websearch": {
+        "provider": "exa"
+      }
+    },
+    "errors": [
+      "YUKIOSHI_PERMISSION is not valid JSON; it was ignored"
+    ]
+  },
+  {
+    "env": {},
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": "{bad",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "parallel",
+      "YUKIOSHI_EXPERIMENTAL_EXA": " 1 ",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "unknown"
+    },
+    "config": {
+      "websearch": {
+        "provider": "exa"
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "yes",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": " 1 ",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "unknown",
+      "YUKIOSHI_BACKGROUND_SHELL": "yes"
+    },
+    "config": {
+      "subagents": {
+        "parallel": true
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "unknown",
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": "true",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "{\"bash\":{\"*\":\"ask\"}}"
+    },
+    "config": {
+      "compaction": {
+        "auto": false
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": "{bad",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "",
+      "YUKIOSHI_ENABLE_EXA": "parallel"
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_PERMISSION": "{bad"
+    },
+    "config": {},
+    "errors": [
+      "YUKIOSHI_PERMISSION is not valid JSON; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "tavily",
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": "parallel",
+      "YUKIOSHI_EXPERIMENTAL_EXA": "{bad",
+      "YUKIOSHI_PERMISSION": "true"
+    },
+    "config": {},
+    "errors": [
+      "YUKIOSHI_PERMISSION must be a JSON object; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "yes",
+      "YUKIOSHI_ENABLE_EXA": "1",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "1",
+      "YUKIOSHI_EXPERIMENTAL": "[1]"
+    },
+    "config": {
+      "websearch": {
+        "provider": "exa"
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "1",
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": " 1 ",
+      "YUKIOSHI_ENABLE_EXA": "TRUE",
+      "YUKIOSHI_BACKGROUND_SHELL": "true"
+    },
+    "config": {
+      "share": "disabled",
+      "compaction": {
+        "auto": false
+      },
+      "websearch": {
+        "provider": "exa"
+      },
+      "background_shell": {
+        "enabled": true
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "parallel",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "1",
+      "YUKIOSHI_EXPERIMENTAL_EXA": "{\"bash\":{\"*\":\"ask\"}}",
+      "YUKIOSHI_ENABLE_PARALLEL": "TRUE",
+      "YUKIOSHI_PERMISSION": "yes"
+    },
+    "config": {
+      "subagents": {
+        "background": true
+      },
+      "websearch": {
+        "provider": "parallel"
+      }
+    },
+    "errors": [
+      "YUKIOSHI_PERMISSION is not valid JSON; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": "yes",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "yes",
+      "YUKIOSHI_ENABLE_EXA": "0",
+      "YUKIOSHI_EXPERIMENTAL_EXA": ""
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": "{\"bash\":{\"*\":\"ask\"}}",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "false",
+      "YUKIOSHI_ENABLE_EXA": "true",
+      "YUKIOSHI_EXPERIMENTAL_EXA": "true",
+      "YUKIOSHI_ENABLE_PARALLEL": "1",
+      "YUKIOSHI_EXPERIMENTAL": "{\"bash\":{\"*\":\"ask\"}}"
+    },
+    "config": {
+      "websearch": {
+        "provider": "exa"
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "{\"bash\":{\"*\":\"ask\"}}",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "[1]",
+      "YUKIOSHI_BACKGROUND_SHELL": "true"
+    },
+    "config": {
+      "background_shell": {
+        "enabled": true
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "{\"bash\":{\"*\":\"ask\"}}",
+      "YUKIOSHI_ENABLE_PARALLEL": "{\"bash\":{\"*\":\"ask\"}}"
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "{bad",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "{bad",
+      "YUKIOSHI_ENABLE_EXA": " { } ",
+      "YUKIOSHI_BACKGROUND_SHELL": " { } "
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_BACKGROUND_SHELL": "false"
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "unknown",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": " 1 "
+    },
+    "config": {
+      "subagents": {
+        "parallel": true
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "0",
+      "YUKIOSHI_EXPERIMENTAL_EXA": "tavily",
+      "YUKIOSHI_ENABLE_PARALLEL": "TRUE",
+      "YUKIOSHI_EXPERIMENTAL": "0"
+    },
+    "config": {
+      "websearch": {
+        "provider": "parallel"
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "Exa",
+      "YUKIOSHI_ENABLE_EXA": " 1 ",
+      "YUKIOSHI_ENABLE_PARALLEL": " { } ",
+      "YUKIOSHI_BACKGROUND_SHELL": "{\"bash\":{\"*\":\"ask\"}}"
+    },
+    "config": {
+      "websearch": {
+        "provider": "exa"
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "true",
+      "YUKIOSHI_BACKGROUND_SHELL": "{\"bash\":{\"*\":\"ask\"}}"
+    },
+    "config": {
+      "subagents": {
+        "background": true
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": " { } ",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "false",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": " { } "
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "0",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "",
+      "YUKIOSHI_ENABLE_PARALLEL": "",
+      "YUKIOSHI_EXPERIMENTAL": "unknown",
+      "YUKIOSHI_PERMISSION": "tavily"
+    },
+    "config": {},
+    "errors": [
+      "YUKIOSHI_PERMISSION is not valid JSON; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "tavily",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": " { } ",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "tavily",
+      "YUKIOSHI_ENABLE_PARALLEL": "unknown",
+      "YUKIOSHI_EXPERIMENTAL": " 1 "
+    },
+    "config": {
+      "websearch": {
+        "provider": "tavily"
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL_TASKS": "Exa",
+      "YUKIOSHI_ENABLE_EXA": "{bad"
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": "[1]",
+      "YUKIOSHI_EXPERIMENTAL_BACKGROUND_SUBAGENTS": "{\"bash\":{\"*\":\"ask\"}}",
+      "YUKIOSHI_ENABLE_EXA": "TRUE",
+      "YUKIOSHI_EXPERIMENTAL": "[1]",
+      "YUKIOSHI_PERMISSION": "tavily"
+    },
+    "config": {
+      "websearch": {
+        "provider": "exa"
+      }
+    },
+    "errors": [
+      "YUKIOSHI_PERMISSION is not valid JSON; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "true",
+      "YUKIOSHI_ENABLE_PARALLEL": "unknown",
+      "YUKIOSHI_PERMISSION": "yes"
+    },
+    "config": {
+      "share": "disabled"
+    },
+    "errors": [
+      "YUKIOSHI_PERMISSION is not valid JSON; it was ignored"
+    ]
+  },
+  {
+    "env": {
+      "YUKIOSHI_EXPERIMENTAL_EXA": "yes",
+      "YUKIOSHI_ENABLE_PARALLEL": "{\"bash\":{\"*\":\"ask\"}}"
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_AUTOCOMPACT": " { } ",
+      "YUKIOSHI_ENABLE_PARALLEL": "parallel",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": "[1]"
+    },
+    "config": {},
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "parallel",
+      "YUKIOSHI_WEBSEARCH_PROVIDER": "TRUE",
+      "YUKIOSHI_EXPERIMENTAL_EXA": " 1 ",
+      "YUKIOSHI_ENABLE_PARALLEL": "1",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": " 1 ",
+      "YUKIOSHI_BACKGROUND_SHELL": "Exa"
+    },
+    "config": {
+      "websearch": {
+        "provider": "exa"
+      }
+    },
+    "errors": []
+  },
+  {
+    "env": {
+      "YUKIOSHI_DISABLE_SHARE": "TRUE",
+      "YUKIOSHI_ENABLE_EXA": "false",
+      "YUKIOSHI_ENABLE_PARALLEL": "tavily",
+      "YUKIOSHI_EXPERIMENTAL_PARALLEL": " { } "
+    },
+    "config": {
+      "share": "disabled"
+    },
+    "errors": []
+  }
+]

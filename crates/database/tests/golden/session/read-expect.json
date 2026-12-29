@@ -1,0 +1,3261 @@
+{
+ "project": "global",
+ "lists": [
+  {
+   "name": "all",
+   "input": {},
+   "ids": [
+    "ses_golden_0150",
+    "ses_golden_0149",
+    "ses_golden_0148",
+    "ses_golden_0147",
+    "ses_golden_0146",
+    "ses_golden_0145",
+    "ses_golden_0144",
+    "ses_golden_0142",
+    "ses_golden_0141",
+    "ses_golden_0140",
+    "ses_golden_0139",
+    "ses_golden_0138",
+    "ses_golden_0137",
+    "ses_golden_0136",
+    "ses_golden_0135",
+    "ses_golden_0134",
+    "ses_golden_0133",
+    "ses_golden_0131",
+    "ses_golden_0130",
+    "ses_golden_0129",
+    "ses_golden_0128",
+    "ses_golden_0127",
+    "ses_golden_0126",
+    "ses_golden_0125",
+    "ses_golden_0124",
+    "ses_golden_0123",
+    "ses_golden_0122",
+    "ses_golden_0120",
+    "ses_golden_0119",
+    "ses_golden_0118",
+    "ses_golden_0117",
+    "ses_golden_0116",
+    "ses_golden_0115",
+    "ses_golden_0114",
+    "ses_golden_0113",
+    "ses_golden_0112",
+    "ses_golden_0111",
+    "ses_golden_0109",
+    "ses_golden_0108",
+    "ses_golden_0107",
+    "ses_golden_0106",
+    "ses_golden_0105",
+    "ses_golden_0104",
+    "ses_golden_0103",
+    "ses_golden_0102",
+    "ses_golden_0101",
+    "ses_golden_0100",
+    "ses_golden_0098",
+    "ses_golden_0097",
+    "ses_golden_0096",
+    "ses_golden_0095",
+    "ses_golden_0094",
+    "ses_golden_0093",
+    "ses_golden_0092",
+    "ses_golden_0091",
+    "ses_golden_0090",
+    "ses_golden_0089",
+    "ses_golden_0087",
+    "ses_golden_0086",
+    "ses_golden_0085",
+    "ses_golden_0084",
+    "ses_golden_0083",
+    "ses_golden_0082",
+    "ses_golden_0081",
+    "ses_golden_0080",
+    "ses_golden_0079",
+    "ses_golden_0078",
+    "ses_golden_0076",
+    "ses_golden_0075",
+    "ses_golden_0074",
+    "ses_golden_0073",
+    "ses_golden_0072",
+    "ses_golden_0071",
+    "ses_golden_0070",
+    "ses_golden_0069",
+    "ses_golden_0068",
+    "ses_golden_0067",
+    "ses_golden_0065",
+    "ses_golden_0064",
+    "ses_golden_0063",
+    "ses_golden_0062",
+    "ses_golden_0061",
+    "ses_golden_0060",
+    "ses_golden_0059",
+    "ses_golden_0058",
+    "ses_golden_0057",
+    "ses_golden_0056",
+    "ses_golden_0054",
+    "ses_golden_0053",
+    "ses_golden_0052",
+    "ses_golden_0051",
+    "ses_golden_0050",
+    "ses_golden_0049",
+    "ses_golden_0048",
+    "ses_golden_0047",
+    "ses_golden_0046",
+    "ses_golden_0045",
+    "ses_golden_0043",
+    "ses_golden_0042",
+    "ses_golden_0041",
+    "ses_golden_0040",
+    "ses_golden_0039",
+    "ses_golden_0038",
+    "ses_golden_0037",
+    "ses_golden_0036",
+    "ses_golden_0035",
+    "ses_golden_0034",
+    "ses_golden_0032",
+    "ses_golden_0031",
+    "ses_golden_0030",
+    "ses_golden_0029",
+    "ses_golden_0028",
+    "ses_golden_0027",
+    "ses_golden_0026",
+    "ses_golden_0025",
+    "ses_golden_0024",
+    "ses_golden_0023",
+    "ses_golden_0021",
+    "ses_golden_0020",
+    "ses_golden_0019",
+    "ses_golden_0018",
+    "ses_golden_0017",
+    "ses_golden_0016",
+    "ses_golden_0015",
+    "ses_golden_0014",
+    "ses_golden_0013",
+    "ses_golden_0012",
+    "ses_golden_0010",
+    "ses_golden_0009",
+    "ses_golden_0008",
+    "ses_golden_0007",
+    "ses_golden_0006",
+    "ses_golden_0005",
+    "ses_golden_0004",
+    "ses_golden_0003",
+    "ses_golden_0002",
+    "ses_golden_0001"
+   ]
+  },
+  {
+   "name": "all-asc-limit-7",
+   "input": {
+    "order": "asc",
+    "limit": 7
+   },
+   "ids": [
+    "ses_golden_0001",
+    "ses_golden_0002",
+    "ses_golden_0003",
+    "ses_golden_0004",
+    "ses_golden_0005",
+    "ses_golden_0006",
+    "ses_golden_0007"
+   ]
+  },
+  {
+   "name": "directory-root",
+   "input": {
+    "directory": "/golden/project"
+   },
+   "ids": [
+    "ses_golden_0150",
+    "ses_golden_0147",
+    "ses_golden_0144",
+    "ses_golden_0141",
+    "ses_golden_0138",
+    "ses_golden_0135",
+    "ses_golden_0129",
+    "ses_golden_0126",
+    "ses_golden_0123",
+    "ses_golden_0120",
+    "ses_golden_0117",
+    "ses_golden_0114",
+    "ses_golden_0111",
+    "ses_golden_0108",
+    "ses_golden_0105",
+    "ses_golden_0102",
+    "ses_golden_0096",
+    "ses_golden_0093",
+    "ses_golden_0090",
+    "ses_golden_0087",
+    "ses_golden_0084",
+    "ses_golden_0081",
+    "ses_golden_0078",
+    "ses_golden_0075",
+    "ses_golden_0072",
+    "ses_golden_0069",
+    "ses_golden_0063",
+    "ses_golden_0060",
+    "ses_golden_0057",
+    "ses_golden_0054",
+    "ses_golden_0051",
+    "ses_golden_0048",
+    "ses_golden_0045",
+    "ses_golden_0042",
+    "ses_golden_0039",
+    "ses_golden_0036",
+    "ses_golden_0030",
+    "ses_golden_0027",
+    "ses_golden_0024",
+    "ses_golden_0021",
+    "ses_golden_0018",
+    "ses_golden_0015",
+    "ses_golden_0012",
+    "ses_golden_0009",
+    "ses_golden_0006",
+    "ses_golden_0003"
+   ]
+  },
+  {
+   "name": "directory-other-active",
+   "input": {
+    "directory": "/golden/other",
+    "archived": false
+   },
+   "ids": [
+    "ses_golden_0149",
+    "ses_golden_0146",
+    "ses_golden_0140",
+    "ses_golden_0137",
+    "ses_golden_0134",
+    "ses_golden_0131",
+    "ses_golden_0128",
+    "ses_golden_0125",
+    "ses_golden_0122",
+    "ses_golden_0116",
+    "ses_golden_0113",
+    "ses_golden_0107",
+    "ses_golden_0104",
+    "ses_golden_0101",
+    "ses_golden_0098",
+    "ses_golden_0095",
+    "ses_golden_0092",
+    "ses_golden_0089",
+    "ses_golden_0086",
+    "ses_golden_0083",
+    "ses_golden_0080",
+    "ses_golden_0074",
+    "ses_golden_0071",
+    "ses_golden_0068",
+    "ses_golden_0065",
+    "ses_golden_0062",
+    "ses_golden_0059",
+    "ses_golden_0056",
+    "ses_golden_0053",
+    "ses_golden_0050",
+    "ses_golden_0047",
+    "ses_golden_0041",
+    "ses_golden_0038",
+    "ses_golden_0032",
+    "ses_golden_0029",
+    "ses_golden_0026",
+    "ses_golden_0023",
+    "ses_golden_0020",
+    "ses_golden_0017",
+    "ses_golden_0014",
+    "ses_golden_0008",
+    "ses_golden_0005",
+    "ses_golden_0002"
+   ]
+  },
+  {
+   "name": "project-root",
+   "input": {
+    "project": "global",
+    "subpath": ""
+   },
+   "ids": [
+    "ses_golden_0150",
+    "ses_golden_0149",
+    "ses_golden_0147",
+    "ses_golden_0146",
+    "ses_golden_0144",
+    "ses_golden_0141",
+    "ses_golden_0140",
+    "ses_golden_0138",
+    "ses_golden_0137",
+    "ses_golden_0135",
+    "ses_golden_0134",
+    "ses_golden_0131",
+    "ses_golden_0129",
+    "ses_golden_0128",
+    "ses_golden_0126",
+    "ses_golden_0125",
+    "ses_golden_0123",
+    "ses_golden_0122",
+    "ses_golden_0120",
+    "ses_golden_0119",
+    "ses_golden_0117",
+    "ses_golden_0116",
+    "ses_golden_0114",
+    "ses_golden_0113",
+    "ses_golden_0111",
+    "ses_golden_0108",
+    "ses_golden_0107",
+    "ses_golden_0105",
+    "ses_golden_0104",
+    "ses_golden_0102",
+    "ses_golden_0101",
+    "ses_golden_0098",
+    "ses_golden_0096",
+    "ses_golden_0095",
+    "ses_golden_0093",
+    "ses_golden_0092",
+    "ses_golden_0090",
+    "ses_golden_0089",
+    "ses_golden_0087",
+    "ses_golden_0086",
+    "ses_golden_0084",
+    "ses_golden_0083",
+    "ses_golden_0081",
+    "ses_golden_0080",
+    "ses_golden_0078",
+    "ses_golden_0075",
+    "ses_golden_0074",
+    "ses_golden_0072",
+    "ses_golden_0071",
+    "ses_golden_0069",
+    "ses_golden_0068",
+    "ses_golden_0065",
+    "ses_golden_0063",
+    "ses_golden_0062",
+    "ses_golden_0060",
+    "ses_golden_0059",
+    "ses_golden_0057",
+    "ses_golden_0056",
+    "ses_golden_0054",
+    "ses_golden_0053",
+    "ses_golden_0051",
+    "ses_golden_0050",
+    "ses_golden_0048",
+    "ses_golden_0047",
+    "ses_golden_0045",
+    "ses_golden_0042",
+    "ses_golden_0041",
+    "ses_golden_0039",
+    "ses_golden_0038",
+    "ses_golden_0036",
+    "ses_golden_0035",
+    "ses_golden_0032",
+    "ses_golden_0030",
+    "ses_golden_0029",
+    "ses_golden_0027",
+    "ses_golden_0026",
+    "ses_golden_0024",
+    "ses_golden_0023",
+    "ses_golden_0021",
+    "ses_golden_0020",
+    "ses_golden_0018",
+    "ses_golden_0017",
+    "ses_golden_0015",
+    "ses_golden_0014",
+    "ses_golden_0012",
+    "ses_golden_0009",
+    "ses_golden_0008",
+    "ses_golden_0006",
+    "ses_golden_0005",
+    "ses_golden_0003",
+    "ses_golden_0002"
+   ]
+  },
+  {
+   "name": "project-subpath",
+   "input": {
+    "project": "global",
+    "subpath": "packages/app"
+   },
+   "ids": [
+    "ses_golden_0148",
+    "ses_golden_0145",
+    "ses_golden_0142",
+    "ses_golden_0139",
+    "ses_golden_0136",
+    "ses_golden_0133",
+    "ses_golden_0130",
+    "ses_golden_0127",
+    "ses_golden_0124",
+    "ses_golden_0118",
+    "ses_golden_0115",
+    "ses_golden_0112",
+    "ses_golden_0109",
+    "ses_golden_0106",
+    "ses_golden_0103",
+    "ses_golden_0100",
+    "ses_golden_0097",
+    "ses_golden_0094",
+    "ses_golden_0091",
+    "ses_golden_0085",
+    "ses_golden_0082",
+    "ses_golden_0079",
+    "ses_golden_0076",
+    "ses_golden_0073",
+    "ses_golden_0070",
+    "ses_golden_0067",
+    "ses_golden_0064",
+    "ses_golden_0061",
+    "ses_golden_0058",
+    "ses_golden_0052",
+    "ses_golden_0049",
+    "ses_golden_0046",
+    "ses_golden_0043",
+    "ses_golden_0040",
+    "ses_golden_0037",
+    "ses_golden_0034",
+    "ses_golden_0031",
+    "ses_golden_0028",
+    "ses_golden_0025",
+    "ses_golden_0019",
+    "ses_golden_0016",
+    "ses_golden_0013",
+    "ses_golden_0010",
+    "ses_golden_0007",
+    "ses_golden_0004",
+    "ses_golden_0001"
+   ]
+  },
+  {
+   "name": "project-all-paths",
+   "input": {
+    "project": "global"
+   },
+   "ids": [
+    "ses_golden_0150",
+    "ses_golden_0149",
+    "ses_golden_0148",
+    "ses_golden_0147",
+    "ses_golden_0146",
+    "ses_golden_0145",
+    "ses_golden_0144",
+    "ses_golden_0142",
+    "ses_golden_0141",
+    "ses_golden_0140",
+    "ses_golden_0139",
+    "ses_golden_0138",
+    "ses_golden_0137",
+    "ses_golden_0136",
+    "ses_golden_0135",
+    "ses_golden_0134",
+    "ses_golden_0133",
+    "ses_golden_0131",
+    "ses_golden_0130",
+    "ses_golden_0129",
+    "ses_golden_0128",
+    "ses_golden_0127",
+    "ses_golden_0126",
+    "ses_golden_0125",
+    "ses_golden_0124",
+    "ses_golden_0123",
+    "ses_golden_0122",
+    "ses_golden_0120",
+    "ses_golden_0119",
+    "ses_golden_0118",
+    "ses_golden_0117",
+    "ses_golden_0116",
+    "ses_golden_0115",
+    "ses_golden_0114",
+    "ses_golden_0113",
+    "ses_golden_0112",
+    "ses_golden_0111",
+    "ses_golden_0109",
+    "ses_golden_0108",
+    "ses_golden_0107",
+    "ses_golden_0106",
+    "ses_golden_0105",
+    "ses_golden_0104",
+    "ses_golden_0103",
+    "ses_golden_0102",
+    "ses_golden_0101",
+    "ses_golden_0100",
+    "ses_golden_0098",
+    "ses_golden_0097",
+    "ses_golden_0096",
+    "ses_golden_0095",
+    "ses_golden_0094",
+    "ses_golden_0093",
+    "ses_golden_0092",
+    "ses_golden_0091",
+    "ses_golden_0090",
+    "ses_golden_0089",
+    "ses_golden_0087",
+    "ses_golden_0086",
+    "ses_golden_0085",
+    "ses_golden_0084",
+    "ses_golden_0083",
+    "ses_golden_0082",
+    "ses_golden_0081",
+    "ses_golden_0080",
+    "ses_golden_0079",
+    "ses_golden_0078",
+    "ses_golden_0076",
+    "ses_golden_0075",
+    "ses_golden_0074",
+    "ses_golden_0073",
+    "ses_golden_0072",
+    "ses_golden_0071",
+    "ses_golden_0070",
+    "ses_golden_0069",
+    "ses_golden_0068",
+    "ses_golden_0067",
+    "ses_golden_0065",
+    "ses_golden_0064",
+    "ses_golden_0063",
+    "ses_golden_0062",
+    "ses_golden_0061",
+    "ses_golden_0060",
+    "ses_golden_0059",
+    "ses_golden_0058",
+    "ses_golden_0057",
+    "ses_golden_0056",
+    "ses_golden_0054",
+    "ses_golden_0053",
+    "ses_golden_0052",
+    "ses_golden_0051",
+    "ses_golden_0050",
+    "ses_golden_0049",
+    "ses_golden_0048",
+    "ses_golden_0047",
+    "ses_golden_0046",
+    "ses_golden_0045",
+    "ses_golden_0043",
+    "ses_golden_0042",
+    "ses_golden_0041",
+    "ses_golden_0040",
+    "ses_golden_0039",
+    "ses_golden_0038",
+    "ses_golden_0037",
+    "ses_golden_0036",
+    "ses_golden_0035",
+    "ses_golden_0034",
+    "ses_golden_0032",
+    "ses_golden_0031",
+    "ses_golden_0030",
+    "ses_golden_0029",
+    "ses_golden_0028",
+    "ses_golden_0027",
+    "ses_golden_0026",
+    "ses_golden_0025",
+    "ses_golden_0024",
+    "ses_golden_0023",
+    "ses_golden_0021",
+    "ses_golden_0020",
+    "ses_golden_0019",
+    "ses_golden_0018",
+    "ses_golden_0017",
+    "ses_golden_0016",
+    "ses_golden_0015",
+    "ses_golden_0014",
+    "ses_golden_0013",
+    "ses_golden_0012",
+    "ses_golden_0010",
+    "ses_golden_0009",
+    "ses_golden_0008",
+    "ses_golden_0007",
+    "ses_golden_0006",
+    "ses_golden_0005",
+    "ses_golden_0004",
+    "ses_golden_0003",
+    "ses_golden_0002",
+    "ses_golden_0001"
+   ]
+  },
+  {
+   "name": "archived",
+   "input": {
+    "archived": true
+   },
+   "ids": [
+    "ses_golden_0147",
+    "ses_golden_0133",
+    "ses_golden_0119",
+    "ses_golden_0105",
+    "ses_golden_0091",
+    "ses_golden_0063",
+    "ses_golden_0049",
+    "ses_golden_0035",
+    "ses_golden_0021",
+    "ses_golden_0007"
+   ]
+  },
+  {
+   "name": "roots",
+   "input": {
+    "parentID": null
+   },
+   "ids": [
+    "ses_golden_0149",
+    "ses_golden_0148",
+    "ses_golden_0147",
+    "ses_golden_0146",
+    "ses_golden_0144",
+    "ses_golden_0142",
+    "ses_golden_0141",
+    "ses_golden_0139",
+    "ses_golden_0138",
+    "ses_golden_0137",
+    "ses_golden_0136",
+    "ses_golden_0134",
+    "ses_golden_0133",
+    "ses_golden_0131",
+    "ses_golden_0129",
+    "ses_golden_0128",
+    "ses_golden_0127",
+    "ses_golden_0126",
+    "ses_golden_0124",
+    "ses_golden_0123",
+    "ses_golden_0122",
+    "ses_golden_0119",
+    "ses_golden_0118",
+    "ses_golden_0117",
+    "ses_golden_0116",
+    "ses_golden_0114",
+    "ses_golden_0113",
+    "ses_golden_0112",
+    "ses_golden_0111",
+    "ses_golden_0109",
+    "ses_golden_0108",
+    "ses_golden_0107",
+    "ses_golden_0106",
+    "ses_golden_0104",
+    "ses_golden_0103",
+    "ses_golden_0102",
+    "ses_golden_0101",
+    "ses_golden_0098",
+    "ses_golden_0097",
+    "ses_golden_0096",
+    "ses_golden_0094",
+    "ses_golden_0093",
+    "ses_golden_0092",
+    "ses_golden_0091",
+    "ses_golden_0089",
+    "ses_golden_0087",
+    "ses_golden_0086",
+    "ses_golden_0084",
+    "ses_golden_0083",
+    "ses_golden_0082",
+    "ses_golden_0081",
+    "ses_golden_0079",
+    "ses_golden_0078",
+    "ses_golden_0076",
+    "ses_golden_0074",
+    "ses_golden_0073",
+    "ses_golden_0072",
+    "ses_golden_0071",
+    "ses_golden_0069",
+    "ses_golden_0068",
+    "ses_golden_0067",
+    "ses_golden_0064",
+    "ses_golden_0063",
+    "ses_golden_0062",
+    "ses_golden_0061",
+    "ses_golden_0059",
+    "ses_golden_0058",
+    "ses_golden_0057",
+    "ses_golden_0056",
+    "ses_golden_0054",
+    "ses_golden_0053",
+    "ses_golden_0052",
+    "ses_golden_0051",
+    "ses_golden_0049",
+    "ses_golden_0048",
+    "ses_golden_0047",
+    "ses_golden_0046",
+    "ses_golden_0043",
+    "ses_golden_0042",
+    "ses_golden_0041",
+    "ses_golden_0039",
+    "ses_golden_0038",
+    "ses_golden_0037",
+    "ses_golden_0036",
+    "ses_golden_0034",
+    "ses_golden_0032",
+    "ses_golden_0031",
+    "ses_golden_0029",
+    "ses_golden_0028",
+    "ses_golden_0027",
+    "ses_golden_0026",
+    "ses_golden_0024",
+    "ses_golden_0023",
+    "ses_golden_0021",
+    "ses_golden_0019",
+    "ses_golden_0018",
+    "ses_golden_0017",
+    "ses_golden_0016",
+    "ses_golden_0014",
+    "ses_golden_0013",
+    "ses_golden_0012",
+    "ses_golden_0009",
+    "ses_golden_0008",
+    "ses_golden_0007",
+    "ses_golden_0006",
+    "ses_golden_0005",
+    "ses_golden_0004",
+    "ses_golden_0003",
+    "ses_golden_0002",
+    "ses_golden_0001"
+   ]
+  },
+  {
+   "name": "children-of-5",
+   "input": {
+    "parentID": "ses_golden_0005"
+   },
+   "ids": [
+    "ses_golden_0010"
+   ]
+  },
+  {
+   "name": "search-plan",
+   "input": {
+    "search": "plan"
+   },
+   "ids": [
+    "ses_golden_0147",
+    "ses_golden_0140",
+    "ses_golden_0133",
+    "ses_golden_0126",
+    "ses_golden_0119",
+    "ses_golden_0112",
+    "ses_golden_0105",
+    "ses_golden_0098",
+    "ses_golden_0091",
+    "ses_golden_0070",
+    "ses_golden_0063",
+    "ses_golden_0056",
+    "ses_golden_0049",
+    "ses_golden_0042",
+    "ses_golden_0035",
+    "ses_golden_0028",
+    "ses_golden_0021",
+    "ses_golden_0014",
+    "ses_golden_0007"
+   ]
+  },
+  {
+   "name": "search-percent",
+   "input": {
+    "search": "%"
+   },
+   "ids": [
+    "ses_golden_0150",
+    "ses_golden_0149",
+    "ses_golden_0148",
+    "ses_golden_0147",
+    "ses_golden_0146",
+    "ses_golden_0145",
+    "ses_golden_0142",
+    "ses_golden_0141",
+    "ses_golden_0140",
+    "ses_golden_0139",
+    "ses_golden_0138",
+    "ses_golden_0137",
+    "ses_golden_0136",
+    "ses_golden_0135",
+    "ses_golden_0134",
+    "ses_golden_0133",
+    "ses_golden_0131",
+    "ses_golden_0130",
+    "ses_golden_0129",
+    "ses_golden_0128",
+    "ses_golden_0127",
+    "ses_golden_0126",
+    "ses_golden_0125",
+    "ses_golden_0124",
+    "ses_golden_0123",
+    "ses_golden_0122",
+    "ses_golden_0119",
+    "ses_golden_0118",
+    "ses_golden_0117",
+    "ses_golden_0116",
+    "ses_golden_0115",
+    "ses_golden_0114",
+    "ses_golden_0113",
+    "ses_golden_0112",
+    "ses_golden_0111",
+    "ses_golden_0109",
+    "ses_golden_0107",
+    "ses_golden_0106",
+    "ses_golden_0105",
+    "ses_golden_0104",
+    "ses_golden_0103",
+    "ses_golden_0102",
+    "ses_golden_0101",
+    "ses_golden_0100",
+    "ses_golden_0098",
+    "ses_golden_0097",
+    "ses_golden_0095",
+    "ses_golden_0094",
+    "ses_golden_0093",
+    "ses_golden_0092",
+    "ses_golden_0091",
+    "ses_golden_0090",
+    "ses_golden_0089",
+    "ses_golden_0087",
+    "ses_golden_0086",
+    "ses_golden_0085",
+    "ses_golden_0083",
+    "ses_golden_0082",
+    "ses_golden_0081",
+    "ses_golden_0080",
+    "ses_golden_0079",
+    "ses_golden_0078",
+    "ses_golden_0076",
+    "ses_golden_0075",
+    "ses_golden_0074",
+    "ses_golden_0073",
+    "ses_golden_0071",
+    "ses_golden_0070",
+    "ses_golden_0069",
+    "ses_golden_0068",
+    "ses_golden_0067",
+    "ses_golden_0065",
+    "ses_golden_0064",
+    "ses_golden_0063",
+    "ses_golden_0062",
+    "ses_golden_0061",
+    "ses_golden_0059",
+    "ses_golden_0058",
+    "ses_golden_0057",
+    "ses_golden_0056",
+    "ses_golden_0054",
+    "ses_golden_0053",
+    "ses_golden_0052",
+    "ses_golden_0051",
+    "ses_golden_0050",
+    "ses_golden_0049",
+    "ses_golden_0047",
+    "ses_golden_0046",
+    "ses_golden_0045",
+    "ses_golden_0043",
+    "ses_golden_0042",
+    "ses_golden_0041",
+    "ses_golden_0040",
+    "ses_golden_0039",
+    "ses_golden_0038",
+    "ses_golden_0037",
+    "ses_golden_0035",
+    "ses_golden_0034",
+    "ses_golden_0032",
+    "ses_golden_0031",
+    "ses_golden_0030",
+    "ses_golden_0029",
+    "ses_golden_0028",
+    "ses_golden_0027",
+    "ses_golden_0026",
+    "ses_golden_0025",
+    "ses_golden_0023",
+    "ses_golden_0021",
+    "ses_golden_0020",
+    "ses_golden_0019",
+    "ses_golden_0018",
+    "ses_golden_0017",
+    "ses_golden_0016",
+    "ses_golden_0015",
+    "ses_golden_0014",
+    "ses_golden_0013",
+    "ses_golden_0010",
+    "ses_golden_0009",
+    "ses_golden_0008",
+    "ses_golden_0007",
+    "ses_golden_0006",
+    "ses_golden_0005",
+    "ses_golden_0004",
+    "ses_golden_0003",
+    "ses_golden_0002",
+    "ses_golden_0001"
+   ]
+  },
+  {
+   "name": "search-underscore",
+   "input": {
+    "search": "_"
+   },
+   "ids": [
+    "ses_golden_0150",
+    "ses_golden_0149",
+    "ses_golden_0148",
+    "ses_golden_0147",
+    "ses_golden_0146",
+    "ses_golden_0145",
+    "ses_golden_0142",
+    "ses_golden_0141",
+    "ses_golden_0140",
+    "ses_golden_0139",
+    "ses_golden_0138",
+    "ses_golden_0137",
+    "ses_golden_0136",
+    "ses_golden_0135",
+    "ses_golden_0134",
+    "ses_golden_0133",
+    "ses_golden_0131",
+    "ses_golden_0130",
+    "ses_golden_0129",
+    "ses_golden_0128",
+    "ses_golden_0127",
+    "ses_golden_0126",
+    "ses_golden_0125",
+    "ses_golden_0124",
+    "ses_golden_0123",
+    "ses_golden_0122",
+    "ses_golden_0119",
+    "ses_golden_0118",
+    "ses_golden_0117",
+    "ses_golden_0116",
+    "ses_golden_0115",
+    "ses_golden_0114",
+    "ses_golden_0113",
+    "ses_golden_0112",
+    "ses_golden_0111",
+    "ses_golden_0109",
+    "ses_golden_0107",
+    "ses_golden_0106",
+    "ses_golden_0105",
+    "ses_golden_0104",
+    "ses_golden_0103",
+    "ses_golden_0102",
+    "ses_golden_0101",
+    "ses_golden_0100",
+    "ses_golden_0098",
+    "ses_golden_0097",
+    "ses_golden_0095",
+    "ses_golden_0094",
+    "ses_golden_0093",
+    "ses_golden_0092",
+    "ses_golden_0091",
+    "ses_golden_0090",
+    "ses_golden_0089",
+    "ses_golden_0087",
+    "ses_golden_0086",
+    "ses_golden_0085",
+    "ses_golden_0083",
+    "ses_golden_0082",
+    "ses_golden_0081",
+    "ses_golden_0080",
+    "ses_golden_0079",
+    "ses_golden_0078",
+    "ses_golden_0076",
+    "ses_golden_0075",
+    "ses_golden_0074",
+    "ses_golden_0073",
+    "ses_golden_0071",
+    "ses_golden_0070",
+    "ses_golden_0069",
+    "ses_golden_0068",
+    "ses_golden_0067",
+    "ses_golden_0065",
+    "ses_golden_0064",
+    "ses_golden_0063",
+    "ses_golden_0062",
+    "ses_golden_0061",
+    "ses_golden_0059",
+    "ses_golden_0058",
+    "ses_golden_0057",
+    "ses_golden_0056",
+    "ses_golden_0054",
+    "ses_golden_0053",
+    "ses_golden_0052",
+    "ses_golden_0051",
+    "ses_golden_0050",
+    "ses_golden_0049",
+    "ses_golden_0047",
+    "ses_golden_0046",
+    "ses_golden_0045",
+    "ses_golden_0043",
+    "ses_golden_0042",
+    "ses_golden_0041",
+    "ses_golden_0040",
+    "ses_golden_0039",
+    "ses_golden_0038",
+    "ses_golden_0037",
+    "ses_golden_0035",
+    "ses_golden_0034",
+    "ses_golden_0032",
+    "ses_golden_0031",
+    "ses_golden_0030",
+    "ses_golden_0029",
+    "ses_golden_0028",
+    "ses_golden_0027",
+    "ses_golden_0026",
+    "ses_golden_0025",
+    "ses_golden_0023",
+    "ses_golden_0021",
+    "ses_golden_0020",
+    "ses_golden_0019",
+    "ses_golden_0018",
+    "ses_golden_0017",
+    "ses_golden_0016",
+    "ses_golden_0015",
+    "ses_golden_0014",
+    "ses_golden_0013",
+    "ses_golden_0010",
+    "ses_golden_0009",
+    "ses_golden_0008",
+    "ses_golden_0007",
+    "ses_golden_0006",
+    "ses_golden_0005",
+    "ses_golden_0004",
+    "ses_golden_0003",
+    "ses_golden_0002",
+    "ses_golden_0001"
+   ]
+  },
+  {
+   "name": "search-unicode-upper",
+   "input": {
+    "search": "ÉTÉ"
+   },
+   "ids": [
+    "ses_golden_0149",
+    "ses_golden_0142",
+    "ses_golden_0135",
+    "ses_golden_0128",
+    "ses_golden_0114",
+    "ses_golden_0107",
+    "ses_golden_0100",
+    "ses_golden_0093",
+    "ses_golden_0086",
+    "ses_golden_0079",
+    "ses_golden_0065",
+    "ses_golden_0058",
+    "ses_golden_0051",
+    "ses_golden_0037",
+    "ses_golden_0030",
+    "ses_golden_0023",
+    "ses_golden_0016",
+    "ses_golden_0009",
+    "ses_golden_0002"
+   ]
+  },
+  {
+   "name": "search-brackets",
+   "input": {
+    "search": "[draft] *"
+   },
+   "ids": [
+    "ses_golden_0137",
+    "ses_golden_0130",
+    "ses_golden_0123",
+    "ses_golden_0116",
+    "ses_golden_0109",
+    "ses_golden_0102",
+    "ses_golden_0095",
+    "ses_golden_0081",
+    "ses_golden_0074",
+    "ses_golden_0067",
+    "ses_golden_0053",
+    "ses_golden_0046",
+    "ses_golden_0039",
+    "ses_golden_0032",
+    "ses_golden_0025",
+    "ses_golden_0018",
+    "ses_golden_0004"
+   ]
+  },
+  {
+   "name": "workspace",
+   "input": {
+    "workspaceID": "wrk_golden_a"
+   },
+   "ids": [
+    "ses_golden_0148",
+    "ses_golden_0144",
+    "ses_golden_0140",
+    "ses_golden_0136",
+    "ses_golden_0128",
+    "ses_golden_0124",
+    "ses_golden_0120",
+    "ses_golden_0116",
+    "ses_golden_0112",
+    "ses_golden_0108",
+    "ses_golden_0104",
+    "ses_golden_0100",
+    "ses_golden_0096",
+    "ses_golden_0092",
+    "ses_golden_0084",
+    "ses_golden_0080",
+    "ses_golden_0076",
+    "ses_golden_0072",
+    "ses_golden_0068",
+    "ses_golden_0064",
+    "ses_golden_0060",
+    "ses_golden_0056",
+    "ses_golden_0052",
+    "ses_golden_0048",
+    "ses_golden_0040",
+    "ses_golden_0036",
+    "ses_golden_0032",
+    "ses_golden_0028",
+    "ses_golden_0024",
+    "ses_golden_0020",
+    "ses_golden_0016",
+    "ses_golden_0012",
+    "ses_golden_0008",
+    "ses_golden_0004"
+   ]
+  },
+  {
+   "name": "anchor-next-asc",
+   "input": {
+    "anchor": {
+     "id": "ses_golden_0002",
+     "time": 1767225602500,
+     "direction": "next"
+    },
+    "order": "asc",
+    "limit": 5
+   },
+   "ids": [
+    "ses_golden_0003",
+    "ses_golden_0004",
+    "ses_golden_0005",
+    "ses_golden_0006",
+    "ses_golden_0007"
+   ]
+  },
+  {
+   "name": "anchor-previous-desc",
+   "input": {
+    "anchor": {
+     "id": "ses_golden_0002",
+     "time": 1767225602500,
+     "direction": "previous"
+    },
+    "order": "desc",
+    "limit": 4
+   },
+   "ids": [
+    "ses_golden_0006",
+    "ses_golden_0005",
+    "ses_golden_0004",
+    "ses_golden_0003"
+   ]
+  },
+  {
+   "name": "anchor-next-desc",
+   "input": {
+    "anchor": {
+     "id": "ses_golden_0002",
+     "time": 1767225602500,
+     "direction": "next"
+    },
+    "limit": 3
+   },
+   "ids": [
+    "ses_golden_0001"
+   ]
+  }
+ ],
+ "gets": [
+  {
+   "id": "ses_golden_0001",
+   "found": true,
+   "title": "Fix_bug 1",
+   "parentID": null,
+   "subpath": "packages/app",
+   "directory": "/golden/project/packages/app",
+   "archived": false,
+   "updated": 1767225601000,
+   "cost": 0
+  },
+  {
+   "id": "ses_golden_0011",
+   "found": false,
+   "title": null,
+   "parentID": null,
+   "subpath": null,
+   "directory": null,
+   "archived": null,
+   "updated": null,
+   "cost": null
+  },
+  {
+   "id": "ses_golden_0022",
+   "found": false,
+   "title": null,
+   "parentID": null,
+   "subpath": null,
+   "directory": null,
+   "archived": null,
+   "updated": null,
+   "cost": null
+  },
+  {
+   "id": "ses_golden_0150",
+   "found": true,
+   "title": "İstanbul notes renamed 150",
+   "parentID": "ses_golden_0145",
+   "subpath": null,
+   "directory": "/golden/project",
+   "archived": false,
+   "updated": 1767225750500,
+   "cost": 37.5
+  },
+  {
+   "id": "ses_golden_9999",
+   "found": false,
+   "title": null,
+   "parentID": null,
+   "subpath": null,
+   "directory": null,
+   "archived": null,
+   "updated": null,
+   "cost": null
+  }
+ ],
+ "messages": [
+  {
+   "spec": {
+    "sessionID": "ses_golden_0001",
+    "limit": 3
+   },
+   "rows": [
+    {
+     "id": "msg_golden_004932",
+     "type": "user",
+     "created": 1767226593200
+    },
+    {
+     "id": "msg_golden_004795",
+     "type": "assistant",
+     "created": 1767226579500
+    },
+    {
+     "id": "msg_golden_004658",
+     "type": "system",
+     "created": 1767226565800
+    }
+   ]
+  },
+  {
+   "spec": {
+    "sessionID": "ses_golden_0001",
+    "order": "asc",
+    "limit": 5
+   },
+   "rows": [
+    {
+     "id": "msg_golden_000000",
+     "type": "user",
+     "created": 1767226100000
+    },
+    {
+     "id": "msg_golden_000137",
+     "type": "model-switched",
+     "created": 1767226113700
+    },
+    {
+     "id": "msg_golden_000274",
+     "type": "assistant",
+     "created": 1767226127400
+    },
+    {
+     "id": "msg_golden_000411",
+     "type": "idle",
+     "created": 1767226141100
+    },
+    {
+     "id": "msg_golden_000548",
+     "type": "assistant",
+     "created": 1767226154800
+    }
+   ]
+  },
+  {
+   "spec": {
+    "sessionID": "ses_golden_0001",
+    "type": "assistant",
+    "limit": 4
+   },
+   "rows": [
+    {
+     "id": "msg_golden_004795",
+     "type": "assistant",
+     "created": 1767226579500
+    },
+    {
+     "id": "msg_golden_004521",
+     "type": "assistant",
+     "created": 1767226552100
+    },
+    {
+     "id": "msg_golden_004247",
+     "type": "assistant",
+     "created": 1767226524700
+    },
+    {
+     "id": "msg_golden_004110",
+     "type": "assistant",
+     "created": 1767226511000
+    }
+   ]
+  },
+  {
+   "spec": {
+    "sessionID": "ses_golden_0001"
+   },
+   "rows": [
+    {
+     "id": "msg_golden_004932",
+     "type": "user",
+     "created": 1767226593200
+    },
+    {
+     "id": "msg_golden_004795",
+     "type": "assistant",
+     "created": 1767226579500
+    },
+    {
+     "id": "msg_golden_004658",
+     "type": "system",
+     "created": 1767226565800
+    },
+    {
+     "id": "msg_golden_004521",
+     "type": "assistant",
+     "created": 1767226552100
+    },
+    {
+     "id": "msg_golden_004384",
+     "type": "agent-switched",
+     "created": 1767226538400
+    },
+    {
+     "id": "msg_golden_004247",
+     "type": "assistant",
+     "created": 1767226524700
+    },
+    {
+     "id": "msg_golden_004110",
+     "type": "assistant",
+     "created": 1767226511000
+    },
+    {
+     "id": "msg_golden_003973",
+     "type": "synthetic",
+     "created": 1767226497300
+    },
+    {
+     "id": "msg_golden_003836",
+     "type": "assistant",
+     "created": 1767226483600
+    },
+    {
+     "id": "msg_golden_003699",
+     "type": "idle",
+     "created": 1767226469900
+    },
+    {
+     "id": "msg_golden_003562",
+     "type": "assistant",
+     "created": 1767226456200
+    },
+    {
+     "id": "msg_golden_003425",
+     "type": "model-switched",
+     "created": 1767226442500
+    },
+    {
+     "id": "msg_golden_003288",
+     "type": "user",
+     "created": 1767226428800
+    },
+    {
+     "id": "msg_golden_003151",
+     "type": "assistant",
+     "created": 1767226415100
+    },
+    {
+     "id": "msg_golden_003014",
+     "type": "system",
+     "created": 1767226401400
+    },
+    {
+     "id": "msg_golden_002877",
+     "type": "assistant",
+     "created": 1767226387700
+    },
+    {
+     "id": "msg_golden_002740",
+     "type": "agent-switched",
+     "created": 1767226374000
+    },
+    {
+     "id": "msg_golden_002603",
+     "type": "assistant",
+     "created": 1767226360300
+    },
+    {
+     "id": "msg_golden_002466",
+     "type": "assistant",
+     "created": 1767226346600
+    },
+    {
+     "id": "msg_golden_002329",
+     "type": "synthetic",
+     "created": 1767226332900
+    },
+    {
+     "id": "msg_golden_002192",
+     "type": "assistant",
+     "created": 1767226319200
+    },
+    {
+     "id": "msg_golden_002055",
+     "type": "idle",
+     "created": 1767226305500
+    },
+    {
+     "id": "msg_golden_001918",
+     "type": "assistant",
+     "created": 1767226291800
+    },
+    {
+     "id": "msg_golden_001781",
+     "type": "model-switched",
+     "created": 1767226278100
+    },
+    {
+     "id": "msg_golden_001644",
+     "type": "user",
+     "created": 1767226264400
+    },
+    {
+     "id": "msg_golden_001507",
+     "type": "assistant",
+     "created": 1767226250700
+    },
+    {
+     "id": "msg_golden_001370",
+     "type": "system",
+     "created": 1767226237000
+    },
+    {
+     "id": "msg_golden_001233",
+     "type": "assistant",
+     "created": 1767226223300
+    },
+    {
+     "id": "msg_golden_001096",
+     "type": "agent-switched",
+     "created": 1767226209600
+    },
+    {
+     "id": "msg_golden_000959",
+     "type": "assistant",
+     "created": 1767226195900
+    },
+    {
+     "id": "msg_golden_000822",
+     "type": "assistant",
+     "created": 1767226182200
+    },
+    {
+     "id": "msg_golden_000685",
+     "type": "synthetic",
+     "created": 1767226168500
+    },
+    {
+     "id": "msg_golden_000548",
+     "type": "assistant",
+     "created": 1767226154800
+    },
+    {
+     "id": "msg_golden_000411",
+     "type": "idle",
+     "created": 1767226141100
+    },
+    {
+     "id": "msg_golden_000274",
+     "type": "assistant",
+     "created": 1767226127400
+    },
+    {
+     "id": "msg_golden_000137",
+     "type": "model-switched",
+     "created": 1767226113700
+    },
+    {
+     "id": "msg_golden_000000",
+     "type": "user",
+     "created": 1767226100000
+    }
+   ]
+  },
+  {
+   "spec": {
+    "sessionID": "ses_golden_0001",
+    "order": "asc",
+    "limit": 3,
+    "cursor": {
+     "id": "msg_golden_002466",
+     "direction": "next"
+    }
+   },
+   "rows": [
+    {
+     "id": "msg_golden_002603",
+     "type": "assistant",
+     "created": 1767226360300
+    },
+    {
+     "id": "msg_golden_002740",
+     "type": "agent-switched",
+     "created": 1767226374000
+    },
+    {
+     "id": "msg_golden_002877",
+     "type": "assistant",
+     "created": 1767226387700
+    }
+   ]
+  },
+  {
+   "spec": {
+    "sessionID": "ses_golden_0001",
+    "order": "asc",
+    "limit": 2,
+    "cursor": {
+     "id": "msg_golden_002466",
+     "direction": "previous"
+    }
+   },
+   "rows": [
+    {
+     "id": "msg_golden_002192",
+     "type": "assistant",
+     "created": 1767226319200
+    },
+    {
+     "id": "msg_golden_002329",
+     "type": "synthetic",
+     "created": 1767226332900
+    }
+   ]
+  },
+  {
+   "spec": {
+    "sessionID": "ses_golden_0001",
+    "cursor": {
+     "id": "msg_missing",
+     "direction": "next"
+    }
+   },
+   "rows": []
+  },
+  {
+   "spec": {
+    "sessionID": "ses_golden_0002",
+    "limit": 3
+   },
+   "rows": [
+    {
+     "id": "msg_golden_004893",
+     "type": "assistant",
+     "created": 1767226589300
+    },
+    {
+     "id": "msg_golden_004756",
+     "type": "agent-switched",
+     "created": 1767226575600
+    },
+    {
+     "id": "msg_golden_004619",
+     "type": "assistant",
+     "created": 1767226561900
+    }
+   ]
+  },
+  {
+   "spec": {
+    "sessionID": "ses_golden_0002",
+    "order": "asc",
+    "limit": 5
+   },
+   "rows": [
+    {
+     "id": "msg_golden_000098",
+     "type": "system",
+     "created": 1767226109800
+    },
+    {
+     "id": "msg_golden_000235",
+     "type": "assistant",
+     "created": 1767226123500
+    },
+    {
+     "id": "msg_golden_000372",
+     "type": "user",
+     "created": 1767226137200
+    },
+    {
+     "id": "msg_golden_000509",
+     "type": "model-switched",
+     "created": 1767226150900
+    },
+    {
+     "id": "msg_golden_000646",
+     "type": "assistant",
+     "created": 1767226164600
+    }
+   ]
+  },
+  {
+   "spec": {
+    "sessionID": "ses_golden_0002",
+    "type": "assistant",
+    "limit": 4
+   },
+   "rows": [
+    {
+     "id": "msg_golden_004893",
+     "type": "assistant",
+     "created": 1767226589300
+    },
+    {
+     "id": "msg_golden_004619",
+     "type": "assistant",
+     "created": 1767226561900
+    },
+    {
+     "id": "msg_golden_004482",
+     "type": "assistant",
+     "created": 1767226548200
+    },
+    {
+     "id": "msg_golden_004208",
+     "type": "assistant",
+     "created": 1767226520800
+    }
+   ]
+  },
+  {
+   "spec": {
+    "sessionID": "ses_golden_0002"
+   },
+   "rows": [
+    {
+     "id": "msg_golden_004893",
+     "type": "assistant",
+     "created": 1767226589300
+    },
+    {
+     "id": "msg_golden_004756",
+     "type": "agent-switched",
+     "created": 1767226575600
+    },
+    {
+     "id": "msg_golden_004619",
+     "type": "assistant",
+     "created": 1767226561900
+    },
+    {
+     "id": "msg_golden_004482",
+     "type": "assistant",
+     "created": 1767226548200
+    },
+    {
+     "id": "msg_golden_004345",
+     "type": "synthetic",
+     "created": 1767226534500
+    },
+    {
+     "id": "msg_golden_004208",
+     "type": "assistant",
+     "created": 1767226520800
+    },
+    {
+     "id": "msg_golden_004071",
+     "type": "idle",
+     "created": 1767226507100
+    },
+    {
+     "id": "msg_golden_003934",
+     "type": "assistant",
+     "created": 1767226493400
+    },
+    {
+     "id": "msg_golden_003797",
+     "type": "model-switched",
+     "created": 1767226479700
+    },
+    {
+     "id": "msg_golden_003660",
+     "type": "user",
+     "created": 1767226466000
+    },
+    {
+     "id": "msg_golden_003523",
+     "type": "assistant",
+     "created": 1767226452300
+    },
+    {
+     "id": "msg_golden_003386",
+     "type": "system",
+     "created": 1767226438600
+    },
+    {
+     "id": "msg_golden_003249",
+     "type": "assistant",
+     "created": 1767226424900
+    },
+    {
+     "id": "msg_golden_003112",
+     "type": "agent-switched",
+     "created": 1767226411200
+    },
+    {
+     "id": "msg_golden_002975",
+     "type": "assistant",
+     "created": 1767226397500
+    },
+    {
+     "id": "msg_golden_002838",
+     "type": "assistant",
+     "created": 1767226383800
+    },
+    {
+     "id": "msg_golden_002701",
+     "type": "synthetic",
+     "created": 1767226370100
+    },
+    {
+     "id": "msg_golden_002564",
+     "type": "assistant",
+     "created": 1767226356400
+    },
+    {
+     "id": "msg_golden_002427",
+     "type": "idle",
+     "created": 1767226342700
+    },
+    {
+     "id": "msg_golden_002290",
+     "type": "assistant",
+     "created": 1767226329000
+    },
+    {
+     "id": "msg_golden_002153",
+     "type": "model-switched",
+     "created": 1767226315300
+    },
+    {
+     "id": "msg_golden_002016",
+     "type": "user",
+     "created": 1767226301600
+    },
+    {
+     "id": "msg_golden_001879",
+     "type": "assistant",
+     "created": 1767226287900
+    },
+    {
+     "id": "msg_golden_001742",
+     "type": "system",
+     "created": 1767226274200
+    },
+    {
+     "id": "msg_golden_001605",
+     "type": "assistant",
+     "created": 1767226260500
+    },
+    {
+     "id": "msg_golden_001468",
+     "type": "agent-switched",
+     "created": 1767226246800
+    },
+    {
+     "id": "msg_golden_001331",
+     "type": "assistant",
+     "created": 1767226233100
+    },
+    {
+     "id": "msg_golden_001194",
+     "type": "assistant",
+     "created": 1767226219400
+    },
+    {
+     "id": "msg_golden_001057",
+     "type": "synthetic",
+     "created": 1767226205700
+    },
+    {
+     "id": "msg_golden_000920",
+     "type": "assistant",
+     "created": 1767226192000
+    },
+    {
+     "id": "msg_golden_000783",
+     "type": "idle",
+     "created": 1767226178300
+    },
+    {
+     "id": "msg_golden_000646",
+     "type": "assistant",
+     "created": 1767226164600
+    },
+    {
+     "id": "msg_golden_000509",
+     "type": "model-switched",
+     "created": 1767226150900
+    },
+    {
+     "id": "msg_golden_000372",
+     "type": "user",
+     "created": 1767226137200
+    },
+    {
+     "id": "msg_golden_000235",
+     "type": "assistant",
+     "created": 1767226123500
+    },
+    {
+     "id": "msg_golden_000098",
+     "type": "system",
+     "created": 1767226109800
+    }
+   ]
+  },
+  {
+   "spec": {
+    "sessionID": "ses_golden_0002",
+    "order": "asc",
+    "limit": 3,
+    "cursor": {
+     "id": "msg_golden_002427",
+     "direction": "next"
+    }
+   },
+   "rows": [
+    {
+     "id": "msg_golden_002564",
+     "type": "assistant",
+     "created": 1767226356400
+    },
+    {
+     "id": "msg_golden_002701",
+     "type": "synthetic",
+     "created": 1767226370100
+    },
+    {
+     "id": "msg_golden_002838",
+     "type": "assistant",
+     "created": 1767226383800
+    }
+   ]
+  },
+  {
+   "spec": {
+    "sessionID": "ses_golden_0002",
+    "order": "asc",
+    "limit": 2,
+    "cursor": {
+     "id": "msg_golden_002427",
+     "direction": "previous"
+    }
+   },
+   "rows": [
+    {
+     "id": "msg_golden_002153",
+     "type": "model-switched",
+     "created": 1767226315300
+    },
+    {
+     "id": "msg_golden_002290",
+     "type": "assistant",
+     "created": 1767226329000
+    }
+   ]
+  },
+  {
+   "spec": {
+    "sessionID": "ses_golden_0002",
+    "cursor": {
+     "id": "msg_missing",
+     "direction": "next"
+    }
+   },
+   "rows": []
+  },
+  {
+   "spec": {
+    "sessionID": "ses_golden_0150",
+    "limit": 3
+   },
+   "rows": [
+    {
+     "id": "msg_golden_004971",
+     "type": "idle",
+     "created": 1767226597100
+    },
+    {
+     "id": "msg_golden_004834",
+     "type": "assistant",
+     "created": 1767226583400
+    },
+    {
+     "id": "msg_golden_004697",
+     "type": "model-switched",
+     "created": 1767226569700
+    }
+   ]
+  },
+  {
+   "spec": {
+    "sessionID": "ses_golden_0150",
+    "order": "asc",
+    "limit": 5
+   },
+   "rows": [
+    {
+     "id": "msg_golden_000039",
+     "type": "idle",
+     "created": 1767226103900
+    },
+    {
+     "id": "msg_golden_000176",
+     "type": "assistant",
+     "created": 1767226117600
+    },
+    {
+     "id": "msg_golden_000313",
+     "type": "synthetic",
+     "created": 1767226131300
+    },
+    {
+     "id": "msg_golden_000450",
+     "type": "assistant",
+     "created": 1767226145000
+    },
+    {
+     "id": "msg_golden_000587",
+     "type": "assistant",
+     "created": 1767226158700
+    }
+   ]
+  },
+  {
+   "spec": {
+    "sessionID": "ses_golden_0150",
+    "type": "assistant",
+    "limit": 4
+   },
+   "rows": [
+    {
+     "id": "msg_golden_004834",
+     "type": "assistant",
+     "created": 1767226583400
+    },
+    {
+     "id": "msg_golden_004423",
+     "type": "assistant",
+     "created": 1767226542300
+    },
+    {
+     "id": "msg_golden_004149",
+     "type": "assistant",
+     "created": 1767226514900
+    },
+    {
+     "id": "msg_golden_003875",
+     "type": "assistant",
+     "created": 1767226487500
+    }
+   ]
+  },
+  {
+   "spec": {
+    "sessionID": "ses_golden_0150"
+   },
+   "rows": [
+    {
+     "id": "msg_golden_004971",
+     "type": "idle",
+     "created": 1767226597100
+    },
+    {
+     "id": "msg_golden_004834",
+     "type": "assistant",
+     "created": 1767226583400
+    },
+    {
+     "id": "msg_golden_004697",
+     "type": "model-switched",
+     "created": 1767226569700
+    },
+    {
+     "id": "msg_golden_004560",
+     "type": "user",
+     "created": 1767226556000
+    },
+    {
+     "id": "msg_golden_004423",
+     "type": "assistant",
+     "created": 1767226542300
+    },
+    {
+     "id": "msg_golden_004286",
+     "type": "system",
+     "created": 1767226528600
+    },
+    {
+     "id": "msg_golden_004149",
+     "type": "assistant",
+     "created": 1767226514900
+    },
+    {
+     "id": "msg_golden_004012",
+     "type": "agent-switched",
+     "created": 1767226501200
+    },
+    {
+     "id": "msg_golden_003875",
+     "type": "assistant",
+     "created": 1767226487500
+    },
+    {
+     "id": "msg_golden_003738",
+     "type": "assistant",
+     "created": 1767226473800
+    },
+    {
+     "id": "msg_golden_003601",
+     "type": "synthetic",
+     "created": 1767226460100
+    },
+    {
+     "id": "msg_golden_003464",
+     "type": "assistant",
+     "created": 1767226446400
+    },
+    {
+     "id": "msg_golden_003327",
+     "type": "idle",
+     "created": 1767226432700
+    },
+    {
+     "id": "msg_golden_003190",
+     "type": "assistant",
+     "created": 1767226419000
+    },
+    {
+     "id": "msg_golden_003053",
+     "type": "model-switched",
+     "created": 1767226405300
+    },
+    {
+     "id": "msg_golden_002916",
+     "type": "user",
+     "created": 1767226391600
+    },
+    {
+     "id": "msg_golden_002779",
+     "type": "assistant",
+     "created": 1767226377900
+    },
+    {
+     "id": "msg_golden_002642",
+     "type": "system",
+     "created": 1767226364200
+    },
+    {
+     "id": "msg_golden_002505",
+     "type": "assistant",
+     "created": 1767226350500
+    },
+    {
+     "id": "msg_golden_002368",
+     "type": "agent-switched",
+     "created": 1767226336800
+    },
+    {
+     "id": "msg_golden_002231",
+     "type": "assistant",
+     "created": 1767226323100
+    },
+    {
+     "id": "msg_golden_002094",
+     "type": "assistant",
+     "created": 1767226309400
+    },
+    {
+     "id": "msg_golden_001957",
+     "type": "synthetic",
+     "created": 1767226295700
+    },
+    {
+     "id": "msg_golden_001820",
+     "type": "assistant",
+     "created": 1767226282000
+    },
+    {
+     "id": "msg_golden_001683",
+     "type": "idle",
+     "created": 1767226268300
+    },
+    {
+     "id": "msg_golden_001546",
+     "type": "assistant",
+     "created": 1767226254600
+    },
+    {
+     "id": "msg_golden_001409",
+     "type": "model-switched",
+     "created": 1767226240900
+    },
+    {
+     "id": "msg_golden_001272",
+     "type": "user",
+     "created": 1767226227200
+    },
+    {
+     "id": "msg_golden_001135",
+     "type": "assistant",
+     "created": 1767226213500
+    },
+    {
+     "id": "msg_golden_000998",
+     "type": "system",
+     "created": 1767226199800
+    },
+    {
+     "id": "msg_golden_000861",
+     "type": "assistant",
+     "created": 1767226186100
+    },
+    {
+     "id": "msg_golden_000724",
+     "type": "agent-switched",
+     "created": 1767226172400
+    },
+    {
+     "id": "msg_golden_000587",
+     "type": "assistant",
+     "created": 1767226158700
+    },
+    {
+     "id": "msg_golden_000450",
+     "type": "assistant",
+     "created": 1767226145000
+    },
+    {
+     "id": "msg_golden_000313",
+     "type": "synthetic",
+     "created": 1767226131300
+    },
+    {
+     "id": "msg_golden_000176",
+     "type": "assistant",
+     "created": 1767226117600
+    },
+    {
+     "id": "msg_golden_000039",
+     "type": "idle",
+     "created": 1767226103900
+    }
+   ]
+  },
+  {
+   "spec": {
+    "sessionID": "ses_golden_0150",
+    "order": "asc",
+    "limit": 3,
+    "cursor": {
+     "id": "msg_golden_002505",
+     "direction": "next"
+    }
+   },
+   "rows": [
+    {
+     "id": "msg_golden_002642",
+     "type": "system",
+     "created": 1767226364200
+    },
+    {
+     "id": "msg_golden_002779",
+     "type": "assistant",
+     "created": 1767226377900
+    },
+    {
+     "id": "msg_golden_002916",
+     "type": "user",
+     "created": 1767226391600
+    }
+   ]
+  },
+  {
+   "spec": {
+    "sessionID": "ses_golden_0150",
+    "order": "asc",
+    "limit": 2,
+    "cursor": {
+     "id": "msg_golden_002505",
+     "direction": "previous"
+    }
+   },
+   "rows": [
+    {
+     "id": "msg_golden_002231",
+     "type": "assistant",
+     "created": 1767226323100
+    },
+    {
+     "id": "msg_golden_002368",
+     "type": "agent-switched",
+     "created": 1767226336800
+    }
+   ]
+  },
+  {
+   "spec": {
+    "sessionID": "ses_golden_0150",
+    "cursor": {
+     "id": "msg_missing",
+     "direction": "next"
+    }
+   },
+   "rows": []
+  }
+ ],
+ "models": [
+  {
+   "sessionID": "ses_golden_0001",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0002",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0003",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0004",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0005",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0006",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0007",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0008",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0009",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0010",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0011",
+   "model": null
+  },
+  {
+   "sessionID": "ses_golden_0012",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0013",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0014",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0015",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0016",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0017",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0018",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0019",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0020",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0021",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0022",
+   "model": null
+  },
+  {
+   "sessionID": "ses_golden_0023",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0024",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0025",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0026",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0027",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0028",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0029",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0030",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0031",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0032",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0033",
+   "model": null
+  },
+  {
+   "sessionID": "ses_golden_0034",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0035",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0036",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0037",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0038",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0039",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0040",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0041",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0042",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0043",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0044",
+   "model": null
+  },
+  {
+   "sessionID": "ses_golden_0045",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0046",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0047",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0048",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0049",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0050",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0051",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0052",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0053",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0054",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0055",
+   "model": null
+  },
+  {
+   "sessionID": "ses_golden_0056",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0057",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0058",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0059",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0060",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0061",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0062",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0063",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0064",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0065",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0066",
+   "model": null
+  },
+  {
+   "sessionID": "ses_golden_0067",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0068",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0069",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0070",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0071",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0072",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0073",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0074",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0075",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0076",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0077",
+   "model": null
+  },
+  {
+   "sessionID": "ses_golden_0078",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0079",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0080",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0081",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0082",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0083",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0084",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0085",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0086",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0087",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0088",
+   "model": null
+  },
+  {
+   "sessionID": "ses_golden_0089",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0090",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0091",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0092",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0093",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0094",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0095",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0096",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0097",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0098",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0099",
+   "model": null
+  },
+  {
+   "sessionID": "ses_golden_0100",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0101",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0102",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0103",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0104",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0105",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0106",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0107",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0108",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0109",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0110",
+   "model": null
+  },
+  {
+   "sessionID": "ses_golden_0111",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0112",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0113",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0114",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0115",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0116",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0117",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0118",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0119",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0120",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0121",
+   "model": null
+  },
+  {
+   "sessionID": "ses_golden_0122",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0123",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0124",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0125",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0126",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0127",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0128",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0129",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0130",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0131",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0132",
+   "model": null
+  },
+  {
+   "sessionID": "ses_golden_0133",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0134",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0135",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0136",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0137",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0138",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0139",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0140",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0141",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0142",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0143",
+   "model": null
+  },
+  {
+   "sessionID": "ses_golden_0144",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0145",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0146",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0147",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0148",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0149",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  },
+  {
+   "sessionID": "ses_golden_0150",
+   "model": {
+    "id": "golden-model",
+    "providerID": "golden-provider"
+   }
+  }
+ ],
+ "messageReads": [
+  {
+   "id": "msg_golden_000000",
+   "sessionID": "ses_golden_0001",
+   "type": "user"
+  },
+  {
+   "id": "msg_golden_000006",
+   "sessionID": "ses_golden_0047",
+   "type": "assistant"
+  },
+  {
+   "id": "msg_golden_000008",
+   "sessionID": "ses_golden_0062",
+   "type": "assistant"
+  },
+  {
+   "id": "msg_golden_missing",
+   "sessionID": null,
+   "type": null
+  }
+ ]
+}
