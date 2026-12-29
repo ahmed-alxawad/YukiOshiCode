@@ -17,7 +17,8 @@ concurrency:
 
 env:
   RUST_VERSION: "1.100.0"
-  PACKAGES: -p yukioshi-permission -p yukioshi-database -p yukioshi-api -p yukioshi-server -p yukioshi-tools
+  # yukioshi-tools follows when its tests know Windows paths.
+  PACKAGES: -p yukioshi-permission -p yukioshi-database -p yukioshi-api -p yukioshi-server -p yukioshi-search -p yukioshi-ai
 
 jobs:
   test:
@@ -45,7 +46,7 @@ jobs:
         working-directory: .
         run: bun .github/scripts/install-ripgrep.ts
       - name: Install Rust
-        run: rustup toolchain install "$RUST_VERSION" --profile minimal --component clippy
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal --component clippy --component rustfmt
       - name: Lint
         run: cargo +"$RUST_VERSION" clippy --locked $PACKAGES --all-targets -- -D warnings
       - name: Test

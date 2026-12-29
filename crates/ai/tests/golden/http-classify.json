@@ -1,0 +1,366 @@
+[
+  {
+    "input": {
+      "message": "prompt is too long",
+      "status": 400,
+      "rawBody": null,
+      "headers": null
+    },
+    "tag": "ContextOverflow",
+    "code": null,
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Requested token count exceeds the model's maximum context length of 131072 tokens.",
+      "status": 400
+    },
+    "tag": "ContextOverflow",
+    "code": null,
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Too many tokens",
+      "status": 400
+    },
+    "tag": "ContextOverflow",
+    "code": null,
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Too many tokens, please wait before trying again.",
+      "status": 429,
+      "rawBody": "{\"message\":\"Too many tokens, please wait before trying again.\"}"
+    },
+    "tag": "RateLimit",
+    "code": null,
+    "retryable": true,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "request too large",
+      "status": 413
+    },
+    "tag": "PayloadTooLarge",
+    "code": null,
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Request Timeout",
+      "status": 408
+    },
+    "tag": "Provider",
+    "code": null,
+    "retryable": true,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Invalid credentials, try again",
+      "status": 401
+    },
+    "tag": "Authentication",
+    "code": null,
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Quota exceeded, try again",
+      "status": 429
+    },
+    "tag": "QuotaExceeded",
+    "code": null,
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Rate limit exceeded, try again"
+    },
+    "tag": "RateLimit",
+    "code": null,
+    "retryable": true,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Upstream request failed: validation failed",
+      "status": 400
+    },
+    "tag": "InvalidRequest",
+    "code": null,
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Try again",
+      "status": 200
+    },
+    "tag": "Provider",
+    "code": null,
+    "retryable": true,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "API key not valid. Please pass a valid API key.",
+      "status": 400,
+      "rawBody": "{\"error\":{\"code\":400,\"message\":\"API key not valid. Please pass a valid API key.\",\"status\":\"INVALID_ARGUMENT\",\"details\":[{\"reason\":\"API_KEY_INVALID\"}]}}"
+    },
+    "tag": "Authentication",
+    "code": "INVALID_ARGUMENT",
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Free usage limit reached.",
+      "status": 429,
+      "rawBody": "{\"type\":\"error\",\"error\":{\"type\":\"FreeLimitGoActiveError\",\"message\":\"Free usage limit reached.\"}}",
+      "headers": {
+        "x-should-retry": "true"
+      }
+    },
+    "tag": "QuotaExceeded",
+    "code": "FreeLimitGoActiveError",
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Connection lost",
+      "status": 500,
+      "headers": {
+        "x-should-retry": "false"
+      }
+    },
+    "tag": "Provider",
+    "code": null,
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Model is busy",
+      "status": 503,
+      "headers": {
+        "retry-after-ms": "2500"
+      }
+    },
+    "tag": "Provider",
+    "code": null,
+    "retryable": true,
+    "retryAfterMs": 2500
+  },
+  {
+    "input": {
+      "message": "Rate limited",
+      "status": 429,
+      "headers": {
+        "retry-after": "7"
+      }
+    },
+    "tag": "RateLimit",
+    "code": null,
+    "retryable": true,
+    "retryAfterMs": 7000
+  },
+  {
+    "input": {
+      "message": "Quota",
+      "status": 429,
+      "rawBody": "{\"error\":{\"code\":\"insufficient_quota\",\"message\":\"Quota\"}}"
+    },
+    "tag": "QuotaExceeded",
+    "code": "insufficient_quota",
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Bad",
+      "status": 404,
+      "rawBody": "{\"error\":{\"message\":\"model not found\",\"type\":\"invalid_request_error\",\"code\":\"model_not_found\"}}"
+    },
+    "tag": "InvalidRequest",
+    "code": "model_not_found",
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Gone",
+      "status": 410
+    },
+    "tag": "InvalidRequest",
+    "code": null,
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "x",
+      "status": 402
+    },
+    "tag": "QuotaExceeded",
+    "code": null,
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "The model is currently at capacity due to high demand."
+    },
+    "tag": "Provider",
+    "code": null,
+    "retryable": true,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "System detected potentially unsafe or sensitive content in input or generation.",
+      "status": 400,
+      "rawBody": "{\"error\":{\"code\":\"1301\",\"message\":\"System detected potentially unsafe or sensitive content in input or generation.\"}}"
+    },
+    "tag": "ContentFilter",
+    "code": "1301",
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Prompt 超长",
+      "status": 400,
+      "rawBody": "{\"error\":{\"code\":\"1261\",\"message\":\"Prompt 超长\"}}"
+    },
+    "tag": "ContextOverflow",
+    "code": "1261",
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Unknown parameter: content_policy_id",
+      "status": 400,
+      "rawBody": "{\"error\":{\"message\":\"Unknown parameter: content_policy_id\"}}"
+    },
+    "tag": "ContentFilter",
+    "code": null,
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Upstream request failed: [content_filter] The response was filtered",
+      "status": 400,
+      "rawBody": "{\"error\":{\"type\":\"server_error\",\"message\":\"Upstream request failed: [content_filter] The response was filtered\"}}"
+    },
+    "tag": "ContentFilter",
+    "code": "server_error",
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Throttling error: Too many tokens, please wait before trying again.",
+      "status": 429
+    },
+    "tag": "RateLimit",
+    "code": null,
+    "retryable": true,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "invalid signature in thinking block",
+      "status": 400
+    },
+    "tag": "InvalidReasoning",
+    "code": null,
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "ThrottlingException",
+      "status": 400,
+      "headers": {
+        "x-amzn-errortype": "ThrottlingException:http://internal.amazon.com/coral/"
+      }
+    },
+    "tag": "RateLimit",
+    "code": "ThrottlingException",
+    "retryable": true,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Gateway: [model_not_found] missing",
+      "status": 404
+    },
+    "tag": "InvalidRequest",
+    "code": null,
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "The request is too large. Limit reached",
+      "status": 413
+    },
+    "tag": "PayloadTooLarge",
+    "code": null,
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Model supports at most 8192 output tokens",
+      "status": 400
+    },
+    "tag": "InvalidRequest",
+    "code": null,
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "at most 8 image(s) may be provided in one prompt.",
+      "status": 400
+    },
+    "tag": "MediaLimit",
+    "code": null,
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "Total number of images exceeds the maximum allowed of 20.",
+      "status": 400
+    },
+    "tag": "MediaLimit",
+    "code": null,
+    "retryable": false,
+    "retryAfterMs": null
+  },
+  {
+    "input": {
+      "message": "prompt has 5,958,968 tokens, but the configured context size is 256,000 tokens",
+      "status": 400
+    },
+    "tag": "ContextOverflow",
+    "code": null,
+    "retryable": false,
+    "retryAfterMs": null
+  }
+]

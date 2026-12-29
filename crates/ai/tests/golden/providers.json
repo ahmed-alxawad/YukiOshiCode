@@ -1,0 +1,1737 @@
+{
+ "cases": [
+  {
+   "name": "anthropic-bundled-default",
+   "provider": "anthropic",
+   "settings": {
+    "apiKey": "sk-ant-made-up-1"
+   },
+   "env": {},
+   "model": "claude-haiku-4-5",
+   "output": {
+    "model": {
+     "id": "claude-haiku-4-5",
+     "provider": "anthropic",
+     "api": "messages",
+     "metadataKey": "anthropic",
+     "protocol": "anthropic-messages",
+     "baseURL": "https://api.anthropic.com/v1",
+     "path": "/messages",
+     "capabilities": {
+      "cache": {
+       "explicit": {
+        "ttl": [
+         "5m",
+         "1h"
+        ],
+        "maxBreakpoints": 4,
+        "targets": [
+         "tools",
+         "system",
+         "messages"
+        ],
+        "minTokens": 4096
+       }
+      },
+      "tools": {
+       "supported": true,
+       "strict": true,
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "search": true
+      },
+      "reasoning": {
+       "supported": true,
+       "toggle": true,
+       "budget": {
+        "min": 1024
+       }
+      },
+      "structuredOutput": true,
+      "temperature": true,
+      "topP": true,
+      "topK": true
+     },
+     "limits": {
+      "context": 200000,
+      "output": 64000
+     }
+    },
+    "url": "https://api.anthropic.com/v1/messages",
+    "auth": {
+     "headers": {
+      "x-api-key": "<key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "anthropic-unbundled",
+   "provider": "anthropic",
+   "settings": {
+    "apiKey": "sk-ant-made-up-2"
+   },
+   "env": {},
+   "model": "claude-local",
+   "output": {
+    "model": {
+     "id": "claude-local",
+     "provider": "anthropic",
+     "api": "messages",
+     "metadataKey": "anthropic",
+     "protocol": "anthropic-messages",
+     "baseURL": "https://api.anthropic.com/v1",
+     "path": "/messages",
+     "capabilities": {
+      "cache": {
+       "explicit": true
+      }
+     }
+    },
+    "url": "https://api.anthropic.com/v1/messages",
+    "auth": {
+     "headers": {
+      "x-api-key": "<key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "anthropic-auth-token",
+   "provider": "anthropic",
+   "settings": {
+    "authToken": "tok-made-up-3"
+   },
+   "env": {},
+   "model": "claude-haiku-4-5",
+   "output": {
+    "model": {
+     "id": "claude-haiku-4-5",
+     "provider": "anthropic",
+     "api": "messages",
+     "metadataKey": "anthropic",
+     "protocol": "anthropic-messages",
+     "baseURL": "https://api.anthropic.com/v1",
+     "path": "/messages",
+     "capabilities": {
+      "cache": {
+       "explicit": {
+        "ttl": [
+         "5m",
+         "1h"
+        ],
+        "maxBreakpoints": 4,
+        "targets": [
+         "tools",
+         "system",
+         "messages"
+        ],
+        "minTokens": 4096
+       }
+      },
+      "tools": {
+       "supported": true,
+       "strict": true,
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "search": true
+      },
+      "reasoning": {
+       "supported": true,
+       "toggle": true,
+       "budget": {
+        "min": 1024
+       }
+      },
+      "structuredOutput": true,
+      "temperature": true,
+      "topP": true,
+      "topK": true
+     },
+     "limits": {
+      "context": 200000,
+      "output": 64000
+     }
+    },
+    "url": "https://api.anthropic.com/v1/messages",
+    "auth": {
+     "headers": {
+      "authorization": "Bearer <key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "anthropic-env-key",
+   "provider": "anthropic",
+   "env": {
+    "ANTHROPIC_API_KEY": "env-made-up-4"
+   },
+   "model": "claude-haiku-4-5",
+   "output": {
+    "model": {
+     "id": "claude-haiku-4-5",
+     "provider": "anthropic",
+     "api": "messages",
+     "metadataKey": "anthropic",
+     "protocol": "anthropic-messages",
+     "baseURL": "https://api.anthropic.com/v1",
+     "path": "/messages",
+     "capabilities": {
+      "cache": {
+       "explicit": {
+        "ttl": [
+         "5m",
+         "1h"
+        ],
+        "maxBreakpoints": 4,
+        "targets": [
+         "tools",
+         "system",
+         "messages"
+        ],
+        "minTokens": 4096
+       }
+      },
+      "tools": {
+       "supported": true,
+       "strict": true,
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "search": true
+      },
+      "reasoning": {
+       "supported": true,
+       "toggle": true,
+       "budget": {
+        "min": 1024
+       }
+      },
+      "structuredOutput": true,
+      "temperature": true,
+      "topP": true,
+      "topK": true
+     },
+     "limits": {
+      "context": 200000,
+      "output": 64000
+     }
+    },
+    "url": "https://api.anthropic.com/v1/messages",
+    "auth": {
+     "headers": {
+      "x-api-key": "<key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "anthropic-env-missing",
+   "provider": "anthropic",
+   "env": {},
+   "model": "claude-haiku-4-5",
+   "output": {
+    "model": {
+     "id": "claude-haiku-4-5",
+     "provider": "anthropic",
+     "api": "messages",
+     "metadataKey": "anthropic",
+     "protocol": "anthropic-messages",
+     "baseURL": "https://api.anthropic.com/v1",
+     "path": "/messages",
+     "capabilities": {
+      "cache": {
+       "explicit": {
+        "ttl": [
+         "5m",
+         "1h"
+        ],
+        "maxBreakpoints": 4,
+        "targets": [
+         "tools",
+         "system",
+         "messages"
+        ],
+        "minTokens": 4096
+       }
+      },
+      "tools": {
+       "supported": true,
+       "strict": true,
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "search": true
+      },
+      "reasoning": {
+       "supported": true,
+       "toggle": true,
+       "budget": {
+        "min": 1024
+       }
+      },
+      "structuredOutput": true,
+      "temperature": true,
+      "topP": true,
+      "topK": true
+     },
+     "limits": {
+      "context": 200000,
+      "output": 64000
+     }
+    },
+    "url": "https://api.anthropic.com/v1/messages",
+    "auth": {
+     "error": {
+      "tag": "Authentication",
+      "message": "ANTHROPIC_API_KEY is not set"
+     }
+    }
+   }
+  },
+  {
+   "name": "anthropic-keyless",
+   "provider": "anthropic",
+   "settings": {
+    "apiKey": false
+   },
+   "env": {},
+   "model": "claude-haiku-4-5",
+   "output": {
+    "model": {
+     "id": "claude-haiku-4-5",
+     "provider": "anthropic",
+     "api": "messages",
+     "metadataKey": "anthropic",
+     "protocol": "anthropic-messages",
+     "baseURL": "https://api.anthropic.com/v1",
+     "path": "/messages",
+     "capabilities": {
+      "cache": {
+       "explicit": {
+        "ttl": [
+         "5m",
+         "1h"
+        ],
+        "maxBreakpoints": 4,
+        "targets": [
+         "tools",
+         "system",
+         "messages"
+        ],
+        "minTokens": 4096
+       }
+      },
+      "tools": {
+       "supported": true,
+       "strict": true,
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "search": true
+      },
+      "reasoning": {
+       "supported": true,
+       "toggle": true,
+       "budget": {
+        "min": 1024
+       }
+      },
+      "structuredOutput": true,
+      "temperature": true,
+      "topP": true,
+      "topK": true
+     },
+     "limits": {
+      "context": 200000,
+      "output": 64000
+     }
+    },
+    "url": "https://api.anthropic.com/v1/messages",
+    "auth": {
+     "headers": {}
+    }
+   }
+  },
+  {
+   "name": "anthropic-token-beats-env",
+   "provider": "anthropic",
+   "settings": {
+    "authToken": "tok-made-up-5"
+   },
+   "env": {
+    "ANTHROPIC_API_KEY": "env-made-up-5"
+   },
+   "model": "claude-haiku-4-5",
+   "output": {
+    "model": {
+     "id": "claude-haiku-4-5",
+     "provider": "anthropic",
+     "api": "messages",
+     "metadataKey": "anthropic",
+     "protocol": "anthropic-messages",
+     "baseURL": "https://api.anthropic.com/v1",
+     "path": "/messages",
+     "capabilities": {
+      "cache": {
+       "explicit": {
+        "ttl": [
+         "5m",
+         "1h"
+        ],
+        "maxBreakpoints": 4,
+        "targets": [
+         "tools",
+         "system",
+         "messages"
+        ],
+        "minTokens": 4096
+       }
+      },
+      "tools": {
+       "supported": true,
+       "strict": true,
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "search": true
+      },
+      "reasoning": {
+       "supported": true,
+       "toggle": true,
+       "budget": {
+        "min": 1024
+       }
+      },
+      "structuredOutput": true,
+      "temperature": true,
+      "topP": true,
+      "topK": true
+     },
+     "limits": {
+      "context": 200000,
+      "output": 64000
+     }
+    },
+    "url": "https://api.anthropic.com/v1/messages",
+    "auth": {
+     "headers": {
+      "authorization": "Bearer <key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "anthropic-empty-key-reads-env",
+   "provider": "anthropic",
+   "settings": {
+    "apiKey": ""
+   },
+   "env": {
+    "ANTHROPIC_API_KEY": "env-made-up-6"
+   },
+   "model": "claude-local",
+   "output": {
+    "model": {
+     "id": "claude-local",
+     "provider": "anthropic",
+     "api": "messages",
+     "metadataKey": "anthropic",
+     "protocol": "anthropic-messages",
+     "baseURL": "https://api.anthropic.com/v1",
+     "path": "/messages",
+     "capabilities": {
+      "cache": {
+       "explicit": true
+      }
+     }
+    },
+    "url": "https://api.anthropic.com/v1/messages",
+    "auth": {
+     "headers": {
+      "x-api-key": "<key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "anthropic-key-and-token",
+   "provider": "anthropic",
+   "settings": {
+    "apiKey": "sk-ant-made-up-7",
+    "authToken": "tok-made-up-7"
+   },
+   "env": {},
+   "model": "claude-local",
+   "error": {
+    "tag": "ProviderConfiguration",
+    "message": "Anthropic apiKey cannot be combined with authToken"
+   }
+  },
+  {
+   "name": "anthropic-settings-headers-body-native",
+   "provider": "anthropic",
+   "settings": {
+    "apiKey": "sk-ant-made-up-8",
+    "headers": {
+     "x-source": "golden"
+    },
+    "body": {
+     "extra": true
+    },
+    "native": {
+     "metadata": {
+      "user": "u-made-up"
+     }
+    },
+    "thinkingBudget": 1024
+   },
+   "env": {},
+   "model": "claude-local",
+   "output": {
+    "model": {
+     "id": "claude-local",
+     "provider": "anthropic",
+     "api": "messages",
+     "metadataKey": "anthropic",
+     "protocol": "anthropic-messages",
+     "baseURL": "https://api.anthropic.com/v1",
+     "path": "/messages",
+     "options": {
+      "http": {
+       "headers": {
+        "x-source": "golden"
+       },
+       "body": {
+        "extra": true
+       }
+      },
+      "native": {
+       "thinkingBudget": 1024,
+       "metadata": {
+        "user": "u-made-up"
+       }
+      }
+     },
+     "capabilities": {
+      "cache": {
+       "explicit": true
+      }
+     }
+    },
+    "url": "https://api.anthropic.com/v1/messages",
+    "auth": {
+     "headers": {
+      "x-api-key": "<key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "anthropic-compatible-token",
+   "provider": "anthropic-compatible",
+   "settings": {
+    "baseURL": "https://compat.test/v1",
+    "authToken": "compat-made-up-1"
+   },
+   "env": {},
+   "model": "claude-local",
+   "output": {
+    "model": {
+     "id": "claude-local",
+     "provider": "anthropic-compatible",
+     "api": "messages",
+     "metadataKey": "anthropic-compatible",
+     "protocol": "anthropic-messages",
+     "baseURL": "https://compat.test/v1",
+     "path": "/messages",
+     "capabilities": {
+      "cache": {
+       "explicit": true
+      }
+     }
+    },
+    "url": "https://compat.test/v1/messages",
+    "auth": {
+     "headers": {
+      "authorization": "Bearer <key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "anthropic-compatible-key",
+   "provider": "anthropic-compatible",
+   "settings": {
+    "baseURL": "https://compat.test/v1",
+    "apiKey": "compat-made-up-2"
+   },
+   "env": {},
+   "model": "claude-local",
+   "output": {
+    "model": {
+     "id": "claude-local",
+     "provider": "anthropic-compatible",
+     "api": "messages",
+     "metadataKey": "anthropic-compatible",
+     "protocol": "anthropic-messages",
+     "baseURL": "https://compat.test/v1",
+     "path": "/messages",
+     "capabilities": {
+      "cache": {
+       "explicit": true
+      }
+     }
+    },
+    "url": "https://compat.test/v1/messages",
+    "auth": {
+     "headers": {
+      "x-api-key": "<key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "anthropic-compatible-no-base-url",
+   "provider": "anthropic-compatible",
+   "settings": {
+    "apiKey": "compat-made-up-3"
+   },
+   "env": {},
+   "model": "claude-local",
+   "error": {
+    "tag": "ProviderConfiguration",
+    "message": "Anthropic-compatible providers require a baseURL"
+   }
+  },
+  {
+   "name": "openai-responses-default-gpt5",
+   "provider": "openai",
+   "settings": {
+    "apiKey": "sk-made-up-openai-1"
+   },
+   "env": {},
+   "model": "gpt-5.4",
+   "output": {
+    "model": {
+     "id": "gpt-5.4",
+     "provider": "openai",
+     "api": "responses",
+     "metadataKey": "openai",
+     "protocol": "openai-responses",
+     "baseURL": "https://api.openai.com/v1",
+     "path": "/responses",
+     "options": {
+      "native": {
+       "store": false,
+       "include": [
+        "reasoning.encrypted_content"
+       ],
+       "reasoningEffort": "medium",
+       "reasoningSummary": "auto"
+      }
+     },
+     "capabilities": {
+      "tools": {
+       "supported": true,
+       "strict": true,
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "search": true,
+       "freeform": [
+        "text",
+        "lark",
+        "regex"
+       ]
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+       ]
+      },
+      "cache": {
+       "implicit": {
+        "ttl": [
+         "24h"
+        ],
+        "minTokens": 1024
+       },
+       "affinity": true
+      },
+      "structuredOutput": true,
+      "temperature": true,
+      "systemUpdates": true,
+      "store": true,
+      "serviceTier": [
+       "flex",
+       "priority"
+      ]
+     },
+     "limits": {
+      "context": 1050000,
+      "input": 922000,
+      "output": 128000
+     }
+    },
+    "url": "https://api.openai.com/v1/responses",
+    "auth": {
+     "headers": {
+      "authorization": "Bearer <key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "openai-responses-unknown-model",
+   "provider": "openai",
+   "settings": {
+    "apiKey": "sk-made-up-openai-2"
+   },
+   "env": {},
+   "model": "unknown-model",
+   "output": {
+    "model": {
+     "id": "unknown-model",
+     "provider": "openai",
+     "api": "responses",
+     "metadataKey": "openai",
+     "protocol": "openai-responses",
+     "baseURL": "https://api.openai.com/v1",
+     "path": "/responses",
+     "options": {
+      "native": {
+       "store": false,
+       "include": [
+        "reasoning.encrypted_content"
+       ]
+      }
+     }
+    },
+    "url": "https://api.openai.com/v1/responses",
+    "auth": {
+     "headers": {
+      "authorization": "Bearer <key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "openai-responses-gpt5-chat-excluded",
+   "provider": "openai",
+   "settings": {
+    "apiKey": "sk-made-up-openai-3"
+   },
+   "env": {},
+   "model": "gpt-5-chat-latest",
+   "output": {
+    "model": {
+     "id": "gpt-5-chat-latest",
+     "provider": "openai",
+     "api": "responses",
+     "metadataKey": "openai",
+     "protocol": "openai-responses",
+     "baseURL": "https://api.openai.com/v1",
+     "path": "/responses",
+     "options": {
+      "native": {
+       "store": false,
+       "include": [
+        "reasoning.encrypted_content"
+       ]
+      }
+     }
+    },
+    "url": "https://api.openai.com/v1/responses",
+    "auth": {
+     "headers": {
+      "authorization": "Bearer <key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "openai-chat-explicit",
+   "provider": "openai",
+   "settings": {
+    "apiKey": "sk-made-up-openai-4"
+   },
+   "env": {},
+   "model": "gpt-5.4",
+   "definition": {
+    "api": "chat-completions"
+   },
+   "output": {
+    "model": {
+     "id": "gpt-5.4",
+     "provider": "openai",
+     "api": "chat-completions",
+     "metadataKey": "openai",
+     "protocol": "openai-chat",
+     "baseURL": "https://api.openai.com/v1",
+     "path": "/chat/completions",
+     "options": {
+      "native": {
+       "store": false,
+       "reasoningEffort": "medium",
+       "reasoningSummary": "auto"
+      }
+     },
+     "capabilities": {
+      "cache": {
+       "affinity": true
+      }
+     }
+    },
+    "url": "https://api.openai.com/v1/chat/completions",
+    "auth": {
+     "headers": {
+      "authorization": "Bearer <key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "openai-organization-project-headers",
+   "provider": "openai",
+   "settings": {
+    "apiKey": "sk-made-up-openai-5",
+    "organization": "org-made-up",
+    "project": "proj-made-up",
+    "headers": {
+     "x-trace": "golden"
+    }
+   },
+   "env": {},
+   "model": "gpt-4o",
+   "output": {
+    "model": {
+     "id": "gpt-4o",
+     "provider": "openai",
+     "api": "responses",
+     "metadataKey": "openai",
+     "protocol": "openai-responses",
+     "baseURL": "https://api.openai.com/v1",
+     "path": "/responses",
+     "options": {
+      "http": {
+       "headers": {
+        "OpenAI-Organization": "org-made-up",
+        "OpenAI-Project": "proj-made-up",
+        "x-trace": "golden"
+       }
+      },
+      "native": {
+       "store": false,
+       "include": [
+        "reasoning.encrypted_content"
+       ]
+      }
+     },
+     "capabilities": {
+      "tools": {
+       "supported": true,
+       "strict": true,
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ]
+      },
+      "reasoning": {
+       "supported": false
+      },
+      "cache": {
+       "implicit": {
+        "minTokens": 1024
+       },
+       "affinity": true
+      },
+      "structuredOutput": true,
+      "temperature": true,
+      "systemUpdates": true,
+      "store": true,
+      "serviceTier": [
+       "priority"
+      ]
+     },
+     "limits": {
+      "context": 128000,
+      "output": 16384
+     }
+    },
+    "url": "https://api.openai.com/v1/responses",
+    "auth": {
+     "headers": {
+      "authorization": "Bearer <key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "openai-query-params-and-body",
+   "provider": "openai",
+   "settings": {
+    "apiKey": "sk-made-up-openai-6",
+    "queryParams": {
+     "api-version": "2026-01-01"
+    },
+    "body": {
+     "extra": 1
+    }
+   },
+   "env": {},
+   "model": "gpt-4o",
+   "output": {
+    "model": {
+     "id": "gpt-4o",
+     "provider": "openai",
+     "api": "responses",
+     "metadataKey": "openai",
+     "protocol": "openai-responses",
+     "baseURL": "https://api.openai.com/v1",
+     "path": "/responses",
+     "query": {
+      "api-version": "2026-01-01"
+     },
+     "options": {
+      "http": {
+       "body": {
+        "extra": 1
+       }
+      },
+      "native": {
+       "store": false,
+       "include": [
+        "reasoning.encrypted_content"
+       ]
+      }
+     },
+     "capabilities": {
+      "tools": {
+       "supported": true,
+       "strict": true,
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ]
+      },
+      "reasoning": {
+       "supported": false
+      },
+      "cache": {
+       "implicit": {
+        "minTokens": 1024
+       },
+       "affinity": true
+      },
+      "structuredOutput": true,
+      "temperature": true,
+      "systemUpdates": true,
+      "store": true,
+      "serviceTier": [
+       "priority"
+      ]
+     },
+     "limits": {
+      "context": 128000,
+      "output": 16384
+     }
+    },
+    "url": "https://api.openai.com/v1/responses?api-version=2026-01-01",
+    "auth": {
+     "headers": {
+      "authorization": "Bearer <key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "openai-native-overrides",
+   "provider": "openai",
+   "settings": {
+    "apiKey": "sk-made-up-openai-7",
+    "native": {
+     "reasoningEffort": "high",
+     "store": true
+    }
+   },
+   "env": {},
+   "model": "gpt-5.4",
+   "output": {
+    "model": {
+     "id": "gpt-5.4",
+     "provider": "openai",
+     "api": "responses",
+     "metadataKey": "openai",
+     "protocol": "openai-responses",
+     "baseURL": "https://api.openai.com/v1",
+     "path": "/responses",
+     "options": {
+      "native": {
+       "store": true,
+       "include": [
+        "reasoning.encrypted_content"
+       ],
+       "reasoningEffort": "high",
+       "reasoningSummary": "auto"
+      }
+     },
+     "capabilities": {
+      "tools": {
+       "supported": true,
+       "strict": true,
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "search": true,
+       "freeform": [
+        "text",
+        "lark",
+        "regex"
+       ]
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+       ]
+      },
+      "cache": {
+       "implicit": {
+        "ttl": [
+         "24h"
+        ],
+        "minTokens": 1024
+       },
+       "affinity": true
+      },
+      "structuredOutput": true,
+      "temperature": true,
+      "systemUpdates": true,
+      "store": true,
+      "serviceTier": [
+       "flex",
+       "priority"
+      ]
+     },
+     "limits": {
+      "context": 1050000,
+      "input": 922000,
+      "output": 128000
+     }
+    },
+    "url": "https://api.openai.com/v1/responses",
+    "auth": {
+     "headers": {
+      "authorization": "Bearer <key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "openai-env-key",
+   "provider": "openai",
+   "env": {
+    "OPENAI_API_KEY": "env-made-up-openai-8"
+   },
+   "model": "gpt-5.4",
+   "output": {
+    "model": {
+     "id": "gpt-5.4",
+     "provider": "openai",
+     "api": "responses",
+     "metadataKey": "openai",
+     "protocol": "openai-responses",
+     "baseURL": "https://api.openai.com/v1",
+     "path": "/responses",
+     "options": {
+      "native": {
+       "store": false,
+       "include": [
+        "reasoning.encrypted_content"
+       ],
+       "reasoningEffort": "medium",
+       "reasoningSummary": "auto"
+      }
+     },
+     "capabilities": {
+      "tools": {
+       "supported": true,
+       "strict": true,
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "search": true,
+       "freeform": [
+        "text",
+        "lark",
+        "regex"
+       ]
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+       ]
+      },
+      "cache": {
+       "implicit": {
+        "ttl": [
+         "24h"
+        ],
+        "minTokens": 1024
+       },
+       "affinity": true
+      },
+      "structuredOutput": true,
+      "temperature": true,
+      "systemUpdates": true,
+      "store": true,
+      "serviceTier": [
+       "flex",
+       "priority"
+      ]
+     },
+     "limits": {
+      "context": 1050000,
+      "input": 922000,
+      "output": 128000
+     }
+    },
+    "url": "https://api.openai.com/v1/responses",
+    "auth": {
+     "headers": {
+      "authorization": "Bearer <key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "openai-env-missing",
+   "provider": "openai",
+   "env": {},
+   "model": "gpt-5.4",
+   "output": {
+    "model": {
+     "id": "gpt-5.4",
+     "provider": "openai",
+     "api": "responses",
+     "metadataKey": "openai",
+     "protocol": "openai-responses",
+     "baseURL": "https://api.openai.com/v1",
+     "path": "/responses",
+     "options": {
+      "native": {
+       "store": false,
+       "include": [
+        "reasoning.encrypted_content"
+       ],
+       "reasoningEffort": "medium",
+       "reasoningSummary": "auto"
+      }
+     },
+     "capabilities": {
+      "tools": {
+       "supported": true,
+       "strict": true,
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "search": true,
+       "freeform": [
+        "text",
+        "lark",
+        "regex"
+       ]
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+       ]
+      },
+      "cache": {
+       "implicit": {
+        "ttl": [
+         "24h"
+        ],
+        "minTokens": 1024
+       },
+       "affinity": true
+      },
+      "structuredOutput": true,
+      "temperature": true,
+      "systemUpdates": true,
+      "store": true,
+      "serviceTier": [
+       "flex",
+       "priority"
+      ]
+     },
+     "limits": {
+      "context": 1050000,
+      "input": 922000,
+      "output": 128000
+     }
+    },
+    "url": "https://api.openai.com/v1/responses",
+    "auth": {
+     "error": {
+      "tag": "Authentication",
+      "message": "OPENAI_API_KEY is not set"
+     }
+    }
+   }
+  },
+  {
+   "name": "openai-keyless",
+   "provider": "openai",
+   "settings": {
+    "apiKey": false
+   },
+   "env": {},
+   "model": "gpt-5.4",
+   "output": {
+    "model": {
+     "id": "gpt-5.4",
+     "provider": "openai",
+     "api": "responses",
+     "metadataKey": "openai",
+     "protocol": "openai-responses",
+     "baseURL": "https://api.openai.com/v1",
+     "path": "/responses",
+     "options": {
+      "native": {
+       "store": false,
+       "include": [
+        "reasoning.encrypted_content"
+       ],
+       "reasoningEffort": "medium",
+       "reasoningSummary": "auto"
+      }
+     },
+     "capabilities": {
+      "tools": {
+       "supported": true,
+       "strict": true,
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "search": true,
+       "freeform": [
+        "text",
+        "lark",
+        "regex"
+       ]
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+       ]
+      },
+      "cache": {
+       "implicit": {
+        "ttl": [
+         "24h"
+        ],
+        "minTokens": 1024
+       },
+       "affinity": true
+      },
+      "structuredOutput": true,
+      "temperature": true,
+      "systemUpdates": true,
+      "store": true,
+      "serviceTier": [
+       "flex",
+       "priority"
+      ]
+     },
+     "limits": {
+      "context": 1050000,
+      "input": 922000,
+      "output": 128000
+     }
+    },
+    "url": "https://api.openai.com/v1/responses",
+    "auth": {
+     "headers": {}
+    }
+   }
+  },
+  {
+   "name": "openai-base-url-trailing-slash",
+   "provider": "openai",
+   "settings": {
+    "apiKey": "sk-made-up-openai-9",
+    "baseURL": "https://proxy.test/v1/"
+   },
+   "env": {},
+   "model": "gpt-5.4",
+   "output": {
+    "model": {
+     "id": "gpt-5.4",
+     "provider": "openai",
+     "api": "responses",
+     "metadataKey": "openai",
+     "protocol": "openai-responses",
+     "baseURL": "https://proxy.test/v1/",
+     "path": "/responses",
+     "options": {
+      "native": {
+       "store": false,
+       "include": [
+        "reasoning.encrypted_content"
+       ],
+       "reasoningEffort": "medium",
+       "reasoningSummary": "auto"
+      }
+     },
+     "capabilities": {
+      "tools": {
+       "supported": true,
+       "strict": true,
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "search": true,
+       "freeform": [
+        "text",
+        "lark",
+        "regex"
+       ]
+      },
+      "reasoning": {
+       "supported": true,
+       "effort": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+       ]
+      },
+      "cache": {
+       "implicit": {
+        "ttl": [
+         "24h"
+        ],
+        "minTokens": 1024
+       },
+       "affinity": true
+      },
+      "structuredOutput": true,
+      "temperature": true,
+      "systemUpdates": true,
+      "store": true,
+      "serviceTier": [
+       "flex",
+       "priority"
+      ]
+     },
+     "limits": {
+      "context": 1050000,
+      "input": 922000,
+      "output": 128000
+     }
+    },
+    "url": "https://proxy.test/v1/responses",
+    "auth": {
+     "headers": {
+      "authorization": "Bearer <key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "openai-custom-definition",
+   "provider": "openai",
+   "settings": {
+    "apiKey": "sk-made-up-openai-10"
+   },
+   "env": {},
+   "model": "gpt-custom",
+   "definition": {
+    "api": "chat-completions",
+    "capabilities": {
+     "tools": {
+      "supported": true
+     }
+    },
+    "limits": {
+     "context": 1000,
+     "output": 100
+    }
+   },
+   "output": {
+    "model": {
+     "id": "gpt-custom",
+     "provider": "openai",
+     "api": "chat-completions",
+     "metadataKey": "openai",
+     "protocol": "openai-chat",
+     "baseURL": "https://api.openai.com/v1",
+     "path": "/chat/completions",
+     "options": {
+      "native": {
+       "store": false
+      }
+     },
+     "capabilities": {
+      "cache": {
+       "affinity": true
+      },
+      "tools": {
+       "supported": true
+      }
+     },
+     "limits": {
+      "context": 1000,
+      "output": 100
+     }
+    },
+    "url": "https://api.openai.com/v1/chat/completions",
+    "auth": {
+     "headers": {
+      "authorization": "Bearer <key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "compatible-chat-default",
+   "provider": "openai-compatible",
+   "settings": {
+    "apiKey": "compat-made-up-4",
+    "baseURL": "http://127.0.0.1:9/v1"
+   },
+   "env": {},
+   "model": "local",
+   "output": {
+    "model": {
+     "id": "local",
+     "provider": "openai-compatible",
+     "api": "chat-completions",
+     "metadataKey": "openai-compatible",
+     "protocol": "openai-chat",
+     "baseURL": "http://127.0.0.1:9/v1",
+     "path": "/chat/completions"
+    },
+    "url": "http://127.0.0.1:9/v1/chat/completions",
+    "auth": {
+     "headers": {
+      "authorization": "Bearer <key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "compatible-provider-setting",
+   "provider": "openai-compatible",
+   "settings": {
+    "apiKey": "compat-made-up-5",
+    "baseURL": "http://127.0.0.1:9/v1",
+    "provider": "my-host"
+   },
+   "env": {},
+   "model": "local",
+   "output": {
+    "model": {
+     "id": "local",
+     "provider": "my-host",
+     "api": "chat-completions",
+     "metadataKey": "my-host",
+     "protocol": "openai-chat",
+     "baseURL": "http://127.0.0.1:9/v1",
+     "path": "/chat/completions"
+    },
+    "url": "http://127.0.0.1:9/v1/chat/completions",
+    "auth": {
+     "headers": {
+      "authorization": "Bearer <key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "compatible-responses",
+   "provider": "openai-compatible",
+   "settings": {
+    "apiKey": "compat-made-up-6",
+    "baseURL": "http://127.0.0.1:9/v1"
+   },
+   "env": {},
+   "model": "local",
+   "definition": {
+    "api": "responses"
+   },
+   "output": {
+    "model": {
+     "id": "local",
+     "provider": "openai-compatible",
+     "api": "responses",
+     "metadataKey": "openai-compatible",
+     "protocol": "open-responses",
+     "baseURL": "http://127.0.0.1:9/v1",
+     "path": "/responses",
+     "options": {
+      "native": {
+       "store": false,
+       "include": [
+        "reasoning.encrypted_content"
+       ]
+      }
+     }
+    },
+    "url": "http://127.0.0.1:9/v1/responses",
+    "auth": {
+     "headers": {
+      "authorization": "Bearer <key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "compatible-keyless-headers",
+   "provider": "openai-compatible",
+   "settings": {
+    "apiKey": false,
+    "baseURL": "http://127.0.0.1:9/v1",
+    "headers": {
+     "x-gateway-token": "t-made-up"
+    }
+   },
+   "env": {},
+   "model": "local",
+   "output": {
+    "model": {
+     "id": "local",
+     "provider": "openai-compatible",
+     "api": "chat-completions",
+     "metadataKey": "openai-compatible",
+     "protocol": "openai-chat",
+     "baseURL": "http://127.0.0.1:9/v1",
+     "path": "/chat/completions",
+     "options": {
+      "http": {
+       "headers": {
+        "x-gateway-token": "t-made-up"
+       }
+      }
+     }
+    },
+    "url": "http://127.0.0.1:9/v1/chat/completions",
+    "auth": {
+     "headers": {}
+    }
+   }
+  },
+  {
+   "name": "compatible-no-key",
+   "provider": "openai-compatible",
+   "settings": {
+    "baseURL": "http://127.0.0.1:9/v1"
+   },
+   "env": {},
+   "model": "local",
+   "output": {
+    "model": {
+     "id": "local",
+     "provider": "openai-compatible",
+     "api": "chat-completions",
+     "metadataKey": "openai-compatible",
+     "protocol": "openai-chat",
+     "baseURL": "http://127.0.0.1:9/v1",
+     "path": "/chat/completions"
+    },
+    "url": "http://127.0.0.1:9/v1/chat/completions",
+    "auth": {
+     "error": {
+      "tag": "Authentication",
+      "message": "Missing auth credential: apiKey"
+     }
+    }
+   }
+  },
+  {
+   "name": "compatible-no-base-url",
+   "provider": "openai-compatible",
+   "settings": {
+    "apiKey": "compat-made-up-7"
+   },
+   "env": {},
+   "model": "local",
+   "error": {
+    "tag": "ProviderConfiguration",
+    "message": "OpenAI-compatible providers require a baseURL"
+   }
+  },
+  {
+   "name": "google-default",
+   "provider": "google",
+   "settings": {
+    "apiKey": "google-made-up-1"
+   },
+   "env": {},
+   "model": "gemini-3.5-flash",
+   "output": {
+    "model": {
+     "id": "gemini-3.5-flash",
+     "provider": "google",
+     "api": "generate-content",
+     "metadataKey": "google",
+     "protocol": "gemini",
+     "baseURL": "https://generativelanguage.googleapis.com/v1beta",
+     "path": "/models/gemini-3.5-flash:streamGenerateContent?alt=sse"
+    },
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:streamGenerateContent?alt=sse",
+    "auth": {
+     "headers": {
+      "x-goog-api-key": "<key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "google-env-first-set",
+   "provider": "google",
+   "env": {
+    "GEMINI_API_KEY": "gemini-made-up-2",
+    "GOOGLE_API_KEY": "google-made-up-2"
+   },
+   "model": "gemini-3.5-flash",
+   "output": {
+    "model": {
+     "id": "gemini-3.5-flash",
+     "provider": "google",
+     "api": "generate-content",
+     "metadataKey": "google",
+     "protocol": "gemini",
+     "baseURL": "https://generativelanguage.googleapis.com/v1beta",
+     "path": "/models/gemini-3.5-flash:streamGenerateContent?alt=sse"
+    },
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:streamGenerateContent?alt=sse",
+    "auth": {
+     "headers": {
+      "x-goog-api-key": "<key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "google-env-generative-first",
+   "provider": "google",
+   "env": {
+    "GOOGLE_GENERATIVE_AI_API_KEY": "generative-made-up-3",
+    "GEMINI_API_KEY": "gemini-made-up-3"
+   },
+   "model": "gemini-3.5-flash",
+   "output": {
+    "model": {
+     "id": "gemini-3.5-flash",
+     "provider": "google",
+     "api": "generate-content",
+     "metadataKey": "google",
+     "protocol": "gemini",
+     "baseURL": "https://generativelanguage.googleapis.com/v1beta",
+     "path": "/models/gemini-3.5-flash:streamGenerateContent?alt=sse"
+    },
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:streamGenerateContent?alt=sse",
+    "auth": {
+     "headers": {
+      "x-goog-api-key": "<key>"
+     }
+    }
+   }
+  },
+  {
+   "name": "google-env-missing",
+   "provider": "google",
+   "env": {},
+   "model": "gemini-3.5-flash",
+   "output": {
+    "model": {
+     "id": "gemini-3.5-flash",
+     "provider": "google",
+     "api": "generate-content",
+     "metadataKey": "google",
+     "protocol": "gemini",
+     "baseURL": "https://generativelanguage.googleapis.com/v1beta",
+     "path": "/models/gemini-3.5-flash:streamGenerateContent?alt=sse"
+    },
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:streamGenerateContent?alt=sse",
+    "auth": {
+     "error": {
+      "tag": "Authentication",
+      "message": "GOOGLE_API_KEY is not set"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,211 @@
+[
+  {
+    "input": "{\"key\":\"value\",\"items\":[1,true,null]}",
+    "ok": true,
+    "value": {
+      "key": "value",
+      "items": [
+        1,
+        true,
+        null
+      ]
+    }
+  },
+  {
+    "input": "{\"__proto__\":{\"safe\":true}}",
+    "ok": true,
+    "value": {
+      "__proto__": {
+        "safe": true
+      }
+    }
+  },
+  {
+    "input": "\"hello",
+    "ok": true,
+    "value": "hello"
+  },
+  {
+    "input": "\"hello \\u12",
+    "ok": true,
+    "value": "hello "
+  },
+  {
+    "input": "\"hello\\",
+    "ok": true,
+    "value": "hello"
+  },
+  {
+    "input": "{\"path\":\"A\\H\",\"text\":\"first\tsecond\"}",
+    "ok": true,
+    "value": {
+      "path": "A\\H",
+      "text": "first\tsecond"
+    }
+  },
+  {
+    "input": "{\"key\":\"",
+    "ok": true,
+    "value": {
+      "key": ""
+    }
+  },
+  {
+    "input": "{\"key\":\"v\",\"n\":1",
+    "ok": true,
+    "value": {
+      "key": "v",
+      "n": 1
+    }
+  },
+  {
+    "input": "[\"a\",\"b",
+    "ok": true,
+    "value": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "input": "[",
+    "ok": true,
+    "value": []
+  },
+  {
+    "input": "[1,2",
+    "ok": true,
+    "value": [
+      1,
+      2
+    ]
+  },
+  {
+    "input": "{",
+    "ok": true,
+    "value": {}
+  },
+  {
+    "input": "nu",
+    "ok": true,
+    "value": null
+  },
+  {
+    "input": "tr",
+    "ok": true,
+    "value": true
+  },
+  {
+    "input": "fa",
+    "ok": true,
+    "value": false
+  },
+  {
+    "input": "1e",
+    "ok": true,
+    "value": 1
+  },
+  {
+    "input": "-",
+    "ok": false,
+    "value": null
+  },
+  {
+    "input": "-1.5e",
+    "ok": true,
+    "value": -1.5
+  },
+  {
+    "input": "Infinity",
+    "ok": true,
+    "value": null
+  },
+  {
+    "input": "-Infin",
+    "ok": true,
+    "value": null
+  },
+  {
+    "input": "NaN",
+    "ok": true,
+    "value": null
+  },
+  {
+    "input": "Na",
+    "ok": true,
+    "value": null
+  },
+  {
+    "input": "  ",
+    "ok": false,
+    "value": null
+  },
+  {
+    "input": "[1,",
+    "ok": true,
+    "value": [
+      1
+    ]
+  },
+  {
+    "input": "{\"a\":[{\"b\":\"c",
+    "ok": true,
+    "value": {
+      "a": [
+        {
+          "b": "c"
+        }
+      ]
+    }
+  },
+  {
+    "input": "x",
+    "ok": false,
+    "value": null
+  },
+  {
+    "input": "{\"a\" 1}",
+    "ok": true,
+    "value": {}
+  },
+  {
+    "input": "{\"a\":1,}",
+    "ok": true,
+    "value": {
+      "a": 1
+    }
+  },
+  {
+    "input": "[1 2]",
+    "ok": true,
+    "value": []
+  },
+  {
+    "input": "\"\\ud83d\\ude00\"",
+    "ok": true,
+    "value": "😀"
+  },
+  {
+    "input": "{\"emoji\":\"héllo wörld 😀\",\"n\":12",
+    "ok": true,
+    "value": {
+      "emoji": "héllo wörld 😀",
+      "n": 12
+    }
+  },
+  {
+    "input": "[{\"x\":\"tail\\",
+    "ok": true,
+    "value": [
+      {
+        "x": "tail"
+      }
+    ]
+  },
+  {
+    "input": "{\"text\":\"line\nbreak\"}",
+    "ok": true,
+    "value": {
+      "text": "line\nbreak"
+    }
+  }
+]

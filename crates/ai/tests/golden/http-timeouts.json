@@ -1,0 +1,130 @@
+[
+  {
+    "input": "__undefined__",
+    "valid": true,
+    "total": null,
+    "headers": 300000,
+    "chunk": 900000
+  },
+  {
+    "input": false,
+    "valid": true,
+    "total": null,
+    "headers": 300000,
+    "chunk": 900000
+  },
+  {
+    "input": 0,
+    "valid": true,
+    "total": null,
+    "headers": 300000,
+    "chunk": 900000
+  },
+  {
+    "input": 1000,
+    "valid": true,
+    "total": 1000,
+    "headers": 300000,
+    "chunk": 900000
+  },
+  {
+    "input": {
+      "headers": 1000
+    },
+    "valid": true,
+    "total": null,
+    "headers": 1000,
+    "chunk": 900000
+  },
+  {
+    "input": {
+      "total": false,
+      "headers": false,
+      "chunk": false
+    },
+    "valid": true,
+    "total": null,
+    "headers": null,
+    "chunk": null
+  },
+  {
+    "input": {
+      "total": 0
+    },
+    "valid": true,
+    "total": null,
+    "headers": 300000,
+    "chunk": 900000
+  },
+  {
+    "input": {
+      "chunk": false
+    },
+    "valid": true,
+    "total": null,
+    "headers": 300000,
+    "chunk": null
+  },
+  {
+    "input": {
+      "headers": -1
+    },
+    "valid": false
+  },
+  {
+    "input": {
+      "chunk": null
+    },
+    "valid": false
+  },
+  {
+    "input": {
+      "total": "bad"
+    },
+    "valid": false
+  },
+  {
+    "input": {
+      "unknown": 100
+    },
+    "valid": false
+  },
+  {
+    "input": {
+      "seconds": 30
+    },
+    "valid": true,
+    "total": 30000,
+    "headers": 300000,
+    "chunk": 900000
+  },
+  {
+    "input": {
+      "seconds": 10,
+      "milliseconds": 500
+    },
+    "valid": true,
+    "total": 10500,
+    "headers": 300000,
+    "chunk": 900000
+  },
+  {
+    "input": -100,
+    "valid": false
+  },
+  {
+    "input": null,
+    "valid": false
+  },
+  {
+    "input": {
+      "total": 5000,
+      "headers": 1000,
+      "chunk": 2000
+    },
+    "valid": true,
+    "total": 5000,
+    "headers": 1000,
+    "chunk": 2000
+  }
+]

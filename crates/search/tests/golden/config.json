@@ -1,0 +1,481 @@
+{
+ "cases": [
+  {
+   "input": {},
+   "parsed": true,
+   "result": {
+    "configured": false,
+    "reason": "Indexing needs a OpenAI API key (indexing.openai.apiKey) for provider openai."
+   }
+  },
+  {
+   "input": {
+    "enabled": true
+   },
+   "parsed": true,
+   "result": {
+    "configured": false,
+    "reason": "Indexing needs a OpenAI API key (indexing.openai.apiKey) for provider openai."
+   }
+  },
+  {
+   "input": {
+    "unknownKey": 1
+   },
+   "parsed": false
+  },
+  {
+   "input": {
+    "provider": "openai"
+   },
+   "parsed": true,
+   "result": {
+    "configured": false,
+    "reason": "Indexing needs a OpenAI API key (indexing.openai.apiKey) for provider openai."
+   }
+  },
+  {
+   "input": {
+    "provider": "openai",
+    "openai": {
+     "apiKey": "sk-test-1234"
+    }
+   },
+   "parsed": true,
+   "result": {
+    "configured": true,
+    "options": {
+     "provider": "openai",
+     "apiKey": "sk-test-1234"
+    }
+   }
+  },
+  {
+   "input": {
+    "provider": "openai",
+    "openai": {
+     "apiKey": "sk-test-1234",
+     "extra": "x"
+    }
+   },
+   "parsed": false
+  },
+  {
+   "input": {
+    "provider": "gemini"
+   },
+   "parsed": true,
+   "result": {
+    "configured": false,
+    "reason": "Indexing needs a Gemini API key (indexing.gemini.apiKey) for provider gemini."
+   }
+  },
+  {
+   "input": {
+    "provider": "gemini",
+    "gemini": {
+     "apiKey": "g-test-key"
+    }
+   },
+   "parsed": true,
+   "result": {
+    "configured": true,
+    "options": {
+     "provider": "gemini",
+     "apiKey": "g-test-key"
+    }
+   }
+  },
+  {
+   "input": {
+    "provider": "ollama"
+   },
+   "parsed": true,
+   "result": {
+    "configured": true,
+    "options": {
+     "provider": "ollama"
+    }
+   }
+  },
+  {
+   "input": {
+    "provider": "ollama",
+    "ollama": {
+     "baseUrl": "http://localhost:11434"
+    }
+   },
+   "parsed": true,
+   "result": {
+    "configured": true,
+    "options": {
+     "provider": "ollama",
+     "baseUrl": "http://localhost:11434"
+    }
+   }
+  },
+  {
+   "input": {
+    "provider": "openai-compatible",
+    "model": "embed-1"
+   },
+   "parsed": true,
+   "result": {
+    "configured": false,
+    "reason": "Indexing needs a base URL (indexing.openai-compatible.baseUrl) for provider openai-compatible."
+   }
+  },
+  {
+   "input": {
+    "provider": "openai-compatible",
+    "openai-compatible": {
+     "baseUrl": "https://example.test/v1"
+    }
+   },
+   "parsed": true,
+   "result": {
+    "configured": false,
+    "reason": "Indexing needs a model (indexing.model) for provider openai-compatible."
+   }
+  },
+  {
+   "input": {
+    "provider": "openai-compatible",
+    "model": "embed-1",
+    "openai-compatible": {
+     "baseUrl": "https://example.test/v1/embeddings",
+     "apiKey": "k-test"
+    }
+   },
+   "parsed": true,
+   "result": {
+    "configured": true,
+    "options": {
+     "provider": "openai-compatible",
+     "model": "embed-1",
+     "apiKey": "k-test",
+     "baseUrl": "https://example.test/v1/embeddings"
+    }
+   }
+  },
+  {
+   "input": {
+    "provider": "bedrock",
+    "model": null,
+    "bedrock": {
+     "region": "eu-west-1",
+     "profile": "work"
+    }
+   },
+   "parsed": true,
+   "result": {
+    "configured": true,
+    "options": {
+     "provider": "bedrock",
+     "region": "eu-west-1",
+     "profile": "work"
+    }
+   }
+  },
+  {
+   "input": {
+    "provider": "bedrock",
+    "bedrock": {
+     "region": null
+    }
+   },
+   "parsed": false
+  },
+  {
+   "input": {
+    "provider": "openrouter",
+    "openrouter": {
+     "apiKey": "or-test",
+     "specificProvider": "fast"
+    }
+   },
+   "parsed": true,
+   "result": {
+    "configured": true,
+    "options": {
+     "provider": "openrouter",
+     "apiKey": "or-test",
+     "specificProvider": "fast"
+    }
+   }
+  },
+  {
+   "input": {
+    "provider": "voyage",
+    "voyage": {
+     "apiKey": "v-test"
+    }
+   },
+   "parsed": true,
+   "result": {
+    "configured": true,
+    "options": {
+     "provider": "voyage",
+     "apiKey": "v-test"
+    }
+   }
+  },
+  {
+   "input": {
+    "provider": "mistral",
+    "mistral": {
+     "apiKey": "m-test"
+    }
+   },
+   "parsed": true,
+   "result": {
+    "configured": true,
+    "options": {
+     "provider": "mistral",
+     "apiKey": "m-test"
+    }
+   }
+  },
+  {
+   "input": {
+    "provider": "vercel-ai-gateway",
+    "vercel-ai-gateway": {
+     "apiKey": "va-test"
+    }
+   },
+   "parsed": true,
+   "result": {
+    "configured": true,
+    "options": {
+     "provider": "vercel-ai-gateway",
+     "apiKey": "va-test"
+    }
+   }
+  },
+  {
+   "input": {
+    "provider": "nope"
+   },
+   "parsed": false
+  },
+  {
+   "input": {
+    "searchMinScore": 1.5
+   },
+   "parsed": false
+  },
+  {
+   "input": {
+    "searchMinScore": 0
+   },
+   "parsed": true,
+   "result": {
+    "configured": false,
+    "reason": "Indexing needs a OpenAI API key (indexing.openai.apiKey) for provider openai."
+   }
+  },
+  {
+   "input": {
+    "searchMaxResults": 0
+   },
+   "parsed": false
+  },
+  {
+   "input": {
+    "embeddingBatchSize": 2.5
+   },
+   "parsed": false
+  },
+  {
+   "input": {
+    "dimension": null
+   },
+   "parsed": true,
+   "result": {
+    "configured": false,
+    "reason": "Indexing needs a OpenAI API key (indexing.openai.apiKey) for provider openai."
+   }
+  },
+  {
+   "input": {
+    "dimension": 768
+   },
+   "parsed": true,
+   "result": {
+    "configured": false,
+    "reason": "Indexing needs a OpenAI API key (indexing.openai.apiKey) for provider openai."
+   }
+  },
+  {
+   "input": {
+    "fileExtensions": [
+     "TS",
+     ".py",
+     "ts",
+     " .Go "
+    ]
+   },
+   "parsed": true,
+   "result": {
+    "configured": false,
+    "reason": "Indexing needs a OpenAI API key (indexing.openai.apiKey) for provider openai."
+   }
+  },
+  {
+   "input": {
+    "fileExtensions": []
+   },
+   "parsed": false
+  },
+  {
+   "input": {
+    "fileExtensions": [
+     "."
+    ]
+   },
+   "parsed": false
+  },
+  {
+   "input": {
+    "fileExtensions": [
+     "py"
+    ]
+   },
+   "parsed": true,
+   "result": {
+    "configured": false,
+    "reason": "Indexing needs a OpenAI API key (indexing.openai.apiKey) for provider openai."
+   }
+  },
+  {
+   "input": {
+    "vectorStore": "qdrant",
+    "qdrant": {
+     "url": "http://qdrant.test:6333",
+     "apiKey": "q-test"
+    }
+   },
+   "parsed": true,
+   "result": {
+    "configured": false,
+    "reason": "Indexing needs a OpenAI API key (indexing.openai.apiKey) for provider openai."
+   }
+  },
+  {
+   "input": {
+    "vectorStore": "lancedb",
+    "lancedb": {
+     "directory": "/var/tmp/lance-test"
+    }
+   },
+   "parsed": true,
+   "result": {
+    "configured": false,
+    "reason": "Indexing needs a OpenAI API key (indexing.openai.apiKey) for provider openai."
+   }
+  },
+  {
+   "input": {
+    "vectorStore": "chroma"
+   },
+   "parsed": false
+  },
+  {
+   "input": {
+    "lancedb": {
+     "dir": "x"
+    }
+   },
+   "parsed": false
+  },
+  {
+   "input": {
+    "scannerMaxBatchRetries": 5,
+    "searchMaxResults": 20,
+    "embeddingBatchSize": 30,
+    "model": "m-1"
+   },
+   "parsed": true,
+   "result": {
+    "configured": false,
+    "reason": "Indexing needs a OpenAI API key (indexing.openai.apiKey) for provider openai."
+   }
+  },
+  {
+   "input": {
+    "model": null,
+    "provider": "gemini",
+    "gemini": {
+     "apiKey": "g"
+    }
+   },
+   "parsed": true,
+   "result": {
+    "configured": true,
+    "options": {
+     "provider": "gemini",
+     "apiKey": "g"
+    }
+   }
+  },
+  {
+   "input": {
+    "openai": null
+   },
+   "parsed": false
+  },
+  {
+   "input": {
+    "provider": "openai",
+    "openai": {
+     "apiKey": null
+    }
+   },
+   "parsed": false
+  },
+  {
+   "input": {
+    "provider": "openai",
+    "openai": {}
+   },
+   "parsed": true,
+   "result": {
+    "configured": false,
+    "reason": "Indexing needs a OpenAI API key (indexing.openai.apiKey) for provider openai."
+   }
+  },
+  {
+   "input": {
+    "gemini": {
+     "apiKey": 5
+    }
+   },
+   "parsed": false
+  },
+  {
+   "input": {
+    "fileExtensions": "ts"
+   },
+   "parsed": false
+  },
+  {
+   "input": {
+    "provider": "openai",
+    "openai": {
+     "apiKey": "sk-test-1234"
+    },
+    "bedrock": {
+     "region": "r"
+    }
+   },
+   "parsed": true,
+   "result": {
+    "configured": true,
+    "options": {
+     "provider": "openai",
+     "apiKey": "sk-test-1234"
+    }
+   }
+  }
+ ]
+}

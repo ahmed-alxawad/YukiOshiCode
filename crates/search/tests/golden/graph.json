@@ -1,0 +1,6975 @@
+{
+ "projects": [
+  {
+   "id": 0,
+   "files": [
+    {
+     "path": "pkg-a/a.ts",
+     "imports": [],
+     "symbols": [
+      {
+       "name": "render",
+       "kind": "class",
+       "line": 27,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "lib/view.tsx",
+     "imports": [],
+     "symbols": [
+      {
+       "name": "routes",
+       "kind": "module",
+       "line": 25,
+       "exported": false
+      }
+     ]
+    },
+    {
+     "path": "app/ui/Main.ts",
+     "imports": [
+      "lib/Repo.py"
+     ],
+     "symbols": [
+      {
+       "name": "login",
+       "kind": "module",
+       "line": 6,
+       "exported": true
+      },
+      {
+       "name": "beta",
+       "kind": "other",
+       "line": 10,
+       "exported": true
+      },
+      {
+       "name": "ALPHA",
+       "kind": "function",
+       "line": 12,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "lib/Repo.py",
+     "imports": [
+      "pkg-a/a.ts"
+     ],
+     "symbols": []
+    },
+    {
+     "path": "lib/Util/util.go",
+     "imports": [
+      "app/ui/Main.ts",
+      "lib/Repo.py"
+     ],
+     "symbols": [
+      {
+       "name": "UserRepo",
+       "kind": "type",
+       "line": 9,
+       "exported": false
+      },
+      {
+       "name": "connect",
+       "kind": "module",
+       "line": 9,
+       "exported": true
+      }
+     ]
+    }
+   ],
+   "builtAt": "2026-12-01T00:00:00.000Z",
+   "status": {
+    "available": true,
+    "fresh": true,
+    "nodeCount": 5,
+    "edgeCount": 4,
+    "message": "Local symbol graph: 5 files, 4 links."
+   },
+   "local": {
+    "nodeCount": 5,
+    "edgeCount": 4,
+    "findSymbols": [
+     {
+      "text": "cache",
+      "out": []
+     },
+     {
+      "text": "zzz",
+      "out": []
+     },
+     {
+      "text": "cache",
+      "out": []
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "lib/Repo.py",
+      "depth": 1,
+      "limit": 4,
+      "out": [
+       {
+        "path": "app/ui/Main.ts",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "pkg-a/a.ts",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "lib/Util/util.go",
+        "relation": "imported_by",
+        "distance": 1
+       }
+      ]
+     },
+     {
+      "path": "pkg-a/a.ts",
+      "depth": 2,
+      "limit": 5,
+      "out": [
+       {
+        "path": "lib/Repo.py",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "app/ui/Main.ts",
+        "relation": "imported_by",
+        "distance": 2,
+        "via": "lib/Repo.py"
+       },
+       {
+        "path": "lib/Util/util.go",
+        "relation": "imported_by",
+        "distance": 2,
+        "via": "lib/Repo.py"
+       }
+      ]
+     },
+     {
+      "path": "lib/view.tsx",
+      "depth": 2,
+      "limit": 8,
+      "out": []
+     }
+    ],
+    "paths": [
+     {
+      "from": "app/ui/Main.ts",
+      "to": "app/ui/Main.ts",
+      "out": null
+     },
+     {
+      "from": "lib/Repo.py",
+      "to": "pkg-a/a.ts",
+      "out": [
+       "lib/Repo.py",
+       "pkg-a/a.ts"
+      ]
+     },
+     {
+      "from": "lib/Util/util.go",
+      "to": "lib/Util/util.go",
+      "out": null
+     },
+     {
+      "from": "lib/view.tsx",
+      "to": "lib/Repo.py",
+      "out": null
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "lib/Repo.py",
+      "score": 3
+     },
+     {
+      "path": "app/ui/Main.ts",
+      "score": 2
+     },
+     {
+      "path": "lib/Util/util.go",
+      "score": 2
+     },
+     {
+      "path": "pkg-a/a.ts",
+      "score": 1
+     }
+    ]
+   },
+   "graphify": {
+    "document": {
+     "graph": {
+      "nodes": [
+       {
+        "id": "n0",
+        "label": "UserRepo",
+        "type": "function",
+        "source_file": "src/c-d.ts",
+        "source_location": "L1"
+       },
+       {
+        "id": "n1",
+        "label": "Login",
+        "type": "variable",
+        "source_file": "src/Main.ts",
+        "source_location": "L4",
+        "line": 3
+       },
+       {
+        "id": "n2",
+        "label": "cache",
+        "type": "function",
+        "source_file": "lib/Util/x.ts"
+       },
+       {
+        "id": "n3",
+        "label": "login",
+        "type": "class",
+        "source_file": "src/c-d.ts",
+        "line": 5
+       },
+       {
+        "id": "n4",
+        "label": "x",
+        "type": "function",
+        "source_file": "../../outside.ts",
+        "line": 6
+       },
+       {
+        "id": "n5",
+        "label": "ALPHA",
+        "type": "method",
+        "source_file": "../../outside.ts",
+        "source_location": "L16"
+       }
+      ],
+      "edges": [
+       {
+        "source": "n3",
+        "target": "n5",
+        "relation": "contains"
+       },
+       {
+        "source": "n2",
+        "target": "n2",
+        "relation": "contains"
+       },
+       {
+        "source": "n0",
+        "target": "n3",
+        "relation": "calls"
+       },
+       {
+        "source": "n5",
+        "target": "n0",
+        "relation": "defines"
+       },
+       {
+        "source": "n1",
+        "target": "n4",
+        "relation": "calls"
+       }
+      ]
+     }
+    },
+    "nodeCount": 3,
+    "edgeCount": 0,
+    "findSymbols": [
+     {
+      "text": "cache",
+      "out": [
+       {
+        "name": "cache",
+        "kind": "function",
+        "path": "lib/Util/x.ts"
+       }
+      ]
+     },
+     {
+      "text": "zzz",
+      "out": []
+     },
+     {
+      "text": "cache",
+      "out": [
+       {
+        "name": "cache",
+        "kind": "function",
+        "path": "lib/Util/x.ts"
+       }
+      ]
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "lib/Repo.py",
+      "depth": 1,
+      "limit": 4,
+      "out": []
+     },
+     {
+      "path": "pkg-a/a.ts",
+      "depth": 2,
+      "limit": 5,
+      "out": []
+     },
+     {
+      "path": "lib/view.tsx",
+      "depth": 2,
+      "limit": 8,
+      "out": []
+     }
+    ],
+    "paths": [
+     {
+      "from": "app/ui/Main.ts",
+      "to": "app/ui/Main.ts",
+      "out": null
+     },
+     {
+      "from": "lib/Repo.py",
+      "to": "pkg-a/a.ts",
+      "out": null
+     },
+     {
+      "from": "lib/Util/util.go",
+      "to": "lib/Util/util.go",
+      "out": null
+     },
+     {
+      "from": "lib/view.tsx",
+      "to": "lib/Repo.py",
+      "out": null
+     }
+    ],
+    "importantFiles": []
+   },
+   "queries": {
+    "texts": [
+     "cache",
+     "zzz",
+     "cache"
+    ],
+    "neighbors": [
+     {
+      "path": "lib/Repo.py",
+      "depth": 1,
+      "limit": 4
+     },
+     {
+      "path": "pkg-a/a.ts",
+      "depth": 2,
+      "limit": 5
+     },
+     {
+      "path": "lib/view.tsx",
+      "depth": 2,
+      "limit": 8
+     }
+    ],
+    "paths": [
+     [
+      "app/ui/Main.ts",
+      "app/ui/Main.ts"
+     ],
+     [
+      "lib/Repo.py",
+      "pkg-a/a.ts"
+     ],
+     [
+      "lib/Util/util.go",
+      "lib/Util/util.go"
+     ],
+     [
+      "lib/view.tsx",
+      "lib/Repo.py"
+     ]
+    ],
+    "important": 7
+   }
+  },
+  {
+   "id": 1,
+   "files": [
+    {
+     "path": "src/util.go",
+     "imports": [
+      "lib/B.ts",
+      "pkg-a/util.go"
+     ],
+     "symbols": [
+      {
+       "name": "routes",
+       "kind": "module",
+       "line": 26,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "lib/Util/c-d.ts",
+     "imports": [
+      "src/util.go",
+      "pkg-a/util.go"
+     ],
+     "symbols": []
+    },
+    {
+     "path": "lib/B.ts",
+     "imports": [
+      "src/view.tsx"
+     ],
+     "symbols": [
+      {
+       "name": "routes",
+       "kind": "enum",
+       "line": 2,
+       "exported": true
+      },
+      {
+       "name": "helper",
+       "kind": "class",
+       "line": 35,
+       "exported": true
+      },
+      {
+       "name": "x",
+       "kind": "module",
+       "line": 37,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "pkg-a/util.go",
+     "imports": [
+      "lib/B.ts"
+     ],
+     "symbols": [
+      {
+       "name": "UserRepo",
+       "kind": "other",
+       "line": 36,
+       "exported": false
+      },
+      {
+       "name": "Cache",
+       "kind": "type",
+       "line": 39,
+       "exported": false
+      }
+     ]
+    },
+    {
+     "path": "src/view.tsx",
+     "imports": [
+      "src/util.go",
+      "lib/Util/c-d.ts"
+     ],
+     "symbols": []
+    }
+   ],
+   "builtAt": "2026-12-02T00:00:00.000Z",
+   "status": {
+    "available": true,
+    "fresh": true,
+    "nodeCount": 5,
+    "edgeCount": 8,
+    "message": "Local symbol graph: 5 files, 8 links."
+   },
+   "local": {
+    "nodeCount": 5,
+    "edgeCount": 8,
+    "findSymbols": [
+     {
+      "text": "Log",
+      "out": []
+     },
+     {
+      "text": "cache",
+      "out": [
+       {
+        "name": "Cache",
+        "kind": "type",
+        "line": 39,
+        "exported": false,
+        "path": "pkg-a/util.go"
+       }
+      ]
+     },
+     {
+      "text": "zzz",
+      "out": []
+     },
+     {
+      "text": "a",
+      "out": [
+       {
+        "name": "Cache",
+        "kind": "type",
+        "line": 39,
+        "exported": false,
+        "path": "pkg-a/util.go"
+       }
+      ]
+     },
+     {
+      "text": "a",
+      "out": [
+       {
+        "name": "Cache",
+        "kind": "type",
+        "line": 39,
+        "exported": false,
+        "path": "pkg-a/util.go"
+       }
+      ]
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "src/view.tsx",
+      "depth": 3,
+      "limit": 16,
+      "out": [
+       {
+        "path": "lib/B.ts",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "src/util.go",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "lib/Util/c-d.ts",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "pkg-a/util.go",
+        "relation": "imported_by",
+        "distance": 2,
+        "via": "lib/B.ts"
+       }
+      ]
+     },
+     {
+      "path": "pkg-a/util.go",
+      "depth": 3,
+      "limit": 13,
+      "out": [
+       {
+        "path": "src/util.go",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "lib/Util/c-d.ts",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "lib/B.ts",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "src/view.tsx",
+        "relation": "imported_by",
+        "distance": 2,
+        "via": "src/util.go"
+       }
+      ]
+     },
+     {
+      "path": "lib/B.ts",
+      "depth": 2,
+      "limit": 12,
+      "out": [
+       {
+        "path": "src/util.go",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "src/view.tsx",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "pkg-a/util.go",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "lib/Util/c-d.ts",
+        "relation": "imported_by",
+        "distance": 2,
+        "via": "src/util.go"
+       }
+      ]
+     }
+    ],
+    "paths": [
+     {
+      "from": "src/util.go",
+      "to": "src/util.go",
+      "out": null
+     },
+     {
+      "from": "src/view.tsx",
+      "to": "src/util.go",
+      "out": [
+       "src/view.tsx",
+       "src/util.go"
+      ]
+     },
+     {
+      "from": "lib/Util/c-d.ts",
+      "to": "lib/B.ts",
+      "out": [
+       "lib/Util/c-d.ts",
+       "src/util.go",
+       "lib/B.ts"
+      ]
+     },
+     {
+      "from": "src/util.go",
+      "to": "lib/B.ts",
+      "out": [
+       "src/util.go",
+       "lib/B.ts"
+      ]
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "src/util.go",
+      "score": 4
+     },
+     {
+      "path": "lib/B.ts",
+      "score": 3
+     },
+     {
+      "path": "lib/Util/c-d.ts",
+      "score": 3
+     },
+     {
+      "path": "pkg-a/util.go",
+      "score": 3
+     },
+     {
+      "path": "src/view.tsx",
+      "score": 3
+     }
+    ]
+   },
+   "graphify": null,
+   "queries": {
+    "texts": [
+     "Log",
+     "cache",
+     "zzz",
+     "a",
+     "a"
+    ],
+    "neighbors": [
+     {
+      "path": "src/view.tsx",
+      "depth": 3,
+      "limit": 16
+     },
+     {
+      "path": "pkg-a/util.go",
+      "depth": 3,
+      "limit": 13
+     },
+     {
+      "path": "lib/B.ts",
+      "depth": 2,
+      "limit": 12
+     }
+    ],
+    "paths": [
+     [
+      "src/util.go",
+      "src/util.go"
+     ],
+     [
+      "src/view.tsx",
+      "src/util.go"
+     ],
+     [
+      "lib/Util/c-d.ts",
+      "lib/B.ts"
+     ],
+     [
+      "src/util.go",
+      "lib/B.ts"
+     ]
+    ],
+    "important": 6
+   }
+  },
+  {
+   "id": 2,
+   "files": [
+    {
+     "path": "pkg_b/Main.ts",
+     "imports": [
+      "test/auth.ts"
+     ],
+     "symbols": [
+      {
+       "name": "Router",
+       "kind": "type",
+       "line": 4,
+       "exported": true
+      },
+      {
+       "name": "routes",
+       "kind": "enum",
+       "line": 40,
+       "exported": false
+      },
+      {
+       "name": "Router",
+       "kind": "interface",
+       "line": 17,
+       "exported": false
+      }
+     ]
+    },
+    {
+     "path": "test/auth.ts",
+     "imports": [
+      "app/ui/e_f.ts"
+     ],
+     "symbols": [
+      {
+       "name": "UserRepo",
+       "kind": "class",
+       "line": 13,
+       "exported": false
+      }
+     ]
+    },
+    {
+     "path": "app/ui/e_f.ts",
+     "imports": [
+      "pkg_b/Main.ts",
+      "test/auth.ts"
+     ],
+     "symbols": []
+    },
+    {
+     "path": "test/a.ts",
+     "imports": [],
+     "symbols": [
+      {
+       "name": "beta",
+       "kind": "type",
+       "line": 27,
+       "exported": true
+      },
+      {
+       "name": "beta",
+       "kind": "interface",
+       "line": 31,
+       "exported": false
+      },
+      {
+       "name": "helper",
+       "kind": "enum",
+       "line": 19,
+       "exported": false
+      }
+     ]
+    },
+    {
+     "path": "src/Repo.py",
+     "imports": [
+      "test/auth.ts"
+     ],
+     "symbols": [
+      {
+       "name": "x",
+       "kind": "enum",
+       "line": 39,
+       "exported": true
+      },
+      {
+       "name": "render",
+       "kind": "interface",
+       "line": 20,
+       "exported": true
+      },
+      {
+       "name": "login",
+       "kind": "method",
+       "line": 18,
+       "exported": false
+      }
+     ]
+    }
+   ],
+   "builtAt": "2026-12-03T00:00:00.000Z",
+   "status": {
+    "available": true,
+    "fresh": true,
+    "nodeCount": 5,
+    "edgeCount": 5,
+    "message": "Local symbol graph: 5 files, 5 links."
+   },
+   "local": {
+    "nodeCount": 5,
+    "edgeCount": 5,
+    "findSymbols": [
+     {
+      "text": "login",
+      "out": [
+       {
+        "name": "login",
+        "kind": "method",
+        "line": 18,
+        "exported": false,
+        "path": "src/Repo.py"
+       }
+      ]
+     },
+     {
+      "text": "Log",
+      "out": [
+       {
+        "name": "login",
+        "kind": "method",
+        "line": 18,
+        "exported": false,
+        "path": "src/Repo.py"
+       }
+      ]
+     },
+     {
+      "text": "zzz",
+      "out": []
+     },
+     {
+      "text": "ALP",
+      "out": []
+     },
+     {
+      "text": "ALP",
+      "out": []
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "test/a.ts",
+      "depth": 1,
+      "limit": 14,
+      "out": []
+     },
+     {
+      "path": "app/ui/e_f.ts",
+      "depth": 2,
+      "limit": 3,
+      "out": [
+       {
+        "path": "test/auth.ts",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "pkg_b/Main.ts",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "src/Repo.py",
+        "relation": "imported_by",
+        "distance": 2,
+        "via": "test/auth.ts"
+       }
+      ]
+     },
+     {
+      "path": "pkg_b/Main.ts",
+      "depth": 3,
+      "limit": 13,
+      "out": [
+       {
+        "path": "test/auth.ts",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "app/ui/e_f.ts",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "src/Repo.py",
+        "relation": "imports",
+        "distance": 2,
+        "via": "test/auth.ts"
+       }
+      ]
+     }
+    ],
+    "paths": [
+     {
+      "from": "test/a.ts",
+      "to": "src/Repo.py",
+      "out": null
+     },
+     {
+      "from": "test/a.ts",
+      "to": "pkg_b/Main.ts",
+      "out": null
+     },
+     {
+      "from": "src/Repo.py",
+      "to": "app/ui/e_f.ts",
+      "out": [
+       "src/Repo.py",
+       "test/auth.ts",
+       "app/ui/e_f.ts"
+      ]
+     },
+     {
+      "from": "src/Repo.py",
+      "to": "test/a.ts",
+      "out": null
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "test/auth.ts",
+      "score": 4
+     },
+     {
+      "path": "app/ui/e_f.ts",
+      "score": 3
+     },
+     {
+      "path": "pkg_b/Main.ts",
+      "score": 2
+     },
+     {
+      "path": "src/Repo.py",
+      "score": 1
+     }
+    ]
+   },
+   "graphify": {
+    "document": {
+     "nodes": [
+      {
+       "id": "n0",
+       "label": "Router",
+       "type": "method",
+       "source_file": "src/util.go",
+       "source_location": "L1",
+       "line": 2
+      },
+      {
+       "id": "n1",
+       "label": "Router",
+       "type": "class",
+       "source_file": "src/util.go",
+       "source_location": "L4"
+      },
+      {
+       "id": "n2",
+       "label": "cache",
+       "type": "method",
+       "source_file": "./lib/api.rs",
+       "source_location": "L7"
+      },
+      {
+       "id": "n3",
+       "label": "helper",
+       "type": "method",
+       "source_file": "src/util.go"
+      },
+      {
+       "id": "n4",
+       "label": "Router",
+       "type": "method",
+       "source_file": "../../outside.ts",
+       "source_location": "L13",
+       "line": 6
+      },
+      {
+       "id": "n5",
+       "label": "helper",
+       "type": "class",
+       "source_file": "lib/Util/x.ts",
+       "line": 7
+      },
+      {
+       "id": "n6",
+       "label": "routes",
+       "type": "variable",
+       "source_file": "lib/Util/x.ts",
+       "source_location": "L19"
+      }
+     ],
+     "links": [
+      {
+       "source": "n3",
+       "target": "n0",
+       "relation": "contains"
+      },
+      {
+       "source": "n4",
+       "target": "n1",
+       "relation": "defines"
+      },
+      {
+       "source": "n2",
+       "target": "n4",
+       "relation": "tested_by"
+      },
+      {
+       "source": "n5",
+       "target": "n5",
+       "relation": "imports"
+      },
+      {
+       "source": "n6",
+       "target": "n2",
+       "relation": "weird"
+      },
+      {
+       "source": "n6",
+       "target": "n4",
+       "relation": "imports"
+      },
+      {
+       "source": "n3",
+       "target": "n5",
+       "relation": "imports"
+      },
+      {
+       "source": "n1",
+       "target": "n4",
+       "relation": "tested_by"
+      }
+     ]
+    },
+    "nodeCount": 3,
+    "edgeCount": 2,
+    "findSymbols": [
+     {
+      "text": "login",
+      "out": []
+     },
+     {
+      "text": "Log",
+      "out": []
+     },
+     {
+      "text": "zzz",
+      "out": []
+     },
+     {
+      "text": "ALP",
+      "out": []
+     },
+     {
+      "text": "ALP",
+      "out": []
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "test/a.ts",
+      "depth": 1,
+      "limit": 14,
+      "out": []
+     },
+     {
+      "path": "app/ui/e_f.ts",
+      "depth": 2,
+      "limit": 3,
+      "out": []
+     },
+     {
+      "path": "pkg_b/Main.ts",
+      "depth": 3,
+      "limit": 13,
+      "out": []
+     }
+    ],
+    "paths": [
+     {
+      "from": "test/a.ts",
+      "to": "src/Repo.py",
+      "out": null
+     },
+     {
+      "from": "test/a.ts",
+      "to": "pkg_b/Main.ts",
+      "out": null
+     },
+     {
+      "from": "src/Repo.py",
+      "to": "app/ui/e_f.ts",
+      "out": null
+     },
+     {
+      "from": "src/Repo.py",
+      "to": "test/a.ts",
+      "out": null
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "lib/Util/x.ts",
+      "score": 2
+     },
+     {
+      "path": "lib/api.rs",
+      "score": 1
+     },
+     {
+      "path": "src/util.go",
+      "score": 1
+     }
+    ]
+   },
+   "queries": {
+    "texts": [
+     "login",
+     "Log",
+     "zzz",
+     "ALP",
+     "ALP"
+    ],
+    "neighbors": [
+     {
+      "path": "test/a.ts",
+      "depth": 1,
+      "limit": 14
+     },
+     {
+      "path": "app/ui/e_f.ts",
+      "depth": 2,
+      "limit": 3
+     },
+     {
+      "path": "pkg_b/Main.ts",
+      "depth": 3,
+      "limit": 13
+     }
+    ],
+    "paths": [
+     [
+      "test/a.ts",
+      "src/Repo.py"
+     ],
+     [
+      "test/a.ts",
+      "pkg_b/Main.ts"
+     ],
+     [
+      "src/Repo.py",
+      "app/ui/e_f.ts"
+     ],
+     [
+      "src/Repo.py",
+      "test/a.ts"
+     ]
+    ],
+    "important": 9
+   }
+  },
+  {
+   "id": 3,
+   "files": [
+    {
+     "path": "src/Main.ts",
+     "imports": [
+      "lib/Util/a.ts"
+     ],
+     "symbols": []
+    },
+    {
+     "path": "pkg-a/index.ts",
+     "imports": [],
+     "symbols": [],
+     "tests": [
+      "src/Main.ts"
+     ]
+    },
+    {
+     "path": "src/e_f.ts",
+     "imports": [
+      "src/Main.ts",
+      "lib/Util/a.ts"
+     ],
+     "symbols": []
+    },
+    {
+     "path": "lib/Util/a.ts",
+     "imports": [
+      "src/e_f.ts"
+     ],
+     "symbols": [],
+     "tests": [
+      "src/Main.ts"
+     ]
+    }
+   ],
+   "builtAt": "2026-12-04T00:00:00.000Z",
+   "status": {
+    "available": true,
+    "fresh": true,
+    "nodeCount": 4,
+    "edgeCount": 6,
+    "message": "Local symbol graph: 4 files, 6 links."
+   },
+   "local": {
+    "nodeCount": 4,
+    "edgeCount": 6,
+    "findSymbols": [
+     {
+      "text": "Log",
+      "out": []
+     },
+     {
+      "text": "cache",
+      "out": []
+     },
+     {
+      "text": "UserRepo",
+      "out": []
+     },
+     {
+      "text": "a",
+      "out": []
+     },
+     {
+      "text": "ALP",
+      "out": []
+     },
+     {
+      "text": "cache",
+      "out": []
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "pkg-a/index.ts",
+      "depth": 3,
+      "limit": 15,
+      "out": [
+       {
+        "path": "src/Main.ts",
+        "relation": "tests",
+        "distance": 1
+       },
+       {
+        "path": "lib/Util/a.ts",
+        "relation": "tests",
+        "distance": 2,
+        "via": "src/Main.ts"
+       },
+       {
+        "path": "src/e_f.ts",
+        "relation": "tests",
+        "distance": 2,
+        "via": "src/Main.ts"
+       }
+      ]
+     },
+     {
+      "path": "pkg-a/index.ts",
+      "depth": 1,
+      "limit": 11,
+      "out": [
+       {
+        "path": "src/Main.ts",
+        "relation": "tests",
+        "distance": 1
+       }
+      ]
+     },
+     {
+      "path": "pkg-a/index.ts",
+      "depth": 1,
+      "limit": 5,
+      "out": [
+       {
+        "path": "src/Main.ts",
+        "relation": "tests",
+        "distance": 1
+       }
+      ]
+     }
+    ],
+    "paths": [
+     {
+      "from": "src/Main.ts",
+      "to": "lib/Util/a.ts",
+      "out": [
+       "src/Main.ts",
+       "lib/Util/a.ts"
+      ]
+     },
+     {
+      "from": "src/Main.ts",
+      "to": "pkg-a/index.ts",
+      "out": [
+       "src/Main.ts",
+       "pkg-a/index.ts"
+      ]
+     },
+     {
+      "from": "src/Main.ts",
+      "to": "src/Main.ts",
+      "out": null
+     },
+     {
+      "from": "pkg-a/index.ts",
+      "to": "pkg-a/index.ts",
+      "out": null
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "lib/Util/a.ts",
+      "score": 4
+     }
+    ]
+   },
+   "graphify": null,
+   "queries": {
+    "texts": [
+     "Log",
+     "cache",
+     "UserRepo",
+     "a",
+     "ALP",
+     "cache"
+    ],
+    "neighbors": [
+     {
+      "path": "pkg-a/index.ts",
+      "depth": 3,
+      "limit": 15
+     },
+     {
+      "path": "pkg-a/index.ts",
+      "depth": 1,
+      "limit": 11
+     },
+     {
+      "path": "pkg-a/index.ts",
+      "depth": 1,
+      "limit": 5
+     }
+    ],
+    "paths": [
+     [
+      "src/Main.ts",
+      "lib/Util/a.ts"
+     ],
+     [
+      "src/Main.ts",
+      "pkg-a/index.ts"
+     ],
+     [
+      "src/Main.ts",
+      "src/Main.ts"
+     ],
+     [
+      "pkg-a/index.ts",
+      "pkg-a/index.ts"
+     ]
+    ],
+    "important": 1
+   }
+  },
+  {
+   "id": 4,
+   "files": [
+    {
+     "path": "lib/Util/auth.ts",
+     "imports": [
+      "Docs/view.tsx",
+      "src/index.ts"
+     ],
+     "symbols": [
+      {
+       "name": "connect",
+       "kind": "type",
+       "line": 20,
+       "exported": true
+      },
+      {
+       "name": "helper",
+       "kind": "variable",
+       "line": 34,
+       "exported": false
+      }
+     ]
+    },
+    {
+     "path": "Docs/view.tsx",
+     "imports": [
+      "lib/Util/auth.ts",
+      "src/index.ts"
+     ],
+     "symbols": [
+      {
+       "name": "x",
+       "kind": "other",
+       "line": 23,
+       "exported": true
+      },
+      {
+       "name": "cache",
+       "kind": "type",
+       "line": 25,
+       "exported": true
+      },
+      {
+       "name": "UserRepo",
+       "kind": "function",
+       "line": 23,
+       "exported": false
+      }
+     ]
+    },
+    {
+     "path": "src/index.ts",
+     "imports": [],
+     "symbols": [
+      {
+       "name": "UserRepo",
+       "kind": "interface",
+       "line": 18,
+       "exported": false
+      },
+      {
+       "name": "helper",
+       "kind": "type",
+       "line": 2,
+       "exported": false
+      },
+      {
+       "name": "Login",
+       "kind": "enum",
+       "line": 15,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "Docs/api.rs",
+     "imports": [
+      "Docs/view.tsx"
+     ],
+     "symbols": [],
+     "tests": [
+      "lib/Util/auth.ts"
+     ]
+    }
+   ],
+   "builtAt": "2026-12-05T00:00:00.000Z",
+   "status": {
+    "available": true,
+    "fresh": true,
+    "nodeCount": 4,
+    "edgeCount": 6,
+    "message": "Local symbol graph: 4 files, 6 links."
+   },
+   "local": {
+    "nodeCount": 4,
+    "edgeCount": 6,
+    "findSymbols": [
+     {
+      "text": "Log",
+      "out": [
+       {
+        "name": "Login",
+        "kind": "enum",
+        "line": 15,
+        "exported": true,
+        "path": "src/index.ts"
+       }
+      ]
+     },
+     {
+      "text": "cache",
+      "out": [
+       {
+        "name": "cache",
+        "kind": "type",
+        "line": 25,
+        "exported": true,
+        "path": "Docs/view.tsx"
+       }
+      ]
+     },
+     {
+      "text": "UserRepo",
+      "out": [
+       {
+        "name": "UserRepo",
+        "kind": "function",
+        "line": 23,
+        "exported": false,
+        "path": "Docs/view.tsx"
+       },
+       {
+        "name": "UserRepo",
+        "kind": "interface",
+        "line": 18,
+        "exported": false,
+        "path": "src/index.ts"
+       }
+      ]
+     },
+     {
+      "text": "a",
+      "out": [
+       {
+        "name": "cache",
+        "kind": "type",
+        "line": 25,
+        "exported": true,
+        "path": "Docs/view.tsx"
+       }
+      ]
+     },
+     {
+      "text": "zzz",
+      "out": []
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "Docs/api.rs",
+      "depth": 3,
+      "limit": 14,
+      "out": [
+       {
+        "path": "Docs/view.tsx",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "lib/Util/auth.ts",
+        "relation": "tests",
+        "distance": 1
+       },
+       {
+        "path": "src/index.ts",
+        "relation": "imports",
+        "distance": 2,
+        "via": "Docs/view.tsx"
+       }
+      ]
+     },
+     {
+      "path": "src/index.ts",
+      "depth": 1,
+      "limit": 12,
+      "out": [
+       {
+        "path": "lib/Util/auth.ts",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "Docs/view.tsx",
+        "relation": "imported_by",
+        "distance": 1
+       }
+      ]
+     },
+     {
+      "path": "Docs/view.tsx",
+      "depth": 3,
+      "limit": 2,
+      "out": [
+       {
+        "path": "lib/Util/auth.ts",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "src/index.ts",
+        "relation": "imports",
+        "distance": 1
+       }
+      ]
+     }
+    ],
+    "paths": [
+     {
+      "from": "lib/Util/auth.ts",
+      "to": "Docs/view.tsx",
+      "out": [
+       "lib/Util/auth.ts",
+       "Docs/view.tsx"
+      ]
+     },
+     {
+      "from": "Docs/view.tsx",
+      "to": "lib/Util/auth.ts",
+      "out": [
+       "Docs/view.tsx",
+       "lib/Util/auth.ts"
+      ]
+     },
+     {
+      "from": "Docs/view.tsx",
+      "to": "Docs/view.tsx",
+      "out": null
+     },
+     {
+      "from": "lib/Util/auth.ts",
+      "to": "src/index.ts",
+      "out": [
+       "lib/Util/auth.ts",
+       "src/index.ts"
+      ]
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "Docs/view.tsx",
+      "score": 4
+     },
+     {
+      "path": "lib/Util/auth.ts",
+      "score": 4
+     },
+     {
+      "path": "Docs/api.rs",
+      "score": 2
+     },
+     {
+      "path": "src/index.ts",
+      "score": 2
+     }
+    ]
+   },
+   "graphify": {
+    "document": {
+     "nodes": [
+      {
+       "id": "n0",
+       "label": "cache",
+       "type": "function",
+       "source_file": "./lib/view.tsx",
+       "line": 2
+      },
+      {
+       "id": "n1",
+       "label": "login",
+       "type": "method",
+       "source_file": "./lib/view.tsx",
+       "source_location": "L4"
+      },
+      {
+       "id": "n2",
+       "label": "cache",
+       "type": "function",
+       "source_file": "./lib/view.tsx",
+       "source_location": "L7"
+      },
+      {
+       "id": "n3",
+       "label": "x",
+       "type": "class",
+       "source_file": "src/Main.ts"
+      },
+      {
+       "id": "n4",
+       "label": "connect",
+       "type": "class",
+       "source_file": "../../outside.ts",
+       "source_location": "L13"
+      },
+      {
+       "id": "n5",
+       "label": "Router",
+       "type": "method",
+       "source_file": "../../outside.ts"
+      }
+     ],
+     "links": [
+      {
+       "source": "n0",
+       "target": "n0",
+       "relation": "imports"
+      },
+      {
+       "source": "n0",
+       "target": "n0",
+       "relation": "tests"
+      },
+      {
+       "source": "n4",
+       "target": "n3",
+       "relation": "tested_by"
+      },
+      {
+       "source": "n0",
+       "target": "n5",
+       "relation": "tested_by"
+      },
+      {
+       "source": "n5",
+       "target": "n0",
+       "relation": "defines"
+      },
+      {
+       "source": "n4",
+       "target": "n2",
+       "relation": "defines"
+      },
+      {
+       "source": "n1",
+       "target": "n2",
+       "relation": "tests"
+      }
+     ]
+    },
+    "nodeCount": 2,
+    "edgeCount": 0,
+    "findSymbols": [
+     {
+      "text": "Log",
+      "out": [
+       {
+        "name": "login",
+        "kind": "method",
+        "path": "lib/view.tsx",
+        "line": 4
+       }
+      ]
+     },
+     {
+      "text": "cache",
+      "out": [
+       {
+        "name": "cache",
+        "kind": "function",
+        "path": "lib/view.tsx",
+        "line": 2
+       },
+       {
+        "name": "cache",
+        "kind": "function",
+        "path": "lib/view.tsx",
+        "line": 7
+       }
+      ]
+     },
+     {
+      "text": "UserRepo",
+      "out": []
+     },
+     {
+      "text": "a",
+      "out": [
+       {
+        "name": "cache",
+        "kind": "function",
+        "path": "lib/view.tsx",
+        "line": 2
+       },
+       {
+        "name": "cache",
+        "kind": "function",
+        "path": "lib/view.tsx",
+        "line": 7
+       }
+      ]
+     },
+     {
+      "text": "zzz",
+      "out": []
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "Docs/api.rs",
+      "depth": 3,
+      "limit": 14,
+      "out": []
+     },
+     {
+      "path": "src/index.ts",
+      "depth": 1,
+      "limit": 12,
+      "out": []
+     },
+     {
+      "path": "Docs/view.tsx",
+      "depth": 3,
+      "limit": 2,
+      "out": []
+     }
+    ],
+    "paths": [
+     {
+      "from": "lib/Util/auth.ts",
+      "to": "Docs/view.tsx",
+      "out": null
+     },
+     {
+      "from": "Docs/view.tsx",
+      "to": "lib/Util/auth.ts",
+      "out": null
+     },
+     {
+      "from": "Docs/view.tsx",
+      "to": "Docs/view.tsx",
+      "out": null
+     },
+     {
+      "from": "lib/Util/auth.ts",
+      "to": "src/index.ts",
+      "out": null
+     }
+    ],
+    "importantFiles": []
+   },
+   "queries": {
+    "texts": [
+     "Log",
+     "cache",
+     "UserRepo",
+     "a",
+     "zzz"
+    ],
+    "neighbors": [
+     {
+      "path": "Docs/api.rs",
+      "depth": 3,
+      "limit": 14
+     },
+     {
+      "path": "src/index.ts",
+      "depth": 1,
+      "limit": 12
+     },
+     {
+      "path": "Docs/view.tsx",
+      "depth": 3,
+      "limit": 2
+     }
+    ],
+    "paths": [
+     [
+      "lib/Util/auth.ts",
+      "Docs/view.tsx"
+     ],
+     [
+      "Docs/view.tsx",
+      "lib/Util/auth.ts"
+     ],
+     [
+      "Docs/view.tsx",
+      "Docs/view.tsx"
+     ],
+     [
+      "lib/Util/auth.ts",
+      "src/index.ts"
+     ]
+    ],
+    "important": 9
+   }
+  },
+  {
+   "id": 5,
+   "files": [
+    {
+     "path": "src/auth/e_f.ts",
+     "imports": [],
+     "symbols": [
+      {
+       "name": "render",
+       "kind": "interface",
+       "line": 7,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "src/g.test.ts",
+     "imports": [
+      "Docs/e_f.ts"
+     ],
+     "symbols": [
+      {
+       "name": "parse_config",
+       "kind": "other",
+       "line": 9,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "Docs/e_f.ts",
+     "imports": [],
+     "symbols": [
+      {
+       "name": "render",
+       "kind": "function",
+       "line": 9,
+       "exported": true
+      }
+     ]
+    }
+   ],
+   "builtAt": "2026-12-06T00:00:00.000Z",
+   "status": {
+    "available": true,
+    "fresh": true,
+    "nodeCount": 3,
+    "edgeCount": 1,
+    "message": "Local symbol graph: 3 files, 1 links."
+   },
+   "local": {
+    "nodeCount": 3,
+    "edgeCount": 1,
+    "findSymbols": [
+     {
+      "text": "Log",
+      "out": []
+     },
+     {
+      "text": "UserRepo",
+      "out": []
+     },
+     {
+      "text": "x",
+      "out": []
+     },
+     {
+      "text": "zzz",
+      "out": []
+     },
+     {
+      "text": "x",
+      "out": []
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "src/auth/e_f.ts",
+      "depth": 1,
+      "limit": 4,
+      "out": []
+     },
+     {
+      "path": "Docs/e_f.ts",
+      "depth": 2,
+      "limit": 2,
+      "out": [
+       {
+        "path": "src/g.test.ts",
+        "relation": "imported_by",
+        "distance": 1
+       }
+      ]
+     },
+     {
+      "path": "src/auth/e_f.ts",
+      "depth": 1,
+      "limit": 10,
+      "out": []
+     }
+    ],
+    "paths": [
+     {
+      "from": "src/g.test.ts",
+      "to": "src/auth/e_f.ts",
+      "out": null
+     },
+     {
+      "from": "src/g.test.ts",
+      "to": "Docs/e_f.ts",
+      "out": [
+       "src/g.test.ts",
+       "Docs/e_f.ts"
+      ]
+     },
+     {
+      "from": "src/g.test.ts",
+      "to": "src/g.test.ts",
+      "out": null
+     },
+     {
+      "from": "src/g.test.ts",
+      "to": "Docs/e_f.ts",
+      "out": [
+       "src/g.test.ts",
+       "Docs/e_f.ts"
+      ]
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "Docs/e_f.ts",
+      "score": 1
+     },
+     {
+      "path": "src/g.test.ts",
+      "score": 1
+     }
+    ]
+   },
+   "graphify": null,
+   "queries": {
+    "texts": [
+     "Log",
+     "UserRepo",
+     "x",
+     "zzz",
+     "x"
+    ],
+    "neighbors": [
+     {
+      "path": "src/auth/e_f.ts",
+      "depth": 1,
+      "limit": 4
+     },
+     {
+      "path": "Docs/e_f.ts",
+      "depth": 2,
+      "limit": 2
+     },
+     {
+      "path": "src/auth/e_f.ts",
+      "depth": 1,
+      "limit": 10
+     }
+    ],
+    "paths": [
+     [
+      "src/g.test.ts",
+      "src/auth/e_f.ts"
+     ],
+     [
+      "src/g.test.ts",
+      "Docs/e_f.ts"
+     ],
+     [
+      "src/g.test.ts",
+      "src/g.test.ts"
+     ],
+     [
+      "src/g.test.ts",
+      "Docs/e_f.ts"
+     ]
+    ],
+    "important": 10
+   }
+  },
+  {
+   "id": 6,
+   "files": [
+    {
+     "path": "app/ui/api.rs",
+     "imports": [
+      "lib/g.test.ts"
+     ],
+     "symbols": [
+      {
+       "name": "Login",
+       "kind": "variable",
+       "line": 37,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "src/c-d.ts",
+     "imports": [],
+     "symbols": [
+      {
+       "name": "Router",
+       "kind": "method",
+       "line": 23,
+       "exported": true
+      },
+      {
+       "name": "render",
+       "kind": "function",
+       "line": 6,
+       "exported": false
+      },
+      {
+       "name": "routes",
+       "kind": "variable",
+       "line": 39,
+       "exported": false
+      }
+     ]
+    },
+    {
+     "path": "lib/g.test.ts",
+     "imports": [],
+     "symbols": [
+      {
+       "name": "Login",
+       "kind": "enum",
+       "line": 39,
+       "exported": true
+      }
+     ]
+    }
+   ],
+   "builtAt": "2026-12-07T00:00:00.000Z",
+   "status": {
+    "available": true,
+    "fresh": true,
+    "nodeCount": 3,
+    "edgeCount": 1,
+    "message": "Local symbol graph: 3 files, 1 links."
+   },
+   "local": {
+    "nodeCount": 3,
+    "edgeCount": 1,
+    "findSymbols": [
+     {
+      "text": "login",
+      "out": [
+       {
+        "name": "Login",
+        "kind": "variable",
+        "line": 37,
+        "exported": true,
+        "path": "app/ui/api.rs"
+       },
+       {
+        "name": "Login",
+        "kind": "enum",
+        "line": 39,
+        "exported": true,
+        "path": "lib/g.test.ts"
+       }
+      ]
+     },
+     {
+      "text": "cache",
+      "out": []
+     },
+     {
+      "text": "UserRepo",
+      "out": []
+     },
+     {
+      "text": "ALP",
+      "out": []
+     },
+     {
+      "text": "cache",
+      "out": []
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "lib/g.test.ts",
+      "depth": 2,
+      "limit": 11,
+      "out": [
+       {
+        "path": "app/ui/api.rs",
+        "relation": "imported_by",
+        "distance": 1
+       }
+      ]
+     },
+     {
+      "path": "lib/g.test.ts",
+      "depth": 3,
+      "limit": 4,
+      "out": [
+       {
+        "path": "app/ui/api.rs",
+        "relation": "imported_by",
+        "distance": 1
+       }
+      ]
+     },
+     {
+      "path": "app/ui/api.rs",
+      "depth": 2,
+      "limit": 10,
+      "out": [
+       {
+        "path": "lib/g.test.ts",
+        "relation": "imports",
+        "distance": 1
+       }
+      ]
+     }
+    ],
+    "paths": [
+     {
+      "from": "src/c-d.ts",
+      "to": "src/c-d.ts",
+      "out": null
+     },
+     {
+      "from": "app/ui/api.rs",
+      "to": "src/c-d.ts",
+      "out": null
+     },
+     {
+      "from": "lib/g.test.ts",
+      "to": "lib/g.test.ts",
+      "out": null
+     },
+     {
+      "from": "src/c-d.ts",
+      "to": "app/ui/api.rs",
+      "out": null
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "app/ui/api.rs",
+      "score": 1
+     },
+     {
+      "path": "lib/g.test.ts",
+      "score": 1
+     }
+    ]
+   },
+   "graphify": {
+    "document": {
+     "graph": {
+      "nodes": [
+       {
+        "id": "n0",
+        "label": "cache",
+        "type": "variable",
+        "source_file": "./lib/api.rs",
+        "source_location": "L1"
+       },
+       {
+        "id": "n1",
+        "label": "routes",
+        "type": "module",
+        "source_file": "./lib/api.rs",
+        "source_location": "L4",
+        "line": 3
+       },
+       {
+        "id": "n2",
+        "label": "login",
+        "type": "module",
+        "source_file": "../../outside.ts",
+        "source_location": "L7"
+       },
+       {
+        "id": "n3",
+        "label": "ALPHA",
+        "type": "method",
+        "source_file": "../../outside.ts",
+        "source_location": "L10",
+        "line": 5
+       },
+       {
+        "id": "n4",
+        "label": "UserRepo",
+        "type": "module",
+        "source_file": "lib/Util/x.ts"
+       },
+       {
+        "id": "n5",
+        "label": "Login",
+        "type": "method",
+        "source_file": "lib/Util/x.ts"
+       },
+       {
+        "id": "n6",
+        "label": "Cache",
+        "type": "class",
+        "source_file": "./lib/api.rs",
+        "line": 8
+       }
+      ],
+      "edges": [
+       {
+        "source": "n5",
+        "target": "n0",
+        "relation": "weird"
+       },
+       {
+        "source": "n5",
+        "target": "n4",
+        "relation": "uses"
+       },
+       {
+        "source": "n4",
+        "target": "n1",
+        "relation": "weird"
+       },
+       {
+        "source": "n4",
+        "target": "n6",
+        "relation": "tests"
+       },
+       {
+        "source": "n6",
+        "target": "n1",
+        "relation": "contains"
+       },
+       {
+        "source": "n0",
+        "target": "n1",
+        "relation": "tested_by"
+       },
+       {
+        "source": "n3",
+        "target": "n5",
+        "relation": "tested_by"
+       },
+       {
+        "source": "n5",
+        "target": "n6",
+        "relation": "weird"
+       },
+       {
+        "source": "n5",
+        "target": "n2",
+        "relation": "weird"
+       }
+      ]
+     }
+    },
+    "nodeCount": 2,
+    "edgeCount": 2,
+    "findSymbols": [
+     {
+      "text": "login",
+      "out": [
+       {
+        "name": "Login",
+        "kind": "method",
+        "path": "lib/Util/x.ts"
+       }
+      ]
+     },
+     {
+      "text": "cache",
+      "out": [
+       {
+        "name": "cache",
+        "kind": "variable",
+        "path": "lib/api.rs",
+        "line": 1
+       },
+       {
+        "name": "Cache",
+        "kind": "class",
+        "path": "lib/api.rs",
+        "line": 8
+       }
+      ]
+     },
+     {
+      "text": "UserRepo",
+      "out": []
+     },
+     {
+      "text": "ALP",
+      "out": []
+     },
+     {
+      "text": "cache",
+      "out": [
+       {
+        "name": "cache",
+        "kind": "variable",
+        "path": "lib/api.rs",
+        "line": 1
+       },
+       {
+        "name": "Cache",
+        "kind": "class",
+        "path": "lib/api.rs",
+        "line": 8
+       }
+      ]
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "lib/g.test.ts",
+      "depth": 2,
+      "limit": 11,
+      "out": []
+     },
+     {
+      "path": "lib/g.test.ts",
+      "depth": 3,
+      "limit": 4,
+      "out": []
+     },
+     {
+      "path": "app/ui/api.rs",
+      "depth": 2,
+      "limit": 10,
+      "out": []
+     }
+    ],
+    "paths": [
+     {
+      "from": "src/c-d.ts",
+      "to": "src/c-d.ts",
+      "out": null
+     },
+     {
+      "from": "app/ui/api.rs",
+      "to": "src/c-d.ts",
+      "out": null
+     },
+     {
+      "from": "lib/g.test.ts",
+      "to": "lib/g.test.ts",
+      "out": null
+     },
+     {
+      "from": "src/c-d.ts",
+      "to": "app/ui/api.rs",
+      "out": null
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "lib/api.rs",
+      "score": 2
+     },
+     {
+      "path": "lib/Util/x.ts",
+      "score": 2
+     }
+    ]
+   },
+   "queries": {
+    "texts": [
+     "login",
+     "cache",
+     "UserRepo",
+     "ALP",
+     "cache"
+    ],
+    "neighbors": [
+     {
+      "path": "lib/g.test.ts",
+      "depth": 2,
+      "limit": 11
+     },
+     {
+      "path": "lib/g.test.ts",
+      "depth": 3,
+      "limit": 4
+     },
+     {
+      "path": "app/ui/api.rs",
+      "depth": 2,
+      "limit": 10
+     }
+    ],
+    "paths": [
+     [
+      "src/c-d.ts",
+      "src/c-d.ts"
+     ],
+     [
+      "app/ui/api.rs",
+      "src/c-d.ts"
+     ],
+     [
+      "lib/g.test.ts",
+      "lib/g.test.ts"
+     ],
+     [
+      "src/c-d.ts",
+      "app/ui/api.rs"
+     ]
+    ],
+    "important": 2
+   }
+  },
+  {
+   "id": 7,
+   "files": [
+    {
+     "path": "src/auth.ts",
+     "imports": [],
+     "symbols": [
+      {
+       "name": "x",
+       "kind": "method",
+       "line": 20,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "app/ui/g.test.ts",
+     "imports": [],
+     "symbols": [
+      {
+       "name": "routes",
+       "kind": "variable",
+       "line": 25,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "src/e_f.ts",
+     "imports": [
+      "app/ui/g.test.ts"
+     ],
+     "symbols": [
+      {
+       "name": "Cache",
+       "kind": "variable",
+       "line": 36,
+       "exported": false
+      },
+      {
+       "name": "cache",
+       "kind": "variable",
+       "line": 8,
+       "exported": false
+      },
+      {
+       "name": "render",
+       "kind": "class",
+       "line": 38,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "lib/Util/Main.ts",
+     "imports": [
+      "src/auth.ts"
+     ],
+     "symbols": [
+      {
+       "name": "ALPHA",
+       "kind": "type",
+       "line": 27,
+       "exported": false
+      },
+      {
+       "name": "Login",
+       "kind": "enum",
+       "line": 36,
+       "exported": false
+      },
+      {
+       "name": "login",
+       "kind": "method",
+       "line": 5,
+       "exported": true
+      }
+     ]
+    }
+   ],
+   "builtAt": "2026-12-08T00:00:00.000Z",
+   "status": {
+    "available": true,
+    "fresh": true,
+    "nodeCount": 4,
+    "edgeCount": 2,
+    "message": "Local symbol graph: 4 files, 2 links."
+   },
+   "local": {
+    "nodeCount": 4,
+    "edgeCount": 2,
+    "findSymbols": [
+     {
+      "text": "login",
+      "out": [
+       {
+        "name": "login",
+        "kind": "method",
+        "line": 5,
+        "exported": true,
+        "path": "lib/Util/Main.ts"
+       },
+       {
+        "name": "Login",
+        "kind": "enum",
+        "line": 36,
+        "exported": false,
+        "path": "lib/Util/Main.ts"
+       }
+      ]
+     },
+     {
+      "text": "Log",
+      "out": [
+       {
+        "name": "login",
+        "kind": "method",
+        "line": 5,
+        "exported": true,
+        "path": "lib/Util/Main.ts"
+       },
+       {
+        "name": "Login",
+        "kind": "enum",
+        "line": 36,
+        "exported": false,
+        "path": "lib/Util/Main.ts"
+       }
+      ]
+     },
+     {
+      "text": "zzz",
+      "out": []
+     },
+     {
+      "text": "a",
+      "out": [
+       {
+        "name": "ALPHA",
+        "kind": "type",
+        "line": 27,
+        "exported": false,
+        "path": "lib/Util/Main.ts"
+       },
+       {
+        "name": "Cache",
+        "kind": "variable",
+        "line": 36,
+        "exported": false,
+        "path": "src/e_f.ts"
+       },
+       {
+        "name": "cache",
+        "kind": "variable",
+        "line": 8,
+        "exported": false,
+        "path": "src/e_f.ts"
+       }
+      ]
+     },
+     {
+      "text": "Log",
+      "out": [
+       {
+        "name": "login",
+        "kind": "method",
+        "line": 5,
+        "exported": true,
+        "path": "lib/Util/Main.ts"
+       },
+       {
+        "name": "Login",
+        "kind": "enum",
+        "line": 36,
+        "exported": false,
+        "path": "lib/Util/Main.ts"
+       }
+      ]
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "src/auth.ts",
+      "depth": 3,
+      "limit": 9,
+      "out": [
+       {
+        "path": "lib/Util/Main.ts",
+        "relation": "imported_by",
+        "distance": 1
+       }
+      ]
+     },
+     {
+      "path": "src/e_f.ts",
+      "depth": 2,
+      "limit": 6,
+      "out": [
+       {
+        "path": "app/ui/g.test.ts",
+        "relation": "imports",
+        "distance": 1
+       }
+      ]
+     },
+     {
+      "path": "src/auth.ts",
+      "depth": 2,
+      "limit": 10,
+      "out": [
+       {
+        "path": "lib/Util/Main.ts",
+        "relation": "imported_by",
+        "distance": 1
+       }
+      ]
+     }
+    ],
+    "paths": [
+     {
+      "from": "src/auth.ts",
+      "to": "src/e_f.ts",
+      "out": null
+     },
+     {
+      "from": "src/auth.ts",
+      "to": "lib/Util/Main.ts",
+      "out": [
+       "src/auth.ts",
+       "lib/Util/Main.ts"
+      ]
+     },
+     {
+      "from": "src/auth.ts",
+      "to": "app/ui/g.test.ts",
+      "out": null
+     },
+     {
+      "from": "app/ui/g.test.ts",
+      "to": "src/auth.ts",
+      "out": null
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "app/ui/g.test.ts",
+      "score": 1
+     },
+     {
+      "path": "lib/Util/Main.ts",
+      "score": 1
+     },
+     {
+      "path": "src/auth.ts",
+      "score": 1
+     },
+     {
+      "path": "src/e_f.ts",
+      "score": 1
+     }
+    ]
+   },
+   "graphify": null,
+   "queries": {
+    "texts": [
+     "login",
+     "Log",
+     "zzz",
+     "a",
+     "Log"
+    ],
+    "neighbors": [
+     {
+      "path": "src/auth.ts",
+      "depth": 3,
+      "limit": 9
+     },
+     {
+      "path": "src/e_f.ts",
+      "depth": 2,
+      "limit": 6
+     },
+     {
+      "path": "src/auth.ts",
+      "depth": 2,
+      "limit": 10
+     }
+    ],
+    "paths": [
+     [
+      "src/auth.ts",
+      "src/e_f.ts"
+     ],
+     [
+      "src/auth.ts",
+      "lib/Util/Main.ts"
+     ],
+     [
+      "src/auth.ts",
+      "app/ui/g.test.ts"
+     ],
+     [
+      "app/ui/g.test.ts",
+      "src/auth.ts"
+     ]
+    ],
+    "important": 6
+   }
+  },
+  {
+   "id": 8,
+   "files": [
+    {
+     "path": "lib/Util/B.ts",
+     "imports": [
+      "app/ui/Main.ts"
+     ],
+     "symbols": [
+      {
+       "name": "beta",
+       "kind": "interface",
+       "line": 14,
+       "exported": false
+      }
+     ]
+    },
+    {
+     "path": "lib/Util/a.ts",
+     "imports": [
+      "lib/Util/B.ts",
+      "pkg_b/Repo.py"
+     ],
+     "symbols": []
+    },
+    {
+     "path": "app/ui/Main.ts",
+     "imports": [
+      "app/ui/util.go"
+     ],
+     "symbols": [
+      {
+       "name": "Cache",
+       "kind": "variable",
+       "line": 17,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "pkg_b/Repo.py",
+     "imports": [
+      "lib/Util/a.ts"
+     ],
+     "symbols": [
+      {
+       "name": "connect",
+       "kind": "function",
+       "line": 14,
+       "exported": true
+      },
+      {
+       "name": "cache",
+       "kind": "class",
+       "line": 16,
+       "exported": true
+      },
+      {
+       "name": "Login",
+       "kind": "variable",
+       "line": 36,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "app/ui/util.go",
+     "imports": [],
+     "symbols": [
+      {
+       "name": "api_v2",
+       "kind": "module",
+       "line": 22,
+       "exported": false
+      }
+     ]
+    }
+   ],
+   "builtAt": "2026-12-09T00:00:00.000Z",
+   "status": {
+    "available": true,
+    "fresh": true,
+    "nodeCount": 5,
+    "edgeCount": 5,
+    "message": "Local symbol graph: 5 files, 5 links."
+   },
+   "local": {
+    "nodeCount": 5,
+    "edgeCount": 5,
+    "findSymbols": [
+     {
+      "text": "UserRepo",
+      "out": []
+     },
+     {
+      "text": "a",
+      "out": [
+       {
+        "name": "api_v2",
+        "kind": "module",
+        "line": 22,
+        "exported": false,
+        "path": "app/ui/util.go"
+       },
+       {
+        "name": "Cache",
+        "kind": "variable",
+        "line": 17,
+        "exported": true,
+        "path": "app/ui/Main.ts"
+       },
+       {
+        "name": "cache",
+        "kind": "class",
+        "line": 16,
+        "exported": true,
+        "path": "pkg_b/Repo.py"
+       },
+       {
+        "name": "beta",
+        "kind": "interface",
+        "line": 14,
+        "exported": false,
+        "path": "lib/Util/B.ts"
+       }
+      ]
+     },
+     {
+      "text": "ALP",
+      "out": []
+     },
+     {
+      "text": "zzz",
+      "out": []
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "lib/Util/a.ts",
+      "depth": 3,
+      "limit": 12,
+      "out": [
+       {
+        "path": "lib/Util/B.ts",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "pkg_b/Repo.py",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "app/ui/Main.ts",
+        "relation": "imports",
+        "distance": 2,
+        "via": "lib/Util/B.ts"
+       },
+       {
+        "path": "app/ui/util.go",
+        "relation": "imports",
+        "distance": 3,
+        "via": "app/ui/Main.ts"
+       }
+      ]
+     },
+     {
+      "path": "lib/Util/a.ts",
+      "depth": 2,
+      "limit": 12,
+      "out": [
+       {
+        "path": "lib/Util/B.ts",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "pkg_b/Repo.py",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "app/ui/Main.ts",
+        "relation": "imports",
+        "distance": 2,
+        "via": "lib/Util/B.ts"
+       }
+      ]
+     },
+     {
+      "path": "app/ui/Main.ts",
+      "depth": 2,
+      "limit": 16,
+      "out": [
+       {
+        "path": "lib/Util/B.ts",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "app/ui/util.go",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "lib/Util/a.ts",
+        "relation": "imported_by",
+        "distance": 2,
+        "via": "lib/Util/B.ts"
+       }
+      ]
+     }
+    ],
+    "paths": [
+     {
+      "from": "lib/Util/B.ts",
+      "to": "pkg_b/Repo.py",
+      "out": [
+       "lib/Util/B.ts",
+       "lib/Util/a.ts",
+       "pkg_b/Repo.py"
+      ]
+     },
+     {
+      "from": "pkg_b/Repo.py",
+      "to": "pkg_b/Repo.py",
+      "out": null
+     },
+     {
+      "from": "pkg_b/Repo.py",
+      "to": "app/ui/Main.ts",
+      "out": [
+       "pkg_b/Repo.py",
+       "lib/Util/a.ts",
+       "lib/Util/B.ts",
+       "app/ui/Main.ts"
+      ]
+     },
+     {
+      "from": "lib/Util/a.ts",
+      "to": "app/ui/util.go",
+      "out": [
+       "lib/Util/a.ts",
+       "lib/Util/B.ts",
+       "app/ui/Main.ts",
+       "app/ui/util.go"
+      ]
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "lib/Util/a.ts",
+      "score": 3
+     },
+     {
+      "path": "app/ui/Main.ts",
+      "score": 2
+     },
+     {
+      "path": "lib/Util/B.ts",
+      "score": 2
+     },
+     {
+      "path": "pkg_b/Repo.py",
+      "score": 2
+     },
+     {
+      "path": "app/ui/util.go",
+      "score": 1
+     }
+    ]
+   },
+   "graphify": {
+    "document": {
+     "nodes": [
+      {
+       "id": "n0",
+       "label": "Router",
+       "type": "variable",
+       "source_file": "lib/Util/x.ts",
+       "line": 2
+      },
+      {
+       "id": "n1",
+       "label": "Router",
+       "type": "function",
+       "source_file": "lib/Util/x.ts"
+      },
+      {
+       "id": "n2",
+       "label": "cache",
+       "type": "method",
+       "source_file": "./lib/index.ts",
+       "source_location": "L7"
+      },
+      {
+       "id": "n3",
+       "label": "beta",
+       "type": "variable",
+       "source_file": "src/Repo.py",
+       "source_location": "L10",
+       "line": 5
+      },
+      {
+       "id": "n4",
+       "label": "ALPHA",
+       "type": "module",
+       "source_file": "./lib/index.ts",
+       "source_location": "L13"
+      },
+      {
+       "id": "n5",
+       "label": "UserRepo",
+       "type": "module",
+       "source_file": "./lib/index.ts"
+      }
+     ],
+     "links": [
+      {
+       "source": "n4",
+       "target": "n5",
+       "relation": "contains"
+      },
+      {
+       "source": "n4",
+       "target": "n1",
+       "relation": "tested_by"
+      },
+      {
+       "source": "n1",
+       "target": "n5",
+       "relation": "imports"
+      },
+      {
+       "source": "n1",
+       "target": "n5",
+       "relation": "tested_by"
+      },
+      {
+       "source": "n0",
+       "target": "n1",
+       "relation": "weird"
+      },
+      {
+       "source": "n5",
+       "target": "n2",
+       "relation": "tested_by"
+      }
+     ]
+    },
+    "nodeCount": 3,
+    "edgeCount": 3,
+    "findSymbols": [
+     {
+      "text": "UserRepo",
+      "out": []
+     },
+     {
+      "text": "a",
+      "out": [
+       {
+        "name": "beta",
+        "kind": "variable",
+        "path": "src/Repo.py",
+        "line": 5
+       },
+       {
+        "name": "cache",
+        "kind": "method",
+        "path": "lib/index.ts",
+        "line": 7
+       }
+      ]
+     },
+     {
+      "text": "ALP",
+      "out": []
+     },
+     {
+      "text": "zzz",
+      "out": []
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "lib/Util/a.ts",
+      "depth": 3,
+      "limit": 12,
+      "out": []
+     },
+     {
+      "path": "lib/Util/a.ts",
+      "depth": 2,
+      "limit": 12,
+      "out": []
+     },
+     {
+      "path": "app/ui/Main.ts",
+      "depth": 2,
+      "limit": 16,
+      "out": []
+     }
+    ],
+    "paths": [
+     {
+      "from": "lib/Util/B.ts",
+      "to": "pkg_b/Repo.py",
+      "out": null
+     },
+     {
+      "from": "pkg_b/Repo.py",
+      "to": "pkg_b/Repo.py",
+      "out": null
+     },
+     {
+      "from": "pkg_b/Repo.py",
+      "to": "app/ui/Main.ts",
+      "out": null
+     },
+     {
+      "from": "lib/Util/a.ts",
+      "to": "app/ui/util.go",
+      "out": null
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "lib/index.ts",
+      "score": 3
+     },
+     {
+      "path": "lib/Util/x.ts",
+      "score": 3
+     }
+    ]
+   },
+   "queries": {
+    "texts": [
+     "UserRepo",
+     "a",
+     "ALP",
+     "zzz"
+    ],
+    "neighbors": [
+     {
+      "path": "lib/Util/a.ts",
+      "depth": 3,
+      "limit": 12
+     },
+     {
+      "path": "lib/Util/a.ts",
+      "depth": 2,
+      "limit": 12
+     },
+     {
+      "path": "app/ui/Main.ts",
+      "depth": 2,
+      "limit": 16
+     }
+    ],
+    "paths": [
+     [
+      "lib/Util/B.ts",
+      "pkg_b/Repo.py"
+     ],
+     [
+      "pkg_b/Repo.py",
+      "pkg_b/Repo.py"
+     ],
+     [
+      "pkg_b/Repo.py",
+      "app/ui/Main.ts"
+     ],
+     [
+      "lib/Util/a.ts",
+      "app/ui/util.go"
+     ]
+    ],
+    "important": 9
+   }
+  },
+  {
+   "id": 9,
+   "files": [
+    {
+     "path": "test/api.rs",
+     "imports": [
+      "lib/Util/B.ts"
+     ],
+     "symbols": [
+      {
+       "name": "x",
+       "kind": "class",
+       "line": 7,
+       "exported": true
+      },
+      {
+       "name": "api_v2",
+       "kind": "method",
+       "line": 24,
+       "exported": false
+      }
+     ],
+     "tests": [
+      "test/api.rs"
+     ]
+    },
+    {
+     "path": "lib/Util/g.test.ts",
+     "imports": [
+      "test/api.rs"
+     ],
+     "symbols": [
+      {
+       "name": "Cache",
+       "kind": "other",
+       "line": 10,
+       "exported": false
+      }
+     ]
+    },
+    {
+     "path": "lib/Util/B.ts",
+     "imports": [
+      "test/api.rs",
+      "lib/Util/g.test.ts"
+     ],
+     "symbols": [
+      {
+       "name": "UserRepo",
+       "kind": "variable",
+       "line": 3,
+       "exported": true
+      }
+     ]
+    }
+   ],
+   "builtAt": "2026-12-10T00:00:00.000Z",
+   "status": {
+    "available": true,
+    "fresh": true,
+    "nodeCount": 3,
+    "edgeCount": 4,
+    "message": "Local symbol graph: 3 files, 4 links."
+   },
+   "local": {
+    "nodeCount": 3,
+    "edgeCount": 4,
+    "findSymbols": [
+     {
+      "text": "cache",
+      "out": [
+       {
+        "name": "Cache",
+        "kind": "other",
+        "line": 10,
+        "exported": false,
+        "path": "lib/Util/g.test.ts"
+       }
+      ]
+     },
+     {
+      "text": "x",
+      "out": [
+       {
+        "name": "x",
+        "kind": "class",
+        "line": 7,
+        "exported": true,
+        "path": "test/api.rs"
+       }
+      ]
+     },
+     {
+      "text": "a",
+      "out": [
+       {
+        "name": "api_v2",
+        "kind": "method",
+        "line": 24,
+        "exported": false,
+        "path": "test/api.rs"
+       },
+       {
+        "name": "Cache",
+        "kind": "other",
+        "line": 10,
+        "exported": false,
+        "path": "lib/Util/g.test.ts"
+       }
+      ]
+     },
+     {
+      "text": "ALP",
+      "out": []
+     },
+     {
+      "text": "x",
+      "out": [
+       {
+        "name": "x",
+        "kind": "class",
+        "line": 7,
+        "exported": true,
+        "path": "test/api.rs"
+       }
+      ]
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "lib/Util/g.test.ts",
+      "depth": 1,
+      "limit": 16,
+      "out": [
+       {
+        "path": "test/api.rs",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "lib/Util/B.ts",
+        "relation": "imported_by",
+        "distance": 1
+       }
+      ]
+     },
+     {
+      "path": "test/api.rs",
+      "depth": 1,
+      "limit": 14,
+      "out": [
+       {
+        "path": "lib/Util/B.ts",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "lib/Util/g.test.ts",
+        "relation": "imported_by",
+        "distance": 1
+       }
+      ]
+     },
+     {
+      "path": "test/api.rs",
+      "depth": 1,
+      "limit": 15,
+      "out": [
+       {
+        "path": "lib/Util/B.ts",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "lib/Util/g.test.ts",
+        "relation": "imported_by",
+        "distance": 1
+       }
+      ]
+     }
+    ],
+    "paths": [
+     {
+      "from": "test/api.rs",
+      "to": "lib/Util/g.test.ts",
+      "out": [
+       "test/api.rs",
+       "lib/Util/g.test.ts"
+      ]
+     },
+     {
+      "from": "lib/Util/g.test.ts",
+      "to": "test/api.rs",
+      "out": [
+       "lib/Util/g.test.ts",
+       "test/api.rs"
+      ]
+     },
+     {
+      "from": "lib/Util/B.ts",
+      "to": "lib/Util/B.ts",
+      "out": null
+     },
+     {
+      "from": "lib/Util/g.test.ts",
+      "to": "lib/Util/B.ts",
+      "out": [
+       "lib/Util/g.test.ts",
+       "lib/Util/B.ts"
+      ]
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "lib/Util/B.ts",
+      "score": 3
+     },
+     {
+      "path": "test/api.rs",
+      "score": 3
+     },
+     {
+      "path": "lib/Util/g.test.ts",
+      "score": 2
+     }
+    ]
+   },
+   "graphify": null,
+   "queries": {
+    "texts": [
+     "cache",
+     "x",
+     "a",
+     "ALP",
+     "x"
+    ],
+    "neighbors": [
+     {
+      "path": "lib/Util/g.test.ts",
+      "depth": 1,
+      "limit": 16
+     },
+     {
+      "path": "test/api.rs",
+      "depth": 1,
+      "limit": 14
+     },
+     {
+      "path": "test/api.rs",
+      "depth": 1,
+      "limit": 15
+     }
+    ],
+    "paths": [
+     [
+      "test/api.rs",
+      "lib/Util/g.test.ts"
+     ],
+     [
+      "lib/Util/g.test.ts",
+      "test/api.rs"
+     ],
+     [
+      "lib/Util/B.ts",
+      "lib/Util/B.ts"
+     ],
+     [
+      "lib/Util/g.test.ts",
+      "lib/Util/B.ts"
+     ]
+    ],
+    "important": 8
+   }
+  },
+  {
+   "id": 10,
+   "files": [
+    {
+     "path": "src/api.rs",
+     "imports": [
+      "test/B.ts"
+     ],
+     "symbols": [
+      {
+       "name": "login",
+       "kind": "enum",
+       "line": 1,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "src/util.go",
+     "imports": [],
+     "symbols": [],
+     "tests": [
+      "src/util.go"
+     ]
+    },
+    {
+     "path": "test/B.ts",
+     "imports": [],
+     "symbols": [
+      {
+       "name": "Router",
+       "kind": "interface",
+       "line": 3,
+       "exported": true
+      },
+      {
+       "name": "Router",
+       "kind": "other",
+       "line": 39,
+       "exported": true
+      }
+     ]
+    }
+   ],
+   "builtAt": "2026-12-11T00:00:00.000Z",
+   "status": {
+    "available": true,
+    "fresh": true,
+    "nodeCount": 3,
+    "edgeCount": 1,
+    "message": "Local symbol graph: 3 files, 1 links."
+   },
+   "local": {
+    "nodeCount": 3,
+    "edgeCount": 1,
+    "findSymbols": [
+     {
+      "text": "Log",
+      "out": [
+       {
+        "name": "login",
+        "kind": "enum",
+        "line": 1,
+        "exported": true,
+        "path": "src/api.rs"
+       }
+      ]
+     },
+     {
+      "text": "UserRepo",
+      "out": []
+     },
+     {
+      "text": "zzz",
+      "out": []
+     },
+     {
+      "text": "a",
+      "out": []
+     },
+     {
+      "text": "cache",
+      "out": []
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "test/B.ts",
+      "depth": 3,
+      "limit": 15,
+      "out": [
+       {
+        "path": "src/api.rs",
+        "relation": "imported_by",
+        "distance": 1
+       }
+      ]
+     },
+     {
+      "path": "test/B.ts",
+      "depth": 2,
+      "limit": 4,
+      "out": [
+       {
+        "path": "src/api.rs",
+        "relation": "imported_by",
+        "distance": 1
+       }
+      ]
+     },
+     {
+      "path": "test/B.ts",
+      "depth": 2,
+      "limit": 12,
+      "out": [
+       {
+        "path": "src/api.rs",
+        "relation": "imported_by",
+        "distance": 1
+       }
+      ]
+     }
+    ],
+    "paths": [
+     {
+      "from": "test/B.ts",
+      "to": "src/api.rs",
+      "out": [
+       "test/B.ts",
+       "src/api.rs"
+      ]
+     },
+     {
+      "from": "src/util.go",
+      "to": "src/util.go",
+      "out": null
+     },
+     {
+      "from": "src/api.rs",
+      "to": "src/util.go",
+      "out": null
+     },
+     {
+      "from": "test/B.ts",
+      "to": "src/api.rs",
+      "out": [
+       "test/B.ts",
+       "src/api.rs"
+      ]
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "src/api.rs",
+      "score": 1
+     },
+     {
+      "path": "test/B.ts",
+      "score": 1
+     }
+    ]
+   },
+   "graphify": {
+    "document": {
+     "nodes": [
+      {
+       "id": "n0",
+       "label": "x",
+       "type": "function",
+       "source_file": "./lib/auth.ts",
+       "source_location": "L1"
+      },
+      {
+       "id": "n1",
+       "label": "ALPHA",
+       "type": "class",
+       "source_file": "./lib/auth.ts",
+       "source_location": "L4",
+       "line": 3
+      },
+      {
+       "id": "n2",
+       "label": "cache",
+       "type": "variable",
+       "source_file": "src/auth.ts"
+      },
+      {
+       "id": "n3",
+       "label": "beta",
+       "type": "function",
+       "source_file": "../../outside.ts",
+       "line": 5
+      }
+     ],
+     "links": [
+      {
+       "source": "n3",
+       "target": "n3",
+       "relation": "contains"
+      },
+      {
+       "source": "n2",
+       "target": "n2",
+       "relation": "calls"
+      },
+      {
+       "source": "n0",
+       "target": "n0",
+       "relation": "calls"
+      },
+      {
+       "source": "n1",
+       "target": "n0",
+       "relation": "weird"
+      },
+      {
+       "source": "n2",
+       "target": "n0",
+       "relation": "uses"
+      },
+      {
+       "source": "n1",
+       "target": "n2",
+       "relation": "calls"
+      },
+      {
+       "source": "n1",
+       "target": "n0",
+       "relation": "tests"
+      }
+     ]
+    },
+    "nodeCount": 2,
+    "edgeCount": 2,
+    "findSymbols": [
+     {
+      "text": "Log",
+      "out": []
+     },
+     {
+      "text": "UserRepo",
+      "out": []
+     },
+     {
+      "text": "zzz",
+      "out": []
+     },
+     {
+      "text": "a",
+      "out": [
+       {
+        "name": "ALPHA",
+        "kind": "class",
+        "path": "lib/auth.ts",
+        "line": 3
+       },
+       {
+        "name": "cache",
+        "kind": "variable",
+        "path": "src/auth.ts"
+       }
+      ]
+     },
+     {
+      "text": "cache",
+      "out": [
+       {
+        "name": "cache",
+        "kind": "variable",
+        "path": "src/auth.ts"
+       }
+      ]
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "test/B.ts",
+      "depth": 3,
+      "limit": 15,
+      "out": []
+     },
+     {
+      "path": "test/B.ts",
+      "depth": 2,
+      "limit": 4,
+      "out": []
+     },
+     {
+      "path": "test/B.ts",
+      "depth": 2,
+      "limit": 12,
+      "out": []
+     }
+    ],
+    "paths": [
+     {
+      "from": "test/B.ts",
+      "to": "src/api.rs",
+      "out": null
+     },
+     {
+      "from": "src/util.go",
+      "to": "src/util.go",
+      "out": null
+     },
+     {
+      "from": "src/api.rs",
+      "to": "src/util.go",
+      "out": null
+     },
+     {
+      "from": "test/B.ts",
+      "to": "src/api.rs",
+      "out": null
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "lib/auth.ts",
+      "score": 2
+     },
+     {
+      "path": "src/auth.ts",
+      "score": 2
+     }
+    ]
+   },
+   "queries": {
+    "texts": [
+     "Log",
+     "UserRepo",
+     "zzz",
+     "a",
+     "cache"
+    ],
+    "neighbors": [
+     {
+      "path": "test/B.ts",
+      "depth": 3,
+      "limit": 15
+     },
+     {
+      "path": "test/B.ts",
+      "depth": 2,
+      "limit": 4
+     },
+     {
+      "path": "test/B.ts",
+      "depth": 2,
+      "limit": 12
+     }
+    ],
+    "paths": [
+     [
+      "test/B.ts",
+      "src/api.rs"
+     ],
+     [
+      "src/util.go",
+      "src/util.go"
+     ],
+     [
+      "src/api.rs",
+      "src/util.go"
+     ],
+     [
+      "test/B.ts",
+      "src/api.rs"
+     ]
+    ],
+    "important": 5
+   }
+  },
+  {
+   "id": 11,
+   "files": [
+    {
+     "path": "test/B.ts",
+     "imports": [
+      "test/Main.ts"
+     ],
+     "symbols": []
+    },
+    {
+     "path": "test/auth.ts",
+     "imports": [
+      "test/B.ts"
+     ],
+     "symbols": [
+      {
+       "name": "helper",
+       "kind": "method",
+       "line": 28,
+       "exported": true
+      },
+      {
+       "name": "UserRepo",
+       "kind": "variable",
+       "line": 4,
+       "exported": true
+      },
+      {
+       "name": "cache",
+       "kind": "module",
+       "line": 24,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "Docs/a.ts",
+     "imports": [],
+     "symbols": []
+    },
+    {
+     "path": "app/ui/Main.ts",
+     "imports": [
+      "test/auth.ts"
+     ],
+     "symbols": [
+      {
+       "name": "Router",
+       "kind": "enum",
+       "line": 31,
+       "exported": false
+      },
+      {
+       "name": "routes",
+       "kind": "module",
+       "line": 40,
+       "exported": false
+      },
+      {
+       "name": "login",
+       "kind": "other",
+       "line": 5,
+       "exported": false
+      }
+     ],
+     "tests": [
+      "test/B.ts"
+     ]
+    },
+    {
+     "path": "test/Main.ts",
+     "imports": [
+      "Docs/a.ts"
+     ],
+     "symbols": [
+      {
+       "name": "Cache",
+       "kind": "type",
+       "line": 15,
+       "exported": false
+      },
+      {
+       "name": "helper",
+       "kind": "function",
+       "line": 37,
+       "exported": true
+      }
+     ]
+    }
+   ],
+   "builtAt": "2026-12-12T00:00:00.000Z",
+   "status": {
+    "available": true,
+    "fresh": true,
+    "nodeCount": 5,
+    "edgeCount": 5,
+    "message": "Local symbol graph: 5 files, 5 links."
+   },
+   "local": {
+    "nodeCount": 5,
+    "edgeCount": 5,
+    "findSymbols": [
+     {
+      "text": "x",
+      "out": []
+     },
+     {
+      "text": "zzz",
+      "out": []
+     },
+     {
+      "text": "ALP",
+      "out": []
+     },
+     {
+      "text": "cache",
+      "out": [
+       {
+        "name": "cache",
+        "kind": "module",
+        "line": 24,
+        "exported": true,
+        "path": "test/auth.ts"
+       },
+       {
+        "name": "Cache",
+        "kind": "type",
+        "line": 15,
+        "exported": false,
+        "path": "test/Main.ts"
+       }
+      ]
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "test/Main.ts",
+      "depth": 1,
+      "limit": 10,
+      "out": [
+       {
+        "path": "test/B.ts",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "Docs/a.ts",
+        "relation": "imports",
+        "distance": 1
+       }
+      ]
+     },
+     {
+      "path": "app/ui/Main.ts",
+      "depth": 2,
+      "limit": 2,
+      "out": [
+       {
+        "path": "test/auth.ts",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "test/B.ts",
+        "relation": "tests",
+        "distance": 1
+       }
+      ]
+     },
+     {
+      "path": "test/B.ts",
+      "depth": 2,
+      "limit": 4,
+      "out": [
+       {
+        "path": "test/Main.ts",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "test/auth.ts",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "app/ui/Main.ts",
+        "relation": "tested_by",
+        "distance": 1
+       },
+       {
+        "path": "Docs/a.ts",
+        "relation": "imports",
+        "distance": 2,
+        "via": "test/Main.ts"
+       }
+      ]
+     }
+    ],
+    "paths": [
+     {
+      "from": "Docs/a.ts",
+      "to": "Docs/a.ts",
+      "out": null
+     },
+     {
+      "from": "Docs/a.ts",
+      "to": "test/Main.ts",
+      "out": [
+       "Docs/a.ts",
+       "test/Main.ts"
+      ]
+     },
+     {
+      "from": "test/B.ts",
+      "to": "test/auth.ts",
+      "out": [
+       "test/B.ts",
+       "test/auth.ts"
+      ]
+     },
+     {
+      "from": "test/auth.ts",
+      "to": "test/auth.ts",
+      "out": null
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "test/B.ts",
+      "score": 3
+     },
+     {
+      "path": "app/ui/Main.ts",
+      "score": 2
+     },
+     {
+      "path": "test/auth.ts",
+      "score": 2
+     },
+     {
+      "path": "test/Main.ts",
+      "score": 2
+     },
+     {
+      "path": "Docs/a.ts",
+      "score": 1
+     }
+    ]
+   },
+   "graphify": null,
+   "queries": {
+    "texts": [
+     "x",
+     "zzz",
+     "ALP",
+     "cache"
+    ],
+    "neighbors": [
+     {
+      "path": "test/Main.ts",
+      "depth": 1,
+      "limit": 10
+     },
+     {
+      "path": "app/ui/Main.ts",
+      "depth": 2,
+      "limit": 2
+     },
+     {
+      "path": "test/B.ts",
+      "depth": 2,
+      "limit": 4
+     }
+    ],
+    "paths": [
+     [
+      "Docs/a.ts",
+      "Docs/a.ts"
+     ],
+     [
+      "Docs/a.ts",
+      "test/Main.ts"
+     ],
+     [
+      "test/B.ts",
+      "test/auth.ts"
+     ],
+     [
+      "test/auth.ts",
+      "test/auth.ts"
+     ]
+    ],
+    "important": 8
+   }
+  },
+  {
+   "id": 12,
+   "files": [
+    {
+     "path": "pkg-a/view.tsx",
+     "imports": [],
+     "symbols": []
+    },
+    {
+     "path": "lib/Util/a.ts",
+     "imports": [
+      "src/auth/util.go"
+     ],
+     "symbols": [
+      {
+       "name": "ALPHA",
+       "kind": "method",
+       "line": 10,
+       "exported": false
+      },
+      {
+       "name": "connect",
+       "kind": "variable",
+       "line": 39,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "src/auth/util.go",
+     "imports": [
+      "pkg-a/view.tsx"
+     ],
+     "symbols": [
+      {
+       "name": "UserRepo",
+       "kind": "variable",
+       "line": 25,
+       "exported": true
+      },
+      {
+       "name": "render",
+       "kind": "variable",
+       "line": 6,
+       "exported": true
+      },
+      {
+       "name": "Cache",
+       "kind": "variable",
+       "line": 25,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "lib/Util/Repo.py",
+     "imports": [
+      "lib/Util/a.ts"
+     ],
+     "symbols": []
+    }
+   ],
+   "builtAt": "2026-12-13T00:00:00.000Z",
+   "status": {
+    "available": true,
+    "fresh": true,
+    "nodeCount": 4,
+    "edgeCount": 3,
+    "message": "Local symbol graph: 4 files, 3 links."
+   },
+   "local": {
+    "nodeCount": 4,
+    "edgeCount": 3,
+    "findSymbols": [
+     {
+      "text": "login",
+      "out": []
+     },
+     {
+      "text": "cache",
+      "out": [
+       {
+        "name": "Cache",
+        "kind": "variable",
+        "line": 25,
+        "exported": true,
+        "path": "src/auth/util.go"
+       }
+      ]
+     },
+     {
+      "text": "ALP",
+      "out": [
+       {
+        "name": "ALPHA",
+        "kind": "method",
+        "line": 10,
+        "exported": false,
+        "path": "lib/Util/a.ts"
+       }
+      ]
+     },
+     {
+      "text": "UserRepo",
+      "out": [
+       {
+        "name": "UserRepo",
+        "kind": "variable",
+        "line": 25,
+        "exported": true,
+        "path": "src/auth/util.go"
+       }
+      ]
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "lib/Util/a.ts",
+      "depth": 3,
+      "limit": 15,
+      "out": [
+       {
+        "path": "src/auth/util.go",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "lib/Util/Repo.py",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "pkg-a/view.tsx",
+        "relation": "imports",
+        "distance": 2,
+        "via": "src/auth/util.go"
+       }
+      ]
+     },
+     {
+      "path": "src/auth/util.go",
+      "depth": 3,
+      "limit": 15,
+      "out": [
+       {
+        "path": "lib/Util/a.ts",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "pkg-a/view.tsx",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "lib/Util/Repo.py",
+        "relation": "imported_by",
+        "distance": 2,
+        "via": "lib/Util/a.ts"
+       }
+      ]
+     },
+     {
+      "path": "lib/Util/Repo.py",
+      "depth": 3,
+      "limit": 9,
+      "out": [
+       {
+        "path": "lib/Util/a.ts",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "src/auth/util.go",
+        "relation": "imports",
+        "distance": 2,
+        "via": "lib/Util/a.ts"
+       },
+       {
+        "path": "pkg-a/view.tsx",
+        "relation": "imports",
+        "distance": 3,
+        "via": "src/auth/util.go"
+       }
+      ]
+     }
+    ],
+    "paths": [
+     {
+      "from": "lib/Util/Repo.py",
+      "to": "pkg-a/view.tsx",
+      "out": [
+       "lib/Util/Repo.py",
+       "lib/Util/a.ts",
+       "src/auth/util.go",
+       "pkg-a/view.tsx"
+      ]
+     },
+     {
+      "from": "src/auth/util.go",
+      "to": "pkg-a/view.tsx",
+      "out": [
+       "src/auth/util.go",
+       "pkg-a/view.tsx"
+      ]
+     },
+     {
+      "from": "lib/Util/a.ts",
+      "to": "lib/Util/Repo.py",
+      "out": [
+       "lib/Util/a.ts",
+       "lib/Util/Repo.py"
+      ]
+     },
+     {
+      "from": "lib/Util/a.ts",
+      "to": "lib/Util/Repo.py",
+      "out": [
+       "lib/Util/a.ts",
+       "lib/Util/Repo.py"
+      ]
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "lib/Util/a.ts",
+      "score": 2
+     },
+     {
+      "path": "src/auth/util.go",
+      "score": 2
+     }
+    ]
+   },
+   "graphify": {
+    "document": {
+     "graph": {
+      "nodes": [
+       {
+        "id": "n0",
+        "label": "render",
+        "type": "method",
+        "source_file": "src/c-d.ts",
+        "source_location": "L1"
+       },
+       {
+        "id": "n1",
+        "label": "login",
+        "type": "class",
+        "source_file": "lib/Util/x.ts",
+        "source_location": "L4"
+       },
+       {
+        "id": "n2",
+        "label": "parse_config",
+        "type": "variable",
+        "source_file": "./lib/auth.ts"
+       },
+       {
+        "id": "n3",
+        "label": "cache",
+        "type": "module",
+        "source_file": "./lib/auth.ts",
+        "source_location": "L10"
+       },
+       {
+        "id": "n4",
+        "label": "api_v2",
+        "type": "module",
+        "source_file": "../../outside.ts",
+        "line": 6
+       }
+      ],
+      "edges": [
+       {
+        "source": "n3",
+        "target": "n2",
+        "relation": "imports"
+       },
+       {
+        "source": "n3",
+        "target": "n4",
+        "relation": "weird"
+       },
+       {
+        "source": "n0",
+        "target": "n1",
+        "relation": "calls"
+       },
+       {
+        "source": "n3",
+        "target": "n1",
+        "relation": "defines"
+       },
+       {
+        "source": "n3",
+        "target": "n3",
+        "relation": "tested_by"
+       }
+      ]
+     }
+    },
+    "nodeCount": 3,
+    "edgeCount": 2,
+    "findSymbols": [
+     {
+      "text": "login",
+      "out": [
+       {
+        "name": "login",
+        "kind": "class",
+        "path": "lib/Util/x.ts",
+        "line": 4
+       }
+      ]
+     },
+     {
+      "text": "cache",
+      "out": []
+     },
+     {
+      "text": "ALP",
+      "out": []
+     },
+     {
+      "text": "UserRepo",
+      "out": []
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "lib/Util/a.ts",
+      "depth": 3,
+      "limit": 15,
+      "out": []
+     },
+     {
+      "path": "src/auth/util.go",
+      "depth": 3,
+      "limit": 15,
+      "out": []
+     },
+     {
+      "path": "lib/Util/Repo.py",
+      "depth": 3,
+      "limit": 9,
+      "out": []
+     }
+    ],
+    "paths": [
+     {
+      "from": "lib/Util/Repo.py",
+      "to": "pkg-a/view.tsx",
+      "out": null
+     },
+     {
+      "from": "src/auth/util.go",
+      "to": "pkg-a/view.tsx",
+      "out": null
+     },
+     {
+      "from": "lib/Util/a.ts",
+      "to": "lib/Util/Repo.py",
+      "out": null
+     },
+     {
+      "from": "lib/Util/a.ts",
+      "to": "lib/Util/Repo.py",
+      "out": null
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "lib/Util/x.ts",
+      "score": 2
+     },
+     {
+      "path": "lib/auth.ts",
+      "score": 1
+     }
+    ]
+   },
+   "queries": {
+    "texts": [
+     "login",
+     "cache",
+     "ALP",
+     "UserRepo"
+    ],
+    "neighbors": [
+     {
+      "path": "lib/Util/a.ts",
+      "depth": 3,
+      "limit": 15
+     },
+     {
+      "path": "src/auth/util.go",
+      "depth": 3,
+      "limit": 15
+     },
+     {
+      "path": "lib/Util/Repo.py",
+      "depth": 3,
+      "limit": 9
+     }
+    ],
+    "paths": [
+     [
+      "lib/Util/Repo.py",
+      "pkg-a/view.tsx"
+     ],
+     [
+      "src/auth/util.go",
+      "pkg-a/view.tsx"
+     ],
+     [
+      "lib/Util/a.ts",
+      "lib/Util/Repo.py"
+     ],
+     [
+      "lib/Util/a.ts",
+      "lib/Util/Repo.py"
+     ]
+    ],
+    "important": 2
+   }
+  },
+  {
+   "id": 13,
+   "files": [
+    {
+     "path": "Docs/c-d.ts",
+     "imports": [],
+     "symbols": [
+      {
+       "name": "Cache",
+       "kind": "class",
+       "line": 20,
+       "exported": false
+      }
+     ]
+    },
+    {
+     "path": "test/util.go",
+     "imports": [
+      "app/ui/index.ts"
+     ],
+     "symbols": [
+      {
+       "name": "parse_config",
+       "kind": "function",
+       "line": 32,
+       "exported": true
+      },
+      {
+       "name": "api_v2",
+       "kind": "other",
+       "line": 27,
+       "exported": true
+      },
+      {
+       "name": "cache",
+       "kind": "class",
+       "line": 8,
+       "exported": false
+      }
+     ],
+     "tests": [
+      "app/ui/index.ts"
+     ]
+    },
+    {
+     "path": "app/ui/index.ts",
+     "imports": [],
+     "symbols": [
+      {
+       "name": "ALPHA",
+       "kind": "variable",
+       "line": 9,
+       "exported": true
+      }
+     ]
+    }
+   ],
+   "builtAt": "2026-12-14T00:00:00.000Z",
+   "status": {
+    "available": true,
+    "fresh": true,
+    "nodeCount": 3,
+    "edgeCount": 2,
+    "message": "Local symbol graph: 3 files, 2 links."
+   },
+   "local": {
+    "nodeCount": 3,
+    "edgeCount": 2,
+    "findSymbols": [
+     {
+      "text": "Log",
+      "out": []
+     },
+     {
+      "text": "cache",
+      "out": [
+       {
+        "name": "Cache",
+        "kind": "class",
+        "line": 20,
+        "exported": false,
+        "path": "Docs/c-d.ts"
+       },
+       {
+        "name": "cache",
+        "kind": "class",
+        "line": 8,
+        "exported": false,
+        "path": "test/util.go"
+       }
+      ]
+     },
+     {
+      "text": "UserRepo",
+      "out": []
+     },
+     {
+      "text": "ALP",
+      "out": [
+       {
+        "name": "ALPHA",
+        "kind": "variable",
+        "line": 9,
+        "exported": true,
+        "path": "app/ui/index.ts"
+       }
+      ]
+     },
+     {
+      "text": "Log",
+      "out": []
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "Docs/c-d.ts",
+      "depth": 3,
+      "limit": 15,
+      "out": []
+     },
+     {
+      "path": "Docs/c-d.ts",
+      "depth": 3,
+      "limit": 14,
+      "out": []
+     },
+     {
+      "path": "Docs/c-d.ts",
+      "depth": 1,
+      "limit": 3,
+      "out": []
+     }
+    ],
+    "paths": [
+     {
+      "from": "test/util.go",
+      "to": "app/ui/index.ts",
+      "out": [
+       "test/util.go",
+       "app/ui/index.ts"
+      ]
+     },
+     {
+      "from": "test/util.go",
+      "to": "app/ui/index.ts",
+      "out": [
+       "test/util.go",
+       "app/ui/index.ts"
+      ]
+     },
+     {
+      "from": "app/ui/index.ts",
+      "to": "test/util.go",
+      "out": [
+       "app/ui/index.ts",
+       "test/util.go"
+      ]
+     },
+     {
+      "from": "test/util.go",
+      "to": "Docs/c-d.ts",
+      "out": null
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "app/ui/index.ts",
+      "score": 2
+     },
+     {
+      "path": "test/util.go",
+      "score": 2
+     }
+    ]
+   },
+   "graphify": null,
+   "queries": {
+    "texts": [
+     "Log",
+     "cache",
+     "UserRepo",
+     "ALP",
+     "Log"
+    ],
+    "neighbors": [
+     {
+      "path": "Docs/c-d.ts",
+      "depth": 3,
+      "limit": 15
+     },
+     {
+      "path": "Docs/c-d.ts",
+      "depth": 3,
+      "limit": 14
+     },
+     {
+      "path": "Docs/c-d.ts",
+      "depth": 1,
+      "limit": 3
+     }
+    ],
+    "paths": [
+     [
+      "test/util.go",
+      "app/ui/index.ts"
+     ],
+     [
+      "test/util.go",
+      "app/ui/index.ts"
+     ],
+     [
+      "app/ui/index.ts",
+      "test/util.go"
+     ],
+     [
+      "test/util.go",
+      "Docs/c-d.ts"
+     ]
+    ],
+    "important": 8
+   }
+  },
+  {
+   "id": 14,
+   "files": [
+    {
+     "path": "lib/Util/B.ts",
+     "imports": [
+      "Docs/index.ts",
+      "src/a.ts"
+     ],
+     "symbols": []
+    },
+    {
+     "path": "Docs/index.ts",
+     "imports": [],
+     "symbols": [
+      {
+       "name": "helper",
+       "kind": "other",
+       "line": 23,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "src/a.ts",
+     "imports": [
+      "Docs/index.ts"
+     ],
+     "symbols": [
+      {
+       "name": "routes",
+       "kind": "variable",
+       "line": 7,
+       "exported": true
+      },
+      {
+       "name": "helper",
+       "kind": "function",
+       "line": 38,
+       "exported": true
+      }
+     ],
+     "tests": [
+      "pkg_b/auth.ts"
+     ]
+    },
+    {
+     "path": "pkg_b/auth.ts",
+     "imports": [
+      "Docs/index.ts"
+     ],
+     "symbols": [
+      {
+       "name": "routes",
+       "kind": "other",
+       "line": 7,
+       "exported": false
+      },
+      {
+       "name": "UserRepo",
+       "kind": "enum",
+       "line": 8,
+       "exported": false
+      }
+     ]
+    }
+   ],
+   "builtAt": "2026-12-15T00:00:00.000Z",
+   "status": {
+    "available": true,
+    "fresh": true,
+    "nodeCount": 4,
+    "edgeCount": 5,
+    "message": "Local symbol graph: 4 files, 5 links."
+   },
+   "local": {
+    "nodeCount": 4,
+    "edgeCount": 5,
+    "findSymbols": [
+     {
+      "text": "login",
+      "out": []
+     },
+     {
+      "text": "cache",
+      "out": []
+     },
+     {
+      "text": "UserRepo",
+      "out": [
+       {
+        "name": "UserRepo",
+        "kind": "enum",
+        "line": 8,
+        "exported": false,
+        "path": "pkg_b/auth.ts"
+       }
+      ]
+     },
+     {
+      "text": "x",
+      "out": []
+     },
+     {
+      "text": "ALP",
+      "out": []
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "src/a.ts",
+      "depth": 2,
+      "limit": 12,
+      "out": [
+       {
+        "path": "lib/Util/B.ts",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "Docs/index.ts",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "pkg_b/auth.ts",
+        "relation": "tests",
+        "distance": 1
+       }
+      ]
+     },
+     {
+      "path": "pkg_b/auth.ts",
+      "depth": 3,
+      "limit": 6,
+      "out": [
+       {
+        "path": "src/a.ts",
+        "relation": "tested_by",
+        "distance": 1
+       },
+       {
+        "path": "Docs/index.ts",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "lib/Util/B.ts",
+        "relation": "tested_by",
+        "distance": 2,
+        "via": "src/a.ts"
+       }
+      ]
+     },
+     {
+      "path": "Docs/index.ts",
+      "depth": 2,
+      "limit": 13,
+      "out": [
+       {
+        "path": "lib/Util/B.ts",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "src/a.ts",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "pkg_b/auth.ts",
+        "relation": "imported_by",
+        "distance": 1
+       }
+      ]
+     }
+    ],
+    "paths": [
+     {
+      "from": "Docs/index.ts",
+      "to": "src/a.ts",
+      "out": [
+       "Docs/index.ts",
+       "src/a.ts"
+      ]
+     },
+     {
+      "from": "Docs/index.ts",
+      "to": "pkg_b/auth.ts",
+      "out": [
+       "Docs/index.ts",
+       "pkg_b/auth.ts"
+      ]
+     },
+     {
+      "from": "lib/Util/B.ts",
+      "to": "lib/Util/B.ts",
+      "out": null
+     },
+     {
+      "from": "pkg_b/auth.ts",
+      "to": "Docs/index.ts",
+      "out": [
+       "pkg_b/auth.ts",
+       "Docs/index.ts"
+      ]
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "Docs/index.ts",
+      "score": 3
+     },
+     {
+      "path": "src/a.ts",
+      "score": 3
+     },
+     {
+      "path": "lib/Util/B.ts",
+      "score": 2
+     },
+     {
+      "path": "pkg_b/auth.ts",
+      "score": 2
+     }
+    ]
+   },
+   "graphify": {
+    "document": {
+     "nodes": [
+      {
+       "id": "n0",
+       "label": "Router",
+       "type": "method",
+       "source_file": "src/a.ts",
+       "source_location": "L1"
+      },
+      {
+       "id": "n1",
+       "label": "x",
+       "type": "variable",
+       "source_file": "src/a.ts"
+      },
+      {
+       "id": "n2",
+       "label": "helper",
+       "type": "variable",
+       "source_file": "../../outside.ts",
+       "source_location": "L7"
+      },
+      {
+       "id": "n3",
+       "label": "Router",
+       "type": "method",
+       "source_file": "./lib/view.tsx",
+       "line": 5
+      }
+     ],
+     "links": [
+      {
+       "source": "n2",
+       "target": "n2",
+       "relation": "imports"
+      },
+      {
+       "source": "n3",
+       "target": "n3",
+       "relation": "weird"
+      },
+      {
+       "source": "n1",
+       "target": "n0",
+       "relation": "tests"
+      },
+      {
+       "source": "n3",
+       "target": "n3",
+       "relation": "tests"
+      },
+      {
+       "source": "n0",
+       "target": "n1",
+       "relation": "tests"
+      },
+      {
+       "source": "n2",
+       "target": "n0",
+       "relation": "calls"
+      },
+      {
+       "source": "n2",
+       "target": "n0",
+       "relation": "imports"
+      }
+     ]
+    },
+    "nodeCount": 2,
+    "edgeCount": 0,
+    "findSymbols": [
+     {
+      "text": "login",
+      "out": []
+     },
+     {
+      "text": "cache",
+      "out": []
+     },
+     {
+      "text": "UserRepo",
+      "out": []
+     },
+     {
+      "text": "x",
+      "out": [
+       {
+        "name": "x",
+        "kind": "variable",
+        "path": "src/a.ts"
+       }
+      ]
+     },
+     {
+      "text": "ALP",
+      "out": []
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "src/a.ts",
+      "depth": 2,
+      "limit": 12,
+      "out": []
+     },
+     {
+      "path": "pkg_b/auth.ts",
+      "depth": 3,
+      "limit": 6,
+      "out": []
+     },
+     {
+      "path": "Docs/index.ts",
+      "depth": 2,
+      "limit": 13,
+      "out": []
+     }
+    ],
+    "paths": [
+     {
+      "from": "Docs/index.ts",
+      "to": "src/a.ts",
+      "out": null
+     },
+     {
+      "from": "Docs/index.ts",
+      "to": "pkg_b/auth.ts",
+      "out": null
+     },
+     {
+      "from": "lib/Util/B.ts",
+      "to": "lib/Util/B.ts",
+      "out": null
+     },
+     {
+      "from": "pkg_b/auth.ts",
+      "to": "Docs/index.ts",
+      "out": null
+     }
+    ],
+    "importantFiles": []
+   },
+   "queries": {
+    "texts": [
+     "login",
+     "cache",
+     "UserRepo",
+     "x",
+     "ALP"
+    ],
+    "neighbors": [
+     {
+      "path": "src/a.ts",
+      "depth": 2,
+      "limit": 12
+     },
+     {
+      "path": "pkg_b/auth.ts",
+      "depth": 3,
+      "limit": 6
+     },
+     {
+      "path": "Docs/index.ts",
+      "depth": 2,
+      "limit": 13
+     }
+    ],
+    "paths": [
+     [
+      "Docs/index.ts",
+      "src/a.ts"
+     ],
+     [
+      "Docs/index.ts",
+      "pkg_b/auth.ts"
+     ],
+     [
+      "lib/Util/B.ts",
+      "lib/Util/B.ts"
+     ],
+     [
+      "pkg_b/auth.ts",
+      "Docs/index.ts"
+     ]
+    ],
+    "important": 8
+   }
+  },
+  {
+   "id": 15,
+   "files": [
+    {
+     "path": "pkg-a/Main.ts",
+     "imports": [
+      "src/g.test.ts",
+      "pkg-a/g.test.ts"
+     ],
+     "symbols": [
+      {
+       "name": "x",
+       "kind": "class",
+       "line": 27,
+       "exported": true
+      },
+      {
+       "name": "cache",
+       "kind": "function",
+       "line": 27,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "src/g.test.ts",
+     "imports": [
+      "pkg-a/Main.ts"
+     ],
+     "symbols": [
+      {
+       "name": "parse_config",
+       "kind": "enum",
+       "line": 4,
+       "exported": false
+      },
+      {
+       "name": "parse_config",
+       "kind": "method",
+       "line": 12,
+       "exported": false
+      }
+     ]
+    },
+    {
+     "path": "pkg-a/g.test.ts",
+     "imports": [
+      "pkg-a/Main.ts"
+     ],
+     "symbols": [
+      {
+       "name": "x",
+       "kind": "module",
+       "line": 22,
+       "exported": true
+      },
+      {
+       "name": "UserRepo",
+       "kind": "method",
+       "line": 2,
+       "exported": false
+      }
+     ]
+    },
+    {
+     "path": "src/a.ts",
+     "imports": [
+      "pkg-a/Main.ts",
+      "src/g.test.ts",
+      "pkg-a/g.test.ts"
+     ],
+     "symbols": []
+    }
+   ],
+   "builtAt": "2026-12-16T00:00:00.000Z",
+   "status": {
+    "available": true,
+    "fresh": true,
+    "nodeCount": 4,
+    "edgeCount": 7,
+    "message": "Local symbol graph: 4 files, 7 links."
+   },
+   "local": {
+    "nodeCount": 4,
+    "edgeCount": 7,
+    "findSymbols": [
+     {
+      "text": "UserRepo",
+      "out": [
+       {
+        "name": "UserRepo",
+        "kind": "method",
+        "line": 2,
+        "exported": false,
+        "path": "pkg-a/g.test.ts"
+       }
+      ]
+     },
+     {
+      "text": "a",
+      "out": [
+       {
+        "name": "cache",
+        "kind": "function",
+        "line": 27,
+        "exported": true,
+        "path": "pkg-a/Main.ts"
+       },
+       {
+        "name": "parse_config",
+        "kind": "enum",
+        "line": 4,
+        "exported": false,
+        "path": "src/g.test.ts"
+       },
+       {
+        "name": "parse_config",
+        "kind": "method",
+        "line": 12,
+        "exported": false,
+        "path": "src/g.test.ts"
+       }
+      ]
+     },
+     {
+      "text": "UserRepo",
+      "out": [
+       {
+        "name": "UserRepo",
+        "kind": "method",
+        "line": 2,
+        "exported": false,
+        "path": "pkg-a/g.test.ts"
+       }
+      ]
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "pkg-a/Main.ts",
+      "depth": 1,
+      "limit": 12,
+      "out": [
+       {
+        "path": "src/g.test.ts",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "pkg-a/g.test.ts",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "src/a.ts",
+        "relation": "imported_by",
+        "distance": 1
+       }
+      ]
+     },
+     {
+      "path": "src/g.test.ts",
+      "depth": 3,
+      "limit": 7,
+      "out": [
+       {
+        "path": "pkg-a/Main.ts",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "src/a.ts",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "pkg-a/g.test.ts",
+        "relation": "imported_by",
+        "distance": 2,
+        "via": "pkg-a/Main.ts"
+       }
+      ]
+     },
+     {
+      "path": "pkg-a/g.test.ts",
+      "depth": 1,
+      "limit": 13,
+      "out": [
+       {
+        "path": "pkg-a/Main.ts",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "src/a.ts",
+        "relation": "imported_by",
+        "distance": 1
+       }
+      ]
+     }
+    ],
+    "paths": [
+     {
+      "from": "src/a.ts",
+      "to": "src/a.ts",
+      "out": null
+     },
+     {
+      "from": "src/a.ts",
+      "to": "pkg-a/g.test.ts",
+      "out": [
+       "src/a.ts",
+       "pkg-a/g.test.ts"
+      ]
+     },
+     {
+      "from": "src/a.ts",
+      "to": "src/a.ts",
+      "out": null
+     },
+     {
+      "from": "src/a.ts",
+      "to": "src/g.test.ts",
+      "out": [
+       "src/a.ts",
+       "src/g.test.ts"
+      ]
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "pkg-a/Main.ts",
+      "score": 5
+     },
+     {
+      "path": "pkg-a/g.test.ts",
+      "score": 3
+     },
+     {
+      "path": "src/a.ts",
+      "score": 3
+     }
+    ]
+   },
+   "graphify": null,
+   "queries": {
+    "texts": [
+     "UserRepo",
+     "a",
+     "UserRepo"
+    ],
+    "neighbors": [
+     {
+      "path": "pkg-a/Main.ts",
+      "depth": 1,
+      "limit": 12
+     },
+     {
+      "path": "src/g.test.ts",
+      "depth": 3,
+      "limit": 7
+     },
+     {
+      "path": "pkg-a/g.test.ts",
+      "depth": 1,
+      "limit": 13
+     }
+    ],
+    "paths": [
+     [
+      "src/a.ts",
+      "src/a.ts"
+     ],
+     [
+      "src/a.ts",
+      "pkg-a/g.test.ts"
+     ],
+     [
+      "src/a.ts",
+      "src/a.ts"
+     ],
+     [
+      "src/a.ts",
+      "src/g.test.ts"
+     ]
+    ],
+    "important": 3
+   }
+  },
+  {
+   "id": 16,
+   "files": [
+    {
+     "path": "src/auth/g.test.ts",
+     "imports": [],
+     "symbols": [
+      {
+       "name": "Router",
+       "kind": "module",
+       "line": 6,
+       "exported": true
+      },
+      {
+       "name": "helper",
+       "kind": "variable",
+       "line": 17,
+       "exported": false
+      }
+     ]
+    },
+    {
+     "path": "pkg_b/c-d.ts",
+     "imports": [
+      "app/ui/Main.ts"
+     ],
+     "symbols": [
+      {
+       "name": "cache",
+       "kind": "variable",
+       "line": 20,
+       "exported": false
+      }
+     ]
+    },
+    {
+     "path": "app/ui/Main.ts",
+     "imports": [],
+     "symbols": [
+      {
+       "name": "Login",
+       "kind": "type",
+       "line": 16,
+       "exported": false
+      },
+      {
+       "name": "connect",
+       "kind": "variable",
+       "line": 28,
+       "exported": true
+      },
+      {
+       "name": "connect",
+       "kind": "function",
+       "line": 38,
+       "exported": false
+      }
+     ]
+    }
+   ],
+   "builtAt": "2026-12-17T00:00:00.000Z",
+   "status": {
+    "available": true,
+    "fresh": true,
+    "nodeCount": 3,
+    "edgeCount": 1,
+    "message": "Local symbol graph: 3 files, 1 links."
+   },
+   "local": {
+    "nodeCount": 3,
+    "edgeCount": 1,
+    "findSymbols": [
+     {
+      "text": "Log",
+      "out": [
+       {
+        "name": "Login",
+        "kind": "type",
+        "line": 16,
+        "exported": false,
+        "path": "app/ui/Main.ts"
+       }
+      ]
+     },
+     {
+      "text": "x",
+      "out": []
+     },
+     {
+      "text": "zzz",
+      "out": []
+     },
+     {
+      "text": "a",
+      "out": [
+       {
+        "name": "cache",
+        "kind": "variable",
+        "line": 20,
+        "exported": false,
+        "path": "pkg_b/c-d.ts"
+       }
+      ]
+     },
+     {
+      "text": "ALP",
+      "out": []
+     },
+     {
+      "text": "Log",
+      "out": [
+       {
+        "name": "Login",
+        "kind": "type",
+        "line": 16,
+        "exported": false,
+        "path": "app/ui/Main.ts"
+       }
+      ]
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "src/auth/g.test.ts",
+      "depth": 1,
+      "limit": 3,
+      "out": []
+     },
+     {
+      "path": "src/auth/g.test.ts",
+      "depth": 1,
+      "limit": 6,
+      "out": []
+     },
+     {
+      "path": "src/auth/g.test.ts",
+      "depth": 2,
+      "limit": 13,
+      "out": []
+     }
+    ],
+    "paths": [
+     {
+      "from": "app/ui/Main.ts",
+      "to": "pkg_b/c-d.ts",
+      "out": [
+       "app/ui/Main.ts",
+       "pkg_b/c-d.ts"
+      ]
+     },
+     {
+      "from": "app/ui/Main.ts",
+      "to": "app/ui/Main.ts",
+      "out": null
+     },
+     {
+      "from": "app/ui/Main.ts",
+      "to": "pkg_b/c-d.ts",
+      "out": [
+       "app/ui/Main.ts",
+       "pkg_b/c-d.ts"
+      ]
+     },
+     {
+      "from": "app/ui/Main.ts",
+      "to": "app/ui/Main.ts",
+      "out": null
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "app/ui/Main.ts",
+      "score": 1
+     }
+    ]
+   },
+   "graphify": {
+    "document": {
+     "nodes": [
+      {
+       "id": "n0",
+       "label": "login",
+       "type": "method",
+       "source_file": "./lib/e_f.ts"
+      },
+      {
+       "id": "n1",
+       "label": "cache",
+       "type": "function",
+       "source_file": "src/auth.ts",
+       "source_location": "L4"
+      },
+      {
+       "id": "n2",
+       "label": "beta",
+       "type": "class",
+       "source_file": "../../outside.ts",
+       "source_location": "L7"
+      },
+      {
+       "id": "n3",
+       "label": "UserRepo",
+       "type": "variable",
+       "source_file": "./lib/e_f.ts"
+      },
+      {
+       "id": "n4",
+       "label": "cache",
+       "type": "class",
+       "source_file": "./lib/e_f.ts"
+      },
+      {
+       "id": "n5",
+       "label": "connect",
+       "type": "function",
+       "source_file": "src/auth.ts",
+       "source_location": "L16",
+       "line": 7
+      },
+      {
+       "id": "n6",
+       "label": "beta",
+       "type": "variable",
+       "source_file": "./lib/e_f.ts",
+       "source_location": "L19"
+      }
+     ],
+     "links": [
+      {
+       "source": "n5",
+       "target": "n1",
+       "relation": "uses"
+      },
+      {
+       "source": "n2",
+       "target": "n3",
+       "relation": "uses"
+      },
+      {
+       "source": "n6",
+       "target": "n5",
+       "relation": "calls"
+      },
+      {
+       "source": "n0",
+       "target": "n3",
+       "relation": "defines"
+      },
+      {
+       "source": "n5",
+       "target": "n3",
+       "relation": "tested_by"
+      },
+      {
+       "source": "n4",
+       "target": "n2",
+       "relation": "weird"
+      }
+     ]
+    },
+    "nodeCount": 2,
+    "edgeCount": 2,
+    "findSymbols": [
+     {
+      "text": "Log",
+      "out": [
+       {
+        "name": "login",
+        "kind": "method",
+        "path": "lib/e_f.ts"
+       }
+      ]
+     },
+     {
+      "text": "x",
+      "out": []
+     },
+     {
+      "text": "zzz",
+      "out": []
+     },
+     {
+      "text": "a",
+      "out": [
+       {
+        "name": "beta",
+        "kind": "variable",
+        "path": "lib/e_f.ts",
+        "line": 19
+       },
+       {
+        "name": "cache",
+        "kind": "function",
+        "path": "src/auth.ts",
+        "line": 4
+       },
+       {
+        "name": "cache",
+        "kind": "class",
+        "path": "lib/e_f.ts"
+       }
+      ]
+     },
+     {
+      "text": "ALP",
+      "out": []
+     },
+     {
+      "text": "Log",
+      "out": [
+       {
+        "name": "login",
+        "kind": "method",
+        "path": "lib/e_f.ts"
+       }
+      ]
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "src/auth/g.test.ts",
+      "depth": 1,
+      "limit": 3,
+      "out": []
+     },
+     {
+      "path": "src/auth/g.test.ts",
+      "depth": 1,
+      "limit": 6,
+      "out": []
+     },
+     {
+      "path": "src/auth/g.test.ts",
+      "depth": 2,
+      "limit": 13,
+      "out": []
+     }
+    ],
+    "paths": [
+     {
+      "from": "app/ui/Main.ts",
+      "to": "pkg_b/c-d.ts",
+      "out": null
+     },
+     {
+      "from": "app/ui/Main.ts",
+      "to": "app/ui/Main.ts",
+      "out": null
+     },
+     {
+      "from": "app/ui/Main.ts",
+      "to": "pkg_b/c-d.ts",
+      "out": null
+     },
+     {
+      "from": "app/ui/Main.ts",
+      "to": "app/ui/Main.ts",
+      "out": null
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "lib/e_f.ts",
+      "score": 2
+     }
+    ]
+   },
+   "queries": {
+    "texts": [
+     "Log",
+     "x",
+     "zzz",
+     "a",
+     "ALP",
+     "Log"
+    ],
+    "neighbors": [
+     {
+      "path": "src/auth/g.test.ts",
+      "depth": 1,
+      "limit": 3
+     },
+     {
+      "path": "src/auth/g.test.ts",
+      "depth": 1,
+      "limit": 6
+     },
+     {
+      "path": "src/auth/g.test.ts",
+      "depth": 2,
+      "limit": 13
+     }
+    ],
+    "paths": [
+     [
+      "app/ui/Main.ts",
+      "pkg_b/c-d.ts"
+     ],
+     [
+      "app/ui/Main.ts",
+      "app/ui/Main.ts"
+     ],
+     [
+      "app/ui/Main.ts",
+      "pkg_b/c-d.ts"
+     ],
+     [
+      "app/ui/Main.ts",
+      "app/ui/Main.ts"
+     ]
+    ],
+    "important": 1
+   }
+  },
+  {
+   "id": 17,
+   "files": [
+    {
+     "path": "lib/Util/api.rs",
+     "imports": [
+      "src/users/e_f.ts"
+     ],
+     "symbols": [
+      {
+       "name": "x",
+       "kind": "interface",
+       "line": 29,
+       "exported": false
+      }
+     ],
+     "tests": [
+      "src/users/e_f.ts"
+     ]
+    },
+    {
+     "path": "src/users/e_f.ts",
+     "imports": [
+      "lib/Util/api.rs"
+     ],
+     "symbols": []
+    },
+    {
+     "path": "src/util.go",
+     "imports": [],
+     "symbols": [
+      {
+       "name": "render",
+       "kind": "enum",
+       "line": 37,
+       "exported": true
+      }
+     ],
+     "tests": [
+      "src/users/e_f.ts"
+     ]
+    }
+   ],
+   "builtAt": "2026-12-18T00:00:00.000Z",
+   "status": {
+    "available": true,
+    "fresh": true,
+    "nodeCount": 3,
+    "edgeCount": 4,
+    "message": "Local symbol graph: 3 files, 4 links."
+   },
+   "local": {
+    "nodeCount": 3,
+    "edgeCount": 4,
+    "findSymbols": [
+     {
+      "text": "login",
+      "out": []
+     },
+     {
+      "text": "Log",
+      "out": []
+     },
+     {
+      "text": "cache",
+      "out": []
+     },
+     {
+      "text": "x",
+      "out": [
+       {
+        "name": "x",
+        "kind": "interface",
+        "line": 29,
+        "exported": false,
+        "path": "lib/Util/api.rs"
+       }
+      ]
+     },
+     {
+      "text": "zzz",
+      "out": []
+     },
+     {
+      "text": "a",
+      "out": []
+     },
+     {
+      "text": "ALP",
+      "out": []
+     },
+     {
+      "text": "a",
+      "out": []
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "lib/Util/api.rs",
+      "depth": 1,
+      "limit": 10,
+      "out": [
+       {
+        "path": "src/users/e_f.ts",
+        "relation": "imports",
+        "distance": 1
+       }
+      ]
+     },
+     {
+      "path": "lib/Util/api.rs",
+      "depth": 1,
+      "limit": 16,
+      "out": [
+       {
+        "path": "src/users/e_f.ts",
+        "relation": "imports",
+        "distance": 1
+       }
+      ]
+     },
+     {
+      "path": "src/util.go",
+      "depth": 1,
+      "limit": 10,
+      "out": [
+       {
+        "path": "src/users/e_f.ts",
+        "relation": "tests",
+        "distance": 1
+       }
+      ]
+     }
+    ],
+    "paths": [
+     {
+      "from": "lib/Util/api.rs",
+      "to": "src/users/e_f.ts",
+      "out": [
+       "lib/Util/api.rs",
+       "src/users/e_f.ts"
+      ]
+     },
+     {
+      "from": "src/util.go",
+      "to": "src/users/e_f.ts",
+      "out": [
+       "src/util.go",
+       "src/users/e_f.ts"
+      ]
+     },
+     {
+      "from": "lib/Util/api.rs",
+      "to": "lib/Util/api.rs",
+      "out": null
+     },
+     {
+      "from": "src/util.go",
+      "to": "src/users/e_f.ts",
+      "out": [
+       "src/util.go",
+       "src/users/e_f.ts"
+      ]
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "src/users/e_f.ts",
+      "score": 4
+     },
+     {
+      "path": "lib/Util/api.rs",
+      "score": 3
+     },
+     {
+      "path": "src/util.go",
+      "score": 1
+     }
+    ]
+   },
+   "graphify": null,
+   "queries": {
+    "texts": [
+     "login",
+     "Log",
+     "cache",
+     "x",
+     "zzz",
+     "a",
+     "ALP",
+     "a"
+    ],
+    "neighbors": [
+     {
+      "path": "lib/Util/api.rs",
+      "depth": 1,
+      "limit": 10
+     },
+     {
+      "path": "lib/Util/api.rs",
+      "depth": 1,
+      "limit": 16
+     },
+     {
+      "path": "src/util.go",
+      "depth": 1,
+      "limit": 10
+     }
+    ],
+    "paths": [
+     [
+      "lib/Util/api.rs",
+      "src/users/e_f.ts"
+     ],
+     [
+      "src/util.go",
+      "src/users/e_f.ts"
+     ],
+     [
+      "lib/Util/api.rs",
+      "lib/Util/api.rs"
+     ],
+     [
+      "src/util.go",
+      "src/users/e_f.ts"
+     ]
+    ],
+    "important": 3
+   }
+  },
+  {
+   "id": 18,
+   "files": [
+    {
+     "path": "src/a.ts",
+     "imports": [],
+     "symbols": [
+      {
+       "name": "connect",
+       "kind": "function",
+       "line": 14,
+       "exported": false
+      },
+      {
+       "name": "Cache",
+       "kind": "enum",
+       "line": 40,
+       "exported": true
+      },
+      {
+       "name": "UserRepo",
+       "kind": "enum",
+       "line": 12,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "src/users/view.tsx",
+     "imports": [
+      "Docs/api.rs"
+     ],
+     "symbols": [
+      {
+       "name": "Cache",
+       "kind": "enum",
+       "line": 33,
+       "exported": false
+      }
+     ]
+    },
+    {
+     "path": "Docs/api.rs",
+     "imports": [
+      "src/a.ts"
+     ],
+     "symbols": [
+      {
+       "name": "ALPHA",
+       "kind": "function",
+       "line": 11,
+       "exported": true
+      },
+      {
+       "name": "login",
+       "kind": "enum",
+       "line": 6,
+       "exported": false
+      },
+      {
+       "name": "x",
+       "kind": "method",
+       "line": 19,
+       "exported": true
+      }
+     ]
+    }
+   ],
+   "builtAt": "2026-12-19T00:00:00.000Z",
+   "status": {
+    "available": true,
+    "fresh": true,
+    "nodeCount": 3,
+    "edgeCount": 2,
+    "message": "Local symbol graph: 3 files, 2 links."
+   },
+   "local": {
+    "nodeCount": 3,
+    "edgeCount": 2,
+    "findSymbols": [
+     {
+      "text": "login",
+      "out": [
+       {
+        "name": "login",
+        "kind": "enum",
+        "line": 6,
+        "exported": false,
+        "path": "Docs/api.rs"
+       }
+      ]
+     },
+     {
+      "text": "Log",
+      "out": [
+       {
+        "name": "login",
+        "kind": "enum",
+        "line": 6,
+        "exported": false,
+        "path": "Docs/api.rs"
+       }
+      ]
+     },
+     {
+      "text": "x",
+      "out": [
+       {
+        "name": "x",
+        "kind": "method",
+        "line": 19,
+        "exported": true,
+        "path": "Docs/api.rs"
+       }
+      ]
+     },
+     {
+      "text": "zzz",
+      "out": []
+     },
+     {
+      "text": "a",
+      "out": [
+       {
+        "name": "ALPHA",
+        "kind": "function",
+        "line": 11,
+        "exported": true,
+        "path": "Docs/api.rs"
+       },
+       {
+        "name": "Cache",
+        "kind": "enum",
+        "line": 40,
+        "exported": true,
+        "path": "src/a.ts"
+       },
+       {
+        "name": "Cache",
+        "kind": "enum",
+        "line": 33,
+        "exported": false,
+        "path": "src/users/view.tsx"
+       }
+      ]
+     },
+     {
+      "text": "ALP",
+      "out": [
+       {
+        "name": "ALPHA",
+        "kind": "function",
+        "line": 11,
+        "exported": true,
+        "path": "Docs/api.rs"
+       }
+      ]
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "src/users/view.tsx",
+      "depth": 3,
+      "limit": 15,
+      "out": [
+       {
+        "path": "Docs/api.rs",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "src/a.ts",
+        "relation": "imports",
+        "distance": 2,
+        "via": "Docs/api.rs"
+       }
+      ]
+     },
+     {
+      "path": "src/users/view.tsx",
+      "depth": 2,
+      "limit": 4,
+      "out": [
+       {
+        "path": "Docs/api.rs",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "src/a.ts",
+        "relation": "imports",
+        "distance": 2,
+        "via": "Docs/api.rs"
+       }
+      ]
+     },
+     {
+      "path": "src/users/view.tsx",
+      "depth": 3,
+      "limit": 6,
+      "out": [
+       {
+        "path": "Docs/api.rs",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "src/a.ts",
+        "relation": "imports",
+        "distance": 2,
+        "via": "Docs/api.rs"
+       }
+      ]
+     }
+    ],
+    "paths": [
+     {
+      "from": "Docs/api.rs",
+      "to": "Docs/api.rs",
+      "out": null
+     },
+     {
+      "from": "Docs/api.rs",
+      "to": "src/users/view.tsx",
+      "out": [
+       "Docs/api.rs",
+       "src/users/view.tsx"
+      ]
+     },
+     {
+      "from": "src/users/view.tsx",
+      "to": "src/users/view.tsx",
+      "out": null
+     },
+     {
+      "from": "src/a.ts",
+      "to": "src/a.ts",
+      "out": null
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "Docs/api.rs",
+      "score": 2
+     },
+     {
+      "path": "src/a.ts",
+      "score": 1
+     },
+     {
+      "path": "src/users/view.tsx",
+      "score": 1
+     }
+    ]
+   },
+   "graphify": {
+    "document": {
+     "graph": {
+      "nodes": [
+       {
+        "id": "n0",
+        "label": "connect",
+        "type": "method",
+        "source_file": "lib/Util/x.ts",
+        "source_location": "L1"
+       },
+       {
+        "id": "n1",
+        "label": "beta",
+        "type": "module",
+        "source_file": "./lib/c-d.ts"
+       },
+       {
+        "id": "n2",
+        "label": "Cache",
+        "type": "variable",
+        "source_file": "./lib/c-d.ts",
+        "source_location": "L7",
+        "line": 4
+       },
+       {
+        "id": "n3",
+        "label": "UserRepo",
+        "type": "module",
+        "source_file": "./lib/c-d.ts",
+        "source_location": "L10"
+       },
+       {
+        "id": "n4",
+        "label": "api_v2",
+        "type": "variable",
+        "source_file": "./lib/c-d.ts",
+        "source_location": "L13",
+        "line": 6
+       },
+       {
+        "id": "n5",
+        "label": "render",
+        "type": "function",
+        "source_file": "src/index.ts",
+        "source_location": "L16"
+       },
+       {
+        "id": "n6",
+        "label": "render",
+        "type": "module",
+        "source_file": "src/Repo.py",
+        "line": 8
+       }
+      ],
+      "edges": [
+       {
+        "source": "n1",
+        "target": "n3",
+        "relation": "tests"
+       },
+       {
+        "source": "n0",
+        "target": "n4",
+        "relation": "uses"
+       },
+       {
+        "source": "n0",
+        "target": "n4",
+        "relation": "contains"
+       },
+       {
+        "source": "n0",
+        "target": "n2",
+        "relation": "tests"
+       },
+       {
+        "source": "n1",
+        "target": "n4",
+        "relation": "weird"
+       },
+       {
+        "source": "n4",
+        "target": "n4",
+        "relation": "weird"
+       },
+       {
+        "source": "n6",
+        "target": "n4",
+        "relation": "calls"
+       }
+      ]
+     }
+    },
+    "nodeCount": 4,
+    "edgeCount": 4,
+    "findSymbols": [
+     {
+      "text": "login",
+      "out": []
+     },
+     {
+      "text": "Log",
+      "out": []
+     },
+     {
+      "text": "x",
+      "out": []
+     },
+     {
+      "text": "zzz",
+      "out": []
+     },
+     {
+      "text": "a",
+      "out": [
+       {
+        "name": "api_v2",
+        "kind": "variable",
+        "path": "lib/c-d.ts",
+        "line": 6
+       },
+       {
+        "name": "Cache",
+        "kind": "variable",
+        "path": "lib/c-d.ts",
+        "line": 4
+       }
+      ]
+     },
+     {
+      "text": "ALP",
+      "out": []
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "src/users/view.tsx",
+      "depth": 3,
+      "limit": 15,
+      "out": []
+     },
+     {
+      "path": "src/users/view.tsx",
+      "depth": 2,
+      "limit": 4,
+      "out": []
+     },
+     {
+      "path": "src/users/view.tsx",
+      "depth": 3,
+      "limit": 6,
+      "out": []
+     }
+    ],
+    "paths": [
+     {
+      "from": "Docs/api.rs",
+      "to": "Docs/api.rs",
+      "out": null
+     },
+     {
+      "from": "Docs/api.rs",
+      "to": "src/users/view.tsx",
+      "out": null
+     },
+     {
+      "from": "src/users/view.tsx",
+      "to": "src/users/view.tsx",
+      "out": null
+     },
+     {
+      "from": "src/a.ts",
+      "to": "src/a.ts",
+      "out": null
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "lib/c-d.ts",
+      "score": 4
+     },
+     {
+      "path": "lib/Util/x.ts",
+      "score": 3
+     },
+     {
+      "path": "src/Repo.py",
+      "score": 1
+     }
+    ]
+   },
+   "queries": {
+    "texts": [
+     "login",
+     "Log",
+     "x",
+     "zzz",
+     "a",
+     "ALP"
+    ],
+    "neighbors": [
+     {
+      "path": "src/users/view.tsx",
+      "depth": 3,
+      "limit": 15
+     },
+     {
+      "path": "src/users/view.tsx",
+      "depth": 2,
+      "limit": 4
+     },
+     {
+      "path": "src/users/view.tsx",
+      "depth": 3,
+      "limit": 6
+     }
+    ],
+    "paths": [
+     [
+      "Docs/api.rs",
+      "Docs/api.rs"
+     ],
+     [
+      "Docs/api.rs",
+      "src/users/view.tsx"
+     ],
+     [
+      "src/users/view.tsx",
+      "src/users/view.tsx"
+     ],
+     [
+      "src/a.ts",
+      "src/a.ts"
+     ]
+    ],
+    "important": 3
+   }
+  },
+  {
+   "id": 19,
+   "files": [
+    {
+     "path": "Docs/Repo.py",
+     "imports": [
+      "app/ui/api.rs",
+      "pkg_b/index.ts"
+     ],
+     "symbols": [
+      {
+       "name": "routes",
+       "kind": "interface",
+       "line": 19,
+       "exported": false
+      },
+      {
+       "name": "routes",
+       "kind": "interface",
+       "line": 16,
+       "exported": false
+      },
+      {
+       "name": "Cache",
+       "kind": "type",
+       "line": 3,
+       "exported": true
+      }
+     ]
+    },
+    {
+     "path": "app/ui/api.rs",
+     "imports": [
+      "Docs/Repo.py"
+     ],
+     "symbols": [
+      {
+       "name": "login",
+       "kind": "enum",
+       "line": 38,
+       "exported": false
+      },
+      {
+       "name": "Router",
+       "kind": "variable",
+       "line": 19,
+       "exported": true
+      },
+      {
+       "name": "Router",
+       "kind": "enum",
+       "line": 41,
+       "exported": true
+      }
+     ],
+     "tests": [
+      "pkg_b/index.ts"
+     ]
+    },
+    {
+     "path": "pkg_b/index.ts",
+     "imports": [],
+     "symbols": []
+    }
+   ],
+   "builtAt": "2026-12-20T00:00:00.000Z",
+   "status": {
+    "available": true,
+    "fresh": true,
+    "nodeCount": 3,
+    "edgeCount": 4,
+    "message": "Local symbol graph: 3 files, 4 links."
+   },
+   "local": {
+    "nodeCount": 3,
+    "edgeCount": 4,
+    "findSymbols": [
+     {
+      "text": "UserRepo",
+      "out": []
+     },
+     {
+      "text": "x",
+      "out": []
+     },
+     {
+      "text": "zzz",
+      "out": []
+     },
+     {
+      "text": "UserRepo",
+      "out": []
+     }
+    ],
+    "neighbors": [
+     {
+      "path": "app/ui/api.rs",
+      "depth": 3,
+      "limit": 16,
+      "out": [
+       {
+        "path": "Docs/Repo.py",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "pkg_b/index.ts",
+        "relation": "tests",
+        "distance": 1
+       }
+      ]
+     },
+     {
+      "path": "pkg_b/index.ts",
+      "depth": 3,
+      "limit": 16,
+      "out": [
+       {
+        "path": "Docs/Repo.py",
+        "relation": "imported_by",
+        "distance": 1
+       },
+       {
+        "path": "app/ui/api.rs",
+        "relation": "tested_by",
+        "distance": 1
+       }
+      ]
+     },
+     {
+      "path": "Docs/Repo.py",
+      "depth": 3,
+      "limit": 11,
+      "out": [
+       {
+        "path": "app/ui/api.rs",
+        "relation": "imports",
+        "distance": 1
+       },
+       {
+        "path": "pkg_b/index.ts",
+        "relation": "imports",
+        "distance": 1
+       }
+      ]
+     }
+    ],
+    "paths": [
+     {
+      "from": "app/ui/api.rs",
+      "to": "pkg_b/index.ts",
+      "out": [
+       "app/ui/api.rs",
+       "pkg_b/index.ts"
+      ]
+     },
+     {
+      "from": "Docs/Repo.py",
+      "to": "app/ui/api.rs",
+      "out": [
+       "Docs/Repo.py",
+       "app/ui/api.rs"
+      ]
+     },
+     {
+      "from": "Docs/Repo.py",
+      "to": "Docs/Repo.py",
+      "out": null
+     },
+     {
+      "from": "pkg_b/index.ts",
+      "to": "pkg_b/index.ts",
+      "out": null
+     }
+    ],
+    "importantFiles": [
+     {
+      "path": "app/ui/api.rs",
+      "score": 3
+     }
+    ]
+   },
+   "graphify": null,
+   "queries": {
+    "texts": [
+     "UserRepo",
+     "x",
+     "zzz",
+     "UserRepo"
+    ],
+    "neighbors": [
+     {
+      "path": "app/ui/api.rs",
+      "depth": 3,
+      "limit": 16
+     },
+     {
+      "path": "pkg_b/index.ts",
+      "depth": 3,
+      "limit": 16
+     },
+     {
+      "path": "Docs/Repo.py",
+      "depth": 3,
+      "limit": 11
+     }
+    ],
+    "paths": [
+     [
+      "app/ui/api.rs",
+      "pkg_b/index.ts"
+     ],
+     [
+      "Docs/Repo.py",
+      "app/ui/api.rs"
+     ],
+     [
+      "Docs/Repo.py",
+      "Docs/Repo.py"
+     ],
+     [
+      "pkg_b/index.ts",
+      "pkg_b/index.ts"
+     ]
+    ],
+    "important": 1
+   }
+  }
+ ]
+}
