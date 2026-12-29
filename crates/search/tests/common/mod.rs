@@ -2,6 +2,10 @@
 
 #![allow(dead_code)]
 
+pub mod engine_fakes;
+pub mod fake_http;
+pub mod fake_qdrant;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 

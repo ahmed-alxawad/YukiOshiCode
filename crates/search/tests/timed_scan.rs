@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::time::Instant;
 
-use yukioshi_search::chunk::chunk_file;
+use yukioshi_search::chunk::chunk_many;
 use yukioshi_search::scan::{create_file_filter, list_files, read_indexable};
 
 #[test]
@@ -22,15 +22,17 @@ fn timed_scan_and_chunk() {
     let files = list_files(root, &filter, &list_skip).expect("list");
     let read_skip = |_: &str| {};
     let scanned = Instant::now();
-    let mut chunks = 0usize;
-    let mut chars = 0usize;
+    // Reads stay in order on this thread so that skipped files are reported as before; chunking uses several cores.
+    let mut texts: Vec<(&str, String)> = Vec::with_capacity(files.len());
     for rel in &files {
-        let Some(text) = read_indexable(root, rel, &read_skip).expect("read") else {
-            continue;
-        };
-        chars += text.chars().count();
-        chunks += chunk_file(rel, &text).expect("chunk").len();
+        if let Some(text) = read_indexable(root, rel, &read_skip).expect("read") {
+            texts.push((rel.as_str(), text));
+        }
     }
+    let inputs: Vec<(&str, &str)> = texts.iter().map(|(rel, text)| (*rel, text.as_str())).collect();
+    let chunked = chunk_many(&inputs).expect("chunk");
+    let chunks: usize = chunked.iter().map(Vec::len).sum();
+    let chars: usize = texts.iter().map(|(_, text)| text.chars().count()).sum();
     let done = Instant::now();
     println!(
         "{{\"engine\":\"rust\",\"files\":{},\"chunks\":{chunks},\"chars\":{chars},\"scanMs\":{},\"chunkMs\":{},\"totalMs\":{}}}",

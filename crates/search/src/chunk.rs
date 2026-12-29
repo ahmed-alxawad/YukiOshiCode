@@ -101,6 +101,14 @@ impl Declarations {
 }
 
 /// Splits a file into chunks. Returns an error only when a grammar exists but cannot be loaded, rather than guessing.
+/// Chunks many files on several cores. The result has one entry per input, in the same order; the first error in
+/// that order is returned, as a sequential loop would return it.
+pub fn chunk_many(files: &[(&str, &str)]) -> Result<Vec<Vec<Chunk>>> {
+    crate::parallel::map_in_order(files, |(rel_path, text)| chunk_file(rel_path, text))
+        .into_iter()
+        .collect()
+}
+
 pub fn chunk_file(rel_path: &str, text: &str) -> Result<Vec<Chunk>> {
     if text.is_empty() {
         return Ok(Vec::new());

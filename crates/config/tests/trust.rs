@@ -203,7 +203,9 @@ fn only_the_user_can_read_the_trust_store() {
 fn a_rename_refused_for_a_moment_is_retried_up_to_five_tries() {
     use std::io;
     use std::time::Duration;
-    for code in [13, 1, 16] {
+    // Access denied and busy, by the numbers of the system.
+    let codes: &[i32] = if cfg!(windows) { &[5, 32, 33] } else { &[13, 1, 16] };
+    for &code in codes {
         let mut calls = 0;
         let result = trust::rename_with_retry(
             || {
@@ -219,7 +221,7 @@ fn a_rename_refused_for_a_moment_is_retried_up_to_five_tries() {
     let busy = trust::rename_with_retry(
         || {
             busy_calls += 1;
-            Err(io::Error::from_raw_os_error(16))
+            Err(io::Error::from_raw_os_error(if cfg!(windows) { 32 } else { 16 }))
         },
         Duration::from_millis(1),
     );

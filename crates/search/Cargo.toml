@@ -39,6 +39,13 @@ tree-sitter-toml-ng = "0.7"
 tree-sitter-bash = "0.25"
 tree-sitter-elisp = "1.7"
 tree-sitter-dart = "0.3"
+# Plain HTTP for the Qdrant store, blocking, with rustls and the ring provider as in the ai crate (MIT OR Apache-2.0).
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+# File watching on Linux, macOS and Windows (CC0-1.0).
+notify = "8"
+# Random point ids, as the TypeScript store writes them (MIT OR Apache-2.0).
+uuid = { version = "1", features = ["v4"] }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

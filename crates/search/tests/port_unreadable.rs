@@ -51,8 +51,9 @@ fn a_folder_that_is_gone_is_not_an_error() {
     let s = Sandbox::new();
     s.write("ok.ts", "export const ok = 1\n");
     s.write("gone/a.ts", "x\n");
-    let filter = create_file_filter_with_env(&s.root, None, &s.env(), &|_| {}).expect("filter");
+    let filter =
+        create_file_filter_with_env(&s.root, None, &s.env(), &|_: &str| {}).expect("filter");
     fs::remove_dir_all(s.root.join("gone")).expect("remove");
-    assert_eq!(list_files(&s.root, &filter, &|_| {}).expect("list"), vec!["ok.ts"]);
-    assert_eq!(read_indexable(&s.root, "gone/a.ts", &|_| {}).expect("read"), None);
+    assert_eq!(list_files(&s.root, &filter, &|_: &str| {}).expect("list"), vec!["ok.ts"]);
+    assert_eq!(read_indexable(&s.root, "gone/a.ts", &|_: &str| {}).expect("read"), None);
 }

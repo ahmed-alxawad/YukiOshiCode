@@ -505,6 +505,10 @@ fn write_private_file(path: &Path, bytes: &[u8]) -> io::Result<()> {
     std::io::Write::write_all(&mut file, bytes)
 }
 
+/// What the system answers while another program holds the file: EBUSY, or on Windows a sharing or
+/// lock violation.
+const BUSY: &[i32] = if cfg!(windows) { &[32, 33] } else { &[16] };
+
 /// Retries a rename that Windows refuses for a moment, up to five tries. Other errors are returned at once.
 pub fn rename_with_retry<F: FnMut() -> io::Result<()>>(
     mut rename: F,
@@ -524,7 +528,7 @@ pub fn rename_with_retry<F: FnMut() -> io::Result<()>>(
 /// EPERM, EACCES and EBUSY (and the Windows sharing violation) can clear after a moment.
 fn is_transient(error: &io::Error) -> bool {
     matches!(error.kind(), io::ErrorKind::PermissionDenied)
-        || matches!(error.raw_os_error(), Some(16 | 32))
+        || error.raw_os_error().is_some_and(|code| BUSY.contains(&code))
 }
 
 /// The current time as an ISO 8601 UTC string with milliseconds, as JavaScript's `toISOString` writes it.

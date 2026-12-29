@@ -92,13 +92,13 @@ fn assert_project_folder(root: &Path, home: &Path) -> Result<()> {
 }
 
 /// Decides which relative paths may be listed. Built once per scan from the workspace's rules.
-pub struct FileFilter<'a> {
+pub struct FileFilter<F: Fn(&str)> {
     home: PathBuf,
     allowed: BTreeSet<String>,
-    rules: FolderRules<'a>,
+    rules: FolderRules<F>,
 }
 
-impl FileFilter<'_> {
+impl<F: Fn(&str)> FileFilter<F> {
     pub fn allows_directory(&self, rel: &str) -> Result<bool> {
         Ok(!has_skipped_segment(rel) && !self.rules.is_excluded(rel, true)?)
     }
@@ -117,21 +117,21 @@ impl FileFilter<'_> {
 
 /// Builds the filter for a project, reading git's rules from the real environment.
 /// Refuses the folders `refused_root` names, and an empty extension list.
-pub fn create_file_filter<'a>(
+pub fn create_file_filter<F: Fn(&str)>(
     root: &Path,
     extensions: Option<&[&str]>,
-    on_skip: SkipListener<'a>,
-) -> Result<FileFilter<'a>> {
+    on_skip: F,
+) -> Result<FileFilter<F>> {
     create_file_filter_with_env(root, extensions, &GitEnv::from_process(), on_skip)
 }
 
 /// Same as `create_file_filter`, with the environment passed in, so tests and tools never read the real one.
-pub fn create_file_filter_with_env<'a>(
+pub fn create_file_filter_with_env<F: Fn(&str)>(
     root: &Path,
     extensions: Option<&[&str]>,
     env: &GitEnv,
-    on_skip: SkipListener<'a>,
-) -> Result<FileFilter<'a>> {
+    on_skip: F,
+) -> Result<FileFilter<F>> {
     assert_project_folder(root, &env.home)?;
     let allowed: BTreeSet<String> = match extensions {
         Some(list) => normalize_extensions(list),
@@ -148,9 +148,9 @@ pub fn create_file_filter_with_env<'a>(
 }
 
 /// Returns relative, forward-slash file paths in UTF-16 order. Symbolic links are not followed.
-pub fn list_files(
+pub fn list_files<F: Fn(&str)>(
     root: &Path,
-    filter: &FileFilter<'_>,
+    filter: &FileFilter<F>,
     on_skip: SkipListener<'_>,
 ) -> Result<Vec<String>> {
     assert_project_folder(root, &filter.home)?;
@@ -168,8 +168,8 @@ enum Kind {
     Other,
 }
 
-fn walk(
-    filter: &FileFilter<'_>,
+fn walk<F: Fn(&str)>(
+    filter: &FileFilter<F>,
     root: &Path,
     rel_dir: &str,
     found: &mut Vec<String>,

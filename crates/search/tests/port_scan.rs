@@ -87,7 +87,7 @@ fn refuses_the_filesystem_root() {
 #[test]
 fn rejects_an_empty_extension_list() {
     let s = Sandbox::new();
-    let result = create_file_filter_with_env(&s.root, Some(&["."]), &s.env(), &|_| {});
+    let result = create_file_filter_with_env(&s.root, Some(&["."]), &s.env(), &|_: &str| {});
     assert!(matches!(result, Err(Error::EmptyExtensions)));
 }
 
@@ -95,34 +95,37 @@ fn rejects_an_empty_extension_list() {
 fn read_returns_the_text_of_a_normal_file() {
     let s = Sandbox::new();
     s.write("a.ts", "hello\n");
-    assert_eq!(read_indexable(&s.root, "a.ts", &|_| {}).expect("read").as_deref(), Some("hello\n"));
+    assert_eq!(
+        read_indexable(&s.root, "a.ts", &|_: &str| {}).expect("read").as_deref(),
+        Some("hello\n")
+    );
 }
 
 #[test]
 fn read_returns_none_for_a_missing_file() {
     let s = Sandbox::new();
-    assert_eq!(read_indexable(&s.root, "nope.ts", &|_| {}).expect("read"), None);
+    assert_eq!(read_indexable(&s.root, "nope.ts", &|_: &str| {}).expect("read"), None);
 }
 
 #[test]
 fn read_returns_none_for_a_binary_file() {
     let s = Sandbox::new();
     s.write("bin.dat", [0x41, 0x00, 0x42]);
-    assert_eq!(read_indexable(&s.root, "bin.dat", &|_| {}).expect("read"), None);
+    assert_eq!(read_indexable(&s.root, "bin.dat", &|_: &str| {}).expect("read"), None);
 }
 
 #[test]
 fn read_returns_none_for_a_file_over_one_mib() {
     let s = Sandbox::new();
     s.write("big.txt", vec![b'a'; MAX_FILE_BYTES as usize + 1]);
-    assert_eq!(read_indexable(&s.root, "big.txt", &|_| {}).expect("read"), None);
+    assert_eq!(read_indexable(&s.root, "big.txt", &|_: &str| {}).expect("read"), None);
 }
 
 #[test]
 fn read_rejects_a_path_that_escapes_the_root() {
     let s = Sandbox::new();
     assert!(matches!(
-        read_indexable(&s.root, "../outside.ts", &|_| {}),
+        read_indexable(&s.root, "../outside.ts", &|_: &str| {}),
         Err(Error::EscapesRoot(_))
     ));
 }
@@ -159,7 +162,7 @@ fn read_does_not_read_through_a_folder_that_is_a_link() {
     fs::write(outside.path().join("config.py"), "key = 'outside the project'\n")
         .expect("outside file");
     link_dir(outside.path(), &s.root.join("vendor"));
-    assert_eq!(read_indexable(&s.root, "vendor/config.py", &|_| {}).expect("read"), None);
+    assert_eq!(read_indexable(&s.root, "vendor/config.py", &|_: &str| {}).expect("read"), None);
 }
 
 #[test]

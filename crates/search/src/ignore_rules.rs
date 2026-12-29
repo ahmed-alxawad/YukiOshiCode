@@ -20,17 +20,17 @@ pub const IGNORE_FILE_NAMES: [&str; 4] =
 /// Called with the path of each file or folder left out because the person may not read it.
 pub type SkipListener<'a> = &'a dyn Fn(&str);
 
-pub struct FolderRules<'a> {
+pub struct FolderRules<F: Fn(&str)> {
     root: PathBuf,
     git: GitExcludes,
     excluded: Gitignore,
     /// Rules per folder (relative, "" for the root). `None` means the folder has no ignore files.
     cache: RefCell<HashMap<String, Option<Gitignore>>>,
-    on_skip: SkipListener<'a>,
+    on_skip: F,
 }
 
-impl<'a> FolderRules<'a> {
-    pub fn new(root: &Path, git: GitExcludes, on_skip: SkipListener<'a>) -> Result<Self> {
+impl<F: Fn(&str)> FolderRules<F> {
+    pub fn new(root: &Path, git: GitExcludes, on_skip: F) -> Result<Self> {
         let lines = git
             .patterns
             .iter()

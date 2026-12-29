@@ -4,6 +4,7 @@
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Stdio};
+
 use std::time::{Duration, Instant, UNIX_EPOCH};
 
 use serde_json::Value;
@@ -11,6 +12,7 @@ use serde_json::Value;
 use super::provider::{CodeGraphProvider, ProviderName, Status};
 use super::store::GraphStore;
 use super::{ImportantFile, Neighbor, Relation, Symbol, SymbolKind};
+use crate::child_env::child_environment;
 use crate::paths::js_trim;
 
 pub const DEFAULT_GRAPH_PATH: &str = "graphify-out/graph.json";
@@ -285,19 +287,27 @@ fn inside(root: &Path, path: &Path) -> bool {
         .is_ok_and(|rest| !rest.components().any(|c| matches!(c, Component::ParentDir)))
 }
 
+/// Output kept from the end of the error stream. Only the last lines are shown, so older output is dropped.
+const STDERR_KEEP: usize = 64 * 1024;
+/// How often the child is checked for an exit while it runs.
+const POLL_INTERVAL: Duration = Duration::from_millis(10);
+
 /// Runs the configured Graphify command in the workspace and waits for it, with a timeout.
 /// Returns whether it succeeded and a message for the status line.
-fn run_graphify(config: &GraphifyConfig) -> (bool, String) {
+///
+/// The error stream is read while the program runs, so a program that writes a lot cannot fill the pipe and wait
+/// forever. The child gets the same filtered environment as the other child programs.
+pub fn run_graphify(config: &GraphifyConfig) -> (bool, String) {
     let Some(command) = config.command.as_deref() else {
         return (false, "No Graphify command is configured.".to_string());
     };
     let timeout = config.timeout.unwrap_or(DEFAULT_TIMEOUT);
-    let timeout_text =
-        format!("Graphify timed out after {}s.", (timeout.as_secs_f64()).round() as u64);
     let args: Vec<String> = config.args.clone().unwrap_or_else(|| vec![".".to_string()]);
     let spawned = Command::new(command)
         .args(&args)
         .current_dir(&config.workspace_root)
+        .env_clear()
+        .envs(child_environment())
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
@@ -306,45 +316,74 @@ fn run_graphify(config: &GraphifyConfig) -> (bool, String) {
         Ok(child) => child,
         Err(error) => return (false, format!("Graphify could not start: {error}")),
     };
+    let reader = child.stderr.take().map(|stream| std::thread::spawn(move || read_tail(stream)));
+    wait_for_child(&mut child, reader, timeout)
+}
+
+fn wait_for_child(
+    child: &mut std::process::Child,
+    reader: Option<std::thread::JoinHandle<String>>,
+    timeout: Duration,
+) -> (bool, String) {
     let started = Instant::now();
     loop {
         match child.try_wait() {
             Ok(Some(status)) => {
-                let stderr = child.stderr.take().map(read_all).unwrap_or_default();
+                let stderr = reader.and_then(|handle| handle.join().ok()).unwrap_or_default();
                 return match status.code() {
-                    Some(0) => (true, "Graphify rebuilt the graph.".to_string()),
-                    code => {
-                        let tail: Vec<&str> =
-                            stderr.trim().split('\n').map(|l| l.trim_end_matches('\r')).collect();
-                        let last = tail[tail.len().saturating_sub(3)..].join(" ");
-                        (
-                            false,
-                            format!(
-                                "Graphify exited with code {}: {last}",
-                                code.map_or_else(|| "null".to_string(), |c| c.to_string())
-                            ),
-                        )
-                    }
+                    Some(0) => (true, REBUILT.to_string()),
+                    code => (false, exit_message(code, &stderr)),
                 };
             }
-            Ok(None) if started.elapsed() < timeout => {
-                std::thread::sleep(Duration::from_millis(10))
-            }
+            Ok(None) if started.elapsed() < timeout => std::thread::sleep(POLL_INTERVAL),
             Ok(None) => {
                 let _ = child.kill();
                 let _ = child.wait();
-                return (false, timeout_text);
+                // The reader is left to finish on its own: a program the child started may still hold the stream.
+                return (false, timeout_message(timeout));
             }
             Err(error) => return (false, format!("Graphify could not be waited for: {error}")),
         }
     }
 }
 
-fn read_all(mut stream: std::process::ChildStderr) -> String {
-    use std::io::Read;
-    let mut text = String::new();
-    let _ = stream.read_to_string(&mut text);
-    text
+const REBUILT: &str = "Graphify rebuilt the graph.";
+
+/// The status line for a program that exited without success: its code and the last three lines it wrote.
+pub fn exit_message(code: Option<i32>, stderr: &str) -> String {
+    let lines: Vec<&str> =
+        stderr.trim().split('\n').map(|line| line.trim_end_matches('\r')).collect();
+    let last = lines[lines.len().saturating_sub(3)..].join(" ");
+    let code = code.map_or_else(|| "null".to_string(), |c| c.to_string());
+    format!("Graphify exited with code {code}: {last}")
+}
+
+/// The status line for a program that ran past its time limit. The limit is shown in whole seconds, rounded.
+pub fn timeout_message(timeout: Duration) -> String {
+    format!("Graphify timed out after {}s.", timeout.as_secs_f64().round() as u64)
+}
+
+/// Reads a stream to its end and keeps only the last part of it. Invalid UTF-8 is replaced, as in the TypeScript code.
+fn read_tail(mut stream: impl std::io::Read) -> String {
+    let mut tail: Vec<u8> = Vec::new();
+    let mut chunk = [0u8; 8192];
+    loop {
+        match stream.read(&mut chunk) {
+            Ok(0) => break,
+            Ok(count) => {
+                tail.extend_from_slice(&chunk[..count]);
+                if tail.len() > 2 * STDERR_KEEP {
+                    tail.drain(..tail.len() - STDERR_KEEP);
+                }
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(_) => break,
+        }
+    }
+    if tail.len() > STDERR_KEEP {
+        tail.drain(..tail.len() - STDERR_KEEP);
+    }
+    String::from_utf8_lossy(&tail).into_owned()
 }
 
 /// The graph from the Graphify file, loaded when it has changed since the last load.
